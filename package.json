@@ -74,5 +74,18 @@
     "last 2 versions"
   ],
   "license": "ISC",
+  "babel": {
+    "plugins": [
+      [
+        "transform-imports",
+        {
+          "quasar": {
+            "transform": "quasar/dist/babel-transforms/imports.js",
+            "preventFullImport": true
+          }
+        }
+      ],
+      "@babel/plugin-syntax-dynamic-import"
+    ]
   }
 }
