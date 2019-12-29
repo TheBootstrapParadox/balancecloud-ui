@@ -22,8 +22,6 @@
     "babel-core": "^6.26.3",
     "babel-eslint": "^10.0.3",
     "babel-loader": "^8.0.6",
-    "babel-preset-es2015": "^6.24.1",
-    "babel-preset-stage-0": "^6.24.1",
     "colors": "^1.4.0",
     "copy-webpack-plugin": "^5.1.1",
     "css-loader": "^3.4.0",
@@ -76,15 +74,6 @@
   "license": "ISC",
   "babel": {
     "plugins": [
-      [
-        "transform-imports",
-        {
-          "quasar": {
-            "transform": "quasar/dist/babel-transforms/imports.js",
-            "preventFullImport": true
-          }
-        }
-      ],
       "@babel/plugin-syntax-dynamic-import"
     ]
   }
