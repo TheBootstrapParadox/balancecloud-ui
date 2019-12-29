@@ -1,7 +1,5 @@
 <template>
-  <div>
-    <h1>Hombre, Bellavue!</h1>
-  </div>
+  <router-view />
 </template>
 
 <script>

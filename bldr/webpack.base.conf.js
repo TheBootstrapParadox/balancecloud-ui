@@ -4,15 +4,14 @@ const utils = require('./utils')
 const config = require('./config')
 const defaults = require('./defaults.conf')
 const vueLoaderConfig = require('./vue-loader.conf')
+const fs = require('fs')
 
 const aliasResolutions = {
   'vue$': 'vue/dist/vue.esm.js',
-  '@shared': resolve('src'),
-  '@platform': resolve(`src/${defaults.platform}`),
-  '@': resolve('src')
+  // '@shared': resolve('src'),
+  // '@platform': resolve(`src/${defaults.platform}`),
+  '@': resolve('src'),
 }
-
-console.log(aliasResolutions);
 
 function resolve (dir) {
   return path.join(__dirname, '..', dir)
@@ -39,15 +38,15 @@ module.exports = {
       {
         test: /\.css$/,
         use: [
-          'vue-style-loader',
           {
             loader: 'css-loader',
-            options: { sourceMap: (!process.env.NODE_ENV === 'production'), importLoaders: 1 }
+            options: {
+              url: (url,css) => {
+                return url
+              },
+              modules: true,
+            }
           },
-          {
-            loader: 'postcss-loader',
-            options: { sourceMap: (!process.env.NODE_ENV === 'production')}
-          }
         ]
       },
       {
@@ -68,16 +67,16 @@ module.exports = {
           }
         ]
       },
-      {
-        test: /\.(js|vue)$/,
-        loader: 'eslint-loader',
-        enforce: 'pre',
-        include: [resolve('src'), resolve('test')],
-        options: {
-          formatter: require('eslint-friendly-formatter'),
-          emitWarning: true
-        }
-      },
+      // {
+      //   test: /\.(js|vue)$/,
+      //   loader: 'eslint-loader',
+      //   enforce: 'pre',
+      //   include: [resolve('src'), resolve('test')],
+      //   options: {
+      //     formatter: require('eslint-friendly-formatter'),
+      //     emitWarning: true
+      //   }
+      // },
       {
         test: /\.vue$/,
         loader: 'vue-loader',
@@ -86,20 +85,24 @@ module.exports = {
       {
         test: /\.js$/,
         loader: 'babel-loader',
-        include: [resolve('src'), resolve('test'), resolve('node_modules/webpack-dev-server/client')]
-      },
-      {
-        test: /\.(vue|js)$/,
-        use: [
-          {
-            loader: path.resolve(__dirname, 'loader.platform.js'),
-            options: {
-              platform: defaults.platform,
-              aliasResolutions: aliasResolutions
-            }
-          }
+        include: [
+          resolve('src'),
+          resolve('test'),
+          resolve('node_modules/webpack-dev-server/client')
         ]
       },
+      // {
+      //   test: /\.(vue|js)$/,
+      //   use: [
+      //     {
+      //       loader: path.resolve(__dirname, 'loader.platform.js'),
+      //       options: {
+      //         platform: defaults.platform,
+      //         aliasResolutions: aliasResolutions
+      //       }
+      //     }
+      //   ]
+      // },
       {
         test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,
         loader: 'url-loader',

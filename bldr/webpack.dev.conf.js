@@ -8,16 +8,15 @@ const merge = require('webpack-merge');
 const { VueLoaderPlugin } = require('vue-loader');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const ExtractTextPlugin = require('extract-text-webpack-plugin')
+const OptimizeCSSPlugin = require('optimize-css-assets-webpack-plugin')
 const FriendlyErrorsPlugin = require('friendly-errors-webpack-plugin');
-
 
 const baseWebpackConfig = require ('./webpack.base.conf');
 const config = require('./config');
 const devServerConfig = require('./dev-server.conf');
 const defaults = require('./defaults.conf');
 const utils = require('./utils');
-
-console.log(process.argv0, process.argv);
 
 const devWebpackConfig = merge(baseWebpackConfig, {
   devtool: 'cheap-module-eval-source-map',
@@ -34,11 +33,11 @@ const devWebpackConfig = merge(baseWebpackConfig, {
     //   filename: utils.assetsPath('static/css/[name].[contenthash].css'),
     //   allChunks: true,
     // }),
-    // new OptimizeCSSPlugin({
-    //   cssProcessorOptions: config.build.productionSourceMap
-    //     ? { safe: true, map: { inline: false } }
-    //     : { safe: true }
-    // }),
+    new OptimizeCSSPlugin({
+      cssProcessorOptions: config.build.productionSourceMap
+        ? { safe: true, map: { inline: false } }
+        : { safe: true }
+    }),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.NamedModulesPlugin(),
     new webpack.NoEmitOnErrorsPlugin(),
