@@ -4,6 +4,7 @@ const utils = require('./utils')
 const config = require('./config')
 const defaults = require('./defaults.conf')
 const vueLoaderConfig = require('./vue-loader.conf')
+const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const fs = require('fs')
 
 const aliasResolutions = {
@@ -35,20 +36,6 @@ module.exports = {
   },
   module: {
     rules: [
-      {
-        test: /\.css$/,
-        use: [
-          {
-            loader: 'css-loader',
-            options: {
-              url: (url,css) => {
-                return url
-              },
-              modules: true,
-            }
-          },
-        ]
-      },
       {
         test: /\.s[a|c]ss$/,
         use: [
@@ -122,7 +109,25 @@ module.exports = {
       {
         test: /\.(woff2?|eot|ttf|otf)(\?.*)?$/,
         loader: 'url-loader'
-      }
+      },
+      {
+        test: /\.css$/,
+        use: [
+          'vue-style-loader',
+          MiniCssExtractPlugin.loader,
+          {
+            loader: 'css-loader',
+            options: {
+              url: (url,css) => {
+                return url
+              },
+              modules: true,
+              // importLoaders: 1
+            }
+          }
+        ]
+      },
+
       //  This fixes an issue with Font-Awesome icons not loading
       // {
       //   test: /\.(woff|woff2|eot|ttf|svg)(\?.*$|$)/,

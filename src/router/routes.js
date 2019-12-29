@@ -1,7 +1,7 @@
 const routes = [
   {
     path: '/',
-    component: () => import('@/views/Layout'),
+    component: () => import('@/views/Home'),
     children: [],
   }
 ]

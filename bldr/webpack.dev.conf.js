@@ -11,6 +11,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const ExtractTextPlugin = require('extract-text-webpack-plugin')
 const OptimizeCSSPlugin = require('optimize-css-assets-webpack-plugin')
 const FriendlyErrorsPlugin = require('friendly-errors-webpack-plugin');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const baseWebpackConfig = require ('./webpack.base.conf');
 const config = require('./config');
@@ -26,6 +27,7 @@ const devWebpackConfig = merge(baseWebpackConfig, {
     //   $: 'jquery',
     //   jQuery: 'jquery'
     // }),
+    new MiniCssExtractPlugin(),
     new webpack.DefinePlugin({
       'process.env': merge({}, defaults)
     }),
