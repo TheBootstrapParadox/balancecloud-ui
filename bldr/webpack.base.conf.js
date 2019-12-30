@@ -37,6 +37,15 @@ module.exports = {
   module: {
     rules: [
       {
+        test: /\.css$/,
+        use: [
+          MiniCssExtractPlugin.loader,
+          {
+            loader: 'css-loader',
+          }
+        ]
+      },
+      {
         test: /\.s[a|c]ss$/,
         use: [
           'vue-style-loader',
@@ -110,24 +119,6 @@ module.exports = {
         test: /\.(woff2?|eot|ttf|otf)(\?.*)?$/,
         loader: 'url-loader'
       },
-      {
-        test: /\.css$/,
-        use: [
-          'vue-style-loader',
-          MiniCssExtractPlugin.loader,
-          {
-            loader: 'css-loader',
-            options: {
-              url: (url,css) => {
-                return url
-              },
-              modules: true,
-              // importLoaders: 1
-            }
-          }
-        ]
-      },
-
       //  This fixes an issue with Font-Awesome icons not loading
       // {
       //   test: /\.(woff|woff2|eot|ttf|svg)(\?.*$|$)/,
