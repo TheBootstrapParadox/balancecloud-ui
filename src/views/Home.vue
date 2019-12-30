@@ -29,9 +29,7 @@ export default {
   computed: {},
   watch: {},
   created() {},
-  mounted() {
-    console.log(process.env)
-  },
+  mounted() {},
   methods: {},
 }
 </script>

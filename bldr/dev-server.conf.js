@@ -2,9 +2,9 @@ const defaults = require('./defaults.conf');
 module.exports = {
   clientLogLevel: 'warning',
   historyApiFallback: {
-    // rewrites: [
-    //   { from: /.*/, to: '/index.html'}
-    // ]
+    rewrites: [
+      { from: /.*/, to: '/index.html'}
+    ]
   },
   hot: true,
   contentBase: false,
