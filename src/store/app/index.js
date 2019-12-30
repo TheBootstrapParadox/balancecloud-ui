@@ -1,7 +1,19 @@
+import api from '@/api'
+
 const store = {
-  state: {},
+  state: {
+    token: ''
+  },
   mutations: {},
-  actions: {},
+  actions: {
+    getToken({state}) {
+      return state.token
+    },
+
+    login({state, commit}, {email, password}) {
+      return null
+    }
+  },
   getters: {},
 }
 

@@ -4,11 +4,15 @@
       <div class="center">Title</div>
     </v-ons-toolbar>
 
-    <p style="text-align: center">
-      <v-ons-button @click="$ons.notification.alert('Hello World!')">
-        Click me!
-      </v-ons-button>
-    </p>
+    <router-view />
+
+    <v-ons-fab
+      :modifier="'mini'"
+      :position="'bottom right'"
+      :visible="fabVisible"
+    >
+      <v-ons-icon icon="md-plus"></v-ons-icon>
+    </v-ons-fab>
   </v-ons-page>
 </template>
 
@@ -18,12 +22,16 @@ export default {
   components: {},
   props: {},
   data() {
-    return {}
+    return {
+      fabVisible: true
+    }
   },
   computed: {},
   watch: {},
   created() {},
-  mounted() {},
+  mounted() {
+    console.log(process.env)
+  },
   methods: {},
 }
 </script>

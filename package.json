@@ -4,14 +4,15 @@
   "description": "Balance front-end mobile app",
   "author": "",
   "scripts": {
-    "dev": "MODE=development webpack-dev-server --inline --progress --config bldr/webpack.dev.conf.js",
+    "dev": "NODE_ENV=development MODE=local webpack-dev-server --inline --progress --config bldr/webpack.dev.conf.js",
     "nc": "node bldr/nc.js",
     "prod": "webpack --mode production --config bldr/webpack.dev.conf.js",
-    "serve": "MODE=development webpack-dev-server --inline --progress --config bldr/webpack.dev.conf.js",
+    "serve": "NODE_ENV=development MODE=local webpack-dev-server --inline --progress --config bldr/webpack.dev.conf.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "main": "index.js",
   "dependencies": {
+    "axios": "^0.19.0",
     "onsenui": "^2.10.10",
     "vue": "^2.6.11",
     "vue-onsenui": "^2.6.2",

@@ -17,6 +17,7 @@ const baseWebpackConfig = require ('./webpack.base.conf');
 const config = require('./config');
 const devServerConfig = require('./dev-server.conf');
 const defaults = require('./defaults.conf');
+const apidefaults = require('./api.conf');
 const utils = require('./utils');
 
 const devWebpackConfig = merge(baseWebpackConfig, {
@@ -29,7 +30,13 @@ const devWebpackConfig = merge(baseWebpackConfig, {
     // }),
     new MiniCssExtractPlugin(),
     new webpack.DefinePlugin({
-      'process.env': merge({}, defaults)
+      'process.env': merge({}, {
+        MODE: `"${process.env.MODE}"`,
+        NODE_ENV: `"${process.env.NODE_ENV}"`,
+        PLATFORM: `"${process.env.PLATFORM}"`,
+        API_HOST: `"${apidefaults.API_HOST}"`,
+        API_URL: `"${apidefaults.API_URL}"`,
+      })
     }),
     // new ExtractTextPlugin({
     //   filename: utils.assetsPath('static/css/[name].[contenthash].css'),
@@ -64,9 +71,11 @@ module.exports = new Promise(function(resolve, reject) {
   devWebpackConfig.plugins.push(new FriendlyErrorsPlugin({
     compilationSuccessInfo: {
       messages: [
-        `Your application is now running here: http://${devWebpackConfig.devServer.host}:${devWebpackConfig.devServer.port}`,
-        `Mode: ${defaults.mode}`,
-        `Platform: ${defaults.platform}`
+        `Your application is now running`,
+        `URL: http://${devWebpackConfig.devServer.host}:${devWebpackConfig.devServer.port}`,
+        `MODE: ${defaults.MODE}`,
+        `ENV: ${defaults.NODE_ENV}`,
+        `PLATFORM: ${defaults.PLATFORM}`
       ]
     },
     onErrors: () => {

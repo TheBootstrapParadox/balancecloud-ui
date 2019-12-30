@@ -10,7 +10,7 @@ const fs = require('fs')
 const aliasResolutions = {
   'vue$': 'vue/dist/vue.esm.js',
   // '@shared': resolve('src'),
-  // '@platform': resolve(`src/${defaults.platform}`),
+  // '@platform': resolve(`src/${defaults.PLATFORM}`),
   '@': resolve('src'),
 }
 
@@ -93,7 +93,7 @@ module.exports = {
       //     {
       //       loader: path.resolve(__dirname, 'loader.platform.js'),
       //       options: {
-      //         platform: defaults.platform,
+      //         platform: defaults.PLATFORM,
       //         aliasResolutions: aliasResolutions
       //       }
       //     }
