@@ -22,7 +22,7 @@ service.interceptors.request.use((config) => {
 service.interceptors.response.use((response) => {
   return response
 }, error => {
-  console.warn(error)
+  // console.warn(error)
   // Promise.reject(error.response)
   throw(error)
 })

@@ -6,19 +6,19 @@
       <v-ons-col vertical-align="center" style="text-align: center;">
         <div style="margin-bottom: 10px;"><h2>Balance My Checkbook</h2></div>
         <div style="margin-bottom: 10px;">Login</div>
-        <!-- <form> -->
-          <v-ons-row>
+        <!-- <form novalidate @submit="doLogin"> -->
+          <v-ons-row :loading="signingIn">
             <v-ons-col>
               <v-ons-input class="form-control" type="text" placeholder="Email" v-model="form.email" />
-              <v-ons-input class="form-control" type="password" placeholder="Password" v-model="form.password" />
+              <v-ons-input class="form-control" v-on:keyup.enter="doLogin" type="password" placeholder="Password" v-model="form.password" />
             </v-ons-col>
           </v-ons-row>
-          <v-ons-row>
+          <v-ons-row :loading="signingIn">
             <v-ons-col>
-              <v-ons-button modifier="primary" class="form-control">Sign in</v-ons-button>
+              <v-ons-button modifier="primary" class="form-control" @click="doLogin">Sign in</v-ons-button>
             </v-ons-col>
           </v-ons-row>
-          <v-ons-row>
+          <v-ons-row :loading="signingIn">
             <v-ons-col>
               <v-ons-button modifier="quiet" class="form-control">Forgot password?</v-ons-button>
             </v-ons-col>
@@ -31,7 +31,8 @@
     <v-ons-row vertical-align="bottom" style="height:40%;">
       <v-ons-col>
         <div style="font-size:0.75rem; text-align: center;">
-          No account? Sign up! It's free!
+          No account? Sign up now!<br>
+          <strong>It's free!</strong>
         </div>
       </v-ons-col>
     </v-ons-row>
@@ -47,17 +48,36 @@ export default {
   props: {},
   data() {
     return {
+      signingIn: true,
       form: {
         email: null,
         password: null,
-      }
+      },
     }
   },
   computed: {},
   watch: {},
-  created() {},
+  created() {
+    if (this.$store.getters.isAuthenticated) {
+      this.$router.replace('/accounts')
+    }
+  },
   mounted() {},
-  methods: {},
+  methods: {
+    doLogin(){
+      this.signingIn = true
+      this.$store.dispatch('login',this.form)
+      .then((response) => {
+        // go to home
+        this.$router.replace('/accounts')
+        this.signingIn = false
+      })
+      .catch((error) => {
+        this.$ons.notification.toast(error, { timeout: 5000 })
+        this.signingIn = false
+      })
+    },
+  },
 }
 </script>
 

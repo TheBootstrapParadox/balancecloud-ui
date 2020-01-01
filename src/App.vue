@@ -1,5 +1,5 @@
 <template>
-  <router-view />
+    <router-view />
 </template>
 
 <script>
@@ -8,11 +8,15 @@ export default {
   components: {},
   props: {},
   data() {
-    return {}
+    return {
+      ready: false
+    }
   },
   computed: {},
   watch: {},
-  created() {},
+  created() {
+    this.$store.dispatch('initialize')
+  },
   mounted() {},
   methods: {},
 };

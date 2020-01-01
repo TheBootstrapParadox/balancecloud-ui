@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import VueOnsen from 'vue-onsenui'
+
 import { sync } from 'vuex-router-sync'
 import router from '@/router'
 import store from '@/store'
@@ -8,12 +9,27 @@ import 'onsenui/css/onsenui.css'
 import 'onsenui/css/onsen-css-components.css'
 
 sync(store, router)
+
 Vue.use(VueOnsen)
+
+Vue.filter('toCurrency', (value) => {
+  if (typeof value !== 'number') {
+    return value
+  } else {
+    var formatter = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2
+    })
+    return formatter.format(value)
+  }
+})
 
 new Vue({
   router,
   store,
   el: '#app',
+  created() {},
   components: {
     App:() => import('@/App.vue')
   },

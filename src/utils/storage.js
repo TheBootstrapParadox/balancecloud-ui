@@ -1,0 +1,27 @@
+export default {
+  get(prop) {
+    if (prop) {
+      return localStorage.getItem(prop)
+    } else {
+      return localStorage
+    }
+  },
+  getJSON(prop) {
+    const val = localStorage.getItem(prop)
+    try {
+      return JSON.parse(val)
+    } catch(e) {
+      console.warn(`Storage.${prop} not JSON`)
+      return val
+    }
+  },
+  save(prop, value) {
+    return localStorage.setItem(prop, value)
+  },
+  saveJSON(prop, value) {
+    return localStorage.setItem(prop, JSON.stringify(value))
+  },
+  delete(prop) {
+    return localStorage.removeItem(prop)
+  }
+}

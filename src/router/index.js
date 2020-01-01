@@ -9,7 +9,8 @@ const router  = new Router({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeResolve((to, from, next) => {
+  store.dispatch('setToolbarTitle', to.name || 'Balance')
   if(to.matched.some(record => record.meta.requiresAuth)) {
     if(!store.getters.isAuthenticated) {
       next({
