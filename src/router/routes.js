@@ -8,7 +8,8 @@ const routes = [
         path: 'accounts',
         name: 'Accounts',
         meta: {
-          requiresAuth: true
+          requiresAuth: true,
+          backButton: false,
         },
         component: () => import('@/views/Accounts')
       },
@@ -16,9 +17,19 @@ const routes = [
         path: 'accounts/:id',
         name: 'Accounts',
         meta: {
-          requiresAuth: true
+          requiresAuth: true,
+          backButton: true,
         },
         component: () => import('@/views/Account_Transactions')
+      },
+      {
+        path: 'accounts/:accountId/transactions/:transactionId',
+        name: 'Transaction',
+        meta: {
+          requiresAuth: true,
+          backButton: true,
+        },
+        component: () => import('@/views/Transaction')
       },
       {
         path: 'authenticate',

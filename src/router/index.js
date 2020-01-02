@@ -11,6 +11,7 @@ const router  = new Router({
 
 router.beforeResolve((to, from, next) => {
   store.dispatch('setToolbarTitle', to.name || 'Balance')
+  store.dispatch('setToolbarBackButtonVisibility',!!to.matched.some(record => record.meta.backButton))
   if(to.matched.some(record => record.meta.requiresAuth)) {
     if(!store.getters.isAuthenticated) {
       next({

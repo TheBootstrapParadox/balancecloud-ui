@@ -51,14 +51,10 @@ export default {
   async created() {
     await this.getAccount()
     this.$store.dispatch('setToolbarTitle', this.account.name)
-    this.$store.dispatch('setToolbarBackButtonVisibility', true)
   },
   async mounted() {
     await this.getTransactions()
     this.ready = true
-  },
-  beforeDestroy() {
-    this.$store.dispatch('setToolbarBackButtonVisibility', false)
   },
   methods: {
     async getAccount() {
@@ -71,6 +67,7 @@ export default {
     },
 
     doOpenTransaction(transaction) {
+      this.$router.push(`/accounts/${this.$route.params.id}/transactions/${transaction.id}`)
     }
   },
 }
