@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import VueOnsen from 'vue-onsenui'
+import { VueSpinners } from '@saeris/vue-spinners'
 
 import { sync } from 'vuex-router-sync'
 import router from '@/router'
@@ -11,6 +12,7 @@ import 'onsenui/css/onsen-css-components.css'
 sync(store, router)
 
 Vue.use(VueOnsen)
+Vue.use(VueSpinners)
 
 Vue.filter('toCurrency', (value) => {
   if (typeof value !== 'number') {

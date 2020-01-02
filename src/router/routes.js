@@ -13,6 +13,14 @@ const routes = [
         component: () => import('@/views/Accounts')
       },
       {
+        path: 'accounts/:id',
+        name: 'Accounts',
+        meta: {
+          requiresAuth: true
+        },
+        component: () => import('@/views/Account_Transactions')
+      },
+      {
         path: 'authenticate',
         component: {
           mounted() {

@@ -1,13 +1,20 @@
 <template>
   <div class="accounts">
-    <v-ons-list v-if="accountsList.length > 0">
-      <v-ons-list-item v-for="account in accountsList" :key="account.id" tappable modifier="chevron">
+    <scale-loader v-if="!ready" class="loader"/>
+    <v-ons-list v-if="ready && accountsList.length > 0">
+      <v-ons-list-item v-for="account in accountsList"
+        :key="account.id"
+        :class="[account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
+        tappable
+        modifier="chevron"
+        @click="() => {doOpenAccount(account)}"
+       >
         <div class="left">{{ account.name }}</div>
         <div class="right">{{ account.balance.amount | toCurrency }}</div>
 
       </v-ons-list-item>
     </v-ons-list>
-    <v-ons-card v-else>
+    <v-ons-card v-if="ready && accountsList.length == 0">
       <div class="title">No Accounts Yet</div>
       <div class="content">Why don't you begin by creating an account?</div>
     </v-ons-card>
@@ -29,6 +36,7 @@ export default {
   props: {},
   data() {
     return {
+      ready: false,
       fabVisible: true,
       accountsList: [],
     }
@@ -38,6 +46,9 @@ export default {
   created() {},
   mounted() {
     this.getAccounts()
+    .then(() => {
+      this.ready = true
+    })
   },
   methods: {
     async getAccounts() {
@@ -45,9 +56,24 @@ export default {
       const accounts = await this.$store.dispatch('getAccounts')
       this.accountsList = accounts
     },
+
+    doOpenAccount(account){
+      this.$router.push(`/accounts/${account.id}`)
+    }
   },
 }
 </script>
 
 <style lang="scss">
+  .accounts {
+    .loader {
+      margin:auto;
+      min-height:100%;
+      text-align:center;
+    }
+
+    .withdrawal {
+      color: #f00;
+    }
+  }
 </style>
