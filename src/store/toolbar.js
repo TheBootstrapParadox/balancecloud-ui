@@ -1,3 +1,5 @@
+import ons from 'vue-onsenui';
+
 /**
  * ensures each button passes validation.
  * button.name - name of button
@@ -8,10 +10,7 @@
  * @param button
  * @return Boolean
  */
-const validateActionButton = (button) => {
-  return button.hasOwnProperty('name') && button.hasOwnProperty('icon') && button.hasOwnProperty('clickHandler')
-};
-
+const validateActionButton = (button) => button.hasOwnProperty('name') && button.hasOwnProperty('icon') && button.hasOwnProperty('clickHandler');
 
 /**
  * the Toolbar Store
@@ -21,11 +20,16 @@ const store = {
     title: "App",
     actions: [],
     backButtonIsVisible: false,
+    fabIsVisible: false,
   },
 
   mutations: {
     SET_BACK_BUTTON_VISIBILITY (state, isVisible) {
       state.backButtonIsVisible = isVisible;
+    },
+
+    SET_FAB_VISIBILITY (state, isVisible) {
+      state.FabIsVisible = isVisible;
     },
 
     SET_TITLE (state, title) {
@@ -57,12 +61,12 @@ const store = {
         resolve();
       });
     },
+
     /**
      * sets toolbar's title
      * @param title
      * @return Promise
      */
-
     setToolbarTitle ({commit}, title) {
       return new Promise((resolve, reject) => {
         commit('SET_TITLE', title);
@@ -76,11 +80,11 @@ const store = {
      * @param end?
      * @return Promise
      */
-    addActionButton({commit, rootState, state}, { button, end }) {
+    addActionButton({commit, state}, { button, end }) {
       return new Promise((resolve, reject) => {
         if (validateActionButton(button)) {
-          const device = rootState.device
-          if (device.isMobile && !device.isTablet && state.actions.length >= 2) {
+          const isTablet = ons.platform.isIPad() || ons.platform.isAndroidTablet()
+          if (!isTablet && state.actions.length >= 2) {
             console.warn('Too many action buttons in the toolbar can cause display issues in the UI!')
           }
           commit(end ? 'APPEND_ACTION' : 'PREPEND_ACTION', button);

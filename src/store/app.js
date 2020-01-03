@@ -5,6 +5,7 @@ const store = {
   state: {
     token: null,
     user: null,
+    fabIsVisible: false,
   },
   mutations: {
     SAVE_TOKEN(state, newToken) {
@@ -13,7 +14,11 @@ const store = {
 
     SAVE_USER(state, user) {
       state.user = user
-    }
+    },
+
+    SET_FAB_VISIBILITY (state, isVisible) {
+      state.fabIsVisible = isVisible;
+    },
   },
   actions: {
     getToken({state}) {
@@ -81,7 +86,14 @@ const store = {
           throw e.response.data.message
         }
       }
-    }
+    },
+
+    setFabVisibility ({commit}, isVisible) {
+      return new Promise((resolve, reject) => {
+        commit('SET_FAB_VISIBILITY', isVisible);
+        resolve();
+      });
+    },
   },
   getters: {
     isAuthenticated: (state) => state.token != null

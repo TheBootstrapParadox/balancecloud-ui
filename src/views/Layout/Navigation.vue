@@ -5,19 +5,14 @@
     </v-ons-row>
     <v-ons-list>
       <v-ons-list-header>Navigation</v-ons-list-header>
-      <v-ons-list-item
-        @click="$emit('navigate',item.id)"
+      <v-ons-list-item v-for="item in routes"
+        :key="item.path"
+        @click="$emit('navigate',item.path)"
         tappable
         modifier="chevron"
       >
-        <span>Accounts</span>
-      </v-ons-list-item>
-      <v-ons-list-item
-        @click="$emit('navigate',item.id)"
-        tappable
-        modifier="chevron"
-      >
-        <span>Settings</span>
+        <div class="left"><i :class="['fa',item.icon]" /></div>
+        <div class="center">{{ item.title }}</div>
       </v-ons-list-item>
     </v-ons-list>
   </v-ons-page>
@@ -29,7 +24,20 @@ export default {
   components: {},
   props: {},
   data() {
-    return {}
+    return {
+      routes: [
+        {
+           title: "Accounts",
+           icon: "fa-cog",
+           path: "/accounts"
+        },
+        {
+           title: "Settings",
+           icon: "fa-cog",
+           path: "/settings"
+        },
+      ]
+    }
   },
   computed: {},
   watch: {},

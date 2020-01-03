@@ -1,7 +1,10 @@
 <template>
-  <div class="accounts-transactions">
+  <div class="page__content accounts-transactions">
     <scale-loader v-if="!ready" class="loader"/>
     <v-ons-list v-if="ready && transactionsList.length > 0">
+      <v-ons-list-header>
+        Current Balance: {{ account.balance.amount | toCurrency }}
+      </v-ons-list-header>
       <v-ons-list-item v-for="transaction in transactionsList"
         :key="transaction.id"
         :class="[transaction.type]"
@@ -22,10 +25,9 @@
       <div class="content">Why don't you begin by creating an account?</div>
     </v-ons-card>
 
-    <v-ons-fab
-      :modifier="'mini'"
+    <v-ons-fab data-action="new-transaction"
       :position="'bottom right'"
-      :visible="fabVisible"
+      @click="() => { doOpenTransaction() }"
     >
       <v-ons-icon icon="md-plus"></v-ons-icon>
     </v-ons-fab>
@@ -41,7 +43,6 @@ export default {
   data() {
     return {
       ready: false,
-      fabVisible: true,
       account: null,
       transactionsList: [],
     }
@@ -58,16 +59,21 @@ export default {
   },
   methods: {
     async getAccount() {
-      this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.id)[0]
+      await this.$store.dispatch('getAccounts')
+      this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
     },
 
     async getTransactions() {
-      const response = await api.get(`/accounts/${this.$route.params.id}/transactions`)
+      const response = await api.get(`/accounts/${this.$route.params.accountId}/transactions`)
       this.transactionsList = response.data
     },
 
     doOpenTransaction(transaction) {
-      this.$router.push(`/accounts/${this.$route.params.id}/transactions/${transaction.id}`)
+      if (transaction) {
+        this.$router.push(`/accounts/${this.$route.params.accountId}/transactions/${transaction.id}`)
+      } else {
+        this.$router.push(`/accounts/${this.$route.params.accountId}/transactions/`)
+      }
     }
   },
 }

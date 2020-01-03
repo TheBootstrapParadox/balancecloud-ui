@@ -19,24 +19,21 @@
         />
       </div>
     </v-ons-toolbar>
-
-    <div class="content"><router-view /></div>
+    <router-view />
   </v-ons-page>
 </template>
 
 <script>
 import { mapState } from 'vuex'
 export default {
-  name: 'Home',
+  name: 'PageView',
   components: {},
   props: {},
   data() {
-    return {
-      fabVisible: true
-    }
+    return {}
   },
   computed: {
-    ...mapState(['toolbar'])
+    ...mapState(['toolbar','app'])
   },
   watch: {},
   created() {},

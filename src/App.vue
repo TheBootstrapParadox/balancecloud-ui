@@ -1,5 +1,8 @@
 <template>
-    <router-view />
+    <router-view id="balance-app" v-if="ready" />
+    <div class="loader" v-else>
+      <grid-loader  />
+    </div>
 </template>
 
 <script>
@@ -15,7 +18,15 @@ export default {
   computed: {},
   watch: {},
   created() {
+    // https://vue-spinners.saeris.io/
     this.$store.dispatch('initialize')
+    if (typeof cordova == 'undefined') {
+      this.ready = true
+    } else {
+      this.$ons.ready(() => {
+        this.ready = true
+      })
+    }
   },
   mounted() {},
   methods: {},
@@ -23,4 +34,5 @@ export default {
 </script>
 
 <style lang="scss">
+@import '@/styles/balance.scss';
 </style>

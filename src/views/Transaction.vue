@@ -1,34 +1,91 @@
 <template>
-  <div class="transactions">
+  <div class="page__content transactions">
     <scale-loader v-if="!ready" class="loader"/>
     <v-ons-list v-if="ready">
       <v-ons-list-item>
-        <v-ons-input class="form-item" placeholder="Name" v-model="transaction.name" />
+        <v-ons-row vertical-align="center">
+          <v-ons-col width="25%">
+            <label :for="`input-name`">Name</label>
+          </v-ons-col>
+          <v-ons-col>
+            <v-ons-input
+              float
+              class="form-item"
+              :input-id="`input-name`"
+              placeholder="Transaction name"
+              v-model="transaction.name" />
+          </v-ons-col>
+        </v-ons-row>
       </v-ons-list-item>
       <v-ons-list-item>
-        <label class="left">
-          <v-ons-radio :input-id="`radio-deposit`" class="form-item" :value="'deposit'" v-model="transaction.type" />
-        </label>
-        <label class="center" :for="`radio-deposit`">Deposit</label>
+        <v-ons-row vertical-align="center">
+          <v-ons-col width="25%">
+            <label :for="`input-amount`">Amount</label>
+          </v-ons-col>
+          <v-ons-col>
+            <v-ons-input
+              float
+              class="form-item"
+              type="number" pattern="\d*"
+              :input-id="`input-amount`"
+              :placeholder="`Amount of ${transaction.type}`"
+              v-currency="{currency: 'USD', local: 'en'}"
+              v-model="transaction.amount" />
+          </v-ons-col>
+        </v-ons-row>
       </v-ons-list-item>
       <v-ons-list-item>
-        <label class="left">
-          <v-ons-radio :input-id="`radio-withdrawal`" class="form-item" :value="'withdrawal'" v-model="transaction.type" />
-        </label>
-        <label class="center" :for="`radio-withdrawal`">Withdrawal</label>
+        <v-ons-row vertical-align="center">
+          <v-ons-col width="25%">
+            <label :for="`input-name`">Date</label>
+          </v-ons-col>
+          <v-ons-col>
+            <v-ons-input
+              float
+              class="form-item"
+              type="datetime"
+              :input-id="`input-name`"
+              placeholder="Date of transaction"
+              v-model="transaction.transactionDate" />
+          </v-ons-col>
+        </v-ons-row>
       </v-ons-list-item>
       <v-ons-list-item>
-        <v-ons-input class="form-item" placeholder="Amount" v-model="transaction.amount" />
+        <label class="center" :for="`switch-deposit`">Deposit?</label>
+        <div class="right">
+          <v-ons-switch
+            :input-id="`switch-deposit`"
+            v-model="transactionTypeDeposit" />
+        </div>
       </v-ons-list-item>
       <v-ons-list-item>
-        <textarea class="form-item textarea" rows="3" placeholder="Notes" v-model="transaction.notes.note"></textarea>
+        <label class="center" :for="`switch-cleared`">Cleared?</label>
+        <div class="right">
+          <v-ons-switch
+            :input-id="`switch-cleared`"
+            v-model="transaction.cleared" />
+        </div>
+      </v-ons-list-item>
+      <v-ons-list-item>
+        <div class="center">
+          <span class="list-item__title">
+            Notes
+          </span>
+          <span class="list-item__subtitle">
+            <textarea class="form-item textarea" rows="6" v-model="transaction.notes.note"></textarea>
+          </span>
+        </div>
       </v-ons-list-item>
     </v-ons-list>
+
+    {{ transaction }}
   </div>
 </template>
 
 <script>
 import api from '@/api'
+import moment from 'moment'
+
 export default {
   name: 'Transaction',
   components: {},
@@ -37,34 +94,81 @@ export default {
     return {
       ready: false,
       transaction: null,
+      transactionTypeDeposit: false,
     }
   },
   computed: {},
-  watch: {},
+  watch: {
+    transactionTypeDeposit(v) {
+      if (this.transaction.hasOwnProperty('type')) {
+        this.transaction.type = v ? 'deposit' : 'withdrawal'
+      }
+    },
+
+    'transaction.type'(v) {
+      this.transactionTypeDeposit = v == 'deposit'
+    }
+  },
   created() {},
   async mounted() {
-    if (this.$route.params.transactionId) {
-      await this.getTransaction()
-      console.log(this.transaction)
-      this.ready = true
-    }
+    this.$store.dispatch('addActionButton', {
+      button: {
+        name: 'Add',
+        icon: 'fa-check',
+        dataButtonType:'toolbar-save-button',
+        clickHandler: this.doSaveTransaction
+      },
+      end: true
+    })
+
+    await this.getTransaction()
+    this.ready = true
+  },
+  destroyed() {
+    this.$store.dispatch('removeActionButton', 'Add')
   },
   methods: {
     async getTransaction() {
-      this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
-    },
-
-    async getTransaction() {
-      const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
-      this.transaction = response.data
+      if (this.$route.params.transactionId) {
+        const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
+        this.transaction = response.data
+      } else {
+        this.transaction = {
+          id: 0,
+          accountId: this.$route.params.accountId,
+          name: null,
+          type: 'withdrawal',
+          transactionDate: new Date,
+          amount: 0.00,
+          cleared: false,
+        }
+      }
       if (!this.transaction.notes) {
         this.transaction.notes = {
-          note: null
+          note: ''
         }
       }
     },
 
-    doOpenTransaction(transaction) {
+    async doSaveTransaction(evt) {
+      var response
+      const transaction = Object.assign({}, this.transaction)
+
+      // Validate notes:
+      console.log(transaction.notes)
+      if (!transaction.notes.note) {
+        delete transaction.notes
+      }
+      console.log('saving', transaction)
+      if (this.transaction.id) {
+        response = await api.put(`/transactions/${this.transaction.id}`, transaction)
+      } else {
+        response = await api.post(`/transactions`, transaction)
+      }
+      if (response.status >=200 && response.status < 299) {
+        this.$store.dispatch('getAccounts', true)
+        this.$router.go(-1)
+      }
     }
   },
 }

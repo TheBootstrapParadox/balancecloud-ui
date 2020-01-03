@@ -1,5 +1,5 @@
 <template>
-  <div class="accounts">
+  <div class="page__content accounts">
     <scale-loader v-if="!ready" class="loader"/>
     <v-ons-list v-if="ready && accountsList.length > 0">
       <v-ons-list-item v-for="account in accountsList"
@@ -19,13 +19,12 @@
       <div class="content">Why don't you begin by creating an account?</div>
     </v-ons-card>
 
-    <v-ons-fab
-      :modifier="'mini'"
+    <!-- <v-ons-fab  data-action="new-account"
       :position="'bottom right'"
-      :visible="fabVisible"
+      @click="doCreateAccount"
     >
       <v-ons-icon icon="md-plus"></v-ons-icon>
-    </v-ons-fab>
+    </v-ons-fab> -->
   </div>
 </template>
 
@@ -57,6 +56,10 @@ export default {
       this.accountsList = accounts
     },
 
+    doCreateAccount(account) {
+      this.$router.push(`/accounts/detail/`)
+    },
+
     doOpenAccount(account){
       this.$router.push(`/accounts/${account.id}`)
     }
@@ -66,12 +69,6 @@ export default {
 
 <style lang="scss">
   .accounts {
-    .loader {
-      margin:auto;
-      min-height:100%;
-      text-align:center;
-    }
-
     .withdrawal {
       color: #f00;
     }

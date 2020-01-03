@@ -15,8 +15,8 @@ const store = {
     }
   },
   actions: {
-    async getAccounts({ commit, state }) {
-      if ((new Date - state.lastUpdate) / 1000 > 5 * 60 ) {
+    async getAccounts({ commit, state }, forceUpdate) {
+      if ( !!forceUpdate || ((new Date - state.lastUpdate) / 1000 > 5 * 60) ) {
         const response = await api.get('/accounts?with=balance')
         const accounts = response.data
         commit('SAVE_ACCOUNTS', accounts)

@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import VueOnsen from 'vue-onsenui'
+import VueCurrencyInput from 'vue-currency-input'
 import { VueSpinners } from '@saeris/vue-spinners'
 
 import { sync } from 'vuex-router-sync'
@@ -13,6 +14,11 @@ sync(store, router)
 
 Vue.use(VueOnsen)
 Vue.use(VueSpinners)
+Vue.use(VueCurrencyInput, {
+  globalOptions: {
+    currency: 'USD'
+  }
+})
 
 Vue.filter('toCurrency', (value) => {
   if (typeof value !== 'number') {

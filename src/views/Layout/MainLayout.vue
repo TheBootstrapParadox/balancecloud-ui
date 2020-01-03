@@ -40,7 +40,10 @@
     },
     mounted() {},
     methods: {
-      handleNavAction() {},
+      handleNavAction(target) {
+        this.$router.push(target)
+        this.navStateOpen = false
+      },
       handleNavStateChange() {
         this.navStateOpen = !this.navStateOpen
       },
