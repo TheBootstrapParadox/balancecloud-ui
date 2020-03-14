@@ -50,6 +50,10 @@ const routes = [
         component: () => import('@/views/Settings')
       },
       {
+        path: 'signup',
+        component: () => import('@/views/Signup')
+      },
+      {
         path: 'authenticate',
         component: {
           mounted() {

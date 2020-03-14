@@ -1,5 +1,6 @@
 import api from '@/api'
 import Storage from '@/utils/storage'
+import router from '@/router'
 
 const store = {
   state: {
@@ -68,6 +69,17 @@ const store = {
           console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
           throw e.response.data.message
         }
+      }
+    },
+
+    async logout(context) {
+      try {
+        Storage.delete('apiToken')
+        context.commit('SAVE_TOKEN',null)
+        context.commit('SAVE_USER', null)
+        router.replace('/')
+      } catch(e) {
+        throw e
       }
     },
 
