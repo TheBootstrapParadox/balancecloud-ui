@@ -55,9 +55,7 @@ export default {
   computed: {},
   watch: {},
   created() {},
-  mounted() {
-    console.log(this.$router)
-  },
+  mounted() {},
   methods: {},
 }
 </script>

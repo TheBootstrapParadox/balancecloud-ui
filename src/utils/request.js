@@ -10,10 +10,6 @@ service.interceptors.request.use((config) => {
   if(token) {
     config.headers.Authorization = `Bearer ${token}`
   }
-  // const session = store.state.auth.session
-  // if (session) {
-  //   config.headers.session = session
-  // }
   return config
 }, error => {
   Promise.reject(error)
@@ -22,9 +18,7 @@ service.interceptors.request.use((config) => {
 service.interceptors.response.use((response) => {
   return response
 }, error => {
-  // console.warn(error)
-  // Promise.reject(error.response)
-  throw(error)
+  throw(error.response)
 })
 
 export default service

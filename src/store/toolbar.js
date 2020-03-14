@@ -80,7 +80,7 @@ const store = {
      * @param end?
      * @return Promise
      */
-    addActionButton({commit, state}, { button, end }) {
+    addToolbarActionButton({commit, state}, { button, end }) {
       return new Promise((resolve, reject) => {
         if (validateActionButton(button)) {
           const isTablet = ons.platform.isIPad() || ons.platform.isAndroidTablet()
@@ -103,7 +103,7 @@ const store = {
      * @param name
      * @return Promise
      */
-    removeActionButton({state, commit, dispatch}, name) {
+    removeToolbarActionButton({state, commit, dispatch}, name) {
       return new Promise((resolve, reject) => {
         try {
           let actions = state.actions.filter(button => button.name != name);
@@ -120,10 +120,10 @@ const store = {
      * @param buttonsArray
      * @return Promise
      */
-    setActionButtons ({commit, dispatch}, buttonsArray) {
+    setToolbarActionButtons ({commit, dispatch}, buttonsArray) {
       return new Promise((resolve, reject) => {
         commit('SET_ACTIONS', []);
-        const buttonsFunctions = buttonsArray.map(button => dispatch('addActionButton', { button, end: true}));
+        const buttonsFunctions = buttonsArray.map(button => dispatch('addToolbarActionButton', { button, end: true}));
         Promise.all(buttonsFunctions).then(resolve).catch(reject);
       });
     }

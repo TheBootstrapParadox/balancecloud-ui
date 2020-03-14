@@ -1,22 +1,110 @@
 <template>
-  <div class="page__content" />
+  <div class="page__content accounts">
+    <scale-loader
+      v-if="!ready"
+      class="loader"
+    />
+    <v-ons-list v-if="ready">
+      <v-ons-list-item>
+        <v-ons-row vertical-align="center">
+          <v-ons-col width="25%">
+            <label :for="`input-name`">Name</label>
+          </v-ons-col>
+          <v-ons-col>
+            <v-ons-input
+              v-model="account.name"
+              float
+              class="form-item"
+              :input-id="`input-name`"
+              placeholder="Account name"
+            />
+          </v-ons-col>
+        </v-ons-row>
+      </v-ons-list-item>
+    </v-ons-list>
+  </div>
 </template>
 
 <script>
+import api from '@/api'
+
 export default {
   name: 'Account',
   components: {},
   props: {},
   data() {
-    return {}
+    return {
+      ready: false,
+      transaction: null,
+      transactionTypeDeposit: false,
+    }
   },
   computed: {},
   watch: {},
   created() {},
-  mounted() {},
-  methods: {},
+  async mounted() {
+    this.$store.dispatch('addToolbarActionButton', {
+      button: {
+        name: 'Add',
+        icon: 'fa-check',
+        dataButtonType:'toolbar-save-button',
+        clickHandler: this.doSaveAccount
+      },
+      end: true
+    })
+
+    await this.getAccountDetails()
+    this.ready = true
+  },
+  destroyed() {
+    this.$store.dispatch('removeToolbarActionButton', 'Add')
+  },
+  methods: {
+    async getAccountDetails() {
+      if (this.$route.params.accountId) {
+        const response = await api.get(`/accounts/${this.$route.params.accountId}`)
+        this.account = response.data
+      } else {
+        this.account = {
+          id: 0,
+          name: null
+        }
+      }
+    },
+
+    async doSaveAccount() {
+      var response
+      const account = Object.assign({}, this.account)
+
+      try {
+        if (this.account.id) {
+          response = await api.put(`/accounts/${this.account.id}`, account)
+        } else {
+          response = await api.post(`/accounts`, account)
+        }
+        if (response.status >=200 && response.status < 299) {
+          this.$store.dispatch('getAccounts', true)
+          this.$router.go(-1)
+        }
+      } catch (e) {
+        console.error(e)
+        this.$messages.apiError(e)
+      }
+    }
+  }
 }
 </script>
 
 <style lang="scss">
+  .accounts {
+    .loader {
+      margin:auto;
+      min-height:100%;
+      text-align:center;
+    }
+
+    .form-item {
+      width: 100%;
+    }
+  }
 </style>

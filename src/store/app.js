@@ -87,7 +87,6 @@ const store = {
       try {
         const response = await api.get('/me')
         if (response.data) {
-          console.log(response.data)
           Storage.saveJSON('user', response.data)
           context.commit('SAVE_USER', response.data)
           return response.data

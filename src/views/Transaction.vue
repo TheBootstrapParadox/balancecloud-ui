@@ -96,8 +96,6 @@
         </div>
       </v-ons-list-item>
     </v-ons-list>
-
-    {{ transaction }}
   </div>
 </template>
 
@@ -130,7 +128,7 @@ export default {
   },
   created() {},
   async mounted() {
-    this.$store.dispatch('addActionButton', {
+    this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
         icon: 'fa-check',
@@ -144,7 +142,7 @@ export default {
     this.ready = true
   },
   destroyed() {
-    this.$store.dispatch('removeActionButton', 'Add')
+    this.$store.dispatch('removeToolbarActionButton', 'Add')
   },
   methods: {
     async getTransaction() {
@@ -174,7 +172,6 @@ export default {
       const transaction = Object.assign({}, this.transaction)
 
       // Validate notes:
-      console.log(transaction.notes)
       if (!transaction.notes.note) {
         delete transaction.notes
       }

@@ -7,6 +7,8 @@ import { sync } from 'vuex-router-sync'
 import router from '@/router'
 import store from '@/store'
 
+import Messages from '@/utils/messages'
+
 import 'onsenui/css/onsenui.css'
 import 'onsenui/css/onsen-css-components.css'
 
@@ -19,6 +21,8 @@ Vue.use(VueCurrencyInput, {
     currency: 'USD'
   }
 })
+
+Vue.use(Messages)
 
 Vue.filter('toCurrency', (value) => {
   if (typeof value !== 'number') {

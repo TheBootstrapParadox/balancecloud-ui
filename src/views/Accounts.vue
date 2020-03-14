@@ -30,12 +30,13 @@
       </div>
     </v-ons-card>
 
-    <!-- <v-ons-fab  data-action="new-account"
+    <v-ons-fab
+      data-action="new-account"
       :position="'bottom right'"
       @click="doCreateAccount"
     >
-      <v-ons-icon icon="md-plus"></v-ons-icon>
-    </v-ons-fab> -->
+      <v-ons-icon icon="md-plus" />
+    </v-ons-fab>
   </div>
 </template>
 
