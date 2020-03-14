@@ -37,9 +37,9 @@ new Vue({
   router,
   store,
   el: '#app',
-  created() {},
   components: {
     App:() => import('@/App.vue')
   },
+  created() {},
   template: '<App/>',
 })

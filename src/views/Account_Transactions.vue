@@ -1,35 +1,45 @@
 <template>
   <div class="page__content accounts-transactions">
-    <scale-loader v-if="!ready" class="loader"/>
+    <scale-loader
+      v-if="!ready"
+      class="loader"
+    />
     <v-ons-list v-if="ready && transactionsList.length > 0">
       <v-ons-list-header>
         Current Balance: {{ account.balance.amount | toCurrency }}
       </v-ons-list-header>
-      <v-ons-list-item v-for="transaction in transactionsList"
+      <v-ons-list-item
+        v-for="transaction in transactionsList"
         :key="transaction.id"
         :class="[transaction.type]"
         tappable
         modifier="chevron"
         @click="() => {doOpenTransaction(transaction)}"
-       >
+      >
         <div class="center">
           <span class="list-item__title transaction-name">{{ transaction.name }}</span>
           <span class="list-item__subtitle transaction-date">{{ transaction.transactionDate }}</span>
         </div>
-        <div class="right">{{ transaction.amount | toCurrency }}</div>
-
+        <div class="right">
+          {{ transaction.amount | toCurrency }}
+        </div>
       </v-ons-list-item>
     </v-ons-list>
     <v-ons-card v-if="ready && transactionsList.length == 0">
-      <div class="title">No Transactions Yet</div>
-      <div class="content">Why don't you begin by creating an account?</div>
+      <div class="title">
+        No Transactions Yet
+      </div>
+      <div class="content">
+        Why don't you begin by creating an account?
+      </div>
     </v-ons-card>
 
-    <v-ons-fab data-action="new-transaction"
+    <v-ons-fab
+      data-action="new-transaction"
       :position="'bottom right'"
       @click="() => { doOpenTransaction() }"
     >
-      <v-ons-icon icon="md-plus"></v-ons-icon>
+      <v-ons-icon icon="md-plus" />
     </v-ons-fab>
   </div>
 </template>

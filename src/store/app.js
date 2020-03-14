@@ -71,7 +71,7 @@ const store = {
       }
     },
 
-    async getCurentUser({ state, commit }) {
+    async getCurrentUser({ state, commit }) {
       try {
         const response = await api.get('/me')
         if (response.data) {

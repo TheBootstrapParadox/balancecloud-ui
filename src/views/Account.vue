@@ -1,6 +1,5 @@
 <template>
-  <div class="page__content">
-  </div>
+  <div class="page__content" />
 </template>
 
 <script>

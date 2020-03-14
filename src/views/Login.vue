@@ -1,43 +1,87 @@
 <template>
   <v-ons-page class="login">
-    <v-ons-row vertical-align="center" style="height:50%;">
-      <v-ons-col vertical-align="center" width="50px">
-      </v-ons-col>
-      <v-ons-col vertical-align="center" style="text-align: center;">
-        <div style="margin-bottom: 10px;"><h2>Balance My Checkbook</h2></div>
-        <div style="margin-bottom: 10px;">Login</div>
+    <v-ons-row
+      vertical-align="center"
+      style="height:50%;"
+    >
+      <v-ons-col
+        vertical-align="center"
+        width="50px"
+      />
+      <v-ons-col
+        vertical-align="center"
+        style="text-align: center;"
+      >
+        <div style="margin-bottom: 10px;">
+          <h2>Balance My Checkbook</h2>
+        </div>
+        <div style="margin-bottom: 10px;">
+          Login
+        </div>
         <!-- <form novalidate @submit="doLogin"> -->
-          <v-ons-row :loading="signingIn">
-            <v-ons-col>
-              <v-ons-input class="form-control" type="text" placeholder="Email" v-model="form.email" />
-              <v-ons-input class="form-control" v-on:keyup.enter="doLogin" type="password" placeholder="Password" v-model="form.password" />
-            </v-ons-col>
-          </v-ons-row>
-          <v-ons-row :loading="signingIn">
-            <v-ons-col>
-              <v-ons-button modifier="primary" class="form-control" @click="doLogin">Sign in</v-ons-button>
-            </v-ons-col>
-          </v-ons-row>
-          <v-ons-row :loading="signingIn">
-            <v-ons-col>
-              <v-ons-button modifier="quiet" class="form-control">Forgot password?</v-ons-button>
-            </v-ons-col>
-          </v-ons-row>
+        <v-ons-row :loading="signingIn">
+          <v-ons-col>
+            <v-ons-input
+              v-model="form.email"
+              class="form-control"
+              type="text"
+              placeholder="Email"
+            />
+            <v-ons-input
+              v-model="form.password"
+              class="form-control"
+              type="password"
+              placeholder="Password"
+              @keyup.enter="doLogin"
+            />
+          </v-ons-col>
+        </v-ons-row>
+        <v-ons-row :loading="signingIn">
+          <v-ons-col>
+            <v-ons-button
+              modifier="primary"
+              class="form-control"
+              @click="doLogin"
+            >
+              Sign in
+            </v-ons-button>
+          </v-ons-col>
+        </v-ons-row>
+        <v-ons-row :loading="signingIn">
+          <v-ons-col>
+            <v-ons-button
+              modifier="quiet"
+              class="form-control"
+            >
+              Forgot password?
+            </v-ons-button>
+          </v-ons-col>
+        </v-ons-row>
         <!-- </form> -->
       </v-ons-col>
-      <v-ons-col vertical-align="center" width="50px">
-      </v-ons-col>
+      <v-ons-col
+        vertical-align="center"
+        width="50px"
+      />
     </v-ons-row>
-    <v-ons-row vertical-align="bottom" style="height:40%;">
+    <v-ons-row
+      vertical-align="bottom"
+      style="height:40%;"
+    >
       <v-ons-col>
         <div style="font-size:0.75rem; text-align: center;">
-          No account? Sign up now!<br>
+          No account?
+          <router-link to="signup">
+            Sign up now!
+          </router-link><br>
           <strong>It's free!</strong>
         </div>
       </v-ons-col>
     </v-ons-row>
-    <v-ons-row vertical-align="bottom" style="height:10%;">
-    </v-ons-row>
+    <v-ons-row
+      vertical-align="bottom"
+      style="height:10%;"
+    />
   </v-ons-page>
 </template>
 

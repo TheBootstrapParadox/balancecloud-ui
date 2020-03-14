@@ -1,8 +1,14 @@
 <template>
-    <router-view id="balance-app" v-if="ready" />
-    <div class="loader" v-else>
-      <grid-loader  />
-    </div>
+  <router-view
+    v-if="ready"
+    id="balance-app"
+  />
+  <div
+    v-else
+    class="loader"
+  >
+    <grid-loader />
+  </div>
 </template>
 
 <script>

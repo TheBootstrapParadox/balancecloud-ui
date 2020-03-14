@@ -1,11 +1,17 @@
 <template>
   <v-ons-splitter>
-    <v-ons-splitter-side swipeable collapse style="box-shadow:0 0 3px rgba(0,0,0,0.2)"
-      class="navigation" side="left" :width="navWidth"
-      :open.sync="navStateOpen">
+    <v-ons-splitter-side
+      swipeable
+      collapse
+      style="box-shadow:0 0 3px rgba(0,0,0,0.2)"
+      class="navigation"
+      side="left"
+      :width="navWidth"
+      :open.sync="navStateOpen"
+    >
       <navigation
         @navigate="handleNavAction"
-        />
+      />
     </v-ons-splitter-side>
     <v-ons-splitter-content>
       <page-view

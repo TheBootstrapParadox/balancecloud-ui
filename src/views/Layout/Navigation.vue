@@ -5,14 +5,27 @@
     </v-ons-row>
     <v-ons-list>
       <v-ons-list-header>Navigation</v-ons-list-header>
-      <v-ons-list-item v-for="item in routes"
+      <v-ons-list-item 
+        v-for="item in routes"
         :key="item.path"
-        @click="$emit('navigate',item.path)"
         tappable
         modifier="chevron"
+        @click="$emit('navigate',item.path)"
       >
-        <div class="left"><i :class="['fa',item.icon]" /></div>
-        <div class="center">{{ item.title }}</div>
+        <div class="left">
+          <i :class="['fa',item.icon]" />
+        </div>
+        <div class="center">
+          {{ item.title }}
+        </div>
+      </v-ons-list-item>
+      <v-ons-list-item
+        :key="'logout'"
+        tappable
+        modifier="chevron"
+        @click="$store.dispatch('logout')"
+      >
+        Logout
       </v-ons-list-item>
     </v-ons-list>
   </v-ons-page>
@@ -42,7 +55,9 @@ export default {
   computed: {},
   watch: {},
   created() {},
-  mounted() {},
+  mounted() {
+    console.log(this.$router)
+  },
   methods: {},
 }
 </script>

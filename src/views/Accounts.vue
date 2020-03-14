@@ -1,22 +1,33 @@
 <template>
   <div class="page__content accounts">
-    <scale-loader v-if="!ready" class="loader"/>
+    <scale-loader
+      v-if="!ready"
+      class="loader"
+    />
     <v-ons-list v-if="ready && accountsList.length > 0">
-      <v-ons-list-item v-for="account in accountsList"
+      <v-ons-list-item
+        v-for="account in accountsList"
         :key="account.id"
         :class="[account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
         tappable
         modifier="chevron"
         @click="() => {doOpenAccount(account)}"
-       >
-        <div class="left">{{ account.name }}</div>
-        <div class="right">{{ account.balance.amount | toCurrency }}</div>
-
+      >
+        <div class="left">
+          {{ account.name }}
+        </div>
+        <div class="right">
+          {{ account.balance.amount | toCurrency }}
+        </div>
       </v-ons-list-item>
     </v-ons-list>
     <v-ons-card v-if="ready && accountsList.length == 0">
-      <div class="title">No Accounts Yet</div>
-      <div class="content">Why don't you begin by creating an account?</div>
+      <div class="title">
+        No Accounts Yet
+      </div>
+      <div class="content">
+        Why don't you begin by creating an account?
+      </div>
     </v-ons-card>
 
     <!-- <v-ons-fab  data-action="new-account"

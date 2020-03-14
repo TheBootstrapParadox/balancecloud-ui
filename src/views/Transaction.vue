@@ -1,6 +1,9 @@
 <template>
   <div class="page__content transactions">
-    <scale-loader v-if="!ready" class="loader"/>
+    <scale-loader
+      v-if="!ready"
+      class="loader"
+    />
     <v-ons-list v-if="ready">
       <v-ons-list-item>
         <v-ons-row vertical-align="center">
@@ -9,11 +12,12 @@
           </v-ons-col>
           <v-ons-col>
             <v-ons-input
+              v-model="transaction.name"
               float
               class="form-item"
               :input-id="`input-name`"
               placeholder="Transaction name"
-              v-model="transaction.name" />
+            />
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
@@ -24,13 +28,15 @@
           </v-ons-col>
           <v-ons-col>
             <v-ons-input
+              v-model="transaction.amount"
+              v-currency="{currency: 'USD', local: 'en'}"
               float
               class="form-item"
-              type="number" pattern="\d*"
+              type="number"
+              pattern="\d*"
               :input-id="`input-amount`"
               :placeholder="`Amount of ${transaction.type}`"
-              v-currency="{currency: 'USD', local: 'en'}"
-              v-model="transaction.amount" />
+            />
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
@@ -41,29 +47,38 @@
           </v-ons-col>
           <v-ons-col>
             <v-ons-input
+              v-model="transaction.transactionDate"
               float
               class="form-item"
               type="datetime"
               :input-id="`input-name`"
               placeholder="Date of transaction"
-              v-model="transaction.transactionDate" />
+            />
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
       <v-ons-list-item>
-        <label class="center" :for="`switch-deposit`">Deposit?</label>
+        <label
+          class="center"
+          :for="`switch-deposit`"
+        >Deposit?</label>
         <div class="right">
           <v-ons-switch
+            v-model="transactionTypeDeposit"
             :input-id="`switch-deposit`"
-            v-model="transactionTypeDeposit" />
+          />
         </div>
       </v-ons-list-item>
       <v-ons-list-item>
-        <label class="center" :for="`switch-cleared`">Cleared?</label>
+        <label
+          class="center"
+          :for="`switch-cleared`"
+        >Cleared?</label>
         <div class="right">
           <v-ons-switch
+            v-model="transaction.cleared"
             :input-id="`switch-cleared`"
-            v-model="transaction.cleared" />
+          />
         </div>
       </v-ons-list-item>
       <v-ons-list-item>
@@ -72,7 +87,11 @@
             Notes
           </span>
           <span class="list-item__subtitle">
-            <textarea class="form-item textarea" rows="6" v-model="transaction.notes.note"></textarea>
+            <textarea
+              v-model="transaction.notes.note"
+              class="form-item textarea"
+              rows="6"
+            />
           </span>
         </div>
       </v-ons-list-item>

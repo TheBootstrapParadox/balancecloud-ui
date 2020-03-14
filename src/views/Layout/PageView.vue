@@ -6,12 +6,18 @@
           v-if="toolbar.backButtonIsVisible"
           icon="fa-angle-left, material: fa-arrow-left"
           @click="$router.go(-1)"
-        ></v-ons-toolbar-button>
-        <v-ons-toolbar-button icon="fa-navicon" @click="$emit('toggle-nav')"></v-ons-toolbar-button>
+        />
+        <v-ons-toolbar-button
+          icon="fa-navicon"
+          @click="$emit('toggle-nav')"
+        />
       </div>
-      <div class="center">{{ toolbar.title }}</div>
+      <div class="center">
+        {{ toolbar.title }}
+      </div>
       <div class="right">
-        <v-ons-toolbar-button v-for="button in toolbar.actions"
+        <v-ons-toolbar-button
+          v-for="button in toolbar.actions"
           :key="button.name"
           :data-button-type="button.dataButtonType"
           :icon="button.icon"
