@@ -36,6 +36,8 @@ const devWebpackConfig = merge(baseWebpackConfig, {
         PLATFORM: `"${process.env.PLATFORM}"`,
         API_HOST: `"${apidefaults.API_HOST}"`,
         API_URL: `"${apidefaults.API_URL}"`,
+        CLIENT_ID: `"${apidefaults.CLIENT_ID}"`,
+        CLIENT_SECRET: `"${apidefaults.CLIENT_SECRET}"`,
       })
     }),
     // new ExtractTextPlugin({

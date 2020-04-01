@@ -110,7 +110,7 @@ export default {
   methods: {
     doLogin(){
       this.signingIn = true
-      this.$store.dispatch('login',this.form)
+      this.$store.dispatch('getOauthToken',this.form)
       .then((response) => {
         // go to home
         this.$router.replace('/accounts')
