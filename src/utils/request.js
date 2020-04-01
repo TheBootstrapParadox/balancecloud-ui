@@ -10,6 +10,8 @@ service.interceptors.request.use((config) => {
   if(token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  config.headers['Accept'] = 'application/json'
+  config.headers['Content-Type'] = 'application/json'
   return config
 }, error => {
   Promise.reject(error)
@@ -18,6 +20,12 @@ service.interceptors.request.use((config) => {
 service.interceptors.response.use((response) => {
   return response
 }, error => {
+//*
+  if (error.response.status == 401) {
+  // Handle!
+  console.log("HEY WE UNAUTHORIZED!")
+}
+// */
   throw(error.response)
 })
 

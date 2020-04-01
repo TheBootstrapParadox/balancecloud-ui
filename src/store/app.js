@@ -38,6 +38,30 @@ const store = {
       }
     },
 
+    async getOauthToken(context, credentials) {
+      try {
+        const response = await api.post(`${process.env.API_HOST}/oauth/token`,{
+        	client_id: process.env.CLIENT_ID,
+        	client_secret: process.env.CLIENT_SECRET,
+        	grant_type: "password",
+        	username: credentials.email,
+        	password: credentials.password,
+        	scope: "*"
+        })
+        if (response.data) {
+          Storage.save('apiToken', response.data.accessToken)
+          context.commit('SAVE_TOKEN', response.data.accessToken)
+          context.dispatch('getCurrentUser')
+          return response.data.accessToken
+        }
+      } catch(e) {
+        if (e.response) {
+          console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
+          throw e.response.data.message
+        }
+      }
+    },
+
     async authenticate(context, apiToken) {
       try {
         const response = await api.post('/authenticate', {token: apiToken})

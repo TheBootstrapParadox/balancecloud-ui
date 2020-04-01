@@ -30,7 +30,7 @@
         No Transactions Yet
       </div>
       <div class="content">
-        Why don't you begin by creating an account?
+        Why don't you begin by adding a transaction?
       </div>
     </v-ons-card>
 

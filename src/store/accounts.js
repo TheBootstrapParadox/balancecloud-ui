@@ -19,6 +19,13 @@ const store = {
       if ( !!forceUpdate || ((new Date - state.lastUpdate) / 1000 > 5 * 60) ) {
         const response = await api.get('/accounts?with=balance')
         const accounts = response.data
+        accounts.forEach((account) => {
+          if (!account.balance) {
+            account.balance = {
+              amount: 0
+            }
+          }
+        })
         commit('SAVE_ACCOUNTS', accounts)
         commit('LAST_ACCOUNT_UPDATE')
       }
