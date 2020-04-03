@@ -13,7 +13,7 @@
         style="text-align: center;"
       >
         <div style="margin-bottom: 10px;">
-          <h2>Balance My Checkbook</h2>
+          <h2>Balance Your Checkbook</h2>
         </div>
         <div style="margin-bottom: 10px;">
           Login
@@ -24,7 +24,7 @@
             <v-ons-input
               v-model="form.email"
               class="form-control"
-              type="text"
+              type="email"
               placeholder="Email"
             />
             <v-ons-input
