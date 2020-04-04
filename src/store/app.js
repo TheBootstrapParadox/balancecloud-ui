@@ -55,9 +55,17 @@ const store = {
           return response.data.accessToken
         }
       } catch(e) {
-        if (e.response) {
-          console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
-          throw e.response.data.message
+        if (e.status) {
+          console.warn(`HTTP Error ${e.status} ${e.statusText}`)
+          if (e.status == 400) {
+            throw "Your login details are incorrect"
+          } else if (e.data && e.data.message ){
+            throw e.data.message
+          } else {
+            throw "An unexpected error has occurred."
+          }
+        } else {
+          throw e
         }
       }
     },

@@ -108,18 +108,17 @@ export default {
   },
   mounted() {},
   methods: {
-    doLogin(){
+    async doLogin(){
       this.signingIn = true
-      this.$store.dispatch('getOauthToken',this.form)
-      .then((response) => {
+      try {
+        const response = await this.$store.dispatch('getOauthToken',this.form)
         // go to home
         this.$router.replace('/accounts')
         this.signingIn = false
-      })
-      .catch((error) => {
+      } catch(error) {
         this.$ons.notification.toast(error, { timeout: 5000 })
         this.signingIn = false
-      })
+      }
     },
   },
 }
