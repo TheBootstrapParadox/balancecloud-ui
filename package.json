@@ -7,7 +7,7 @@
     "dev": "NODE_ENV=development MODE=local webpack-dev-server --inline --progress --config bldr/webpack.dev.conf.js",
     "stage": "NODE_ENV=development MODE=stage webpack-dev-server --inline --progress --config bldr/webpack.dev.conf.js",
     "nc": "node bldr/nc.js",
-    "prod": "webpack --mode production --config bldr/webpack.dev.conf.js",
+    "prod": "NODE_ENV=production MODE=production webpack --mode production --config bldr/webpack.prod.conf.js",
     "serve": "npm run dev",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
