@@ -50,10 +50,6 @@ const routes = [
         component: () => import('@/views/Settings')
       },
       {
-        path: 'signup',
-        component: () => import('@/views/Signup')
-      },
-      {
         path: 'authenticate',
         component: {
           mounted() {
@@ -71,7 +67,12 @@ const routes = [
     path: '/login',
     name: 'Login',
     component: () => import('@/views/Login')
-  }
+  },
+  {
+    path: '/signup',
+    name: 'Sign up',
+    component: () => import('@/views/Signup')
+  },
 ]
 
 export default routes
