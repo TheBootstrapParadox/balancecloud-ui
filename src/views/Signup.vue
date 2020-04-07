@@ -1,5 +1,5 @@
 <template>
-  <v-ons-page class="login">
+  <v-ons-page class="sign-up">
     <v-ons-row
       vertical-align="center"
       style="height:50%;"
@@ -12,14 +12,51 @@
         vertical-align="center"
         style="text-align: center;"
       >
-        <div style="margin-top:40px;">
-          <p style="text-align: center;">
-            Signup is not currently available.
-          </p>
-          <p style="text-align: center; font-weight: bold;">
-            Check back again soon!!
-          </p>
+        <div style="margin-bottom: 10px;">
+          <h2>Balance Your Checkbook</h2>
         </div>
+        <div style="margin-bottom: 10px;">
+          Sign Up
+        </div>
+        <!-- <form novalidate @submit="doRegister"> -->
+        <v-ons-row :loading="registering">
+          <v-ons-col>
+            <v-ons-input
+              v-model="form.email"
+              class="form-control"
+              type="email"
+              placeholder="Email"
+            />
+            <v-ons-input
+              v-model="form.password"
+              class="form-control"
+              type="password"
+              placeholder="Password"
+            />
+            <v-ons-input
+              v-model="form.passwordRepeat"
+              class="form-control"
+              type="password"
+              placeholder="Password (again)"
+              @keyup.enter="doRegister"
+            />
+          </v-ons-col>
+        </v-ons-row>
+        <v-ons-row>
+          <v-ons-col>
+            <p class="fine-print">
+              By registering for this early bird app, you agree to basic privacy information.
+            </p>
+            <v-ons-button
+              modifier="primary"
+              class="form-control"
+              @click="doRegister"
+            >
+              Sign up
+            </v-ons-button>
+          </v-ons-col>
+        </v-ons-row>
+        <!-- </form> -->
       </v-ons-col>
       <v-ons-col
         vertical-align="center"
@@ -35,15 +72,48 @@ export default {
   components: {},
   props: {},
   data() {
-    return {}
+    return {
+      registering: false,
+      form: {
+        email: null,
+        password: null,
+        passwordRepeat: null,
+      }
+    }
   },
   computed: {},
   watch: {},
-  created() {},
+  created() {
+    if (this.$store.getters.isAuthenticated) {
+      this.$router.replace('/accounts')
+    }
+  },
   mounted() {},
-  methods: {},
+  methods: {
+    async doRegister(){
+      this.registering = true
+      try {
+        const response = await this.$store.dispatch('registerUser',this.form)
+        // go to home
+        this.$router.replace('/accounts')
+        this.registering = false
+      } catch(error) {
+        this.$ons.notification.toast(error, { timeout: 5000 })
+        this.registering = false
+      }
+    },
+  },
 }
 </script>
 
 <style lang="scss">
+  .sign-up {
+    .form-control {
+      width: 100%;
+      margin-bottom:0.5rem;
+    }
+    .fine-print {
+      font-size:9px;
+    }
+  }
 </style>
