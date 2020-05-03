@@ -18,7 +18,7 @@
       >
         <div class="center">
           <span class="list-item__title transaction-name">{{ transaction.name }}</span>
-          <span class="list-item__subtitle transaction-date">{{ transaction.transactionDate }}</span>
+          <span class="list-item__subtitle transaction-date">{{ transaction.transactionDate | date }}</span>
         </div>
         <div class="right">
           {{ transaction.amount | toCurrency }}
@@ -112,7 +112,6 @@ export default {
         url += `?${queryFilter.toString()}`
       }
       const response = await api.get(url)
-      console.log(response)
       this.transactionsList = response.data
     },
 

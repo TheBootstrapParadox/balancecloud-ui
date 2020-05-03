@@ -13,11 +13,20 @@
         modifier="chevron"
         @click="() => {doOpenAccount(account)}"
       >
-        <div class="left">
-          {{ account.name }}
+        <div class="center">
+          <span class="list-item__title">{{ account.name }}</span>
+          <span class="list-item__subtitle">
+            <span v-if="account.accountType">
+              Type: {{ account.accountType.name }}
+              <br/>
+            </span>
+            <span :class="shouldBeRed(account) ? 'red' : 'black'">
+              Balance: {{ account.balance.amount | toCurrency }}
+            </span>
+          </span>
         </div>
         <div class="right">
-          {{ account.balance.amount | toCurrency }}
+
         </div>
       </v-ons-list-item>
     </v-ons-list>
@@ -63,9 +72,17 @@ export default {
   },
   methods: {
     async getAccounts() {
-      console.log('getting accounts')
       const accounts = await this.$store.dispatch('getAccounts')
       this.accountsList = accounts
+    },
+
+    shouldBeRed(account) {
+      console.log(account.accountType.name,account.balance.amount)
+      if (account.accountType.name == 'Credit') {
+        return false
+      } else {
+        return account.balance.amount < 0
+      }
     },
 
     doCreateAccount(account) {
@@ -81,7 +98,10 @@ export default {
 
 <style lang="scss">
   .accounts {
-    .withdrawal {
+    .black {
+      color: #000;
+    }
+    .red {
       color: #f00;
     }
   }

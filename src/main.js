@@ -2,6 +2,7 @@ import Vue from 'vue'
 import VueOnsen from 'vue-onsenui'
 import VueCurrencyInput from 'vue-currency-input'
 import { VueSpinners } from '@saeris/vue-spinners'
+import moment from 'moment'
 
 import { sync } from 'vuex-router-sync'
 import router from '@/router'
@@ -40,6 +41,10 @@ Vue.filter('toCurrency', (value) => {
 Vue.filter('initials', (value) => {
   let words = value.split(' ')
   return words.map(v => v.substr(0,1).toUpperCase()).join('')
+})
+
+Vue.filter('date', (value) => {
+  return moment(value).format('L LT')
 })
 
 new Vue({

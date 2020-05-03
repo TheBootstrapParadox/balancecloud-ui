@@ -29,7 +29,6 @@
           <v-ons-col>
             <v-ons-input
               v-model="transaction.amount"
-              v-currency="{currency: 'USD', local: 'en'}"
               float
               class="form-item"
               type="number"

@@ -15,7 +15,9 @@
         @click="$emit('navigate',item.path)"
       >
         <div class="left">
-          <i :class="['fa',item.icon]" />
+          <v-ons-icon
+            :icon="`${item.icon}, material:${item.mdIcon || item.icon}`">
+          </v-ons-icon>
         </div>
         <div class="center">
           {{ item.title }}
@@ -44,12 +46,14 @@ export default {
       routes: [
         {
            title: "Accounts",
-           icon: "fa-cog",
+           icon: "fa-cube",
+           mdIcon: "md-receipt",
            path: "/accounts"
         },
         {
            title: "Settings",
            icon: "fa-cog",
+           mdIcon: "md-settings",
            path: "/settings"
         },
       ]

@@ -21,6 +21,26 @@
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
+      <v-ons-list-item>
+        <v-ons-row vertical-align="center">
+          <v-ons-col width="25%">
+            <label :for="`input-name`">Type</label>
+          </v-ons-col>
+          <v-ons-col>
+            <v-ons-select
+              v-model="account.accountType"
+              float
+              class="form-item"
+              :input-id="`input-name`"
+              placeholder="Account Type"
+            >
+            <option v-for="item in accountTypes" :value="item.id">
+              {{ item.name }}
+            </option>
+            </v-ons-select>
+          </v-ons-col>
+        </v-ons-row>
+      </v-ons-list-item>
     </v-ons-list>
   </div>
 </template>
@@ -35,8 +55,8 @@ export default {
   data() {
     return {
       ready: false,
-      transaction: null,
-      transactionTypeDeposit: false,
+      account: {},
+      accountTypes: [],
     }
   },
   computed: {},
@@ -54,6 +74,7 @@ export default {
     })
 
     await this.getAccountDetails()
+    this.getAccountTypes()
     this.ready = true
   },
   destroyed() {
@@ -67,9 +88,14 @@ export default {
       } else {
         this.account = {
           id: 0,
-          name: null
+          name: null,
+          accountType: 1,
         }
       }
+    },
+
+    async getAccountTypes() {
+      this.accountTypes = (await api.get('/accounttypes')).data
     },
 
     async doSaveAccount() {
