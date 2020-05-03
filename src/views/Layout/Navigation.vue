@@ -1,11 +1,13 @@
 <template>
   <v-ons-page class="navigation">
-    <v-ons-row class="profile">
-      Profile
+    <v-ons-row :class="['profile-section', false ? 'user' : null]">
+      <div class="avatar" v-if="false">
+        {{ user.user.name | initials }}
+      </div>
     </v-ons-row>
     <v-ons-list>
       <v-ons-list-header>Navigation</v-ons-list-header>
-      <v-ons-list-item 
+      <v-ons-list-item
         v-for="item in routes"
         :key="item.path"
         tappable
@@ -38,6 +40,7 @@ export default {
   props: {},
   data() {
     return {
+      user: null,
       routes: [
         {
            title: "Accounts",
@@ -53,7 +56,15 @@ export default {
     }
   },
   computed: {},
-  watch: {},
+  watch: {
+    '$store.state.app.user': {
+      deep: true,
+      immediate:true,
+      handler(v) {
+        this.user = v
+      }
+    },
+  },
   created() {},
   mounted() {},
   methods: {},
@@ -62,9 +73,23 @@ export default {
 
 <style lang="scss">
 .navigation {
-  .profile {
-    height: 250px;
+  .profile-section {
     background-color: rgba(0,0,0,0.1);
+
+    &.user {
+      height: 250px;
+
+      .avatar {
+        width:250px;
+        height:250px;
+        background-color:rgba(00,40,00,1);
+        border-radius:50%;
+        color:rgba(0,255,0,1);
+        font-size:80px;
+        line-height:250px;
+        text-align:center;
+      }
+    }
   }
 }
 </style>

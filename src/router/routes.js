@@ -27,7 +27,7 @@ const routes = [
         name: 'Transactions',
         meta: {
           requiresAuth: true,
-          backButton: true,
+          backButton: false,
         },
         component: () => import('@/views/Account_Transactions')
       },

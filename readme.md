@@ -1,5 +1,14 @@
 # BALANCE 2.0
 
-Cordova Plugins:
+## Setup
 
-cordova-plugin-ionic-webview
+1. Clone repo
+2. Install dependencies
+
+## Cordova Plugins:
+
+* cordova-plugin-ionic-webview
+
+## Useful tools
+
+Maybe use https://www.npmjs.com/package/pwa-asset-generator to generate assets?

@@ -34,6 +34,13 @@
       </div>
     </v-ons-card>
 
+    <transactions-filter
+      :visible="filterVisible"
+      :filters="filters"
+      @filter-changed="doLoadTransactionsAgain"
+      @cancel="doCancelTransactionFilter"
+    />
+
     <v-ons-fab
       data-action="new-transaction"
       :position="'bottom right'"
@@ -48,13 +55,21 @@
 import api from '@/api'
 export default {
   name: 'AccountTransactions',
-  components: {},
+  components: {
+    TransactionsFilter:()=>import('@/views/TransactionsFilter')
+  },
   props: {},
   data() {
     return {
       ready: false,
       account: null,
       transactionsList: [],
+      filters: {
+        showCleared: false,
+        minDate: null,
+        maxDate: null,
+      },
+      filterVisible: false,
     }
   },
   computed: {},
@@ -64,8 +79,20 @@ export default {
     this.$store.dispatch('setToolbarTitle', this.account.name)
   },
   async mounted() {
+    this.$store.dispatch('addToolbarActionButton', {
+      button: {
+        name: 'TransactionsFilter',
+        icon: 'fa-filter',
+        dataButtonType:'toolbar-filter-button',
+        clickHandler: this.doOpenFilterTransactions
+      },
+      end: true
+    })
     await this.getTransactions()
     this.ready = true
+  },
+  destroyed() {
+    this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
     async getAccount() {
@@ -74,7 +101,18 @@ export default {
     },
 
     async getTransactions() {
-      const response = await api.get(`/accounts/${this.$route.params.accountId}/transactions`)
+      let url = `/accounts/${this.$route.params.accountId}/transactions`
+      if (this.filters) {
+        let queryFilter = new URLSearchParams
+        for (let prop in this.filters) {
+          if (this.filters[prop] !== null) {
+            queryFilter.set(prop, this.filters[prop])
+          }
+        }
+        url += `?${queryFilter.toString()}`
+      }
+      const response = await api.get(url)
+      console.log(response)
       this.transactionsList = response.data
     },
 
@@ -84,8 +122,25 @@ export default {
       } else {
         this.$router.push(`/accounts/${this.$route.params.accountId}/transactions/`)
       }
-    }
-  },
+    },
+
+    doOpenFilterTransactions() {
+      this._filters = JSON.parse(JSON.stringify(this.filters))
+      this.filterVisible = true
+    },
+
+    doLoadTransactionsAgain(filters) {
+      this.filters = filters
+      this.filterVisible = false
+      this.getTransactions()
+    },
+
+    doCancelTransactionFilter(cancelled) {
+      if (cancelled)
+        this.filters = this._filters
+      this.filterVisible = false
+    },
+  }
 }
 </script>
 

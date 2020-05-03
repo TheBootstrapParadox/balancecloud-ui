@@ -37,6 +37,11 @@ Vue.filter('toCurrency', (value) => {
   }
 })
 
+Vue.filter('initials', (value) => {
+  let words = value.split(' ')
+  return words.map(v => v.substr(0,1).toUpperCase()).join('')
+})
+
 new Vue({
   router,
   store,
