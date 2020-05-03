@@ -28,7 +28,7 @@
           </v-ons-col>
           <v-ons-col>
             <v-ons-select
-              v-model="account.accountType"
+              v-model="account.accountTypeId"
               float
               class="form-item"
               :input-id="`input-name`"
@@ -89,7 +89,7 @@ export default {
         this.account = {
           id: 0,
           name: null,
-          accountType: 1,
+          accountTypeId: 1,
         }
       }
     },

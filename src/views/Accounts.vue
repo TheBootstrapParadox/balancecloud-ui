@@ -11,8 +11,11 @@
         :class="[account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
         tappable
         modifier="chevron"
-        @click="() => {doOpenAccount(account)}"
+        @click="doOpenAccount(account)"
       >
+        <div class="left" @click="doOpenAccountSettings($event, account)">
+          <i class="fa fa-cog" />
+        </div>
         <div class="center">
           <span class="list-item__title">{{ account.name }}</span>
           <span class="list-item__subtitle">
@@ -25,9 +28,7 @@
             </span>
           </span>
         </div>
-        <div class="right">
-
-        </div>
+        <!-- <div class="right" @click="doOpenAccount(account)"></div> -->
       </v-ons-list-item>
     </v-ons-list>
     <v-ons-card v-if="ready && accountsList.length == 0">
@@ -87,6 +88,12 @@ export default {
 
     doCreateAccount(account) {
       this.$router.push(`/accounts/detail/`)
+    },
+
+    doOpenAccountSettings($event, account) {
+      $event.preventDefault()
+      $event.stopPropagation()
+      this.$router.push(`/accounts/detail/${account.id}`)
     },
 
     doOpenAccount(account){
