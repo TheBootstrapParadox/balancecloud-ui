@@ -1,9 +1,6 @@
 <template>
   <div class="page__content accounts-transactions">
-    <scale-loader
-      v-if="!ready"
-      class="loader"
-    />
+    <loader v-if="!ready"  />
     <v-ons-list v-if="ready && transactionsList.length > 0">
       <v-ons-list-header>
         Current Balance: {{ account.balance.amount | toCurrency }}
@@ -56,6 +53,7 @@ import api from '@/api'
 export default {
   name: 'AccountTransactions',
   components: {
+    Loader:()=>import('@/views/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
   },
   props: {},

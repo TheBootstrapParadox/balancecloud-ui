@@ -1,9 +1,12 @@
 @import '@/styles/onsen-css-components';
 // Loader
 .loader {
-  margin:auto;
-  min-height:100%;
-  text-align:center;
+  margin: auto;
+  min-height: 100%;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 // fab fix

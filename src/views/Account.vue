@@ -1,9 +1,6 @@
 <template>
   <div class="page__content accounts">
-    <scale-loader
-      v-if="!ready"
-      class="loader"
-    />
+    <loader v-if="!ready"  />
     <v-ons-list v-if="ready">
       <v-ons-list-item>
         <v-ons-row vertical-align="center">
@@ -50,7 +47,9 @@ import api from '@/api'
 
 export default {
   name: 'Account',
-  components: {},
+  components: {
+    Loader:()=>import('@/views/Loader')
+  },
   props: {},
   data() {
     return {

@@ -1,9 +1,6 @@
 <template>
   <div class="page__content accounts">
-    <scale-loader
-      v-if="!ready"
-      class="loader"
-    />
+    <loader v-if="!ready"  />
     <v-ons-list v-if="ready && accountsList.length > 0">
       <v-ons-list-item
         v-for="account in accountsList"
@@ -53,7 +50,9 @@
 <script>
 export default {
   name: 'Accounts',
-  components: {},
+  components: {
+    Loader:()=>import('@/views/Loader')
+  },
   props: {},
   data() {
     return {
