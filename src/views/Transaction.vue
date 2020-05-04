@@ -43,6 +43,7 @@
                 placeholder="Amount of withdrawal"
                 step="0.01"
                 v-currency="vCurrencyOptions"
+                v-model="transaction.amount"
                 />
               <span class="text-input__label text-input--material__label--active">
                 Amount of withdrawal
