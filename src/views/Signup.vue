@@ -54,6 +54,13 @@
             >
               Sign up
             </v-ons-button>
+            <v-ons-button
+              modifier="quiet"
+              class="form-control"
+              @click="doCancel"
+            >
+              Cancel
+            </v-ons-button>
           </v-ons-col>
         </v-ons-row>
         <!-- </form> -->
@@ -101,6 +108,9 @@ export default {
         this.$ons.notification.toast(error, { timeout: 5000 })
         this.registering = false
       }
+    },
+    doCancel() {
+      this.$router.go(-1)
     },
   },
 }
