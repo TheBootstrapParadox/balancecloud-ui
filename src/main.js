@@ -44,7 +44,7 @@ Vue.filter('initials', (value) => {
 })
 
 Vue.filter('date', (value) => {
-  return moment(value).format('L LT')
+  return moment.utc(value).local().format('L LT')
 })
 
 new Vue({

@@ -24,15 +24,30 @@
             <label :for="`input-amount`">Amount</label>
           </v-ons-col>
           <v-ons-col>
-            <v-ons-input
-              v-model="transaction.amount"
-              float
+            <ons-input
+              float=""
+              type="text"
+              pattern="[a-z]*"
+              inputmode="decimal"
+              step="0.01"
+              input-id="input-amount"
+              placeholder="Amount of withdrawal"
               class="form-item"
-              type="number"
-              pattern="\d*"
-              :input-id="`input-amount`"
-              :placeholder="`Amount of ${transaction.type}`"
-            />
+            >
+              <input
+                type="text"
+                class="text-input"
+                id="input-amount"
+                inputmode="decimal"
+                pattern="[a-z]*"
+                placeholder="Amount of withdrawal"
+                step="0.01"
+                v-currency="vCurrencyOptions"
+                />
+              <span class="text-input__label text-input--material__label--active">
+                Amount of withdrawal
+              </span>
+            </ons-input>
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
@@ -46,7 +61,7 @@
               v-model="transaction.transactionDate"
               float
               class="form-item"
-              type="datetime"
+              type="datetime-local"
               :input-id="`input-name`"
               placeholder="Date of transaction"
             />
@@ -112,7 +127,16 @@ export default {
       transactionTypeDeposit: false,
     }
   },
-  computed: {},
+  computed: {
+    vCurrencyOptions(){
+      return {
+        locale: 'en-US',
+        currency: 'USD',
+        autoDecimalMode: true,
+        allowNegative: false,
+      }
+    }
+  },
   watch: {
     transactionTypeDeposit(v) {
       if (this.transaction.hasOwnProperty('type')) {
@@ -147,13 +171,14 @@ export default {
       if (this.$route.params.transactionId) {
         const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
         this.transaction = response.data
+        this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
       } else {
         this.transaction = {
           id: 0,
           accountId: this.$route.params.accountId,
           name: null,
           type: 'withdrawal',
-          transactionDate: new Date,
+          transactionDate: moment.utc(new Date).local().format('YYYY-MM-DDTHH:mm:ss'),
           amount: 0.00,
           cleared: false,
         }
@@ -168,12 +193,12 @@ export default {
     async doSaveTransaction(evt) {
       var response
       const transaction = Object.assign({}, this.transaction)
+      transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss')
 
       // Validate notes:
       if (!transaction.notes.note) {
         delete transaction.notes
       }
-      console.log('saving', transaction)
       if (this.transaction.id) {
         response = await api.put(`/transactions/${this.transaction.id}`, transaction)
       } else {
