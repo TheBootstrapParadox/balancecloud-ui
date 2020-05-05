@@ -134,6 +134,7 @@ export default {
         locale: 'en-US',
         currency: 'USD',
         autoDecimalMode: true,
+        distractionFree: false,
         allowNegative: false,
       }
     }
@@ -195,19 +196,25 @@ export default {
       var response
       const transaction = Object.assign({}, this.transaction)
       transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss')
+      transaction.amount = Number(String(transaction.amount).replace(/[^\.\d]*/g,''))
 
       // Validate notes:
       if (!transaction.notes.note) {
         delete transaction.notes
       }
-      if (this.transaction.id) {
-        response = await api.put(`/transactions/${this.transaction.id}`, transaction)
-      } else {
-        response = await api.post(`/transactions`, transaction)
-      }
-      if (response.status >=200 && response.status < 299) {
-        this.$store.dispatch('getAccounts', true)
-        this.$router.go(-1)
+      try {
+        if (this.transaction.id) {
+          response = await api.put(`/transactions/${this.transaction.id}`, transaction)
+        } else {
+          response = await api.post(`/transactions`, transaction)
+        }
+        if (response.status >=200 && response.status < 299) {
+          this.$store.dispatch('getAccounts', true)
+          this.$router.go(-1)
+        }
+      } catch(error) {
+        console.error(error)
+        this.$ons.notification.toast(error.data.message, { timeout: 5000 })
       }
     }
   },
