@@ -1,5 +1,4 @@
 import request from '@/utils/request'
-// import store from '@/store'
 
 const api = {
   get: (url) => {

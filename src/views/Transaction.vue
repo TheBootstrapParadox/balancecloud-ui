@@ -1,14 +1,13 @@
 <template>
   <div class="page__content transactions">
-    <loader v-if="!ready"  />
-    <v-ons-list v-if="ready">
+    <v-ons-list>
       <v-ons-list-item>
         <v-ons-row vertical-align="center">
           <v-ons-col width="25%">
             <label :for="`input-name`">Name</label>
           </v-ons-col>
           <v-ons-col>
-            <v-ons-input
+            <v-ons-input v-if="transaction"
               v-model="transaction.name"
               float
               class="form-item"
@@ -24,7 +23,7 @@
             <label :for="`input-amount`">Amount</label>
           </v-ons-col>
           <v-ons-col>
-            <ons-input
+            <ons-input v-if="transaction"
               float=""
               type="text"
               pattern="[a-z]*"
@@ -58,7 +57,7 @@
             <label :for="`input-name`">Date</label>
           </v-ons-col>
           <v-ons-col>
-            <v-ons-input
+            <v-ons-input v-if="transaction"
               v-model="transaction.transactionDate"
               float
               class="form-item"
@@ -75,7 +74,7 @@
           :for="`switch-deposit`"
         >Deposit?</label>
         <div class="right">
-          <v-ons-switch
+          <v-ons-switch v-if="transaction"
             v-model="transactionTypeDeposit"
             :input-id="`switch-deposit`"
           />
@@ -87,7 +86,7 @@
           :for="`switch-cleared`"
         >Cleared?</label>
         <div class="right">
-          <v-ons-switch
+          <v-ons-switch v-if="transaction"
             v-model="transaction.cleared"
             :input-id="`switch-cleared`"
           />
@@ -99,7 +98,7 @@
             Notes
           </span>
           <span class="list-item__subtitle">
-            <textarea
+            <textarea v-if="transaction"
               v-model="transaction.notes.note"
               class="form-item textarea"
               rows="6"
@@ -123,7 +122,6 @@ export default {
   props: {},
   data() {
     return {
-      ready: false,
       transaction: null,
       transactionTypeDeposit: false,
     }
@@ -163,7 +161,6 @@ export default {
     })
 
     await this.getTransaction()
-    this.ready = true
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'Add')

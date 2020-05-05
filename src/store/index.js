@@ -3,6 +3,7 @@ import Vuex from 'vuex'
 
 import app from '@/store/app'
 import accounts from '@/store/accounts'
+import cache from '@/store/cache'
 import toolbar from '@/store/toolbar'
 
 Vue.use(Vuex)
@@ -11,6 +12,7 @@ const store = new Vuex.Store({
   modules: {
     app,
     accounts,
+    cache,
     toolbar
   }
 })

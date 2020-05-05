@@ -75,6 +75,10 @@ export default {
   async created() {
     await this.getAccount()
     this.$store.dispatch('setToolbarTitle', this.account.name)
+    if (this.$store.getters.cache.AccountTransactions) {
+      this.transactionsList = this.$store.getters.cache.AccountTransactions
+      this.ready = true
+    }
   },
   async mounted() {
     this.$store.dispatch('addToolbarActionButton', {
@@ -110,6 +114,10 @@ export default {
         url += `?${queryFilter.toString()}`
       }
       const response = await api.get(url)
+      this.$store.dispatch('storeApiRequest', {
+        page: 'AccountTransactions',
+        data: response.data
+      })
       this.transactionsList = response.data
     },
 
