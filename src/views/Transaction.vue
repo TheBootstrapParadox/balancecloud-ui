@@ -9,8 +9,8 @@
           <v-ons-col>
             <v-ons-input v-if="transaction"
               v-model="transaction.name"
-              float
               class="form-item"
+              autocapitalize="words"
               :input-id="`input-name`"
               placeholder="Transaction name"
             />
@@ -24,7 +24,6 @@
           </v-ons-col>
           <v-ons-col>
             <ons-input v-if="transaction"
-              float=""
               type="text"
               pattern="[a-z]*"
               inputmode="decimal"
@@ -59,7 +58,6 @@
           <v-ons-col>
             <v-ons-input v-if="transaction"
               v-model="transaction.transactionDate"
-              float
               class="form-item"
               type="datetime-local"
               :input-id="`input-name`"
@@ -192,6 +190,7 @@ export default {
     async doSaveTransaction(evt) {
       var response
       const transaction = Object.assign({}, this.transaction)
+      transaction.name = transaction.name.trim()
       transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss')
       transaction.amount = Number(String(transaction.amount).replace(/[^\.\d]*/g,''))
 
