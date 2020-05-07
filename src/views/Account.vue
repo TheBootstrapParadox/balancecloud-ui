@@ -10,7 +10,7 @@
           <v-ons-col>
             <v-ons-input
               v-model="account.name"
-              float
+              autocapitalize="words"
               class="form-item"
               :input-id="`input-name`"
               placeholder="Account name"
@@ -26,7 +26,6 @@
           <v-ons-col>
             <v-ons-select
               v-model="account.accountTypeId"
-              float
               class="form-item"
               :input-id="`input-name`"
               placeholder="Account Type"
