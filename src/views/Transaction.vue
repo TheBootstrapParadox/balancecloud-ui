@@ -9,8 +9,9 @@
           <v-ons-col>
             <v-ons-input v-if="transaction"
               v-model="transaction.name"
+              spellcheck="true"
+              type="text"
               class="form-item"
-              autocapitalize="words"
               :input-id="`input-name`"
               placeholder="Transaction name"
             />

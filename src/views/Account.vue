@@ -10,7 +10,9 @@
           <v-ons-col>
             <v-ons-input
               v-model="account.name"
+              type="text"
               autocapitalize="words"
+              spellcheck="true"
               class="form-item"
               :input-id="`input-name`"
               placeholder="Account name"
