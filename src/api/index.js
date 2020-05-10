@@ -1,22 +1,78 @@
-import request from '@/utils/request'
+import axios from 'axios'
+import store from '@/store'
+
+const service = axios.create({
+  baseURL: `${process.env.API_HOST}${process.env.API_URL}`
+})
+
+service.interceptors.request.use((config) => {
+  const token = store.state.app.token
+  if(token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  config.headers['Accept'] = 'application/json'
+  config.headers['Content-Type'] = 'application/json'
+  return config
+}, error => {
+  Promise.reject(error)
+})
+
+service.interceptors.response.use((response) => {
+  return response
+}, error => {
+//*
+  if (error.response.status == 401) {
+  // Handle!
+  console.log("HEY WE UNAUTHORIZED!")
+}
+// */
+  throw(error.response)
+})
+
+const parseQueryString = (params) => {
+  let queryString = ''
+  let queryArray =[]
+  if ((typeof params == 'object') && params) {
+    for (let prop in params) {
+      queryArray.push({
+        name: prop,
+        value: params[prop].join(',')
+      })
+    }
+    if (queryArray.length > 0) {
+      queryString = '?' + queryArray.map(item => {
+        return `${item.name}=${item.value}`
+      }).join('&')
+    }
+  }
+  return queryString
+}
 
 const api = {
-  get: (url) => {
-    return request.get(url)
+  get: (url) => { return service.get(url) },
+  post: (url, body) => { return service.post(url, body) },
+  put: (url, body) => { return service.put(url, body) },
+  delete: (url) => { return service.delete(url) },
+
+  getAccounts: (params) => {
+    let queryString = parseQueryString(params)
+    let url = `accounts${queryString}`
+    console.log(url)
+    return service.get(url)
   },
 
-  post: (url, body) => {
-    return request.post(url, body)
+  getAccountBalance: async (accountId, params) => {
+    const response = await service.get(`accounts/${accountId}?with=balance`)
+    const data = response.data
+    return {
+      data: data.balance
+    }
   },
 
-  put: (url, body) => {
-    return request.put(url, body)
-  },
-
-  delete: (url) => {
-    return request.delete(url)
-  },
-
+  getAccountTransactions: async (accountId, params) => {
+    let queryString = parseQueryString(params)
+    return service.get(`accounts/${accountId}/transactions${queryString}`)
+  }
 }
 
 export default api

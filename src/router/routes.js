@@ -1,7 +1,14 @@
+import MainLayout from '@/views/Layout/MainLayout'
+import Accounts from '@/views/Accounts'
+import AccountDetails from '@/views/Account'
+import AccountTransactions from '@/views/Account_Transactions'
+import TransactionDetails from '@/views/Transaction'
+import Settings from '@/views/Settings'
+
 const routes = [
   {
     path: '/',
-    component: () => import('@/views/Layout/MainLayout'),
+    component: MainLayout,
     redirect: '/authenticate',
     children: [
       {
@@ -11,7 +18,7 @@ const routes = [
           requiresAuth: true,
           backButton: false,
         },
-        component: () => import('@/views/Accounts')
+        component: Accounts
       },
       {
         path: 'accounts/detail/:accountId?',
@@ -20,7 +27,7 @@ const routes = [
           requiresAuth: true,
           backButton: true,
         },
-        component: () => import('@/views/Account')
+        component: AccountDetails
       },
       {
         path: 'accounts/:accountId?',
@@ -29,7 +36,7 @@ const routes = [
           requiresAuth: true,
           backButton: false,
         },
-        component: () => import('@/views/Account_Transactions')
+        component: AccountTransactions
       },
       {
         path: 'accounts/:accountId/transactions/:transactionId?',
@@ -38,7 +45,7 @@ const routes = [
           requiresAuth: true,
           backButton: true,
         },
-        component: () => import('@/views/Transaction')
+        component: TransactionDetails
       },
       {
         path: 'settings',
@@ -47,12 +54,13 @@ const routes = [
           requiresAuth: true,
           backButton: false,
         },
-        component: () => import('@/views/Settings')
+        component: Settings
       },
       {
         path: 'authenticate',
         component: {
-          mounted() {
+          created() {
+            console.log('authenticate route created')
             if (this.$store.getters.isAuthenticated) {
               this.$router.replace('/accounts')
             } else {

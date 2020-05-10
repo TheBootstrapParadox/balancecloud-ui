@@ -61,6 +61,7 @@ export default {
     return {
       ready: false,
       account: null,
+      accountId: this.$route.params.accountId,
       transactionsList: [],
       filters: {
         showCleared: false,
@@ -75,8 +76,8 @@ export default {
   async created() {
     await this.getAccount()
     this.$store.dispatch('setToolbarTitle', this.account.name)
-    if (this.$store.getters.cache.AccountTransactions) {
-      this.transactionsList = this.$store.getters.cache.AccountTransactions
+    this.transactionsList = this.$store.getters.transactions
+    if (this.transactionsList.length > 0) {
       this.ready = true
     }
   },
@@ -90,8 +91,10 @@ export default {
       },
       end: true
     })
+    await this.getAccountBalance()
     await this.getTransactions()
     this.ready = true
+
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
@@ -102,8 +105,13 @@ export default {
       this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
     },
 
+    async getAccountBalance() {
+      const response  = await api.getAccountBalance(this.accountId)
+      this.account.balance = response.data
+    },
+
     async getTransactions() {
-      let url = `/accounts/${this.$route.params.accountId}/transactions`
+      let url = `/accounts/${this.accountId}/transactions`
       if (this.filters) {
         let queryFilter = new URLSearchParams
         for (let prop in this.filters) {
@@ -113,12 +121,12 @@ export default {
         }
         url += `?${queryFilter.toString()}`
       }
-      const response = await api.get(url)
+      const transactions = await this.$store.dispatch('getAccountTransactions', this)
       this.$store.dispatch('storeApiRequest', {
         page: 'AccountTransactions',
-        data: response.data
+        data: transactions
       })
-      this.transactionsList = response.data
+      this.transactionsList = transactions
     },
 
     doOpenTransaction(transaction) {

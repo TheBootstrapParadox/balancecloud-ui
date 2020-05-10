@@ -24,6 +24,7 @@ export default {
   computed: {},
   watch: {},
   created() {
+    if (process.env.NODE_ENV === 'development') window.$ons = this.$ons
     // https://vue-spinners.saeris.io/
     this.$store.dispatch('initialize')
     if (typeof cordova == 'undefined') {

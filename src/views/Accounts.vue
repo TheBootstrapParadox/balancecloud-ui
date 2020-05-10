@@ -28,12 +28,29 @@
         <!-- <div class="right" @click="doOpenAccount(account)"></div> -->
       </v-ons-list-item>
     </v-ons-list>
-    <v-ons-card v-if="ready && accountsList.length == 0">
+    <v-ons-card v-else-if="ready && accountsList.length == 0">
       <div class="title">
         No Accounts Yet
       </div>
       <div class="content">
         Why don't you begin by creating an account?
+      </div>
+    </v-ons-card>
+
+    <v-ons-card v-else>
+      <div class="title">
+        Something may have gone wrong
+      </div>
+
+      <div class="content">
+        You should be looking at your accounts right now.
+        <pre>
+{{ ready }}
+        </pre>
+        <hr>
+        <pre>
+{{ accountsList }}
+        </pre>
       </div>
     </v-ons-card>
 

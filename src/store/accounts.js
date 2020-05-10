@@ -4,10 +4,27 @@ const store = {
   state: {
     lastUpdate: new Date('1970-01-01'),
     accounts: [],
+    transactions:[],
   },
   mutations: {
     SAVE_ACCOUNTS(state, list) {
       state.accounts = list
+    },
+
+    SAVE_ACCOUNT(state, account) {
+      let updatedAccounts = [...state.accounts.filter(i => item.id != account.id), account]
+      state.accounts = updatedAccounts
+    },
+
+    SAVE_TRANSACTIONS(state, transactions) {
+       transactions.forEach((item,idx) => {
+         let existingTransaction = state.transactions.filter(i => i.id == item.id)[0]
+         if (existingTransaction) {
+           state.transactions[idx] = item
+         } else {
+           state.transactions.push(item)
+         }
+       })
     },
 
     LAST_ACCOUNT_UPDATE(state) {
@@ -17,7 +34,12 @@ const store = {
   actions: {
     async getAccounts({ commit, state }, forceUpdate) {
       if ( !!forceUpdate || ((new Date - state.lastUpdate) / 1000 > 5 * 60) ) {
-        const response = await api.get('/accounts?with=balance,accountType')
+        const response = await api.getAccounts({
+          with: [
+            'balance',
+            'accountType'
+          ]
+        })
         const accounts = response.data
         accounts.forEach((account) => {
           if (!account.balance) {
@@ -31,8 +53,19 @@ const store = {
       }
       return state.accounts
     },
+
+    async getAccountTransactions({ commit, state }, { accountId, params }) {
+      const response = await api.getAccountTransactions(accountId, params)
+      const transactions = response.data
+      commit('SAVE_TRANSACTIONS', transactions)
+      commit('LAST_ACCOUNT_UPDATE')
+      return transactions
+    }
   },
-  getters: {},
+  getters: {
+    accounts:(state) => state.accounts,
+    transactions:(state) => state.transactions,
+  },
 }
 
 export default store

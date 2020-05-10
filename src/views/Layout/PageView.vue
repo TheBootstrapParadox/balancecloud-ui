@@ -33,18 +33,12 @@
 import { mapState } from 'vuex'
 export default {
   name: 'PageView',
-  components: {},
-  props: {},
-  data() {
-    return {}
-  },
   computed: {
     ...mapState(['toolbar','app'])
   },
-  watch: {},
-  created() {},
-  mounted() {},
-  methods: {},
+  mounted() {
+    console.log('PageView mounted')
+  }
 }
 </script>
 
