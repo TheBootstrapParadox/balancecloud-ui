@@ -1,6 +1,6 @@
 <template>
   <div class="page__content accounts">
-    <loader v-if="!ready"  />
+    <loader v-if="!ready" />
     <v-ons-list v-if="ready">
       <v-ons-list-item>
         <v-ons-row vertical-align="center">
@@ -32,9 +32,13 @@
               :input-id="`input-name`"
               placeholder="Account Type"
             >
-            <option v-for="item in accountTypes" :value="item.id">
-              {{ item.name }}
-            </option>
+              <option
+                v-for="item in accountTypes"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.name }}
+              </option>
             </v-ons-select>
           </v-ons-col>
         </v-ons-row>
