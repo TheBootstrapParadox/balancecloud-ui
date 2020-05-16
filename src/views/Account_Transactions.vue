@@ -1,13 +1,13 @@
 <template>
   <div class="page__content accounts-transactions">
     <loader v-if="!ready"  />
-    <v-ons-list v-if="ready && transactionsList.length > 0">
+    <v-ons-list v-if="ready && transactions.length > 0">
       <v-ons-list-header>
         Current Balance: {{ account.balance.amount | toCurrency }}
       </v-ons-list-header>
       <v-ons-list-item
-        v-for="transaction in transactionsList"
-        :key="transaction.id"
+        v-for="(transaction,idx) in transactions"
+        :key="`${transaction.id}_${idx}`"
         :class="[transaction.type]"
         tappable
         modifier="chevron"
@@ -22,7 +22,7 @@
         </div>
       </v-ons-list-item>
     </v-ons-list>
-    <v-ons-card v-if="ready && transactionsList.length == 0">
+    <v-ons-card v-if="ready && transactions.length == 0">
       <div class="title">
         No Transactions Yet
       </div>
@@ -71,13 +71,27 @@ export default {
       filterVisible: false,
     }
   },
-  computed: {},
+  computed: {
+    transactions() {
+      console.log(this.transactionsList)
+      try {
+        if (this.transactionsList.hasOwnProperty('transactions')) {
+          return this.transactionsList.transactions
+        } else {
+          return []
+        }
+      } catch(e) {
+        console.error(e)
+        return []
+      }
+    }
+  },
   watch: {},
   async created() {
     await this.getAccount()
     this.$store.dispatch('setToolbarTitle', this.account.name)
-    this.transactionsList = this.$store.getters.transactions
-    if (this.transactionsList.length > 0) {
+    this.transactionsList = this.$store.getters.transactions(this.account.id)
+    if (this.transactions.length > 0) {
       this.ready = true
     }
   },
@@ -111,22 +125,25 @@ export default {
     },
 
     async getTransactions() {
-      let url = `/accounts/${this.accountId}/transactions`
+      let queryFilter = {}
       if (this.filters) {
-        let queryFilter = new URLSearchParams
         for (let prop in this.filters) {
           if (this.filters[prop] !== null) {
-            queryFilter.set(prop, this.filters[prop])
+            queryFilter[prop] = [this.filters[prop]]
           }
         }
-        url += `?${queryFilter.toString()}`
       }
-      const transactions = await this.$store.dispatch('getAccountTransactions', this)
+console.log(queryFilter)
+      const transactions = await this.$store.dispatch('getAccountTransactions', {
+        accountId: this.account.id,
+        params: queryFilter
+      })
       this.$store.dispatch('storeApiRequest', {
         page: 'AccountTransactions',
         data: transactions
       })
       this.transactionsList = transactions
+      console.log(this.transactionsList)
     },
 
     doOpenTransaction(transaction) {

@@ -1,5 +1,6 @@
 import axios from 'axios'
 import store from '@/store'
+import Router from '@/router'
 
 const service = axios.create({
   baseURL: `${process.env.API_HOST}${process.env.API_URL}`
@@ -24,6 +25,10 @@ service.interceptors.response.use((response) => {
   if (error.response.status == 401) {
   // Handle!
   console.log("HEY WE UNAUTHORIZED!")
+  if (Router.currentRoute.path !== '/login') {
+    console.log('WE ARE NOT AT LOGIN')
+    store.dispatch('logout')
+  }
 }
 // */
   throw(error.response)

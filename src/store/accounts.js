@@ -16,15 +16,22 @@ const store = {
       state.accounts = updatedAccounts
     },
 
-    SAVE_TRANSACTIONS(state, transactions) {
-       transactions.forEach((item,idx) => {
-         let existingTransaction = state.transactions.filter(i => i.id == item.id)[0]
-         if (existingTransaction) {
-           state.transactions[idx] = item
-         } else {
-           state.transactions.push(item)
-         }
-       })
+    SAVE_TRANSACTIONS(state, { accountId, transactions }) {
+      let stateTransactions = state.transactions.filter(i => accountId == accountId)[0]
+      if (!stateTransactions) {
+        stateTransactions = { accountId,transactions }
+        state.transactions.push(stateTransactions)
+        return
+      } else {
+        transactions.forEach((item,idx) => {
+          let existingTransaction = stateTransactions.transactions.filter(i => i.id == item.id)[0]
+          if (existingTransaction) {
+            stateTransactions.transactions[idx] = item
+          } else {
+            stateTransactions.transactions.push(item)
+          }
+        })
+      }
     },
 
     LAST_ACCOUNT_UPDATE(state) {
@@ -57,14 +64,14 @@ const store = {
     async getAccountTransactions({ commit, state }, { accountId, params }) {
       const response = await api.getAccountTransactions(accountId, params)
       const transactions = response.data
-      commit('SAVE_TRANSACTIONS', transactions)
+      commit('SAVE_TRANSACTIONS', { accountId, transactions })
       commit('LAST_ACCOUNT_UPDATE')
-      return transactions
+      return { accountId, transactions }
     }
   },
   getters: {
     accounts:(state) => state.accounts,
-    transactions:(state) => state.transactions,
+    transactions:(state) => (accountId) => state.transactions.filter(i => i.accountId == accountId)[0],
   },
 }
 
