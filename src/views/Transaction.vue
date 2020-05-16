@@ -7,7 +7,8 @@
             <label :for="`input-name`">Name</label>
           </v-ons-col>
           <v-ons-col>
-            <v-ons-input v-if="transaction"
+            <v-ons-input
+              v-if="transaction"
               v-model="transaction.name"
               spellcheck="true"
               type="text"
@@ -24,7 +25,8 @@
             <label :for="`input-amount`">Amount</label>
           </v-ons-col>
           <v-ons-col>
-            <ons-input v-if="transaction"
+            <ons-input
+              v-if="transaction"
               type="text"
               pattern="[a-z]*"
               inputmode="decimal"
@@ -34,16 +36,16 @@
               class="form-item"
             >
               <input
+                id="input-amount"
+                v-model="transaction.amount"
+                v-currency="vCurrencyOptions"
                 type="text"
                 class="text-input"
-                id="input-amount"
                 inputmode="decimal"
                 pattern="[a-z]*"
                 placeholder="Amount of withdrawal"
                 step="0.01"
-                v-currency="vCurrencyOptions"
-                v-model="transaction.amount"
-                />
+              >
               <span class="text-input__label text-input--material__label--active">
                 Amount of withdrawal
               </span>
@@ -57,7 +59,8 @@
             <label :for="`input-name`">Date</label>
           </v-ons-col>
           <v-ons-col>
-            <v-ons-input v-if="transaction"
+            <v-ons-input
+              v-if="transaction"
               v-model="transaction.transactionDate"
               class="form-item"
               type="datetime-local"
@@ -73,7 +76,8 @@
           :for="`switch-deposit`"
         >Deposit?</label>
         <div class="right">
-          <v-ons-switch v-if="transaction"
+          <v-ons-switch
+            v-if="transaction"
             v-model="transactionTypeDeposit"
             :input-id="`switch-deposit`"
           />
@@ -85,7 +89,8 @@
           :for="`switch-cleared`"
         >Cleared?</label>
         <div class="right">
-          <v-ons-switch v-if="transaction"
+          <v-ons-switch
+            v-if="transaction"
             v-model="transaction.cleared"
             :input-id="`switch-cleared`"
           />
@@ -97,7 +102,8 @@
             Notes
           </span>
           <span class="list-item__subtitle">
-            <textarea v-if="transaction"
+            <textarea
+              v-if="transaction"
               v-model="transaction.notes.note"
               class="form-item textarea"
               rows="6"
@@ -106,6 +112,11 @@
         </div>
       </v-ons-list-item>
     </v-ons-list>
+    <v-ons-modal :visible="doingSave">
+      <p style="text-align: center">
+        <loader />
+      </p>
+    </v-ons-modal>
   </div>
 </template>
 
@@ -116,13 +127,14 @@ import moment from 'moment'
 export default {
   name: 'Transaction',
   components: {
-    Loader:()=>import('@/views/Loader')
+    Loader:() => import ('@/views/Loader')
   },
   props: {},
   data() {
     return {
       transaction: null,
       transactionTypeDeposit: false,
+      doingSave: false,
     }
   },
   computed: {
@@ -189,6 +201,10 @@ export default {
     },
 
     async doSaveTransaction(evt) {
+      if (this.doingSave) {
+        return
+      }
+      this.doingSave = true
       var response
       const transaction = Object.assign({}, this.transaction)
       transaction.name = transaction.name.trim()
@@ -208,10 +224,12 @@ export default {
         if (response.status >=200 && response.status < 299) {
           this.$store.dispatch('getAccounts', true)
           this.$router.go(-1)
+          this.doingSave = false
         }
       } catch(error) {
         console.error(error)
         this.$ons.notification.toast(error.data.message, { timeout: 5000 })
+        this.doingSave = false
       }
     }
   },
