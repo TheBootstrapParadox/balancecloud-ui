@@ -107,6 +107,7 @@ const store = {
     async registerUser(context, form) {
       try {
         const response = await api.post('/register', form)
+        return response.data
       } catch(e) {
         throw e.response.data.message
       }

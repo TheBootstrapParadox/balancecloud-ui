@@ -105,10 +105,11 @@ export default {
       }
       this.registering = true
       try {
-        const response = await this.$store.dispatch('registerUser',this.form)
-        // go to home
+        const newUser = await this.$store.dispatch('registerUser',this.form)
+        const response = await this.$store.dispatch('getOauthToken',this.form)
+
         this.$ons.notification.toast("New User created. You may now log in.", { timeout: 4000 })
-        this.$router.replace('/login')
+        this.$router.replace('/accounts')
         this.registering = false
       } catch(error) {
         this.$ons.notification.toast(error, { timeout: 5000 })
