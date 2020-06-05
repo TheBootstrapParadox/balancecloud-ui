@@ -104,6 +104,14 @@ const store = {
       }
     },
 
+    async registerUser(context, form) {
+      try {
+        const response = await api.post('/register', form)
+      } catch(e) {
+        throw e.response.data.message
+      }
+    },
+
     async logout(context) {
       try {
         Storage.delete('apiToken')

@@ -94,14 +94,20 @@ export default {
     if (this.$store.getters.isAuthenticated) {
       this.$router.replace('/accounts')
     }
+    this.$ons.notification.toast('hi', { timeout: 3000 })
   },
   mounted() {},
   methods: {
     async doRegister(){
+      if (this.form.password !== this.form.passwordRepeat) {
+        this.$ons.notification.toast("Passwords do not match", { timeout: 5000 })
+        return
+      }
       this.registering = true
       try {
         const response = await this.$store.dispatch('registerUser',this.form)
         // go to home
+        this.$ons.notification.toast("New User created. You may now log in.", { timeout: 4000 })
         this.$router.replace('/accounts')
         this.registering = false
       } catch(error) {
