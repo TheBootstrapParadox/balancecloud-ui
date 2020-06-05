@@ -94,7 +94,6 @@ export default {
     if (this.$store.getters.isAuthenticated) {
       this.$router.replace('/accounts')
     }
-    this.$ons.notification.toast('hi', { timeout: 3000 })
   },
   mounted() {},
   methods: {
