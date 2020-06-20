@@ -13,10 +13,12 @@ These are already in `package.json`, included here for reference and documentati
 * [vue-onsenui](https://www.npmjs.com/package/vue-onsenui)
 * [moment](https://www.npmjs.com/package/moment)
 * [@saeris/vue-spinners](https://www.npmjs.com/package/@saeris/vue-spinners)
+* [markdown-it](https://www.npmjs.com/package/markdown-it)
 
 ## Cordova Plugins
 
 * cordova-plugin-ionic-webview
+
 
 ## Useful tools
 

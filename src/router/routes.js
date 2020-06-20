@@ -3,6 +3,7 @@ import Accounts from '@/views/Accounts'
 import AccountDetails from '@/views/Account'
 import AccountTransactions from '@/views/Account_Transactions'
 import TransactionDetails from '@/views/Transaction'
+import WhatsNew from '@/views/WhatsNew'
 import Settings from '@/views/Settings'
 
 const routes = [
@@ -11,6 +12,15 @@ const routes = [
     component: MainLayout,
     redirect: '/authenticate',
     children: [
+      {
+        path: 'whats-new',
+        name: 'Whats New',
+        meta: {
+          requresAuth: false,
+          backButton: false
+        },
+        component: WhatsNew
+      },
       {
         path: 'accounts',
         name: 'Accounts',

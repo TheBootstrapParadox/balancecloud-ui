@@ -48,16 +48,21 @@ export default {
       user: null,
       routes: [
         {
-           title: "Accounts",
-           icon: "fa-cube",
-           mdIcon: "md-receipt",
-           path: "/accounts"
+          title: "Accounts",
+          icon: "fa-cube",
+          mdIcon: "md-receipt",
+          path: "/accounts"
         },
         {
-           title: "Settings",
-           icon: "fa-cog",
-           mdIcon: "md-settings",
-           path: "/settings"
+          title: "What's New?",
+          icon: "fa-rss",
+          mdIcon: "md-rss",
+          path: "/whats-new"        },
+        {
+          title: "Settings",
+          icon: "fa-cog",
+          mdIcon: "md-settings",
+          path: "/settings"
         },
       ]
     }
