@@ -4,7 +4,17 @@
       <v-ons-list-header>
         What's new?
       </v-ons-list-header>
-      <v-ons-list-item v-html="newStuff" />
+      <v-ons-list-item v-for="item in newStuff" :key="`${item.version}_${item.version_type}`">
+        <div class="center">
+          <h2>Version {{ item.version }}</h2>
+          <span v-html="md.render(item.updates)" />
+        </div>
+      </v-ons-list-item>
+      <v-ons-list-item>
+        <div class="center">
+          Feedback? Email <a href="mailto:info@beepbeepritchiellc.com?subject=Balance+App">Info@beepbeepritchie</a>
+        </div>
+      </v-ons-list-item>
     </v-ons-list>
   </div>
 </template>
@@ -20,14 +30,24 @@ export default {
       newStuff: ""
     };
   },
-  created(){},
+  computed: {
+    md() {
+      return new MarkdownIt;
+    }
+  },
   async mounted(){
-    let md = new MarkdownIt
-    console.log(MarkdownIt)
     const response = await api.get('/new')
     console.log(response)
-    this.newStuff = md.render("# This is just a test.")
+    this.newStuff = response.data
   },
   methods:{}
 }
 </script>
+<style lang="scss">
+.whats-new {
+  a {
+    display:inline-block;
+    padding:0 1rem;
+  }
+}
+</style>
