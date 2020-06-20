@@ -9,11 +9,13 @@
           <v-ons-col>
             <v-ons-input
               v-if="transaction"
+              ref="transactionName"
               v-model="transaction.name"
               spellcheck="true"
               type="text"
               class="form-item"
               :input-id="`input-name`"
+              :autofocus="true"
               placeholder="Transaction name"
             />
           </v-ons-col>
@@ -27,6 +29,7 @@
           <v-ons-col>
             <ons-input
               v-if="transaction"
+              ref="transactionAmount"
               type="text"
               pattern="[a-z]*"
               inputmode="decimal"
@@ -170,7 +173,6 @@ export default {
       },
       end: true
     })
-
     await this.getTransaction()
   },
   destroyed() {
@@ -207,6 +209,9 @@ export default {
       this.doingSave = true
       var response
       const transaction = Object.assign({}, this.transaction)
+      if (!transaction.name) {
+        transaction.name = transaction.type
+      }
       transaction.name = transaction.name.trim()
       transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss')
       transaction.amount = Number(String(transaction.amount).replace(/[^\.\d]*/g,''))

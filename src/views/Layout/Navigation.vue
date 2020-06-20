@@ -1,7 +1,10 @@
 <template>
   <v-ons-page class="navigation">
     <v-ons-row :class="['profile-section', false ? 'user' : null]">
-      <div class="avatar" v-if="false">
+      <div
+        v-if="false"
+        class="avatar"
+      >
         {{ user.user.name | initials }}
       </div>
     </v-ons-row>
@@ -16,8 +19,8 @@
       >
         <div class="left">
           <v-ons-icon
-            :icon="`${item.icon}, material:${item.mdIcon || item.icon}`">
-          </v-ons-icon>
+            :icon="`${item.icon}, material:${item.mdIcon || item.icon}`"
+          />
         </div>
         <div class="center">
           {{ item.title }}
@@ -29,7 +32,7 @@
         modifier="chevron"
         @click="$store.dispatch('logout')"
       >
-        Logout
+        Sign out
       </v-ons-list-item>
     </v-ons-list>
   </v-ons-page>

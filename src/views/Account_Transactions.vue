@@ -80,7 +80,7 @@ export default {
     transactions() {
       console.log(this.transactionsList)
       try {
-        if (this.transactionsList.hasOwnProperty('transactions')) {
+        if (this.transactionsList && this.transactionsList.hasOwnProperty('transactions')) {
           return this.transactionsList.transactions
         } else {
           return []
