@@ -230,6 +230,8 @@ export default {
             this.transactionTypeDeposit = !this.transactionTypeDeposit
             break;
         }
+      } else if (shiftKey && key == 'Enter') {
+        this.doSaveTransaction($keyEvent)
       }
     },
 
