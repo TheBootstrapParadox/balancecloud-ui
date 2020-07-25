@@ -116,7 +116,20 @@ export default {
         this.$router.replace('/accounts')
         this.signingIn = false
       } catch(error) {
-        this.$ons.notification.toast(error, { timeout: 5000 })
+        if (typeof error != 'string') {
+          switch (error.name) {
+            case 'TypeError':
+            default:
+              console.error(error)
+              if (process.env.NODE_ENV == 'development') {
+                this.$ons.notification.toast(`An unexpected error has occurred. Please try again.<br>Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`, { timeout: 5000 })
+              } else {
+                this.$ons.notification.toast(`An unexpected error has occurred. Please try again.`, { timeout: 5000 })
+              }
+          }
+        } else {
+          this.$ons.notification.toast(error, { timeout: 5000 })
+        }
         this.signingIn = false
       }
     },

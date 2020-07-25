@@ -40,11 +40,6 @@
         return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
       }
     },
-    watch: {},
-    created() {
-
-    },
-    mounted() {},
     methods: {
       handleNavAction(target) {
         this.$router.push(target)

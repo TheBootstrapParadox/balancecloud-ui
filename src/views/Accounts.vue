@@ -78,9 +78,6 @@ export default {
       accountsList: [],
     }
   },
-  computed: {},
-  watch: {},
-  created() {},
   mounted() {
     this.getAccounts()
     .then(() => {
