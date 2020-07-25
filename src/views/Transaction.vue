@@ -184,6 +184,7 @@ export default {
         const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
         this.transaction = response.data
         this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
+        this.focusTransactionNameField()
       } else {
         this.transaction = {
           id: 0,
@@ -194,12 +195,19 @@ export default {
           amount: 0.00,
           cleared: false,
         }
+        this.focusTransactionNameField()
       }
       if (!this.transaction.notes) {
         this.transaction.notes = {
           note: ''
         }
       }
+    },
+
+    focusTransactionNameField() {
+      setTimeout(() => {
+        this.$refs.transactionName.$el.querySelector('input').focus()
+      },0);
     },
 
     async doSaveTransaction(evt) {
