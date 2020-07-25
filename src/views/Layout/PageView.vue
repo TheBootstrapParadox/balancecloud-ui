@@ -1,5 +1,5 @@
 <template>
-  <v-ons-page>
+  <v-ons-page tabindex="-1" @keyup="doKeyAction">
     <v-ons-toolbar>
       <div class="left">
         <v-ons-toolbar-button
@@ -37,7 +37,31 @@ export default {
     ...mapState(['toolbar','app'])
   },
   mounted() {
-    console.log('PageView mounted')
+    
+  },
+  methods: {
+    doKeyAction($event) {
+      const key = $event.key
+      const code = $event.code
+      const shiftKey = $event.shiftKey
+      switch (key.toLowerCase()) {
+        case 'escape':
+          if (shiftKey) {
+            this.$emit('toggle-nav')
+          } else {
+            this.$store.dispatch('addKeyEvent',$event)
+          }
+          break;
+        case 'backspace':
+          if (shiftKey) {
+            this.$router.back()
+          } else {
+            this.$store.dispatch('addKeyEvent',$event)
+          }
+        default:
+          this.$store.dispatch('addKeyEvent',$event)
+      }
+    }
   }
 }
 </script>

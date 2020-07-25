@@ -1,5 +1,5 @@
 <template>
-  <div class="page__content accounts-transactions" tabindex="-1" @keyup="doKeyAction">
+  <div class="page__content accounts-transactions">
     <loader v-if="!ready"  />
     <v-ons-list v-if="ready && transactions.length > 0">
       <v-ons-list-header style="position: sticky; top: 0;">
@@ -61,7 +61,6 @@ export default {
     Loader:()=>import('@/views/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
   },
-  props: {},
   data() {
     return {
       ready: false,
@@ -90,7 +89,14 @@ export default {
       }
     }
   },
-  watch: {},
+  watch: {
+    '$store.getters.keyEvents': {
+      deep: true,
+      handler(keyEvent) {
+        this.doKeyAction(keyEvent[0])
+      }
+    }
+  },
   async created() {
     this.doUpEventListeners(true)
     await this.getAccount()
@@ -162,13 +168,10 @@ export default {
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
-      process.env.NODE_ENV == 'development' && console.log(this,key,code)
       switch (key.toLowerCase()) {
         case 'n':
-          this.doOpenTransaction(null)
-          break;
-        case 'escape':
-        case 'backspace':
+          if (shiftKey)
+            this.doOpenTransaction(null)
           break;
       }
     },

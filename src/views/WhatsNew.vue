@@ -11,6 +11,9 @@
         </div>
       </v-ons-list-item>
       <v-ons-list-item>
+        <span v-html="md.render(didYouKnow)" />
+      </v-ons-list-item>
+      <v-ons-list-item>
         <div class="center">
           Feedback? Email <a href="mailto:info@beepbeepritchiellc.com?subject=Balance+App">Info@beepbeepritchie</a>
         </div>
@@ -31,6 +34,16 @@ export default {
     };
   },
   computed: {
+    didYouKnow() {
+      return `
+### Did you know?
+
+You can adding the app to your home screen for easy access!
+
+* On Android, open the menu and tap "Add to Home Screen"
+* On iOS, tap on the share icon and then tap "Add to Home Screen"
+`;
+    },
     md() {
       return new MarkdownIt;
     }

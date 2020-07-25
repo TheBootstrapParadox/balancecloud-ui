@@ -70,12 +70,19 @@ export default {
   components: {
     Loader:()=>import('@/views/Loader')
   },
-  props: {},
   data() {
     return {
       ready: false,
       fabVisible: true,
       accountsList: [],
+    }
+  },
+  watch: {
+    '$store.getters.keyEvents': {
+      deep: true,
+      handler(keyEvent) {
+        this.doKeyAction(keyEvent[0])
+      }
     }
   },
   mounted() {
@@ -111,6 +118,16 @@ export default {
 
     doOpenAccount(account){
       this.$router.push(`/accounts/${account.id}`)
+    },
+
+    doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
+      process.env.NODE_ENV == 'development' && console.log(this,key.toLowerCase(),code)
+      switch (key.toLowerCase()) {
+        case 'n':
+          if (shiftKey)
+            this.doCreateAccount()
+          break;
+      }
     }
   },
 }

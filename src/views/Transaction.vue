@@ -152,6 +152,13 @@ export default {
     }
   },
   watch: {
+    '$store.getters.keyEvents': {
+      deep: true,
+      handler(keyEvent) {
+        this.doKeyAction(keyEvent[0])
+      }
+    },
+
     transactionTypeDeposit(v) {
       if (this.transaction.hasOwnProperty('type')) {
         this.transaction.type = v ? 'deposit' : 'withdrawal'
@@ -208,6 +215,22 @@ export default {
       setTimeout(() => {
         this.$refs.transactionName.$el.querySelector('input').focus()
       },0);
+    },
+
+    doKeyAction($keyEvent) {
+      const target = $keyEvent.target
+      const shiftKey = $keyEvent.shiftKey
+      const key = $keyEvent.key
+      if (target.tagName !== 'INPUT' && shiftKey) {
+        switch (key.toLowerCase()) {
+          case 'c':
+            this.transaction.cleared = !this.transaction.cleared
+            break;
+          case 'd':
+            this.transactionTypeDeposit = !this.transactionTypeDeposit
+            break;
+        }
+      }
     },
 
     async doSaveTransaction(evt) {
