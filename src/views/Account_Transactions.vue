@@ -1,5 +1,5 @@
 <template>
-  <div class="page__content accounts-transactions">
+  <div class="page__content accounts-transactions" tabindex="-1" @keyup="doKeyAction">
     <loader v-if="!ready"  />
     <v-ons-list v-if="ready && transactions.length > 0">
       <v-ons-list-header style="position: sticky; top: 0;">
@@ -78,7 +78,6 @@ export default {
   },
   computed: {
     transactions() {
-      console.log(this.transactionsList)
       try {
         if (this.transactionsList && this.transactionsList.hasOwnProperty('transactions')) {
           return this.transactionsList.transactions
@@ -93,14 +92,13 @@ export default {
   },
   watch: {},
   async created() {
+    this.doUpEventListeners(true)
     await this.getAccount()
     this.$store.dispatch('setToolbarTitle', this.account.name)
     this.transactionsList = this.$store.getters.transactions(this.account.id)
     if (this.transactions.length > 0) {
       this.ready = true
     }
-  },
-  async mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'TransactionsFilter',
@@ -113,7 +111,9 @@ export default {
     await this.getAccountBalance()
     await this.getTransactions()
     this.ready = true
-
+  },
+  beforeDestroy() {
+    this.doUpEventListeners(false)
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
@@ -138,7 +138,6 @@ export default {
           }
         }
       }
-console.log(queryFilter)
       const transactions = await this.$store.dispatch('getAccountTransactions', {
         accountId: this.account.id,
         params: queryFilter
@@ -148,7 +147,30 @@ console.log(queryFilter)
         data: transactions
       })
       this.transactionsList = transactions
-      console.log(this.transactionsList)
+    },
+
+    doUpEventListeners(on) {
+      return
+      const type = "keydown"
+      const element = document.querySelector('body')
+      on = !!on
+      if (on) {
+        element.addEventListener(type,this.doKeyAction.bind(this))
+      } else {
+        element.removeEventListener(type,this.doKeyAction)
+      }
+    },
+
+    doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
+      process.env.NODE_ENV == 'development' && console.log(this,key,code)
+      switch (key.toLowerCase()) {
+        case 'n':
+          this.doOpenTransaction(null)
+          break;
+        case 'escape':
+        case 'backspace':
+          break;
+      }
     },
 
     doOpenTransaction(transaction) {
