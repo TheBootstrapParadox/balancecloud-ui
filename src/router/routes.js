@@ -10,7 +10,7 @@ const routes = [
   {
     path: '/',
     component: MainLayout,
-    redirect: '/authenticate',
+    redirect: '/accounts',
     children: [
       {
         path: 'whats-new',
@@ -65,21 +65,8 @@ const routes = [
           backButton: false,
         },
         component: Settings
-      },
-      {
-        path: 'authenticate',
-        component: {
-          created() {
-            console.log('authenticate route created')
-            if (this.$store.getters.isAuthenticated) {
-              this.$router.replace('/accounts')
-            } else {
-              this.$router.replace('/login')
-            }
-          }
-        }
       }
-    ],
+    ]
   },
   {
     path: '/login',
