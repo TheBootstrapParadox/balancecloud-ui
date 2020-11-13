@@ -98,7 +98,6 @@ export default {
     },
 
     shouldBeRed(account) {
-      console.log(account.accountType.name,account.balance.amount)
       if (account.accountType.name == 'Credit') {
         return false
       } else {
@@ -121,7 +120,7 @@ export default {
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
-      process.env.NODE_ENV == 'development' && console.log(this,key.toLowerCase(),code)
+      // process.env.NODE_ENV == 'development' && console.log(this,key.toLowerCase(),code)
       switch (key.toLowerCase()) {
         case 'n':
           if (shiftKey)

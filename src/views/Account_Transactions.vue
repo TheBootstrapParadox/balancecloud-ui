@@ -61,6 +61,8 @@
 <script>
 import api from '@/api'
 import Storage from '@/utils/storage'
+import moment from 'moment'
+
 export default {
   name: 'AccountTransactions',
   components: {
@@ -76,8 +78,7 @@ export default {
       transactionsList: [],
       filters: {
         showCleared: false,
-        minDate: null,
-        maxDate: null,
+        daysBack: 0,
       },
       filterVisible: false,
     }
@@ -144,6 +145,20 @@ export default {
       }
     },
 
+    parseFilters() {
+      let queryFilter = {};
+      if (this.filters) {
+        if (this.filters.showCleared != null) {
+          queryFilter.showCleared = [this.filters.showCleared]
+        }
+        if (this.filters.daysBack) {
+        queryFilter.maxDate = [moment().format('YYYY-MM-DD')]
+        queryFilter.minDate = [moment().subtract(this.filters.daysBack,"days").format('YYYY-MM-DD')]
+        }
+      }
+      return queryFilter;
+    },
+
     async getAccount() {
       await this.$store.dispatch('getAccounts')
       this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
@@ -155,15 +170,8 @@ export default {
     },
 
     async getTransactions() {
-      let queryFilter = {}
       this.doingLoad = true
-      if (this.filters) {
-        for (let prop in this.filters) {
-          if (this.filters[prop] !== null) {
-            queryFilter[prop] = [this.filters[prop]]
-          }
-        }
-      }
+      const queryFilter = this.parseFilters()
       const transactions = await this.$store.dispatch('getAccountTransactions', {
         accountId: this.account.id,
         params: queryFilter
@@ -220,7 +228,6 @@ export default {
     },
 
     doCancelTransactionFilter(cancelled) {
-      console.log('canceling filter thing?',cancelled)
       if (cancelled)
         this.filters = this._filters
       this.filterVisible = false
