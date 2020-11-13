@@ -139,7 +139,6 @@ export default {
   methods: {
     loadFilters() {
       const filters = Storage.getJSON('accountTransactionsFilters')
-      console.log(filters)
       if (filters) {
         this.filters = filters
       }
@@ -219,8 +218,7 @@ export default {
     },
 
     doApplyFilters(filters) {
-      console.log("filters applied", JSON.parse(JSON.stringify(filters)))
-      Storage.saveJSON('accountTransactionFilters',filters)
+      Storage.saveJSON('accountTransactionsFilters',filters)
       this.filterVisible = false
       this.getTransactions()
     },
