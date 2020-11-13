@@ -219,10 +219,8 @@ export default {
     },
 
     doApplyFilters(filters) {
-
       console.log("filters applied", JSON.parse(JSON.stringify(filters)))
-
-      this.filters = filters
+      Storage.saveJSON('accountTransactionFilters',filters)
       this.filterVisible = false
       this.getTransactions()
     },
