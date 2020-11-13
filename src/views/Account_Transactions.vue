@@ -78,6 +78,7 @@ export default {
       transactionsList: [],
       filters: {
         showCleared: false,
+        showFuture: true,
         daysBack: 0,
       },
       filterVisible: false,
@@ -151,8 +152,12 @@ export default {
           queryFilter.showCleared = [this.filters.showCleared]
         }
         if (this.filters.daysBack) {
-        queryFilter.maxDate = [moment.utc().format('YYYY-MM-DD')]
-        queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").format('YYYY-MM-DD')]
+        // queryFilter.maxDate = [moment.utc().toISOString()]
+        queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
+        }
+        if (!this.filters.showFuture) {
+        queryFilter.maxDate = [moment.utc().toISOString()]
+        // queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
         }
       }
       return queryFilter;
