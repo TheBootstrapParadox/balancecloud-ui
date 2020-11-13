@@ -5,7 +5,7 @@
         What's new?
       </v-ons-list-header>
       <v-ons-list-item v-for="item in newStuff" :key="`${item.version}_${item.version_type}`">
-        <div class="center">
+        <div style="display: block;">
           <h2>Version {{ item.version }}</h2>
           <span v-html="md.render(item.updates)" />
         </div>
