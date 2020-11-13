@@ -115,7 +115,15 @@
         </div>
       </v-ons-list-item>
     </v-ons-list>
-    <v-ons-modal :visible="doingSave">
+    <v-ons-button
+      v-if="existingTransaction"
+      modifier="large"
+      class="danger"
+      @click="doDeleteTransaction"
+    >
+      Delete Transaction
+    </v-ons-button>
+    <v-ons-modal :visible="doingNetworkActivity">
       <p style="text-align: center">
         <loader />
       </p>
@@ -137,7 +145,7 @@ export default {
     return {
       transaction: null,
       transactionTypeDeposit: false,
-      doingSave: false,
+      doingNetworkActivity: false,
     }
   },
   computed: {
@@ -149,6 +157,9 @@ export default {
         distractionFree: false,
         allowNegative: false,
       }
+    },
+    existingTransaction() {
+      return this.transaction && this.transaction.id
     }
   },
   watch: {
@@ -187,27 +198,34 @@ export default {
   },
   methods: {
     async getTransaction() {
-      if (this.$route.params.transactionId) {
-        const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
-        this.transaction = response.data
-        this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
-        this.focusTransactionNameField()
-      } else {
-        this.transaction = {
-          id: 0,
-          accountId: this.$route.params.accountId,
-          name: null,
-          type: 'withdrawal',
-          transactionDate: moment.utc(new Date).local().format('YYYY-MM-DDTHH:mm:ss'),
-          amount: 0.00,
-          cleared: false,
+      try {
+        if (this.$route.params.transactionId) {
+          this.doingNetworkActivity = true
+          const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
+          this.doingNetworkActivity = false
+          this.transaction = response.data
+          this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
+          this.focusTransactionNameField()
+        } else {
+          this.transaction = {
+            id: 0,
+            accountId: this.$route.params.accountId,
+            name: null,
+            type: 'withdrawal',
+            transactionDate: moment.utc(new Date).local().format('YYYY-MM-DDTHH:mm:ss'),
+            amount: 0.00,
+            cleared: false,
+          }
+          this.focusTransactionNameField()
         }
-        this.focusTransactionNameField()
-      }
-      if (!this.transaction.notes) {
-        this.transaction.notes = {
-          note: ''
+        if (!this.transaction.notes) {
+          this.transaction.notes = {
+            note: ''
+          }
         }
+      } catch (error) {
+        this.doingNetworkActivity = false
+        this.$ons.notification.toast('An error occurred trying to load this transaction.', { timeout: 5000})
       }
     },
 
@@ -215,6 +233,30 @@ export default {
       setTimeout(() => {
         this.$refs.transactionName.$el.querySelector('input').focus()
       },0);
+    },
+
+    doDeleteTransaction(){
+      this.doingNetworkActivity = true
+      this.$ons.notification.confirm({
+        title: "Are you sure?",
+        message: "Things like this are not undoable."
+      })
+      .then((confirmDelete) => {
+        if (confirmDelete) {
+          api.delete(`/transactions/${this.transaction.id}`)
+          .then((response) => {
+            this.$store.dispatch('getAccounts', true)
+            this.$router.go(-1)
+            this.doingNetworkActivity = false
+          })
+          .catch((error) => {
+            this.$ons.notification.toast(error.data.message, { timeout: 5000 })
+            this.doingNetworkActivity = false
+          })
+        } else {
+          this.doingNetworkActivity = false
+        }
+      })
     },
 
     doKeyAction($keyEvent) {
@@ -236,10 +278,10 @@ export default {
     },
 
     async doSaveTransaction(evt) {
-      if (this.doingSave) {
+      if (this.doingNetworkActivity) {
         return
       }
-      this.doingSave = true
+      this.doingNetworkActivity = true
       var response
       const transaction = Object.assign({}, this.transaction)
       if (!transaction.name) {
@@ -262,12 +304,12 @@ export default {
         if (response.status >=200 && response.status < 299) {
           this.$store.dispatch('getAccounts', true)
           this.$router.go(-1)
-          this.doingSave = false
+          this.doingNetworkActivity = false
         }
       } catch(error) {
         console.error(error)
         this.$ons.notification.toast(error.data.message, { timeout: 5000 })
-        this.doingSave = false
+        this.doingNetworkActivity = false
       }
     }
   },
@@ -284,6 +326,10 @@ export default {
 
     .form-item {
       width: 100%;
+    }
+
+    .danger {
+      margin-top: 1rem;
     }
   }
 </style>
