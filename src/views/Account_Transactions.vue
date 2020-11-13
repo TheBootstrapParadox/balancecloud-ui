@@ -152,8 +152,8 @@ export default {
           queryFilter.showCleared = [this.filters.showCleared]
         }
         if (this.filters.daysBack) {
-        queryFilter.maxDate = [moment().format('YYYY-MM-DD')]
-        queryFilter.minDate = [moment().subtract(this.filters.daysBack,"days").format('YYYY-MM-DD')]
+        queryFilter.maxDate = [moment.utc().format('YYYY-MM-DD')]
+        queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").format('YYYY-MM-DD')]
         }
       }
       return queryFilter;
