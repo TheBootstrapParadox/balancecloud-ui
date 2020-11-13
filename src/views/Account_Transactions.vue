@@ -1,11 +1,10 @@
 <template>
   <div class="page__content accounts-transactions">
-    <loader v-if="!ready"  />
     <v-ons-list v-if="ready && transactions.length > 0">
       <v-ons-list-header style="position: sticky; top: 0;">
         Current Balance: {{ account.balance.amount | toCurrency }}
       </v-ons-list-header>
-      <v-ons-list-item
+        <v-ons-list-item
         v-for="(transaction,idx) in transactions"
         :key="`${transaction.id}_${idx}`"
         tappable
@@ -39,7 +38,7 @@
     <transactions-filter
       :visible="filterVisible"
       :filters="filters"
-      @filter-changed="doLoadTransactionsAgain"
+      @filter-changed="doApplyFilters"
       @cancel="doCancelTransactionFilter"
     />
 
@@ -50,11 +49,18 @@
     >
       <v-ons-icon icon="md-plus" />
     </v-ons-fab>
+
+    <v-ons-modal :visible="doingLoad || !ready">
+      <p style="text-align: center">
+        <loader />
+      </p>
+    </v-ons-modal>
   </div>
 </template>
 
 <script>
 import api from '@/api'
+import Storage from '@/utils/storage'
 export default {
   name: 'AccountTransactions',
   components: {
@@ -64,6 +70,7 @@ export default {
   data() {
     return {
       ready: false,
+      doingLoad: false,
       account: null,
       accountId: this.$route.params.accountId,
       transactionsList: [],
@@ -95,9 +102,13 @@ export default {
       handler(keyEvent) {
         this.doKeyAction(keyEvent[0])
       }
+    },
+    filters(filters) {
+      Storage.saveJSON('accountTransactionsFilters',filters)
     }
   },
   async created() {
+    this.loadFilters();
     this.doUpEventListeners(true)
     await this.getAccount()
     this.$store.dispatch('setToolbarTitle', this.account.name)
@@ -125,6 +136,14 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
+    loadFilters() {
+      const filters = Storage.getJSON('accountTransactionsFilters')
+      console.log(filters)
+      if (filters) {
+        this.filters = filters
+      }
+    },
+
     async getAccount() {
       await this.$store.dispatch('getAccounts')
       this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
@@ -137,6 +156,7 @@ export default {
 
     async getTransactions() {
       let queryFilter = {}
+      this.doingLoad = true
       if (this.filters) {
         for (let prop in this.filters) {
           if (this.filters[prop] !== null) {
@@ -153,6 +173,7 @@ export default {
         data: transactions
       })
       this.transactionsList = transactions
+      this.doingLoad = false
     },
 
     doUpEventListeners(on) {
@@ -189,13 +210,17 @@ export default {
       this.filterVisible = true
     },
 
-    doLoadTransactionsAgain(filters) {
+    doApplyFilters(filters) {
+
+      console.log("filters applied", JSON.parse(JSON.stringify(filters)))
+
       this.filters = filters
       this.filterVisible = false
       this.getTransactions()
     },
 
     doCancelTransactionFilter(cancelled) {
+      console.log('canceling filter thing?',cancelled)
       if (cancelled)
         this.filters = this._filters
       this.filterVisible = false
