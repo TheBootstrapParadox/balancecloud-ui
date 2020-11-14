@@ -112,6 +112,7 @@ export default {
       this.signingIn = true
       try {
         const response = await this.$store.dispatch('getOauthToken',this.form)
+        await this.$store.dispatch('fetchSettings')
         // go to home
         this.$router.replace('/accounts')
         this.signingIn = false

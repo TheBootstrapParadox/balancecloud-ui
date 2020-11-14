@@ -1,4 +1,7 @@
 export default {
+  has(prop) {
+    return localStorage.hasOwnProperty(prop)
+  },
   get(prop) {
     if (prop) {
       return localStorage.getItem(prop)
@@ -17,6 +20,9 @@ export default {
   },
   save(prop, value) {
     return localStorage.setItem(prop, value)
+  },
+  setJSON(prop, value) {
+    return localStorage.setItem(prop, JSON.stringify(value))
   },
   saveJSON(prop, value) {
     return localStorage.setItem(prop, JSON.stringify(value))

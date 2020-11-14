@@ -108,7 +108,7 @@ export default {
       }
     },
     filters(filters) {
-      Storage.saveJSON('accountTransactionsFilters',filters)
+      Storage.setJSON('accountTransactionsFilters',filters)
     }
   },
   async created() {
@@ -221,7 +221,7 @@ export default {
     },
 
     doApplyFilters(filters) {
-      Storage.saveJSON('accountTransactionsFilters',filters)
+      Storage.setJSON('accountTransactionsFilters',filters)
       this.filterVisible = false
       this.getTransactions()
     },
