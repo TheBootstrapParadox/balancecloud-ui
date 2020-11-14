@@ -59,7 +59,6 @@
 </template>
 
 <script>
-import api from '@/api'
 import Storage from '@/utils/storage'
 import moment from 'moment'
 
@@ -85,6 +84,9 @@ export default {
     }
   },
   computed: {
+    tablet() {
+      return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
+    },
     transactions() {
       try {
         if (this.transactionsList && this.transactionsList.hasOwnProperty('transactions')) {
@@ -169,23 +171,19 @@ export default {
     },
 
     async getAccountBalance() {
-      const response  = await api.getAccountBalance(this.accountId)
-      this.account.balance = response.data
+      const balanceData  = await this.$store.dispatch('getAccountBalance',this.accountId)
+      this.account.balance = balanceData
     },
 
     async getTransactions() {
-      this.doingLoad = true
+      // this.doingLoad = true
       const queryFilter = this.parseFilters()
       const transactions = await this.$store.dispatch('getAccountTransactions', {
         accountId: this.account.id,
         params: queryFilter
       })
-      this.$store.dispatch('storeApiRequest', {
-        page: 'AccountTransactions',
-        data: transactions
-      })
       this.transactionsList = transactions
-      this.doingLoad = false
+      // this.doingLoad = false
     },
 
     doUpEventListeners(on) {

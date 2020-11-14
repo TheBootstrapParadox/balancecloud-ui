@@ -12,6 +12,10 @@ const store = {
   actions: {
     storeApiRequest({commit}, data) {
       commit('STORE_API_REQUEST', data)
+    },
+
+    getApiRequest({state}, name) {
+      return state[name];
     }
   },
   getters: {

@@ -58,6 +58,10 @@ You can adding the app to your home screen for easy access!
 </script>
 <style lang="scss">
 .whats-new {
+  ul {
+    padding-left: 1rem;
+  }
+
   a {
     display:inline-block;
     padding:0 1rem;
