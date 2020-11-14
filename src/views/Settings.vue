@@ -5,9 +5,6 @@
         <h2>Settings</h2>
       </v-ons-list-item>
       <v-ons-list-item>
-        <p>Settings will appear here once they are functional.</p>
-      </v-ons-list-item>
-      <v-ons-list-item>
         <v-ons-row vertical-align="center">
           <v-ons-col width="75%">
             <label :for="`input-currency`">Currency</label>
