@@ -62,7 +62,6 @@ const api = {
   getAccounts: (params) => {
     let queryString = parseQueryString(params)
     let url = `accounts${queryString}`
-    console.log(url)
     return service.get(url)
   },
 

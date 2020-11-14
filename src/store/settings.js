@@ -7,7 +7,6 @@ const store = {
   },
   mutations: {
     SAVE_SETTING(state, { key, value }) {
-      console.log(JSON.parse(JSON.stringify(state.settings)), key, value)
       state.settings[key] = value
       Storage.setJSON('settings',state.settings)
 
@@ -35,6 +34,14 @@ const store = {
         commit('SAVE_SETTING', setting)
       }
       return data
+    },
+
+    async saveSetting({ commit }, { key, value }) {
+      const response = await api.post(`/settings/${key}`, {
+        value
+      })
+      const data = response.data
+      commit('SAVE_SETTING', { key, value })
     }
   },
   getters: {},

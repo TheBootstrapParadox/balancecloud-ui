@@ -70,9 +70,16 @@ export default {
       ]
     }
   },
-  computed: {},
-  watch: {},
-  created() {},
+  watch: {
+    'settings.currency': {
+      deep: true,
+      handler(value) {
+        this.$store.dispatch('saveSetting', {
+          key: 'currency', value
+        })
+      }
+    }
+  },
   mounted() {
     this.fetchSettings()
   },
@@ -80,7 +87,6 @@ export default {
     async fetchSettings() {
       try {
         const settings = await this.$store.dispatch('fetchSettings', true)
-        console.log(settings)
         this.settings = settings
       } catch(error) {
         console.error(error);
