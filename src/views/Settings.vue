@@ -57,7 +57,7 @@ export default {
   data() {
     return {
       settings: { 
-        currency: "$",
+        currency: window.curencySymbol,
       },
       currencySymbolList: [
         '$',
