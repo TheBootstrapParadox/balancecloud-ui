@@ -36,7 +36,7 @@ export default {
   computed: {
     ...mapState(['toolbar','app']),
     title() {
-      if (process.env.NODE_ENV) {
+      if (process.env.NODE_ENV == 'development') {
         return `DEV:${this.toolbar.title}`
       } else {
         return this.toolbar.title
