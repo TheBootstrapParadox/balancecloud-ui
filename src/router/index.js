@@ -16,7 +16,7 @@ router.beforeResolve((to, from, next) => {
   if(to.matched.some(record => record.meta.requiresAuth)) {
     if(!store.getters.isAuthenticated) {
       next({
-        path: '/login',
+        path: '/signin',
         query: { redirect: to.fullPath }
       })
     } else {

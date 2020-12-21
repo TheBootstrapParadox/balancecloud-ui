@@ -59,7 +59,7 @@ const store = {
         if (e.status) {
           console.warn(`HTTP Error ${e.status} ${e.statusText}`)
           if (e.status == 400) {
-            throw "Your login details are incorrect"
+            throw "Your sign-in details are incorrect"
           } else if (e.data && e.data.message ){
             throw e.data.message
           } else {
