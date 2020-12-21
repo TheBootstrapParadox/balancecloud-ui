@@ -12,6 +12,7 @@
 </template>
 
 <script>
+import Storage from '@/utils/storage'
 export default {
   name: 'App',
   components: {},
@@ -33,6 +34,9 @@ export default {
       this.$ons.ready(() => {
         this.ready = true
       })
+    }
+
+    if (Storage.has('balanceSettings') && Storage.has('balanceTransactions')) {
     }
   },
   mounted() {},
