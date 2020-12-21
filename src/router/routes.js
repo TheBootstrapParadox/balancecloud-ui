@@ -69,15 +69,20 @@ const routes = [
     ]
   },
   {
-    path: '/login',
-    name: 'Login',
-    component: () => import('@/views/Login')
+    path: '/signin',
+    name: 'Sign in',
+    component: () => import('@/views/Signin')
   },
   {
     path: '/signup',
     name: 'Sign up',
     component: () => import('@/views/Signup')
   },
+  {
+    path: '/migrate',
+    name: 'Migrate',
+    component: () => import ('@/views/Migrate')
+  }
 ]
 
 export default routes

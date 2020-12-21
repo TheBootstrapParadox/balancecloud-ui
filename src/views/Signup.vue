@@ -13,7 +13,7 @@
         style="text-align: center;"
       >
         <div style="margin-bottom: 10px;">
-          <h2>Balance Your Checkbook</h2>
+          <h2>BalanceCloud</h2>
         </div>
         <div style="margin-bottom: 10px;">
           Sign Up
