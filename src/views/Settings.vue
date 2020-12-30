@@ -24,21 +24,6 @@
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
-      <!-- <v-ons-list-item>
-        <v-ons-row vertical-align="center">
-          <v-ons-col width="75%">
-            <label :for="`input-currency`">Currency</label>
-          </v-ons-col>
-          <v-ons-col>
-            <v-ons-input
-              float
-              class="form-item"
-              :input-id="`input-name`"
-              placeholder="Transaction name"
-            />
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item> -->
     </v-ons-list>
 
   </div>
