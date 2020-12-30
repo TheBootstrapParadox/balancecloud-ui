@@ -175,15 +175,19 @@ export default {
       this.account.balance = balanceData
     },
 
-    async getTransactions() {
-      // this.doingLoad = true
+    async getTransactions(doLoad) {
+      if (doLoad) {
+        this.doingLoad = true
+      }
       const queryFilter = this.parseFilters()
       const transactions = await this.$store.dispatch('getAccountTransactions', {
         accountId: this.account.id,
         params: queryFilter
       })
       this.transactionsList = transactions
-      // this.doingLoad = false
+      if (doLoad) {
+        this.doingLoad = false
+      }
     },
 
     doUpEventListeners(on) {
@@ -223,7 +227,7 @@ export default {
     doApplyFilters(filters) {
       Storage.setJSON('accountTransactionsFilters',filters)
       this.filterVisible = false
-      this.getTransactions()
+      this.getTransactions(true)
     },
 
     doCancelTransactionFilter(cancelled) {
