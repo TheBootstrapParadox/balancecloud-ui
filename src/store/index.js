@@ -2,6 +2,7 @@ import Vue from 'vue'
 import Vuex from 'vuex'
 
 import app from '@/store/app'
+import admob from '@/store/admob'
 import accounts from '@/store/accounts'
 import cache from '@/store/cache'
 import keyevents from '@/store/keyevents'

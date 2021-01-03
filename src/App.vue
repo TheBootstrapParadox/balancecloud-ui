@@ -36,10 +36,63 @@ export default {
       })
     }
 
+    if (this.$ons.platform.isIPhoneX()) {
+      document.documentElement.setAttribute('onsflag-iphonex-portrait', '')
+    }
+
     if (Storage.has('balanceSettings') && Storage.has('balanceTransactions')) {
     }
+
+    // Firebase
+    if (typeof cordova == 'undefined') {
+      var firebaseConfig = {
+        apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",
+        authDomain: "balance-your-checkbook.firebaseapp.com",
+        databaseURL: "https://balance-your-checkbook.firebaseio.com",
+        projectId: "balance-your-checkbook",
+        storageBucket: "balance-your-checkbook.appspot.com",
+        messagingSenderId: "650692486659",
+        appId: "1:650692486659:web:98aa60a31ba09d59371036"
+      }
+      firebase.initializeApp(firebaseConfig)
+    } else {
+      //
+    }
+
   },
-  mounted() {},
+  mounted() {
+    // Admob
+    if (typeof cordova != 'undefined') {
+      document.addEventListener('deviceready', () => {
+        let admobid = {};
+        // Android main is ca-app-pub-0429292532295045~3614871837
+        // iOS main is ca-app-pub-0429292532295045~6279142744
+        if( /(android)/i.test(navigator.userAgent) ) { // for android & amazon-fireos
+          admobid = {
+            banner: 'ca-app-pub-0429292532295045/4496902183',
+            interstitial: 'ca-app-pub-0429292532295045/5618412169',
+            reward: 'ca-app-pub-0429292532295045/4508510473'
+          }
+        } else if(/(ipod|iphone|ipad)/i.test(navigator.userAgent)) { // for ios
+          admobid = {
+            banner: 'ca-app-pub-0429292532295045/1594804037',
+            interstitial: 'ca-app-pub-0429292532295045/7779926676',
+            reward: 'ca-app-pub-0429292532295045/3673160709'
+          }
+        }
+        this.$store.dispatch('setAdMobIds', admobid)
+        this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER })
+        this.$store.dispatch('prepareInterstitial', {})
+
+        document.addEventListener('onAdLoaded', () => { console.log("An ad has been loaded.") })
+        document.addEventListener('onAdFailLoad', () => { console.log("An ad has failed to load.") })
+        document.addEventListener('onAdPresent', () => { console.log("An ad has been presented.") })
+        document.addEventListener('onAdDismiss', () => { console.log("An ad has been dismissed.") })
+        document.addEventListener('onAdLeaveApp', () => { console.log("An ad has caused the user to leave the app!") })
+      })
+    }
+
+  },
   methods: {},
 };
 </script>

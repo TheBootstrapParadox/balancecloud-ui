@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>650692486659-s47h9fsa7pj23bs2vlireblt6h1219iu.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.650692486659-s47h9fsa7pj23bs2vlireblt6h1219iu</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBG1-9OK1HCQg851XlrB7b2fu2IYWMRQhs</string>
+	<key>GCM_SENDER_ID</key>
+	<string>650692486659</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>app.balancecloud</string>
+	<key>PROJECT_ID</key>
+	<string>balance-your-checkbook</string>
+	<key>STORAGE_BUCKET</key>
+	<string>balance-your-checkbook.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false/>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false/>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true/>
+	<key>IS_GCM_ENABLED</key>
+	<false/>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true/>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:650692486659:ios:fd404956dc9378db371036</string>
+	<key>DATABASE_URL</key>
+	<string>https://balance-your-checkbook.firebaseio.com</string>
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<string>true</string>
+	<key>FIREBASE_PERFORMANCE_COLLECTION_ENABLED</key>
+	<string>true</string>
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<string>true</string>
+</dict>
+</plist>
