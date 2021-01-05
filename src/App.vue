@@ -28,9 +28,11 @@ export default {
     if (process.env.NODE_ENV === 'development') window.$ons = this.$ons
     // https://vue-spinners.saeris.io/
     this.$store.dispatch('initialize')
-    if (typeof cordova == 'undefined') {
+    if (!this.$store.getters.isCordova) {
+      console.log(`This is not a Cordova-based app. Setting to ready`)
       this.ready = true
     } else {
+      console.log(`This is a Cordova-based app. Setting handler for $ons.ready`)
       this.$ons.ready(() => {
         this.ready = true
       })
@@ -44,7 +46,7 @@ export default {
     }
 
     // Firebase
-    if (typeof cordova == 'undefined') {
+    if (!this.$store.getters.isCordova) {
       var firebaseConfig = {
         apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",
         authDomain: "balance-your-checkbook.firebaseapp.com",
@@ -62,8 +64,9 @@ export default {
   },
   mounted() {
     // Admob
-    if (typeof cordova != 'undefined') {
+    if (this.$store.getters.isCordova) {
       document.addEventListener('deviceready', () => {
+        console.log(`Setting up AdMob`)
         let admobid = {};
         // Android main is ca-app-pub-0429292532295045~3614871837
         // iOS main is ca-app-pub-0429292532295045~6279142744
@@ -81,8 +84,8 @@ export default {
           }
         }
         this.$store.dispatch('setAdMobIds', admobid)
-        this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER })
-        this.$store.dispatch('prepareInterstitial', {})
+        this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER, autoShow: false })
+        this.$store.dispatch('prepareInterstitial', { autoShow: false})
 
         document.addEventListener('onAdLoaded', () => { console.log("An ad has been loaded.") })
         document.addEventListener('onAdFailLoad', () => { console.log("An ad has failed to load.") })

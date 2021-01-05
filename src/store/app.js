@@ -4,11 +4,16 @@ import router from '@/router'
 
 const store = {
   state: {
+    isCordova: null,
     token: null,
     user: null,
     fabIsVisible: false,
   },
   mutations: {
+    SET_CORDOVA(state, isCordova) {
+      state.isCordova = isCordova
+    },
+    
     SAVE_TOKEN(state, newToken) {
       state.token = newToken
     },
@@ -37,6 +42,8 @@ const store = {
         commit('SAVE_USER', user)
         dispatch('fetchSettings')
       }
+
+      commit('SET_CORDOVA', (typeof(cordova) != 'undefined'))
     },
 
     async getOauthToken(context, credentials) {
@@ -149,7 +156,8 @@ const store = {
     },
   },
   getters: {
-    isAuthenticated: (state) => state.token != null
+    isAuthenticated: (state) => state.token != null,
+    isCordova: (state) => state.isCordova
   },
 }
 

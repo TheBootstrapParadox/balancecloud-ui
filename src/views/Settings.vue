@@ -24,6 +24,30 @@
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
+      <v-ons-list-item v-if="$store.getters.isCordova">
+        <v-ons-row vertical-align="center">
+          <v-ons-col width="100%">
+            {{
+              $ons.platform.isAndroid()
+                ? "Android Advertising ID"
+                : "Apple IDFA"
+            }}
+          </v-ons-col>
+        </v-ons-row>
+        <v-ons-row vertical-align="center">
+          <v-ons-col width="100%">
+            <template v-if="advertisingId">
+              {{ advertisingId }}
+            </template>
+            <template v-else-if="$ons.platform.isAndroid()">
+              You may have ads personalization disabled, so BalanceCloud will be unable to get your advertising ID.
+            </template>
+            <template v-else>
+              You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
+            </template>
+          </v-ons-col>
+        </v-ons-row>
+      </v-ons-list-item>
     </v-ons-list>
 
   </div>
@@ -38,9 +62,10 @@ export default {
   props: {},
   data() {
     return {
-      settings: { 
+      settings: {
         currency: window.currencySymbol,
       },
+      advertisingId: null,
       currencySymbolList: [
         '$',
         '£',
@@ -50,6 +75,11 @@ export default {
         '₱',
         '€',
       ]
+    }
+  },
+  computed: {
+    isCordova() {
+      return typeof cordova != 'undefined'
     }
   },
   watch: {
@@ -64,8 +94,21 @@ export default {
   },
   mounted() {
     this.fetchSettings()
+    this.fetchAdvertisingId()
   },
   methods: {
+    async fetchAdvertisingId() {
+      if (this.$store.getters.isCordova) {
+        console.log(`Fetching IDFA or Android Advertising information`)
+        const data = await cordova.plugins.idfa.getInfo()
+        console.log(data)
+        if (!data.limitAdTracking) {
+          this.advertisingId = data.idfa || data.aaid
+        }
+      } else {
+        console.log(`Not Cordova`)
+      }
+    },
     async fetchSettings() {
       try {
         const settings = await this.$store.dispatch('fetchSettings', true)

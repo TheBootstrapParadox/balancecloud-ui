@@ -15,6 +15,7 @@ const store = new Vuex.Store({
   modules: {
     app,
     accounts,
+    admob,
     cache,
     keyevents,
     settings,

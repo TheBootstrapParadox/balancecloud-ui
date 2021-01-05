@@ -49,14 +49,23 @@ const store = {
       }
     },
 
-    createBanner({ state, commit }, { position, autoshow }) {
+    disableAds({ commit }) {
+      commit('SET_ADMOB_BANNER_CREATED',false);
+      commit('SET_ADMOB_BANNER_DISPLAYING',false);
+      commit('SET_ADMOB_INTERSTITIAL_CREATED',false);
+      commit('SET_ADMOB_INTERSTITIAL_DISPLAYING',false);
+      commit('SET_ADMOB_REWARD_CREATED',false);
+      commit('SET_ADMOB_REWARD_DISPLAYING',false);
+    },
+
+    createBanner({ state, commit }, { position, autoShow = null }) {
       if (typeof cordova != 'undefined') {
         if (state.bannerCreated) {
           throw new Error("Banner already created")
           return;
         } else {
           const adId = state.adMobIds.banner
-          if (autoShow == undefined) autoShow = false
+          if (autoShow == null) autoShow = false
           AdMob.createBanner({
             adId, position, autoShow
           }, (success) => {
@@ -101,14 +110,14 @@ const store = {
       }
     },
 
-    prepareInterstitial({ state, commit }, { autoshow }) {
+    prepareInterstitial({ state, commit }, { autoShow = null }) {
       if (typeof cordova != 'undefined') {
         if (state.interstitialCreated) {
           throw new Error("Interstitial already prepared")
           return;
         }
         const adId = state.adMobIds.banner
-        if (autoShow == undefined) autoShow = false
+        if (autoShow == null) autoShow = false
         AdMob.prepareInterstitial({ adId, autoShow }, (success) => {
           console.log(success)
           commit('SET_ADMOB_INTERSTITIAL_CREATED', true)
@@ -155,7 +164,6 @@ const store = {
           return;
         }
         const adId = state.adMobIds.banner
-        if (autoShow == undefined) autoShow = false
         AdMob.prepareRewardVideoAd({ adId, autoShow }, (success) => {
           console.log(success)
           commit('SET_ADMOB_REWARD_CREATED', true)
@@ -177,7 +185,12 @@ const store = {
         throw new Error("This is not a Cordova project")
       }
     },
-
+  },
+  getters: {
+    adMobBannerReady: (state) => state.bannerCreated,
+    adMobBannerDisplaying: (state) => state.bannerDisplaying,
+    adMobInterstitialReady: (state) => state.interstitialCreated,
+    adMobInterstitialDisplaying: (state) => state.interstitialDisplaying,
   }
 }
 
