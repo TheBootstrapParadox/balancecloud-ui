@@ -10,12 +10,12 @@
           <span v-html="md.render(item.updates)" />
         </div>
       </v-ons-list-item>
-      <v-ons-list-item>
+      <v-ons-list-item v-if="!$store.getters.isCordova">
         <span v-html="md.render(didYouKnow)" />
       </v-ons-list-item>
       <v-ons-list-item>
         <div class="center">
-          Feedback? Email <a href="mailto:info@beepbeepritchiellc.com?subject=Balance+App">Info@beepbeepritchie</a>
+          Feedback? <a href="mailto:info@bspdx.com?subject=BalanceCloud">Email us</a>!
         </div>
       </v-ons-list-item>
     </v-ons-list>

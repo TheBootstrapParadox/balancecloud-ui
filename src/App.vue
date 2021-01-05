@@ -93,6 +93,9 @@ export default {
         document.addEventListener('onAdDismiss', () => { console.log("An ad has been dismissed.") })
         document.addEventListener('onAdLeaveApp', () => { console.log("An ad has caused the user to leave the app!") })
       })
+    } else {
+      console.log(`Not a Cordova-based app. Disabling ads`)
+      this.$store.dispatch('disableAds')
     }
 
   },

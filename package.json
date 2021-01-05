@@ -24,12 +24,10 @@
     "axios": "^0.19.2",
     "cordova": "^10.0.0",
     "cordova-plugin-admobpro-firebase": "^2.49.0",
-    "cordova-plugin-browsertab": "0.2.0",
-    "cordova-plugin-buildinfo": "4.0.0",
-    "cordova-plugin-compat": "1.2.0",
     "cordova-plugin-customurlscheme": "5.0.2",
     "cordova-plugin-extension": "^1.5.4",
     "cordova-universal-links-plugin-fix": "1.2.1",
+    "firebase": "^8.2.1",
     "firebaseui": "^4.7.1",
     "markdown-it": "^11.0.1",
     "moment": "^2.29.1",
@@ -140,16 +138,7 @@
         "PLAY_SERVICES_VERSION": "16.0.0"
       },
       "cordova-plugin-inappbrowser": {},
-      "cordova-plugin-statusbar": {},
-      "cordova-plugin-browsertab": {},
-      "cordova-universal-links-plugin": {},
-      "cordova-plugin-buildinfo": {},
-      "cordova-plugin-customurlscheme": {
-        "URL_SCHEME": "app.balancecloud",
-        "ANDROID_SCHEME": " ",
-        "ANDROID_HOST": " ",
-        "ANDROID_PATHPREFIX": "/"
-      }
+      "cordova-plugin-statusbar": {}
     },
     "platforms": [
       "android",

@@ -132,6 +132,8 @@ export default {
     await this.getAccountBalance()
     await this.getTransactions()
     this.ready = true
+
+    // Show Banner
     console.log('admob banner ready?',this.$store.getters)
     if (this.$store.getters.adMobBannerReady) {
       console.log('showing ad mob banner')
