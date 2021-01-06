@@ -1,7 +1,8 @@
 {
-  "name": "balance",
-  "version": "2.0.0",
-  "description": "Balance front-end mobile app",
+  "name": "balancecloud.app",
+  "displayName": "BalanceCloud",
+  "version": "1.0.0",
+  "description": "BalanceCloud front-end mobile app",
   "author": "",
   "scripts": {
     "dev": "NODE_ENV=development MODE=local webpack-dev-server --inline --progress --config bldr/webpack.dev.conf.js",
@@ -10,14 +11,24 @@
     "prod": "NODE_ENV=production MODE=production webpack --mode production --config bldr/webpack.prod.conf.js",
     "serve": "npm run dev",
     "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare-mobile": "cordova platform add android && cordova platform add android",
+    "ios": "npm run prod && cordova build ios && open platforms/ios/BalanceCloud.xcworkspace",
     "android": "npm run prod && cordova build android && adb install platforms/android/app/build/outputs/apk/debug/app-debug.apk"
   },
   "main": "index.js",
+  "keywords": [
+    "ecosystem:cordova"
+  ],
   "dependencies": {
     "@saeris/vue-spinners": "^1.0.8",
     "axios": "^0.19.2",
-    "cordova-android": "^8.1.0",
-    "cordova-plugin-ionic-webview": "^4.2.1",
+    "cordova": "^10.0.0",
+    "cordova-plugin-admobpro-firebase": "^2.49.0",
+    "cordova-plugin-customurlscheme": "5.0.2",
+    "cordova-plugin-extension": "^1.5.4",
+    "cordova-universal-links-plugin-fix": "1.2.1",
+    "firebase": "^8.2.1",
+    "firebaseui": "^4.7.1",
     "markdown-it": "^11.0.1",
     "moment": "^2.29.1",
     "onsenui": "^2.11.1",
@@ -37,8 +48,22 @@
     "babel-loader": "^8.2.1",
     "colors": "^1.4.0",
     "copy-webpack-plugin": "^5.1.2",
+    "cordova-admobsdk": "^7.49.0",
+    "cordova-android": "^9.0.0",
+    "cordova-ios": "^6.1.1",
+    "cordova-plugin-admobpro": "^2.49.0",
+    "cordova-plugin-androidx": "^3.0.0",
+    "cordova-plugin-device": "^2.0.3",
+    "cordova-plugin-idfa": "^1.2.0",
+    "cordova-plugin-inappbrowser": "^4.1.0",
+    "cordova-plugin-ionic-webview": "^5.0.0",
+    "cordova-plugin-screen-orientation": "^3.0.2",
+    "cordova-plugin-statusbar": "^2.4.3",
     "cordova-plugin-whitelist": "1",
+    "cordova-support-android-plugin": "^1.0.2",
+    "cordova-support-google-services": "^1.4.1",
     "css-loader": "^3.6.0",
+    "es6-promise-plugin": "^4.2.2",
     "eslint": "^6.8.0",
     "eslint-config-google": "^0.14.0",
     "eslint-friendly-formatter": "^4.0.1",
@@ -105,9 +130,21 @@
   "cordova": {
     "plugins": {
       "cordova-plugin-whitelist": {},
-      "cordova-plugin-ionic-webview": {
-        "ANDROID_SUPPORT_ANNOTATIONS_VERSION": "27.+"
-      }
-    }
+      "cordova-plugin-screen-orientation": {},
+      "cordova-plugin-ionic-webview": {},
+      "cordova-plugin-idfa": {},
+      "cordova-plugin-androidx": {},
+      "cordova-plugin-admobpro": {
+        "ADMOB_APP_ID": "ca-app-pub-0429292532295045~3614871837",
+        "PLAY_SERVICES_VERSION": "16.0.0"
+      },
+      "cordova-plugin-inappbrowser": {},
+      "cordova-plugin-statusbar": {},
+      "cordova-plugin-device": {}
+    },
+    "platforms": [
+      "android",
+      "ios"
+    ]
   }
 }

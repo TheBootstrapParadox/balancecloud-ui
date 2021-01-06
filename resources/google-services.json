@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "650692486659",
+    "firebase_url": "https://balance-your-checkbook.firebaseio.com",
+    "project_id": "balance-your-checkbook",
+    "storage_bucket": "balance-your-checkbook.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:650692486659:android:d30161c1942bbc06371036",
+        "android_client_info": {
+          "package_name": "app.balancecloud"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "650692486659-2rtnmki858iucocimckoaa6g49lm4r3p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBd580F3XAC4BClaun-rT6AKkRVFyURUIA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "650692486659-2rtnmki858iucocimckoaa6g49lm4r3p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "650692486659-s47h9fsa7pj23bs2vlireblt6h1219iu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.balancecloud"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

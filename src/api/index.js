@@ -25,8 +25,8 @@ service.interceptors.response.use((response) => {
   if (error.response.status == 401) {
   // Handle!
   console.log("HEY WE UNAUTHORIZED!")
-  if (Router.currentRoute.path !== '/login') {
-    console.log('WE ARE NOT AT LOGIN')
+  if (Router.currentRoute.path !== '/signin') {
+    console.log('WE ARE NOT AT SIGN IN')
     store.dispatch('logout')
   }
 }
@@ -62,7 +62,6 @@ const api = {
   getAccounts: (params) => {
     let queryString = parseQueryString(params)
     let url = `accounts${queryString}`
-    console.log(url)
     return service.get(url)
   },
 

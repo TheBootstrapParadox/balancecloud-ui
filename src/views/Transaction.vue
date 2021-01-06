@@ -134,9 +134,13 @@
 <script>
 import api from '@/api'
 import moment from 'moment'
+import { CurrencyDirective } from 'vue-currency-input'
 
 export default {
   name: 'Transaction',
+  directives: {
+    currency: CurrencyDirective
+  },
   components: {
     Loader:() => import ('@/views/Loader')
   },
@@ -152,7 +156,9 @@ export default {
     vCurrencyOptions(){
       return {
         locale: 'en-US',
-        currency: 'USD',
+        currency: {
+          prefix: window.currencySymbol
+        },
         autoDecimalMode: true,
         distractionFree: false,
         allowNegative: false,
@@ -180,7 +186,6 @@ export default {
       this.transactionTypeDeposit = v == 'deposit'
     }
   },
-  created() {},
   async mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {

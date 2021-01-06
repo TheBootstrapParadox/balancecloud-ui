@@ -1,11 +1,10 @@
 <template>
   <div class="page__content accounts-transactions">
-    <loader v-if="!ready"  />
     <v-ons-list v-if="ready && transactions.length > 0">
       <v-ons-list-header style="position: sticky; top: 0;">
         Current Balance: {{ account.balance.amount | toCurrency }}
       </v-ons-list-header>
-      <v-ons-list-item
+        <v-ons-list-item
         v-for="(transaction,idx) in transactions"
         :key="`${transaction.id}_${idx}`"
         tappable
@@ -39,7 +38,7 @@
     <transactions-filter
       :visible="filterVisible"
       :filters="filters"
-      @filter-changed="doLoadTransactionsAgain"
+      @filter-changed="doApplyFilters"
       @cancel="doCancelTransactionFilter"
     />
 
@@ -50,11 +49,19 @@
     >
       <v-ons-icon icon="md-plus" />
     </v-ons-fab>
+
+    <v-ons-modal :visible="doingLoad || !ready">
+      <p style="text-align: center">
+        <loader />
+      </p>
+    </v-ons-modal>
   </div>
 </template>
 
 <script>
-import api from '@/api'
+import Storage from '@/utils/storage'
+import moment from 'moment'
+
 export default {
   name: 'AccountTransactions',
   components: {
@@ -64,18 +71,22 @@ export default {
   data() {
     return {
       ready: false,
+      doingLoad: false,
       account: null,
       accountId: this.$route.params.accountId,
       transactionsList: [],
       filters: {
         showCleared: false,
-        minDate: null,
-        maxDate: null,
+        showFuture: true,
+        daysBack: 0,
       },
       filterVisible: false,
     }
   },
   computed: {
+    tablet() {
+      return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
+    },
     transactions() {
       try {
         if (this.transactionsList && this.transactionsList.hasOwnProperty('transactions')) {
@@ -95,9 +106,13 @@ export default {
       handler(keyEvent) {
         this.doKeyAction(keyEvent[0])
       }
+    },
+    filters(filters) {
+      Storage.setJSON('accountTransactionsFilters',filters)
     }
   },
   async created() {
+    this.loadFilters();
     this.doUpEventListeners(true)
     await this.getAccount()
     this.$store.dispatch('setToolbarTitle', this.account.name)
@@ -117,42 +132,76 @@ export default {
     await this.getAccountBalance()
     await this.getTransactions()
     this.ready = true
+
+    // Show Banner
+    if (this.$store.getters.adMobBannerReady) {
+      console.log('showing ad mob banner')
+      this.$store.dispatch('showBanner')
+    } else {
+      console.log('oh')
+    }
   },
   beforeDestroy() {
     this.doUpEventListeners(false)
+    // Hide Banner
+    if (this.$store.getters.adMobBannerDisplaying) {
+      this.$store.dispatch('hideBanner')
+    } else {
+      console.log('oh')
+    }
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
+    loadFilters() {
+      const filters = Storage.getJSON('accountTransactionsFilters')
+      if (filters) {
+        this.filters = filters
+      }
+    },
+
+    parseFilters() {
+      let queryFilter = {};
+      if (this.filters) {
+        if (this.filters.showCleared != null) {
+          queryFilter.showCleared = [this.filters.showCleared]
+        }
+        if (this.filters.daysBack) {
+        // queryFilter.maxDate = [moment.utc().toISOString()]
+        queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
+        }
+        if (!this.filters.showFuture) {
+        queryFilter.maxDate = [moment.utc().toISOString()]
+        // queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
+        }
+      }
+      return queryFilter;
+    },
+
     async getAccount() {
       await this.$store.dispatch('getAccounts')
       this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
     },
 
     async getAccountBalance() {
-      const response  = await api.getAccountBalance(this.accountId)
-      this.account.balance = response.data
+      const balanceData  = await this.$store.dispatch('getAccountBalance',this.accountId)
+      this.account.balance = balanceData
     },
 
-    async getTransactions() {
-      let queryFilter = {}
-      if (this.filters) {
-        for (let prop in this.filters) {
-          if (this.filters[prop] !== null) {
-            queryFilter[prop] = [this.filters[prop]]
-          }
-        }
+    async getTransactions(doLoad) {
+      if (doLoad) {
+        this.doingLoad = true
       }
+      const queryFilter = this.parseFilters()
       const transactions = await this.$store.dispatch('getAccountTransactions', {
         accountId: this.account.id,
         params: queryFilter
       })
-      this.$store.dispatch('storeApiRequest', {
-        page: 'AccountTransactions',
-        data: transactions
-      })
       this.transactionsList = transactions
+      if (doLoad) {
+        this.doingLoad = false
+      }
     },
 
     doUpEventListeners(on) {
@@ -189,10 +238,10 @@ export default {
       this.filterVisible = true
     },
 
-    doLoadTransactionsAgain(filters) {
-      this.filters = filters
+    doApplyFilters(filters) {
+      Storage.setJSON('accountTransactionsFilters',filters)
       this.filterVisible = false
-      this.getTransactions()
+      this.getTransactions(true)
     },
 
     doCancelTransactionFilter(cancelled) {

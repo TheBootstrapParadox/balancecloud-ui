@@ -13,10 +13,10 @@
         style="text-align: center;"
       >
         <div style="margin-bottom: 10px;">
-          <h2>Balance Your Checkbook</h2>
+          <h2>BalanceCloud</h2>
         </div>
         <div style="margin-bottom: 10px;">
-          Login
+          Sign in to your account
         </div>
         <!-- <form novalidate @submit="doLogin"> -->
         <v-ons-row :loading="signingIn">
@@ -112,6 +112,7 @@ export default {
       this.signingIn = true
       try {
         const response = await this.$store.dispatch('getOauthToken',this.form)
+        await this.$store.dispatch('fetchSettings')
         // go to home
         this.$router.replace('/accounts')
         this.signingIn = false

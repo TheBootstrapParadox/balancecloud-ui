@@ -13,7 +13,7 @@
         />
       </div>
       <div class="center">
-        {{ toolbar.title }}
+        {{ title }}
       </div>
       <div class="right">
         <v-ons-toolbar-button
@@ -34,7 +34,14 @@ import { mapState } from 'vuex'
 export default {
   name: 'PageView',
   computed: {
-    ...mapState(['toolbar','app'])
+    ...mapState(['toolbar','app']),
+    title() {
+      if (process.env.NODE_ENV == 'development') {
+        return `DEV:${this.toolbar.title}`
+      } else {
+        return this.toolbar.title
+      }
+    }
   },
   mounted() {
     

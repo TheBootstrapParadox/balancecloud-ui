@@ -5,17 +5,17 @@
         What's new?
       </v-ons-list-header>
       <v-ons-list-item v-for="item in newStuff" :key="`${item.version}_${item.version_type}`">
-        <div class="center">
+        <div style="display: block;">
           <h2>Version {{ item.version }}</h2>
           <span v-html="md.render(item.updates)" />
         </div>
       </v-ons-list-item>
-      <v-ons-list-item>
+      <v-ons-list-item v-if="!$store.getters.isCordova">
         <span v-html="md.render(didYouKnow)" />
       </v-ons-list-item>
       <v-ons-list-item>
         <div class="center">
-          Feedback? Email <a href="mailto:info@beepbeepritchiellc.com?subject=Balance+App">Info@beepbeepritchie</a>
+          Feedback? <a href="mailto:info@bspdx.com?subject=BalanceCloud">Email us</a>!
         </div>
       </v-ons-list-item>
     </v-ons-list>
@@ -58,6 +58,10 @@ You can adding the app to your home screen for easy access!
 </script>
 <style lang="scss">
 .whats-new {
+  ul {
+    padding-left: 1rem;
+  }
+
   a {
     display:inline-block;
     padding:0 1rem;

@@ -11,26 +11,26 @@ const store = {
       state.accounts = list
     },
 
+    SAVE_BALANCE(state, { accountId , balance}) {
+      const account = state.accounts.filter(a => a.id == accountId)[0]
+      if (account) {
+        account.balance = balance
+      }
+    },
+
     SAVE_ACCOUNT(state, account) {
       let updatedAccounts = [...state.accounts.filter(i => item.id != account.id), account]
       state.accounts = updatedAccounts
     },
 
     SAVE_TRANSACTIONS(state, { accountId, transactions }) {
-      let stateTransactions = state.transactions.filter(i => accountId == accountId)[0]
+      let stateTransactions = state.transactions.filter(i => i.accountId == accountId)[0]
       if (!stateTransactions) {
         stateTransactions = { accountId,transactions }
         state.transactions.push(stateTransactions)
         return
       } else {
-        transactions.forEach((item,idx) => {
-          let existingTransaction = stateTransactions.transactions.filter(i => i.id == item.id)[0]
-          if (existingTransaction) {
-            stateTransactions.transactions[idx] = item
-          } else {
-            stateTransactions.transactions.push(item)
-          }
-        })
+        stateTransactions.transactions = transactions
       }
     },
 
@@ -59,6 +59,13 @@ const store = {
         commit('LAST_ACCOUNT_UPDATE')
       }
       return state.accounts
+    },
+
+    async getAccountBalance({ commit, state }, accountId) {
+      const response = await api.getAccountBalance(accountId)
+      const data = response.data
+      commit('SAVE_BALANCE', { accountId , balance: data })
+      return data
     },
 
     async getAccountTransactions({ commit, state }, { accountId, params }) {

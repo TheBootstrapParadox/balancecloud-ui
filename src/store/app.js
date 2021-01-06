@@ -4,11 +4,16 @@ import router from '@/router'
 
 const store = {
   state: {
+    isCordova: null,
     token: null,
     user: null,
     fabIsVisible: false,
   },
   mutations: {
+    SET_CORDOVA(state, isCordova) {
+      state.isCordova = isCordova
+    },
+    
     SAVE_TOKEN(state, newToken) {
       state.token = newToken
     },
@@ -26,7 +31,7 @@ const store = {
       return state.token
     },
 
-    initialize({commit}) {
+    initialize({commit, dispatch}) {
       const token = Storage.get('apiToken')
       if (token) {
         commit('SAVE_TOKEN', token)
@@ -35,7 +40,10 @@ const store = {
       const user = Storage.getJSON('user')
       if (user) {
         commit('SAVE_USER', user)
+        dispatch('fetchSettings')
       }
+
+      commit('SET_CORDOVA', (typeof(cordova) != 'undefined'))
     },
 
     async getOauthToken(context, credentials) {
@@ -58,7 +66,7 @@ const store = {
         if (e.status) {
           console.warn(`HTTP Error ${e.status} ${e.statusText}`)
           if (e.status == 400) {
-            throw "Your login details are incorrect"
+            throw "Your sign-in details are incorrect"
           } else if (e.data && e.data.message ){
             throw e.data.message
           } else {
@@ -128,7 +136,7 @@ const store = {
       try {
         const response = await api.get('/me')
         if (response.data) {
-          Storage.saveJSON('user', response.data)
+          Storage.setJSON('user', response.data)
           context.commit('SAVE_USER', response.data)
           return response.data
         }
@@ -148,7 +156,8 @@ const store = {
     },
   },
   getters: {
-    isAuthenticated: (state) => state.token != null
+    isAuthenticated: (state) => state.token != null,
+    isCordova: (state) => state.isCordova
   },
 }
 
