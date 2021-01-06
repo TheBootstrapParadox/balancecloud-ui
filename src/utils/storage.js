@@ -18,6 +18,9 @@ export default {
       return val
     }
   },
+  set(prop, value) {
+    return localStorage.setItem(prop, value)
+  },
   save(prop, value) {
     return localStorage.setItem(prop, value)
   },

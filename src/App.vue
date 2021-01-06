@@ -25,28 +25,41 @@ export default {
   computed: {},
   watch: {},
   created() {
-    if (process.env.NODE_ENV === 'development') window.$ons = this.$ons
     // https://vue-spinners.saeris.io/
     this.$store.dispatch('initialize')
-    if (!this.$store.getters.isCordova) {
-      console.log(`This is not a Cordova-based app. Setting to ready`)
-      this.ready = true
-    } else {
+    // Cordova vs non-cordova:
+    if (this.$store.getters.isCordova) {
+      document.addEventListener('deviceready', () => {
+        window.$ons = this.$ons
       console.log(`This is a Cordova-based app. Setting handler for $ons.ready`)
       this.$ons.ready(() => {
-        this.ready = true
-      })
-    }
+          Storage.set('uuid',device.uuid)
 
-    if (this.$ons.platform.isIPhoneX()) {
+          if (this.$ons.platform.isAndroid()) {
+            StatusBar.backgroundColorByHexString("#0A7F01")
+            let currentPath;
+            $ons.setDefaultDeviceBackButtonListener((gestureEvent) => {
+              const newPath = this.$router.currentRoute.path
+              if (newPath == currentPath) {
+                this.askToExitApp()
+              } else {
+                this.$router.back()
+                currentPath = newPath
+              }
+            })
+          } else if (this.$ons.platform.isIPhoneX()) {
       document.documentElement.setAttribute('onsflag-iphonex-portrait', '')
     }
 
-    if (Storage.has('balanceSettings') && Storage.has('balanceTransactions')) {
+          if (this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()) {
+            screen.orientation.lock('portrait-primary')
     }
 
-    // Firebase
-    if (!this.$store.getters.isCordova) {
+          this.ready = true
+        })
+      })
+    } else {
+      if (process.env.NODE_ENV === 'development') window.$ons = this.$ons
       var firebaseConfig = {
         apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",
         authDomain: "balance-your-checkbook.firebaseapp.com",
@@ -57,9 +70,11 @@ export default {
         appId: "1:650692486659:web:98aa60a31ba09d59371036"
       }
       firebase.initializeApp(firebaseConfig)
-    } else {
-      //
+
+      console.log(`This is not a Cordova-based app. Setting to ready`)
+      this.ready = true
     }
+
 
   },
   mounted() {
@@ -85,7 +100,7 @@ export default {
         }
         this.$store.dispatch('setAdMobIds', admobid)
         this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER, autoShow: false })
-        this.$store.dispatch('prepareInterstitial', { autoShow: false})
+        // this.$store.dispatch('prepareInterstitial', { autoShow: false})
 
         document.addEventListener('onAdLoaded', () => { console.log("An ad has been loaded.") })
         document.addEventListener('onAdFailLoad', () => { console.log("An ad has failed to load.") })
@@ -99,7 +114,18 @@ export default {
     }
 
   },
-  methods: {},
+  methods: {
+    askToExitApp() {
+      this.$ons.notification.confirm({
+        message: "Are you sure you want to exit the app?"
+      })
+      .then((responseIndex) => {
+        if (responseIndex == 1) {
+          navigator.app.exitApp()
+        }
+      })
+    }
+  },
 };
 </script>
 
