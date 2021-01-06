@@ -13,6 +13,10 @@
 
 <script>
 import Storage from '@/utils/storage'
+
+import firebase from 'firebase/app'
+import firebaseui from 'firebaseui'
+
 export default {
   name: 'App',
   components: {},
