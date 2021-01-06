@@ -53,6 +53,7 @@
     "cordova-ios": "^6.1.1",
     "cordova-plugin-admobpro": "^2.49.0",
     "cordova-plugin-androidx": "^3.0.0",
+    "cordova-plugin-device": "^2.0.3",
     "cordova-plugin-idfa": "^1.2.0",
     "cordova-plugin-inappbrowser": "^4.1.0",
     "cordova-plugin-ionic-webview": "^5.0.0",
@@ -138,7 +139,8 @@
         "PLAY_SERVICES_VERSION": "16.0.0"
       },
       "cordova-plugin-inappbrowser": {},
-      "cordova-plugin-statusbar": {}
+      "cordova-plugin-statusbar": {},
+      "cordova-plugin-device": {}
     },
     "platforms": [
       "android",

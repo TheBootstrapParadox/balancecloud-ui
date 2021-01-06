@@ -186,7 +186,6 @@ export default {
       this.transactionTypeDeposit = v == 'deposit'
     }
   },
-  created() {},
   async mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {

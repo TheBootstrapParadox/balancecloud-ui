@@ -134,7 +134,6 @@ export default {
     this.ready = true
 
     // Show Banner
-    console.log('admob banner ready?',this.$store.getters)
     if (this.$store.getters.adMobBannerReady) {
       console.log('showing ad mob banner')
       this.$store.dispatch('showBanner')
@@ -144,6 +143,12 @@ export default {
   },
   beforeDestroy() {
     this.doUpEventListeners(false)
+    // Hide Banner
+    if (this.$store.getters.adMobBannerDisplaying) {
+      this.$store.dispatch('hideBanner')
+    } else {
+      console.log('oh')
+    }
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')

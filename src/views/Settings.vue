@@ -24,6 +24,21 @@
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
+      <v-ons-list-item>
+        <v-ons-row vertical-align="center">
+          <v-ons-col>
+            <h2>Show thanks?</h2>
+            <p>Making this app is a lot of work, and buying the developer a coffee would go a long way. Unfortunately, with COVID, we can't exactly meet up for coffee, so you can do the next best thing and watch an ad. (Also, let's see how fast this joke will get old.) As a bonus, I'll disable the little ads at the bottom of the screen for a week.</p>
+            <v-ons-button
+              modifier="primary"
+              class="form-control"
+              @click="doShowVideoAd"
+            >
+              Watch an Ad
+            </v-ons-button>
+          </v-ons-col>
+        </v-ons-row>
+      </v-ons-list-item>
       <template v-if="isDev">
         <v-ons-list-item v-if="$store.getters.isCordova">
           <v-ons-row vertical-align="center">
@@ -52,9 +67,13 @@
         <v-ons-list-item v-else>
           We are in development mode, but Cordova is not active in this platform.
         </v-ons-list-item>
-
       </template>
     </v-ons-list>
+    <v-ons-modal :visible="doingLoad">
+      <p style="text-align: center">
+        <loader />
+      </p>
+    </v-ons-modal>
   </div>
 </template>
 
@@ -63,10 +82,13 @@ import api from '@/api'
 
 export default {
   name: 'Settings',
-  components: {},
+  components: {
+    Loader:()=>import('@/views/Loader'),
+  },
   props: {},
   data() {
     return {
+      doingLoad: false,
       settings: {
         currency: window.currencySymbol,
       },
@@ -122,6 +144,17 @@ export default {
           this.advertisingId = data.idfa || data.aaid
         }
       }
+    },
+    doShowVideoAd() {
+      this.doingLoad = true
+      this.$store.dispatch('prepareReward', { autoShow: true })
+      .then((response) => {
+        this.doingLoad = false
+      })
+      .catch((error) => {
+        this.doingLoad = false
+        throw error
+      })
     }
   }
 }
@@ -129,6 +162,12 @@ export default {
 
 <style lang="scss">
   .settings {
+    .loader {
+      margin:auto;
+      min-height:100%;
+      text-align:center;
+    }
+
     .form-item {
       width: 100%;
 
