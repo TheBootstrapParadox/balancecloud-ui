@@ -137,8 +137,6 @@ export default {
     if (this.$store.getters.adMobBannerReady) {
       console.log('showing ad mob banner')
       this.$store.dispatch('showBanner')
-    } else {
-      console.log('oh')
     }
   },
   beforeDestroy() {
@@ -146,8 +144,6 @@ export default {
     // Hide Banner
     if (this.$store.getters.adMobBannerDisplaying) {
       this.$store.dispatch('hideBanner')
-    } else {
-      console.log('oh')
     }
   },
   destroyed() {
