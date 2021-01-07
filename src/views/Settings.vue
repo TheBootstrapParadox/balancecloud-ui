@@ -50,7 +50,7 @@
               }}
             </v-ons-col>
           </v-ons-row>
-          <v-ons-row v-if="!isCordova" vertical-align="center">
+          <v-ons-row v-if="isCordova" vertical-align="center">
             <v-ons-col width="100%">
               <template v-if="advertisingId">
                 {{ advertisingId }}
@@ -75,14 +75,20 @@
       </p>
     </v-ons-modal>
     <div
+      v-if="!isCordova"
       style="position:absolute;bottom:0;width:100%;text-align:center;"
     >
-    <iframe
-      :src="randomAd.src"
-      :width="randomAd.width"
-      :height="randomAd.height"
-      style="border:none;"
-    />
+      <iframe
+        v-if="randomAd.src"
+        :src="randomAd.src"
+        :width="randomAd.width"
+        :height="randomAd.height"
+        style="border:none;"
+      />
+      <span v-if="randomAd.html" v-html="randomAd.html" />
+      <div style="font-size:0.75rem;">
+        Ad
+      </div>
     </div>
   </div>
 </template>
@@ -99,6 +105,12 @@ export default {
   data() {
     return {
       amazonAds: [
+        { html: `<a href="https://www.amazon.com/gp/product/B082XYGR2C/ref=as_li_ss_il?pf_rd_r=5P9ZK122CGQ6XKHAQ838&pf_rd_p=5ae2c7f8-e0c6-4f35-9071-dc3240e894a8&linkCode=li2&tag=pk00m-20&linkId=5bfbb513acbebde5f3d85c201b51a977&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B082XYGR2C&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B082XYGR2C" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
+        { html: `<a href="https://www.amazon.com/Samsung-Factory-Unlocked-Storage-Compatible/dp/B08DHPBD4H/ref=as_li_ss_il?dchild=1&keywords=galaxy%2Bs21&qid=1609990686&sr=8-4&th=1&linkCode=li2&tag=pk00m-20&linkId=45467fefb15ea93aa247c108f59f9387&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B08DHPBD4H&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B08DHPBD4H" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
+        { html: `<a href="https://www.amazon.com/gp/product/B087Q6R7R8/ref=as_li_ss_il?ie=UTF8&psc=1&linkCode=li2&tag=pk00m-20&linkId=46046d1af79ebf8c72b9de1966000fc0&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B087Q6R7R8&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B087Q6R7R8" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
+        { html: `<a href="https://www.amazon.com/gp/product/B089CX2D5F/ref=as_li_ss_il?ie=UTF8&psc=1&linkCode=li2&tag=pk00m-20&linkId=8de14e36e17f0f96f09cf7e6d02d0667&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B089CX2D5F&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B089CX2D5F" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
+        { html: `<a href="https://www.amazon.com/gp/product/B07ZZVX1F2/ref=as_li_ss_il?ie=UTF8&psc=1&linkCode=li2&tag=pk00m-20&linkId=607930735ccb9f1312734a1373c3d9a5&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B07ZZVX1F2&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B07ZZVX1F2" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
+        { html: `<a href="https://www.amazon.com/dp/B07RN9SJ4L/ref=as_li_ss_il?aaxitk=UV9UVHiHXzBkREho-cyUjg&pd_rd_w=KyUBX&pf_rd_p=85731050-2c79-4526-9287-564e75a22ef0&pf_rd_r=N9H1AZKP3N68TFSFRRKM&pd_rd_r=5c644fd0-4757-46ab-99ea-8fc535088eec&pd_rd_wg=3cZS9&me=ATVPDKIKX0DER&ref=dacx_dp_1640340830401_8674283110801&linkCode=li2&tag=pk00m-20&linkId=99c2611dac09dea22c320e81ae80aa10&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B07RN9SJ4L&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B07RN9SJ4L" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
         { src: `//rcm-na.amazon-adsystem.com/e/cm?o=1&p=9&l=ez&f=ifr&linkID=8f542e64702ba1629b2a32d054644557&t=pk00m-20&tracking_id=pk00m-20`, width: 180, height: 150 },
         { src: `//rcm-na.amazon-adsystem.com/e/cm?o=1&p=12&l=ur1&category=electronics&banner=1RJ5QAT5B55ECPXSXB82&f=ifr&linkID=de42eea3bc4499b60caa35f1545a2382&t=pk00m-20&tracking_id=pk00m-20`, width: 300, height: 250 },
         { src: `//rcm-na.amazon-adsystem.com/e/cm?o=1&p=20&l=ur1&category=amzn_firetv_eg_101618&banner=1YVHFTHHDFST94C9KH82&f=ifr&linkID=4037c4d49e34890290862fc09f750a2d&t=pk00m-20&tracking_id=pk00m-20`, width: 120, height: 90 },
