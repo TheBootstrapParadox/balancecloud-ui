@@ -19,8 +19,6 @@ import firebaseui from 'firebaseui'
 
 export default {
   name: 'App',
-  components: {},
-  props: {},
   data() {
     return {
       ready: false

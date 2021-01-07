@@ -55,7 +55,8 @@ const devWebpackConfig = merge(baseWebpackConfig, {
     new HtmlWebpackPlugin({
       filename: 'index.html',
       template: `./src/index.html`,
-      title: 'Balance 2.0',
+      title: 'BalanceCloud',
+      scripts: process.env.PLATFORM == 'mobile' ? `<script src="cordova.js"></script>` : ``, // <script data-ad-client="ca-pub-0429292532295045" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
       inject: true
     }),
     // new CopyWebpackPlugin([
