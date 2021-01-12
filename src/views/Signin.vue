@@ -22,14 +22,21 @@
         <v-ons-row :loading="signingIn">
           <v-ons-col>
             <v-ons-input
-              v-model="form.email"
+              v-model="form.username"
               class="form-control"
-              type="email"
-              placeholder="Email"
+              type="text"
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Username"
             />
             <v-ons-input
               v-model="form.password"
               class="form-control"
+              autocomplete="current-password"
+              autocorrect="off"
+              autocapitalize="off"
               type="password"
               placeholder="Password"
               @keyup.enter="doLogin"
@@ -49,7 +56,7 @@
         </v-ons-row>
         <v-ons-row :loading="signingIn">
           <v-ons-col>
-            <v-ons-button
+            <v-ons-button v-if="false"
               modifier="quiet"
               class="form-control"
             >
@@ -94,7 +101,7 @@ export default {
     return {
       signingIn: true,
       form: {
-        email: null,
+        username: null,
         password: null,
       },
     }

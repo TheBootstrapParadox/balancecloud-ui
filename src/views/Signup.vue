@@ -22,22 +22,45 @@
         <v-ons-row :loading="registering">
           <v-ons-col>
             <v-ons-input
+              name="name"
+              v-model="form.name"
+              autocomplete="first-name"
+              class="form-control"
+              type="text"
+              autocorrect="yes"
+              autocapitalize="word"
+              spellcheck="false"
+              placeholder="Your name (optional)"
+            />
+            <v-ons-input
+              name="username"
+              v-model="form.username"
+              required
+              autocomplete="username"
+              class="form-control"
+              type="text"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Username"
+            />
+            <v-ons-input
+              name="email"
               v-model="form.email"
+              required
+              autocomplete="email"
               class="form-control"
               type="email"
               placeholder="Email"
             />
             <v-ons-input
+              name="password"
               v-model="form.password"
               class="form-control"
+              required
+              autocomplete="new-password"
               type="password"
               placeholder="Password"
-            />
-            <v-ons-input
-              v-model="form.passwordRepeat"
-              class="form-control"
-              type="password"
-              placeholder="Password (again)"
               @keyup.enter="doRegister"
             />
           </v-ons-col>
@@ -84,7 +107,6 @@ export default {
       form: {
         email: null,
         password: null,
-        passwordRepeat: null,
       }
     }
   },
@@ -98,10 +120,6 @@ export default {
   mounted() {},
   methods: {
     async doRegister(){
-      if (this.form.password !== this.form.passwordRepeat) {
-        this.$ons.notification.toast("Passwords do not match", { timeout: 5000 })
-        return
-      }
       this.registering = true
       try {
         const newUser = await this.$store.dispatch('registerUser',this.form)

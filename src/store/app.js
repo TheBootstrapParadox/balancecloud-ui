@@ -13,7 +13,7 @@ const store = {
     SET_CORDOVA(state, isCordova) {
       state.isCordova = isCordova
     },
-    
+
     SAVE_TOKEN(state, newToken) {
       state.token = newToken
     },
@@ -52,7 +52,7 @@ const store = {
         	client_id: process.env.CLIENT_ID,
         	client_secret: process.env.CLIENT_SECRET,
         	grant_type: "password",
-        	username: credentials.email,
+        	username: credentials.username,
         	password: credentials.password,
         	scope: "*"
         })
@@ -126,7 +126,7 @@ const store = {
         Storage.delete('apiToken')
         context.commit('SAVE_TOKEN',null)
         context.commit('SAVE_USER', null)
-        router.replace('/')
+        router.replace('/signin')
       } catch(e) {
         throw e
       }
