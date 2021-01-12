@@ -22,17 +22,6 @@
         <v-ons-row :loading="registering">
           <v-ons-col>
             <v-ons-input
-              name="name"
-              v-model="form.name"
-              autocomplete="first-name"
-              class="form-control"
-              type="text"
-              autocorrect="yes"
-              autocapitalize="word"
-              spellcheck="false"
-              placeholder="Your name (optional)"
-            />
-            <v-ons-input
               name="username"
               v-model="form.username"
               required
@@ -42,16 +31,7 @@
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
-              placeholder="Username"
-            />
-            <v-ons-input
-              name="email"
-              v-model="form.email"
-              required
-              autocomplete="email"
-              class="form-control"
-              type="email"
-              placeholder="Email"
+              placeholder="Username (used to sign in)"
             />
             <v-ons-input
               name="password"
@@ -63,12 +43,40 @@
               placeholder="Password"
               @keyup.enter="doRegister"
             />
+            <hr />
+            <p class="fine-print">
+
+                The following fields are optional. You don't have to fill them in if you don't want to.
+
+            </p>
+            <v-ons-input
+              name="name"
+              v-model="form.name"
+              autocomplete="first-name"
+              class="form-control"
+              type="text"
+              autocorrect="yes"
+              autocapitalize="word"
+              spellcheck="false"
+              placeholder="Your name (optional)"
+            />
+            <v-ons-input
+              name="email"
+              v-model="form.email"
+              required
+              autocomplete="email"
+              class="form-control"
+              type="email"
+              placeholder="Email (optional)"
+            />
           </v-ons-col>
         </v-ons-row>
         <v-ons-row>
           <v-ons-col>
             <p class="fine-print">
-              By registering for this early bird app, you agree to basic privacy information.
+              <!--
+                By registering for this early bird app, you agree to basic privacy information.
+              -->
             </p>
             <v-ons-button
               modifier="primary"
