@@ -24,7 +24,7 @@
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
-      <v-ons-list-item v-if="isCordova">
+      <v-ons-list-item v-if="isCordova && isReadyForThanks">
         <v-ons-row vertical-align="center">
           <v-ons-col>
             <h2>Show thanks?</h2>
@@ -104,6 +104,7 @@ export default {
   props: {},
   data() {
     return {
+      isReadyForThanks: false,
       amazonAds: [
         { html: `<a href="https://www.amazon.com/gp/product/B082XYGR2C/ref=as_li_ss_il?pf_rd_r=5P9ZK122CGQ6XKHAQ838&pf_rd_p=5ae2c7f8-e0c6-4f35-9071-dc3240e894a8&linkCode=li2&tag=pk00m-20&linkId=5bfbb513acbebde5f3d85c201b51a977&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B082XYGR2C&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B082XYGR2C" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
         { html: `<a href="https://www.amazon.com/Samsung-Factory-Unlocked-Storage-Compatible/dp/B08DHPBD4H/ref=as_li_ss_il?dchild=1&keywords=galaxy%2Bs21&qid=1609990686&sr=8-4&th=1&linkCode=li2&tag=pk00m-20&linkId=45467fefb15ea93aa247c108f59f9387&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B08DHPBD4H&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B08DHPBD4H" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },

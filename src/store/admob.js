@@ -66,104 +66,124 @@ const store = {
     },
 
     createBanner({ state, commit }, { position = null, autoShow = null }) {
-      if (typeof cordova != 'undefined') {
-        if (state.bannerCreated) {
-          throw new Error("Banner already created")
-          return
+      return new Promise((resolve, reject) => {
+        if (typeof cordova != 'undefined') {
+          if (state.bannerCreated) {
+            throw new Error("Banner already created")
+            return
+          } else {
+            const adId = state.adMobIds.banner
+            if (autoShow == null) autoShow = false
+            if (position == null) position = AdMob.AD_POSITION.BOTTOM_CENTER
+            AdMob.createBanner({
+              adId, position, autoShow
+            }, (success) => {
+              console.log(success)
+              commit('SET_ADMOB_BANNER_CREATED', true)
+              commit('SET_ADMOB_BANNER_POSITION', position)
+              resolve()
+            }, (error) => {
+              commit('SET_ADMOB_BANNER_CREATED', false)
+              reject(error)
+            })
+          }
         } else {
-          const adId = state.adMobIds.banner
-          if (autoShow == null) autoShow = false
-          if (position == null) position = AdMob.AD_POSITION.BOTTOM_CENTER
-          AdMob.createBanner({
-            adId, position, autoShow
-          }, (success) => {
-            console.log(success)
-            commit('SET_ADMOB_BANNER_CREATED', true)
-            commit('SET_ADMOB_BANNER_POSITION', position)
-          }, (error) => {
-            commit('SET_ADMOB_BANNER_CREATED', false)
-            throw error
-          })
+          throw new Error("This is not a Cordova project")
         }
-      } else {
-        throw new Error("This is not a Cordova project")
-      }
+      })
     },
 
     showBanner({ state, commit }, position = null) {
-      if (typeof cordova != 'undefined') {
-        if (!state.bannerDisplaying)
-        AdMob.showBanner(position || state.bannerPosition)
-        commit('SET_ADMOB_BANNER_DISPLAYING', true)
-      } else {
-        throw new Error("This is not a Cordova project")
-      }
+      return new Promise((resolve,reject) => {
+        if (typeof cordova != 'undefined') {
+          if (!state.bannerDisplaying)
+          AdMob.showBanner(position || state.bannerPosition)
+          commit('SET_ADMOB_BANNER_DISPLAYING', true)
+          resolve()
+        } else {
+          reject(new Error("This is not a Cordova project"))
+        }
+      })
     },
 
     hideBanner({ state, commit }) {
-      if (typeof cordova != 'undefined') {
-        AdMob.hideBanner()
-        commit('SET_ADMOB_BANNER_DISPLAYING',false)
-      } else {
-        throw new Error("This is not a Cordova project")
-      }
+      return new Promise((resolve, reject) => {
+        if (typeof cordova != 'undefined') {
+          AdMob.hideBanner()
+          commit('SET_ADMOB_BANNER_DISPLAYING',false)
+          resolve()
+        } else {
+          reject (new Error("This is not a Cordova project"))
+        }
+      })
     },
 
     removeBanner({ state, commit }) {
-      if (typeof cordova != 'undefined') {
-        AdMob.removeBanner()
-        commit('SET_ADMOB_BANNER_DISPLAYING',false)
-        commit('SET_ADMOB_BANNER_CREATED',false)
-      } else {
-        throw new Error("This is not a Cordova project")
-      }
+      return new Promise((resolve, reject) => {
+        if (typeof cordova != 'undefined') {
+          AdMob.removeBanner()
+          commit('SET_ADMOB_BANNER_DISPLAYING',false)
+          commit('SET_ADMOB_BANNER_CREATED',false)
+          resolve()
+        } else {
+          reject(Error("This is not a Cordova project"))
+        }
+      })
     },
 
     prepareInterstitial({ state, commit }, { autoShow = null }) {
-      if (typeof cordova != 'undefined') {
-        if (state.interstitialCreated) {
-          throw new Error("Interstitial already prepared")
-          return
-        }
-        const adId = state.adMobIds.banner
-        if (autoShow == null) autoShow = false
-        AdMob.prepareInterstitial({ adId, autoShow }, (success) => {
-          console.log(success)
+      return new Promise((resolve, reject) => {
+        if (typeof cordova != 'undefined') {
+          if (state.interstitialCreated) {
+            resolve()
+            console.warn("Interstitial already prepared")
+          }
+          const adId = state.adMobIds.banner
+          if (autoShow == null) autoShow = false
+          AdMob.prepareInterstitial({ adId, autoShow }, (success) => {
+            console.log(success)
+            commit('SET_ADMOB_INTERSTITIAL_CREATED', true)
+            resolve()
+          }, (error) => {
+            commit('SET_ADMOB_INTERSTITIAL_CREATED', false)
+            reject(error)
+          })
           commit('SET_ADMOB_INTERSTITIAL_CREATED', true)
-        }, (error) => {
-          commit('SET_ADMOB_INTERSTITIAL_CREATED', false)
-          throw error
-        })
-        commit('SET_ADMOB_INTERSTITIAL_CREATED', true)
-      } else {
-        throw new Error("This is not a Cordova project")
-      }
+        } else {
+          reject(Error("This is not a Cordova project"))
+        }
+      })
     },
 
     showInterstitial({ state, commit }) {
-      if (typeof cordova != 'undefined') {
-        if (!state.bannerDisplaying)
-        AdMob.showInterstitial()
-      } else {
-        throw new Error("This is not a Cordova project")
-      }
+      return new Promise((resolve, reject) => {
+        if (typeof cordova != 'undefined') {
+          if (!state.bannerDisplaying)
+          AdMob.showInterstitial((success) => {
+            resolve()
+          }, (error) => {
+            reject(error)
+          })
+        } else {
+          reject(new Error("This is not a Cordova project"))
+        }
+      })
     },
 
     /**
      * @return Promise
     **/
     isInterstitialReady({ state, commit }) {
-      if (typeof cordova != 'undefined') {
-        return new Promise((resolve, reject) => {
+      return new Promise((resolve, reject) => {
+        if (typeof cordova != 'undefined') {
           AdMob.isInterstitialReady((ready) => {
             if (ready) resolve()
             else reject()
           })
-        })
-        commit('SET_ADMOB_BANNER_DISPLAYING',false)
-      } else {
-        throw new Error("This is not a Cordova project")
-      }
+        } else {
+          reject (new Error("This is not a Cordova project"))
+        }
+      })
     },
 
     prepareReward({ state, commit }, { autoShow }) {

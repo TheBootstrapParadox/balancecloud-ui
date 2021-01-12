@@ -1,14 +1,14 @@
 <template>
-  <router-view
-    v-if="ready"
-    id="balance-app"
-  />
-  <div
-    v-else
-    class="loader"
-  >
-    <grid-loader />
-  </div>
+    <router-view
+      v-if="ready"
+      id="balance-app"
+    />
+    <div
+      v-else
+      class="loader"
+    >
+      <grid-loader />
+    </div>
 </template>
 
 <script>
@@ -33,8 +33,8 @@ export default {
     if (this.$store.getters.isCordova) {
       document.addEventListener('deviceready', () => {
         window.$ons = this.$ons
-      console.log(`This is a Cordova-based app. Setting handler for $ons.ready`)
-      this.$ons.ready(() => {
+        console.log(`This is a Cordova-based app. Setting handler for $ons.ready`)
+        this.$ons.ready(() => {
           Storage.set('uuid',device.uuid)
 
           if (this.$ons.platform.isAndroid()) {
@@ -50,12 +50,12 @@ export default {
               }
             })
           } else if (this.$ons.platform.isIPhoneX()) {
-      document.documentElement.setAttribute('onsflag-iphonex-portrait', '')
-    }
+            document.documentElement.setAttribute('onsflag-iphonex-portrait', '')
+          }
 
-          if (this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()) {
+          if (!this.$ons.platform.isAndroidTablet() && !this.$ons.platform.isIPad()) {
             screen.orientation.lock('portrait-primary')
-    }
+          }
 
           this.ready = true
         })
@@ -82,7 +82,7 @@ export default {
   mounted() {
     // Admob
     if (this.$store.getters.isCordova) {
-      document.addEventListener('deviceready', () => {
+      document.addEventListener('deviceready', async () => {
         console.log(`Setting up AdMob`)
         let admobid = {};
         // Android main is ca-app-pub-0429292532295045~3614871837
@@ -100,15 +100,16 @@ export default {
             reward: 'ca-app-pub-0429292532295045/3673160709'
           }
         }
-        this.$store.dispatch('setAdMobIds', admobid)
-        this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER, autoShow: false })
-        // this.$store.dispatch('prepareInterstitial', { autoShow: false})
+        document.addEventListener('onAdLoaded', (a) => { console.log("An ad has been loaded." + JSON.stringify(a)) })
+        document.addEventListener('onAdFailLoad', (a) => { console.log("An ad has failed to load." + JSON.stringify(a)) })
+        document.addEventListener('onAdPresent', (a) => { console.log("An ad has been presented." + JSON.stringify(a)) })
+        document.addEventListener('onAdDismiss', (a) => { console.log("An ad has been dismissed." + JSON.stringify(a)) })
+        document.addEventListener('onAdLeaveApp', (a) => { console.log("An ad has caused the user to leave the app!" + JSON.stringify(a)) })
 
-        document.addEventListener('onAdLoaded', () => { console.log("An ad has been loaded.") })
-        document.addEventListener('onAdFailLoad', () => { console.log("An ad has failed to load.") })
-        document.addEventListener('onAdPresent', () => { console.log("An ad has been presented.") })
-        document.addEventListener('onAdDismiss', () => { console.log("An ad has been dismissed.") })
-        document.addEventListener('onAdLeaveApp', () => { console.log("An ad has caused the user to leave the app!") })
+        this.$store.dispatch('setAdMobIds', admobid)
+
+        await this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER, autoShow: false })
+        // this.$store.dispatch('prepareInterstitial', { autoShow: false})
       })
     } else {
       console.log(`Not a Cordova-based app. Disabling ads`)
