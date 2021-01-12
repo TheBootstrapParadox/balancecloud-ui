@@ -22,5 +22,21 @@
                 "LD_RUNPATH_SEARCH_PATHS = \"@executable_path/Frameworks\""
             ]
         }
+    },
+    "android": {
+        "debug": {
+            "keystore": "./balancecloud.keystore",
+            "storePassword": "Bspdx2020",
+            "alias": "balancecloudrelease",
+            "password" : "Bspdx2020",
+            "keystoreType": ""
+        },
+        "release": {
+            "keystore": "./balancecloud.keystore",
+            "storePassword": "Bspdx2020",
+            "alias": "balancecloudrelease",
+            "password" : "Bspdx2020",
+            "keystoreType": ""
+        }
     }
 }
