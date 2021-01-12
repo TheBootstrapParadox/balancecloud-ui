@@ -23,8 +23,6 @@
     "@saeris/vue-spinners": "^1.0.8",
     "axios": "^0.19.2",
     "cordova": "^10.0.0",
-    "cordova-plugin-admobpro-firebase": "^2.49.0",
-    "cordova-plugin-customurlscheme": "5.0.2",
     "cordova-plugin-extension": "^1.5.4",
     "cordova-universal-links-plugin-fix": "1.2.1",
     "firebase": "^8.2.1",
@@ -134,17 +132,16 @@
       "cordova-plugin-ionic-webview": {},
       "cordova-plugin-idfa": {},
       "cordova-plugin-androidx": {},
+      "cordova-plugin-inappbrowser": {},
+      "cordova-plugin-statusbar": {},
+      "cordova-plugin-device": {},
       "cordova-plugin-admobpro": {
         "ADMOB_APP_ID": "ca-app-pub-0429292532295045~3614871837",
         "PLAY_SERVICES_VERSION": "16.0.0"
-      },
-      "cordova-plugin-inappbrowser": {},
-      "cordova-plugin-statusbar": {},
-      "cordova-plugin-device": {}
+      }
     },
     "platforms": [
-      "android",
-      "ios"
+      "android"
     ]
   }
 }
