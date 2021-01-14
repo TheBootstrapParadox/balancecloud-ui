@@ -36,7 +36,7 @@
         Why don't you begin by creating an account?
       </div>
     </v-ons-card>
-
+<!--
     <v-ons-card v-else>
       <div class="title">
         Something may have gone wrong
@@ -44,16 +44,9 @@
 
       <div class="content">
         You should be looking at your accounts right now.
-        <pre>
-{{ ready }}
-        </pre>
-        <hr>
-        <pre>
-{{ accountsList }}
-        </pre>
       </div>
     </v-ons-card>
-
+-->
     <v-ons-fab
       data-action="new-account"
       :position="'bottom right'"
@@ -88,7 +81,9 @@ export default {
   mounted() {
     this.getAccounts()
     .then(() => {
-      this.ready = true
+      this.$nextTick(() => {
+        this.ready = true
+      })
     })
   },
   methods: {
