@@ -6,7 +6,6 @@ const store = {
   state: {
     isCordova: null,
     token: null,
-    user: null,
     fabIsVisible: false,
   },
   mutations: {
@@ -14,12 +13,8 @@ const store = {
       state.isCordova = isCordova
     },
 
-    SAVE_TOKEN(state, newToken) {
+    SET_TOKEN(state, newToken) {
       state.token = newToken
-    },
-
-    SAVE_USER(state, user) {
-      state.user = user
     },
 
     SET_FAB_VISIBILITY (state, isVisible) {
@@ -34,12 +29,12 @@ const store = {
     initialize({commit, dispatch}) {
       const token = Storage.get('apiToken')
       if (token) {
-        commit('SAVE_TOKEN', token)
+        commit('SET_TOKEN', token)
       }
 
       const user = Storage.getJSON('user')
       if (user) {
-        commit('SAVE_USER', user)
+        commit('SET_USER', user)
         dispatch('fetchSettings')
       }
 
@@ -58,7 +53,7 @@ const store = {
         })
         if (response.data) {
           Storage.save('apiToken', response.data.accessToken)
-          context.commit('SAVE_TOKEN', response.data.accessToken)
+          context.commit('SET_TOKEN', response.data.accessToken)
           context.dispatch('getCurrentUser')
           return response.data.accessToken
         }
@@ -83,7 +78,7 @@ const store = {
         const response = await api.post('/authenticate', {token: apiToken})
         if (response.data) {
           Storage.save('apiToken', response.data.apiToken)
-          context.commit('SAVE_TOKEN', response.data.apiToken)
+          context.commit('SET_TOKEN', response.data.apiToken)
           context.dispatch('getCurrentUser')
           return response.data.apiToken
         }
@@ -100,7 +95,7 @@ const store = {
         const response = await api.post('/authenticate', credentials)
         if (response.data) {
           Storage.save('apiToken', response.data.apiToken)
-          context.commit('SAVE_TOKEN', response.data.apiToken)
+          context.commit('SET_TOKEN', response.data.apiToken)
           context.dispatch('getCurrentUser')
           return response.data.apiToken
         }
@@ -124,27 +119,11 @@ const store = {
     async logout(context) {
       try {
         Storage.delete('apiToken')
-        context.commit('SAVE_TOKEN',null)
-        context.commit('SAVE_USER', null)
+        context.commit('SET_TOKEN',null)
+        context.commit('SET_USER', null)
         router.replace('/signin')
       } catch(e) {
         throw e
-      }
-    },
-
-    async getCurrentUser({ state, commit }) {
-      try {
-        const response = await api.get('/me')
-        if (response.data) {
-          Storage.setJSON('user', response.data)
-          context.commit('SAVE_USER', response.data)
-          return response.data
-        }
-      } catch (e) {
-        if (e.response) {
-          console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
-          throw e.response.data.message
-        }
       }
     },
 

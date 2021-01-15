@@ -8,6 +8,7 @@ import cache from '@/store/cache'
 import keyevents from '@/store/keyevents'
 import settings from '@/store/settings'
 import toolbar from '@/store/toolbar'
+import user from '@/store/user'
 
 Vue.use(Vuex)
 
@@ -19,7 +20,8 @@ const store = new Vuex.Store({
     cache,
     keyevents,
     settings,
-    toolbar
+    toolbar,
+    user
   }
 })
 
