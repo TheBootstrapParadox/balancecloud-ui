@@ -2,6 +2,7 @@ import Vue from 'vue'
 import Vuex from 'vuex'
 
 import app from '@/store/app'
+import auth from '@/store/auth'
 import admob from '@/store/admob'
 import accounts from '@/store/accounts'
 import cache from '@/store/cache'
@@ -15,6 +16,7 @@ Vue.use(Vuex)
 const store = new Vuex.Store({
   modules: {
     app,
+    auth,
     accounts,
     admob,
     cache,

@@ -53,11 +53,14 @@ export default {
           mdIcon: "md-receipt",
           path: "/accounts"
         },
+/*
         {
           title: "What's New?",
           icon: "fa-rss",
           mdIcon: "md-rss",
-          path: "/whats-new"        },
+          path: "/whats-new"
+        },
+// */
         {
           title: "Settings",
           icon: "fa-cog",
@@ -69,7 +72,7 @@ export default {
   },
   computed: {},
   watch: {
-    '$store.state.app.user': {
+    '$store.getters.currentUser': {
       deep: true,
       immediate:true,
       handler(v) {

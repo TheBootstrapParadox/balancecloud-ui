@@ -186,12 +186,11 @@ const store = {
       })
     },
 
-    prepareReward({ state, commit }, { autoShow }) {
+    prepareReward({ state, commit }, { autoShow, force }) {
       return new Promise((resolve, reject) => {
         if (typeof cordova != 'undefined') {
-          if (state.rewardCreated) {
-            throw new Error("Reward already prepared")
-            return
+          if (state.rewardCreated && !force) {
+            reject(new Error("Reward already prepared"))
           }
           const adId = state.adMobIds.reward
           AdMob.prepareRewardVideoAd({ adId, autoShow }, (success) => {
@@ -204,7 +203,7 @@ const store = {
           })
           commit('SET_ADMOB_REWARD_CREATED', true)
         } else {
-          throw new Error("This is not a Cordova project")
+          reject(new Error("This is not a Cordova project"))
         }
       })
     },
@@ -212,15 +211,14 @@ const store = {
     showReward({ state, commit }) {
       return new Promise((resolve, reject) => {
         if (typeof cordova != 'undefined') {
+          commit('SET_ADMOB_REWARD_CREATED', false)
           AdMob.showRewardVideoAd((success) => {
-            commit('SET_ADMOB_REWARD_CREATED', false)
             resolve()
           }, (error) => {
-            commit('SET_ADMOB_REWARD_CREATED', false)
             reject(error)
           })
         } else {
-          throw new Error("This is not a Cordova project")
+          reject(new Error("This is not a Cordova project"))
         }
       })
     },

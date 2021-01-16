@@ -7,7 +7,7 @@ const service = axios.create({
 })
 
 service.interceptors.request.use((config) => {
-  const token = store.state.app.token
+  const token = store.getters.token
   if(token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -57,6 +57,7 @@ const api = {
   get: (url) => { return service.get(url) },
   post: (url, body) => { return service.post(url, body) },
   put: (url, body) => { return service.put(url, body) },
+  patch: (url, body) => { return service.patch(url, body) },
   delete: (url) => { return service.delete(url) },
 
   getAccounts: (params) => {

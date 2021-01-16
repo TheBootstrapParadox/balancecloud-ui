@@ -177,7 +177,7 @@ export default {
 
     async getAccount() {
       await this.$store.dispatch('getAccounts')
-      this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
+      this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
     },
 
     async getAccountBalance() {

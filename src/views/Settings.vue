@@ -265,7 +265,7 @@ export default {
     prepareVideoAd() {
       if (this.isCordova) {
         console.log('preparing a reward')
-        this.$store.dispatch('prepareReward', { autoShow: false })
+        this.$store.dispatch('prepareReward', { autoShow: false, force: true })
         .then((response) => {
           console.log(response)
 
@@ -298,13 +298,13 @@ export default {
       setting.value = value
     },
     doSaveSettings() {
-      this.settings.filter(i=>i.saveDispatch=='saveSetting').forEach(setting => {
-        console.log(setting)
+      this.settings.forEach(setting => {
         this.$store.dispatch(setting.saveDispatch, {
           key: setting.key,
           value: setting.value
         })
       })
+
     }
   }
 }
