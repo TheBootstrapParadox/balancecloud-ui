@@ -4,8 +4,7 @@ const uuid4 = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, func
 });
 
 // https://codepen.io/code_monk/pen/FvpfI
-const hex = (len) => {
-  if (undefined == len) len = 32;
+const hex = (len = 32) => {
   let maxlen = 8;
   let min = Math.pow(16,Math.min(len,maxlen) - 1);
   let max = Math.pow(16,Math.min(len,maxlen)) - 1;

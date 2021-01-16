@@ -8,12 +8,12 @@
         v-for="(setting,idx) in settings"
         :key="idx">
         <v-ons-row vertical-align="center">
-          <v-ons-col :width="setting.width">
+          <v-ons-col :width="setting.labelWidth">
             <label :for="setting.labelFor" v-html="setting.title" />
           </v-ons-col>
           <v-ons-col>
             <component
-              :is="setting.type"
+              :is="setting.component"
               float
               class="form-item text-right"
               v-bind="setting"
@@ -23,26 +23,6 @@
           </v-ons-col>
         </v-ons-row>
       </v-ons-list-item>
-      <!-- <v-ons-list-item>
-        <v-ons-row vertical-align="center">
-          <v-ons-col width="75%">
-            <label :for="`input-currency`">Currency</label>
-          </v-ons-col>
-          <v-ons-col>
-            <v-ons-select
-              v-model="settings.currency"
-              float
-              class="form-item text-right"
-              maxlength="1"
-              :input-id="`input-currency`"
-            >
-              <option v-for="symbol in currencySymbolList" :key="symbol">
-                {{ symbol }}
-              </option>
-            </v-ons-select>
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item> -->
       <v-ons-list-item v-if="isCordova && isReadyForThanks">
         <v-ons-row vertical-align="center">
           <v-ons-col>
@@ -144,24 +124,47 @@ export default {
       '₱',
       '€',
     ]
-    console.log (this.$store.getters.currentUser)
     return {
       isReadyForThanks: false,
       settings: [
         {
+          title: "Username (not editable)",
+          labelFor: "input-username",
+          labelWidth: "60%",
+          component: "TextInput",
+          type: "text",
+          saveDispatch: 'saveUserValue',
+          key: 'username',
+          value: this.$store.getters.currentUser.username,
+          disabled: true,
+        },
+        {
           title: "Name",
           labelFor: "input-name",
-          type: "TextInput",
-          savedispatch: 'saveUser',
+          labelWidth: "60%",
+          component: "TextInput",
+          type: "text",
+          saveDispatch: 'saveUserValue',
           key: 'name',
           value: this.$store.getters.currentUser.name,
           disabled: false,
         },
         {
+          title: "Email",
+          labelFor: "input-email",
+          labelWidth: "60%",
+          component: "TextInput",
+          type: "email",
+          saveDispatch: 'saveUserValue',
+          key: 'email',
+          value: this.$store.getters.currentUser.email,
+          disabled: false,
+        },
+        {
           title: "Currency",
           labelFor: 'input-currency',
-          width: "75%",
-          type: "Select",
+          labelWidth: "90%",
+          component: "Select",
           saveDispatch: 'saveSetting',
           key: 'currency',
           value: window.currencySymbol,
@@ -244,9 +247,7 @@ export default {
     async fetchSettings() {
       try {
         const settings = await this.$store.dispatch('fetchSettings', true)
-        this.settings.forEach(setting => {
-          console.log(settings[setting.key])
-        })
+        this.settings.filter(({ saveDispatch }) => saveDispatch == 'saveSetting')
       } catch(error) {
         console.error(error);
       }
@@ -294,11 +295,12 @@ export default {
       this.$store.dispatch('showReward')
     },
     doUpdateSetting(setting,value) {
-      console.log(setting,value)
+      // console.log(setting,value)
       setting.value = value
     },
     doSaveSettings() {
       this.settings.forEach(setting => {
+        console.log(setting, setting.saveDispatch)
         this.$store.dispatch(setting.saveDispatch, {
           key: setting.key,
           value: setting.value

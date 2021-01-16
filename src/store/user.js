@@ -2,12 +2,16 @@ import api from '@/api'
 import Storage from '@/utils/storage'
 import { hex } from '@/utils/random'
 
+const saveDelayMs = 1000
+
 const store = {
   state: {
     userData: {
       accounts: null,
       user: null
-    }
+    },
+    saveState: null,
+    saveProps: [],
   },
   mutations: {
     SET_USER_DATA(state, user) {
@@ -15,6 +19,15 @@ const store = {
     },
     SET_USER_INFO(state, { key, value }) {
       state.userData.user[key] = value
+    },
+    SET_USER_SAVE_STATE(state, value) {
+      state.saveState = value
+    },
+    PUSH_SAVE_PROP(state, value) {
+      state.saveProps.push(value)
+    },
+    CLEAR_SAVE_PROPS(state) {
+      state.saveProps = []
     }
   },
   actions: {
@@ -22,7 +35,10 @@ const store = {
       const user = Storage.getJSON('user')
       if (user) {
         commit('SET_USER_DATA', user)
-        dispatch('fetchSettings')
+        dispatch('getCurrentUser')
+        .then((user) => {
+          dispatch('fetchSettings')
+        })
       }
     },
     async getCurrentUser({ state, commit }) {
@@ -40,32 +56,44 @@ const store = {
         }
       }
     },
-    async saveUser({ state, commit }, user) {
+    saveUserValue({ state, commit, dispatch }, { key, value }) {
       const currentUser = Object.assign({}, state.userData.user)
-      let newUser = null
-      for (let key in user) {
-        if (currentUser[key] != user[key]) {
-          if (!newUser) { newUser = {} }
-          newUser[key] = user[value]
-          commit('SET_USER_INFO', {
-            key, value: user[key]
+      if (currentUser[key] != value) {
+        commit('SET_USER_INFO', { key, value })
+        dispatch('queueSaveUserValue',key)
+      }
+    },
+
+    queueSaveUserValue({ state, commit }, key) {
+      const stateHex = hex()
+      commit('PUSH_SAVE_PROP', key)
+      commit('SET_USER_SAVE_STATE', stateHex)
+      setTimeout(() => {
+        if (state.saveState == stateHex) {
+          const userData = {}
+          state.saveProps.forEach(key => {
+            userData[key] = state.userData.user[key]
           })
-        }
-        if (newUser) {
-          try {
-            const response = await api.patch('/me', newUser)
+
+          api.patch('/me', userData)
+          .then((response) => {
             if (response.data) {
               Storage.setJSON('user', response.data)
               commit('SET_USER_DATA', response.data)
             }
-          } catch (e) {
+          })
+          .then(() => {
+            commit('SET_USER_SAVE_STATE', null)
+            commit('CLEAR_SAVE_PROPS')
+          })
+          .catch((e) => {
             if (e.response) {
               console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
               throw e.response.data.message
             }
-          }
+          })
         }
-      }
+      },saveDelayMs)
     }
   },
   getters: {
