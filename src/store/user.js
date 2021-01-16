@@ -18,10 +18,10 @@ const store = {
     }
   },
   actions: {
-    fetchstoredUser({ commit }) {
+    fetchStoredUser({ dispatch, commit }) {
       const user = Storage.getJSON('user')
       if (user) {
-        commit('SET_USER', user)
+        commit('SET_USER_DATA', user)
         dispatch('fetchSettings')
       }
     },

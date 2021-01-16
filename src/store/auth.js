@@ -13,7 +13,7 @@ const store = {
   },
   actions: {
     fetchStoredToken({commit}) {
-      const token = Storage.get('apiToken')
+      const token = Storage.get('accessToken')
       if (token) {
         commit('SET_TOKEN', token)
       }
@@ -30,7 +30,7 @@ const store = {
         	scope: "*"
         })
         if (response.data) {
-          Storage.save('apiToken', response.data.accessToken)
+          Storage.save('accessToken', response.data.accessToken)
           context.commit('SET_TOKEN', response.data.accessToken)
           context.dispatch('getCurrentUser')
           return response.data.accessToken
@@ -51,14 +51,14 @@ const store = {
       }
     },
 
-    async authenticate(context, apiToken) {
+    async authenticate(context, accessToken) {
       try {
-        const response = await api.post('/authenticate', {token: apiToken})
+        const response = await api.post('/authenticate', {token: accessToken})
         if (response.data) {
-          Storage.save('apiToken', response.data.apiToken)
-          context.commit('SET_TOKEN', response.data.apiToken)
+          Storage.save('accessToken', response.data.accessToken)
+          context.commit('SET_TOKEN', response.data.accessToken)
           context.dispatch('getCurrentUser')
-          return response.data.apiToken
+          return response.data.accessToken
         }
       } catch (e) {
         if (e.response) {
@@ -74,10 +74,10 @@ const store = {
       try {
         const response = await api.post('/authenticate', credentials)
         if (response.data) {
-          Storage.save('apiToken', response.data.apiToken)
-          context.commit('SET_TOKEN', response.data.apiToken)
+          Storage.save('accessToken', response.data.accessToken)
+          context.commit('SET_TOKEN', response.data.accessToken)
           context.dispatch('getCurrentUser')
-          return response.data.apiToken
+          return response.data.accessToken
         }
       } catch (e) {
         if (e.response) {
@@ -98,7 +98,7 @@ const store = {
 
     async logout(context) {
       try {
-        Storage.delete('apiToken')
+        Storage.delete('accessToken')
         context.commit('SET_TOKEN',null)
         context.commit('SET_USER_DATA', null)
         router.replace('/signin')

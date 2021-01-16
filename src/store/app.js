@@ -18,7 +18,7 @@ const store = {
   },
   actions: {
     initialize({commit, dispatch}) {
-      dispatch('fetchStoredtoken')
+      dispatch('fetchStoredToken')
       dispatch('fetchStoredUser')
       commit('SET_CORDOVA', (typeof(cordova) != 'undefined'))
     },
