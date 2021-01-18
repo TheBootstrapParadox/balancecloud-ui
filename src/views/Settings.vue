@@ -27,14 +27,14 @@
         <v-ons-row vertical-align="center">
           <v-ons-col>
             <h2>Show thanks?</h2>
-<!--
+            <!--
             <p>
               Making this app is a lot of work, and buying the developer a coffee would go a long way.
               Unfortunately, with COVID, we can't exactly meet up for coffee, so you can do the next best thing and watch an ad.
               (Also, let's see how fast this joke will get old.)
               As a bonus, I'll disable the little ads at the bottom of the screen for a week.
             </p>
--->
+            -->
             <p>
               Watch this ad to turn off Ads for a week.
             </p>
@@ -218,9 +218,11 @@ export default {
     }
   },
   mounted() {
-    document.addEventListener('onAdLoaded', this.doMarkAdLoaded)
-    document.addEventListener('onAdFailed', this.doMarkAdFailed)
-    document.addEventListener('onAdDismiss', this.doMarkAdDismissed)
+    document.addEventListener('admob.reward_video.load', this.doMarkAdLoaded)
+    document.addEventListener('admob.reward_video.load_fail', this.doMarkAdFailed)
+    document.addEventListener('admob.reward_video.close', this.doMarkAdClosed)
+    document.addEventListener('admob.reward_video.complete', this.doMarkAdCompleted)
+    document.addEventListener('admob.reward_video.reward', this.doMarkAdRewarded)
 
     this.fetchSettings()
     this.fetchAdvertisingId()
@@ -237,9 +239,11 @@ export default {
     })
   },
   beforeDestroy() {
-    document.removeEventListener('onAdLoaded', this.doMarkAdLoaded)
-    document.removeEventListener('onAdFailed', this.doMarkAdFailed)
-    document.removeEventListener('onAdDismiss', this.doMarkAdDismissed)
+    document.removeEventListener('admob.reward_video.load', this.doMarkAdLoaded)
+    document.removeEventListener('admob.reward_video.load_fail', this.doMarkAdFailed)
+    document.removeEventListener('admob.reward_video.close', this.doMarkAdClosed)
+    document.removeEventListener('admob.reward_video.complete', this.doMarkAdCompleted)
+    document.removeEventListener('admob.reward_video.reward', this.doMarkAdRewarded)
 
     this.$store.dispatch('removeToolbarActionButton', 'Add')
   },
@@ -276,20 +280,27 @@ export default {
         })
       }
     },
-    doMarkAdLoaded({ adNetwork, adEvent, adType }) {
-      console.log(adType);
-      if (adType === 'rewardvideo' ) {
-        this.isReadyForThanks = true
-      }
+    doMarkAdLoaded() {
+      this.isReadyForThanks = true
     },
-    doMarkAdFailed({ adNetwork, adEvent, adType }) {
-      console.log(adType);
-      if (adType === 'rewardvideo' ) {
-        this.isReadyForThanks = false
-      }
+    doMarkAdFailed() {
+      this.isReadyForThanks = false
     },
-    doMarkAdDismissed({ adNetwork, adEvent, adType }) {
+    doMarkAdClosed() {
+      console.log('this one was closed')
       this.prepareVideoAd()
+    },
+    doMarkAdCompleted() {
+      console.log('this one was completed')
+      this.prepareVideoAd()
+    },
+    doMarkAdRewarded() {
+      console.log('this ad was rewarded')
+      this.$store.dispatch('goAdFreeFor',{seconds: 604800})
+      // this.$ons.notification.alert({
+      //   title: "Thank you!",
+      //   message: "<p>Thanks. The app is stil in beta and is not ready to award you a week ad-free, but this will happen soon!</p>"
+      // });
     },
     doShowVideoAd() {
       this.$store.dispatch('showReward')

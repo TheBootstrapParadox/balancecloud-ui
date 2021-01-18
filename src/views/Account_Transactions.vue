@@ -134,7 +134,7 @@ export default {
     this.ready = true
 
     // Show Banner
-    if (this.$store.getters.adMobBannerReady) {
+    if (this.$store.getters.isCordova) {
       console.log('showing ad mob banner')
       this.$store.dispatch('showBanner')
     }
@@ -142,7 +142,7 @@ export default {
   beforeDestroy() {
     this.doUpEventListeners(false)
     // Hide Banner
-    if (this.$store.getters.adMobBannerDisplaying) {
+    if (this.$store.getters.isCordova) {
       this.$store.dispatch('hideBanner')
     }
   },

@@ -46,10 +46,9 @@
     "babel-loader": "^8.2.1",
     "colors": "^1.4.0",
     "copy-webpack-plugin": "^5.1.2",
-    "cordova-admobsdk": "^7.49.0",
+    "cordova-admob-plus": "^0.42.0",
     "cordova-android": "^9.0.0",
     "cordova-ios": "^6.1.1",
-    "cordova-plugin-admobpro": "^2.49.0",
     "cordova-plugin-androidx": "^3.0.0",
     "cordova-plugin-device": "^2.0.3",
     "cordova-plugin-idfa": "^1.2.0",
@@ -135,13 +134,15 @@
       "cordova-plugin-inappbrowser": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-device": {},
-      "cordova-plugin-admobpro": {
-        "ADMOB_APP_ID": "ca-app-pub-0429292532295045~3614871837",
-        "PLAY_SERVICES_VERSION": "16.0.0"
+      "cordova-admob-plus": {
+        "APP_ID_ANDROID": "ca-app-pub-0429292532295045~3614871837",
+        "APP_ID_IOS": "ca-app-pub-0429292532295045~6279142744",
+        "PLAY_SERVICES_VERSION": "19.5.0"
       }
     },
     "platforms": [
-      "android"
+      "android",
+      "ios"
     ]
   }
 }

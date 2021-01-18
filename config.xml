@@ -24,6 +24,7 @@
         <preference name="android-targetSdkVersion" value="29" />
         <preference name="android-maxSdkVersion" value="30" />
         <preference name="Scheme" value="https" />
+        <preference name="AndroidXEnabled" value="true" />
         <resource-file src="resources/google-services.json" target="app/google-services.json" />
         <config-file parent="/manifest/application" target="AndroidManifest.xml">
             <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-0429292532295045~3614871837" />
@@ -50,6 +51,7 @@
         <preference name="SuppressesLongPressGesture" value="true" />
         <preference name="deployment-target" value="11.0" />
         <preference name="target-device" value="universal" />
+        <preference name="SwiftVersion" value="5.3" />
         <config-file target="*-Info.plist">
             <dict>
                 <key>GADApplicationIdentifier</key>

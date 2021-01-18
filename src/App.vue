@@ -31,7 +31,7 @@ export default {
 
     // Cordova vs non-cordova:
     if (this.$store.getters.isCordova) {
-      this.prepareCordovaIntialization()
+      this.prepareCordovaInitialization()
     } else {
       this.prepareWebInitialization()
     }
@@ -45,31 +45,24 @@ export default {
       if (this.$store.getters.isCordova) {
         document.addEventListener('deviceready', async () => {
           console.log(`Setting up AdMob`)
-          let admobid = {};
-          // Android main is ca-app-pub-0429292532295045~3614871837
-          // iOS main is ca-app-pub-0429292532295045~6279142744
-          if( /(android)/i.test(navigator.userAgent) ) { // for android & amazon-fireos
-            admobid = {
+          let admobid = {
+            android: {
               banner: 'ca-app-pub-0429292532295045/4496902183',
               interstitial: 'ca-app-pub-0429292532295045/5618412169',
               reward: 'ca-app-pub-0429292532295045/4508510473'
-            }
-          } else if(/(ipod|iphone|ipad)/i.test(navigator.userAgent)) { // for ios
-            admobid = {
+            },
+            ios: {
               banner: 'ca-app-pub-0429292532295045/1594804037',
               interstitial: 'ca-app-pub-0429292532295045/7779926676',
               reward: 'ca-app-pub-0429292532295045/3673160709'
             }
-          }
-          document.addEventListener('onAdLoaded', (a) => { console.log("An ad has been loaded." + JSON.stringify(a)) })
-          document.addEventListener('onAdFailLoad', (a) => { console.log("An ad has failed to load." + JSON.stringify(a)) })
-          document.addEventListener('onAdPresent', (a) => { console.log("An ad has been presented." + JSON.stringify(a)) })
-          document.addEventListener('onAdDismiss', (a) => { console.log("An ad has been dismissed." + JSON.stringify(a)) })
-          document.addEventListener('onAdLeaveApp', (a) => { console.log("An ad has caused the user to leave the app!" + JSON.stringify(a)) })
+          };
 
+          // Android main is ca-app-pub-0429292532295045~3614871837
+          // iOS main is ca-app-pub-0429292532295045~6279142744
           this.$store.dispatch('setAdMobIds', admobid)
 
-          await this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER, autoShow: false })
+          // await this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER, autoShow: false })
           // this.$store.dispatch('prepareInterstitial', { autoShow: false})
         })
       } else {
