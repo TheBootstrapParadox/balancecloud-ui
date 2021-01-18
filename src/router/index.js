@@ -10,7 +10,8 @@ const router  = new Router({
 })
 
 router.beforeResolve((to, from, next) => {
-  store.dispatch('setToolbarTitle', to.name || 'Balance')
+  store.dispatch('showInterstitialIfAtFive')
+  store.dispatch('setToolbarTitle', to.name || 'BalanceCloud')
   store.dispatch('setToolbarBackButtonVisibility',!!to.matched.some(record => record.meta.backButton))
   store.dispatch('setFabVisibility',!!to.matched.some(record => record.meta.fab))
   if(to.matched.some(record => record.meta.requiresAuth)) {

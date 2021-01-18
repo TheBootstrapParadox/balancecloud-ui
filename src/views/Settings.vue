@@ -36,7 +36,8 @@
             </p>
             -->
             <p>
-              Watch this ad to turn off Ads for a week.
+              Once the developer of the reward video plugin provides the requisite server-side verification, you will be
+              able to watch a special video ad to turn off Ads for a week. For now, pressing the button just send anonymous thanks my way.
             </p>
             <v-ons-button
               modifier="primary"
@@ -295,12 +296,13 @@ export default {
       this.prepareVideoAd()
     },
     doMarkAdRewarded() {
-      console.log('this ad was rewarded')
-      this.$store.dispatch('goAdFreeFor',{seconds: 604800})
-      // this.$ons.notification.alert({
-      //   title: "Thank you!",
-      //   message: "<p>Thanks. The app is stil in beta and is not ready to award you a week ad-free, but this will happen soon!</p>"
-      // });
+      this.$ons.notification.alert({
+        title: "Thank you!",
+        message: "<p>Thank you very much! Once server-side verification of rewards is completed by the plugin developer, your contribution will allow me to provide you one week ad-free!</p>"
+      })
+      .then(() => {
+        this.$store.dispatch('fetchSettings')
+      });
     },
     doShowVideoAd() {
       this.$store.dispatch('showReward')

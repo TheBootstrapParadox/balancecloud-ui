@@ -62,7 +62,7 @@ const routes = [
         name: 'Settings',
         meta: {
           requiresAuth: true,
-          backButton: false,
+          backButton: true,
         },
         component: Settings
       }
