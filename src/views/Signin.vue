@@ -119,7 +119,7 @@ export default {
       this.signingIn = true
       try {
         const response = await this.$store.dispatch('getOauthToken',this.form)
-        await this.$store.dispatch('fetchSettings')
+        await this.$store.dispatch('fetchSettings', true)
         // go to home
         this.$router.replace('/accounts')
         this.signingIn = false
@@ -156,7 +156,7 @@ export default {
     &.page--material {
 
       .form-control {
-        margin-bottom:1rem;  
+        margin-bottom:1rem;
       }
     }
 

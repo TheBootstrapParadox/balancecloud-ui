@@ -5,7 +5,7 @@
         v-if="false"
         class="avatar"
       >
-        {{ user.user.name | initials }}
+        {{ user.name | initials }}
       </div>
     </v-ons-row>
     <v-ons-list>

@@ -32,7 +32,7 @@ const store = {
         if (response.data) {
           Storage.save('accessToken', response.data.accessToken)
           context.commit('SET_TOKEN', response.data.accessToken)
-          context.dispatch('getCurrentUser')
+          await context.dispatch('getCurrentUser')
           return response.data.accessToken
         }
       } catch(e) {

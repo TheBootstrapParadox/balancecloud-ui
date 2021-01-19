@@ -6,19 +6,16 @@ const saveDelayMs = 1000
 
 const store = {
   state: {
-    userData: {
-      accounts: null,
-      user: null
-    },
+    user: null,
     saveState: null,
     saveProps: [],
   },
   mutations: {
     SET_USER_DATA(state, user) {
-      state.userData = user
+      state.user = user
     },
     SET_USER_INFO(state, { key, value }) {
-      state.userData.user[key] = value
+      state.user[key] = value
     },
     SET_USER_SAVE_STATE(state, value) {
       state.saveState = value
@@ -57,7 +54,7 @@ const store = {
       }
     },
     saveUserValue({ state, commit, dispatch }, { key, value }) {
-      const currentUser = Object.assign({}, state.userData.user)
+      const currentUser = Object.assign({}, state.user)
       if (currentUser[key] != value) {
         commit('SET_USER_INFO', { key, value })
         dispatch('queueSaveUserValue',key)
@@ -72,7 +69,7 @@ const store = {
         if (state.saveState == stateHex) {
           const userData = {}
           state.saveProps.forEach(key => {
-            userData[key] = state.userData.user[key]
+            userData[key] = state.user[key]
           })
 
           api.patch('/me', userData)
@@ -97,7 +94,7 @@ const store = {
     }
   },
   getters: {
-    currentUser: (state) => state.userData.user
+    currentUser: (state) => state.user
   }
 }
 
