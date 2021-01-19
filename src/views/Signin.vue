@@ -147,9 +147,18 @@ export default {
 
 <style lang="scss">
   .login {
+
     .form-control {
       width: 100%;
       margin-bottom:0.5rem;
     }
+
+    &.page--material {
+
+      .form-control {
+        margin-bottom:1rem;  
+      }
+    }
+
   }
 </style>

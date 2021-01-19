@@ -1675,7 +1675,7 @@ h4, h5, h6 {
   -webkit-transform: translate3d(0, 0, 0);
           transform: translate3d(0, 0, 0);
   text-transform: uppercase;
-  background-color: #2979ff;
+  /* background-color: #2979ff; */
   color: #ffffff;
   font-weight: 500;
   transition: background-color 0.25s linear;
@@ -1773,7 +1773,7 @@ h4, h5, h6 {
   transition: background-color 0.25s linear;
   box-shadow: none;
   background-color: transparent;
-  color: #2979ff;
+  color: #0a7f01;
   transition: all 0.25s linear;
 }
 .button--material--flat:hover { /* stylelint-disable-line */
@@ -7144,7 +7144,7 @@ ons-fab.fab--bottom__center, button.fab--bottom__center, .speed-dial.fab--bottom
   html[onsflag-iphonex-landscape] .fab--bottom__right {
     bottom: 21px; /* Omit 20px space */
   }
-  
+
   /* For left safe area */
   html[onsflag-iphonex-landscape] .fab--top__left,
   html[onsflag-iphonex-landscape] .fab--bottom__left {

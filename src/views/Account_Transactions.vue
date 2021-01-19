@@ -24,7 +24,7 @@
           <span :class="[transaction.type]">{{ transaction.amount | toCurrency }}</span>
         </div>
       </v-ons-list-item>
-      <div style="height: 4rem;"></div>
+      <!-- <div style="height: 4rem;"></div> -->
     </v-ons-list>
     <v-ons-card v-if="ready && transactions.length == 0">
       <div class="title">

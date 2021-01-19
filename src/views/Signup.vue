@@ -43,11 +43,9 @@
               placeholder="Password"
               @keyup.enter="doRegister"
             />
-            <hr />
+
             <p class="fine-print">
-
-                The following fields are optional. You don't have to fill them in if you don't want to.
-
+                The following fields are optional. BalanceCloud values your privacy if you choose to fill them in.
             </p>
             <v-ons-input
               name="name"
@@ -156,6 +154,15 @@ export default {
     }
     .fine-print {
       font-size:9px;
+      margin-bottom:1.5rem;
+    }
+
+
+    &.page--material {
+
+      .form-control {
+        margin-bottom:1rem;
+      }
     }
   }
 </style>
