@@ -31,7 +31,7 @@
               spellcheck="false"
               placeholder="Username"
             />
-            <v-ons-input
+            <password-input
               v-model="form.password"
               class="form-control"
               autocomplete="current-password"
@@ -94,8 +94,10 @@
 
 <script>
 export default {
-  name: 'Home',
-  components: {},
+  name: 'SignIn',
+  components: {
+    PasswordInput: ()=>import('@/components/PasswordInput')
+  },
   props: {},
   data() {
     return {

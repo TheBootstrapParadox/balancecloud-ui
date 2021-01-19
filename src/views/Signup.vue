@@ -33,7 +33,7 @@
               spellcheck="false"
               placeholder="Username (used to sign in)"
             />
-            <v-ons-input
+            <password-input
               name="password"
               v-model="form.password"
               class="form-control"
@@ -105,7 +105,9 @@
 <script>
 export default {
   name: 'Signup',
-  components: {},
+  components: {
+    PasswordInput: ()=>import('@/components/PasswordInput')
+  },
   props: {},
   data() {
     return {
