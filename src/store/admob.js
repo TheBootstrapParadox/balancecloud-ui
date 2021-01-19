@@ -54,17 +54,17 @@ const store = {
         if (android) commit('SET_ADMOB_ANDROID_ID', android)
         if (ios) commit =('SET_ADMOB_IOS_ID', ios)
       } else {
-        throw new Error("This is not a Cordova project")
+        // throw new Error("This is not a Cordova project")
       }
     },
 
     disableAds({ commit }) {
-      commit('SET_ADMOB_BANNER_CREATED',false)
-      commit('SET_ADMOB_BANNER_DISPLAYING',false)
-      commit('SET_ADMOB_INTERSTITIAL_CREATED',false)
-      commit('SET_ADMOB_INTERSTITIAL_DISPLAYING',false)
-      commit('SET_ADMOB_REWARD_CREATED',false)
-      commit('SET_ADMOB_REWARD_DISPLAYING',false)
+      // commit('SET_ADMOB_BANNER_CREATED',false)
+      // commit('SET_ADMOB_BANNER_DISPLAYING',false)
+      // commit('SET_ADMOB_INTERSTITIAL_CREATED',false)
+      // commit('SET_ADMOB_INTERSTITIAL_DISPLAYING',false)
+      // commit('SET_ADMOB_REWARD_CREATED',false)
+      // commit('SET_ADMOB_REWARD_DISPLAYING',false)
     },
 
     addEventListener({ commit }, { name, handler }) {
@@ -72,7 +72,6 @@ const store = {
     },
 
     showBanner({ state, commit }, position = bottom) {
-      console.log(`showbanner`, position)
       if (typeof cordova != 'undefined') {
         if (state.adFreeSeconds == 0) {
           return admob.banner.show({
@@ -92,10 +91,8 @@ const store = {
     },
 
     hideBanner({ state, commit }) {
-      console.log(`hide banner`)
       if (typeof cordova != 'undefined') {
         const platform = /(android)/i.test(navigator.userAgent) ? 'android' : 'ios'
-        console.log(`state.adMobIds.${platform}.banner`)
         return admob.banner.hide(state.adMobIds[platform].banner)
       } else {
         return Promise.reject(new Error("This is not a Cordova app"));
@@ -103,7 +100,6 @@ const store = {
     },
 
     showInterstitial({ state, commit }) {
-      console.log(`showing interstitial`)
       if (typeof cordova != 'undefined') {
         return admob.interstitial.load({
           id: {
@@ -122,12 +118,10 @@ const store = {
     },
 
     showInterstitialIfAtFive({ dispatch }) {
-      console.log(`showing interstitial if at five`)
       if (typeof cordova != 'undefined') {
         return new Promise((resolve, reject) => {
           try {
             let interstitialCount = Number(Storage.get('interstitialCount'))
-            console.log(`route count at ${interstitialCount} vs ${interstitialThreshold}`)
             interstitialCount++
             Storage.set('interstitialCount', interstitialCount)
             if (interstitialCount % interstitialThreshold == 0) {
@@ -141,12 +135,11 @@ const store = {
           }
         });
       } else {
-        return Promise.reject(new Error("This is not a Cordova app"));
+        return Promise.resolve(new Error("This is not a Cordova app"));
       }
     },
 
     prepareReward({ state, commit }) {
-      console.log(`preparing reward`)
       if (typeof cordova != 'undefined') {
         return admob.rewardVideo.load({
           id: {
@@ -160,7 +153,6 @@ const store = {
     },
 
     showReward({ state, commit }) {
-      console.log(`showing reward`)
       if (typeof cordova != 'undefined') {
         return admob.rewardVideo.show()
       } else {
@@ -169,7 +161,6 @@ const store = {
     },
 
     goAdFreeFor({ state, commit }, { days, hours, minutes, seconds }) {
-      console.log(`going ad free`)
       if (state.adFreeSeconds == 0) {
         if (days) {
           seconds = days * 86400

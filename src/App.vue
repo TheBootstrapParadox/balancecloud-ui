@@ -44,7 +44,7 @@ export default {
     prepareAdMobInitialization() {
       if (this.$store.getters.isCordova) {
         document.addEventListener('deviceready', async () => {
-          console.log(`Setting up AdMob`)
+          // console.log(`Setting up AdMob`)
           let admobid = {
             android: {
               banner: 'ca-app-pub-0429292532295045/4496902183',
@@ -66,7 +66,7 @@ export default {
           // this.$store.dispatch('prepareInterstitial', { autoShow: false})
         })
       } else {
-        console.log(`Not a Cordova-based app. Disabling ads`)
+        // console.log(`Not a Cordova-based app. Disabling ads`)
         this.$store.dispatch('disableAds')
       }
     },
