@@ -6,8 +6,8 @@
     maxlength="1"
     :input-id="`input-currency`"
   >
-    <option v-for="item in options" :key="item">
-      {{ item }}
+    <option v-for="item in options" :key="item" :value="getValue(item)">
+      {{ getLabel(item) }}
     </option>
   </v-ons-select>
 </template>
@@ -16,7 +16,6 @@
 
 export default {
   name: "Select",
-  components: {},
   props: {
     value: [String,Number],
     options: Array
@@ -26,11 +25,18 @@ export default {
       dataValue: this.value
     }
   },
-  computed: {},
   watch: {
     dataValue(value) {
-      this.$emit('input',value)
+      this.$emit('input',this.getValue(value))
     }
+  },
+  methods: {
+    getLabel(item) {
+      return item.hasOwnProperty('label') ? item.label : item
+    },
+    getValue(item) {
+      return item.hasOwnProperty('value') ? item.value : item
+    },
   }
 }
 </script>

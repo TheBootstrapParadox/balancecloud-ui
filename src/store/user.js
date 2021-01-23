@@ -1,5 +1,6 @@
 import api from '@/api'
 import Storage from '@/utils/storage'
+import Router from '@/router'
 import { hex } from '@/utils/random'
 
 const saveDelayMs = 1000
@@ -35,6 +36,12 @@ const store = {
         dispatch('getCurrentUser')
         .then((user) => {
           dispatch('fetchSettings')
+          .then((settings) => {
+            if (settings.defaultAccount && settings.defaultAccount !== "") {
+              // go to default account
+              Router.replace(`/accounts/${settings.defaultAccount}`)
+            }
+          })
         })
       }
     },

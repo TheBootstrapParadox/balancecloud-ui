@@ -42,9 +42,13 @@ const store = {
       })
       const data = response.data
       commit('SAVE_SETTING', { key, value })
-    }
+    },
   },
-  getters: {},
+  getters: {
+    settings: (state) => state.settings,
+    setting: (state) => (index) => state.settings[index],
+    defaultAccount: (state) => state.settings.defaultAccount
+  },
 }
 
 export default store

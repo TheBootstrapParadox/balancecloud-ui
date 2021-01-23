@@ -88,7 +88,6 @@ export default {
     this.ready = true
   },
   beforeDestroy() {
-    this.doUpEventListeners(false)
     // Hide Banner
     if (this.$store.getters.isCordova) {
       this.$store.dispatch('hideBanner')

@@ -1,6 +1,6 @@
 import api from '@/api'
 import Storage from '@/utils/storage'
-import router from '@/router'
+import Router from '@/router'
 
 const store = {
   state: {
@@ -101,7 +101,7 @@ const store = {
         Storage.delete('accessToken')
         context.commit('SET_TOKEN',null)
         context.commit('SET_USER_DATA', null)
-        router.replace('/signin')
+        Router.replace('/signin')
       } catch(e) {
         throw e
       }

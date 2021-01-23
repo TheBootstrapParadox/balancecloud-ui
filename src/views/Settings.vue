@@ -140,62 +140,9 @@ export default {
   },
   props: {},
   data() {
-    const currencySymbolList = [
-      '$',
-      '£',
-      'ƒ',
-      'R$',
-      '¥',
-      '₱',
-      '€',
-    ]
     return {
       isReadyForThanks: false,
-      settings: [
-        {
-          title: "Username (not editable)",
-          labelFor: "input-username",
-          labelWidth: "100%",
-          component: "TextInput",
-          type: "text",
-          saveDispatch: 'saveUserValue',
-          key: 'username',
-          value: this.$store.getters.currentUser.username,
-          disabled: true,
-        },
-        {
-          title: "Name",
-          labelFor: "input-name",
-          labelWidth: "100%",
-          component: "TextInput",
-          type: "text",
-          saveDispatch: 'saveUserValue',
-          key: 'name',
-          value: this.$store.getters.currentUser.name,
-          disabled: false,
-        },
-        {
-          title: "Email",
-          labelFor: "input-email",
-          labelWidth: "100%",
-          component: "TextInput",
-          type: "email",
-          saveDispatch: 'saveUserValue',
-          key: 'email',
-          value: this.$store.getters.currentUser.email,
-          disabled: false,
-        },
-        {
-          title: "Currency",
-          labelFor: 'input-currency',
-          labelWidth: "90%",
-          component: "Select",
-          saveDispatch: 'saveSetting',
-          key: 'currency',
-          value: window.currencySymbol,
-          options: currencySymbolList
-        }
-      ],
+      settings: [],
       // amazonAds: [
       //   { html: `<a href="https://www.amazon.com/gp/product/B082XYGR2C/ref=as_li_ss_il?pf_rd_r=5P9ZK122CGQ6XKHAQ838&pf_rd_p=5ae2c7f8-e0c6-4f35-9071-dc3240e894a8&linkCode=li2&tag=pk00m-20&linkId=5bfbb513acbebde5f3d85c201b51a977&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B082XYGR2C&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B082XYGR2C" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
       //   { html: `<a href="https://www.amazon.com/Samsung-Factory-Unlocked-Storage-Compatible/dp/B08DHPBD4H/ref=as_li_ss_il?dchild=1&keywords=galaxy%2Bs21&qid=1609990686&sr=8-4&th=1&linkCode=li2&tag=pk00m-20&linkId=45467fefb15ea93aa247c108f59f9387&language=en_US" target="_blank"><img border="0" src="//ws-na.amazon-adsystem.com/widgets/q?_encoding=UTF8&ASIN=B08DHPBD4H&Format=_SL160_&ID=AsinImage&MarketPlace=US&ServiceVersion=20070822&WS=1&tag=pk00m-20&language=en_US" ></a><img src="https://ir-na.amazon-adsystem.com/e/ir?t=pk00m-20&language=en_US&l=li2&o=1&a=B08DHPBD4H" width="1" height="1" border="0" alt="" style="border:none !important; margin:0px !important;" />` },
@@ -216,8 +163,7 @@ export default {
       //   { src: `//rcm-na.amazon-adsystem.com/e/cm?o=1&p=20&l=ur1&category=prime_up&banner=0E3H51BVG1YNFRBCTCR2&f=ifr&linkID=8810fe65cd971271a220f2b7bd1f8577&t=pk00m-20&tracking_id=pk00m-20`, width: 120, height: 90 },
       // ],
       doingLoad: false,
-      advertisingId: null,
-      currencySymbolList
+      advertisingId: null
     }
   },
   computed: {
@@ -227,6 +173,32 @@ export default {
     },
     isCordova() {
       return typeof cordova != 'undefined'
+    },
+    currencySymbolList() {
+      return [
+        '$',
+        '£',
+        'ƒ',
+        'R$',
+        '¥',
+        '₱',
+        '€',
+      ]
+    },
+    accountsList() {
+      this.$store.getters.accounts
+      return [
+        {
+          label: "none",
+          value: ""
+        },
+        ...this.$store.getters.accounts.map(account => {
+          return {
+            label: account.name,
+            value: account.id,
+          }
+        })
+      ]
     },
     // randomAd() {
     //   return this.amazonAds[Math.floor(Math.random() * this.amazonAds.length)];
@@ -241,6 +213,9 @@ export default {
         })
       }
     }
+  },
+  created() {
+    this.buildSettingsView()
   },
   mounted() {
     document.addEventListener('admob.reward_video.load', this.doMarkAdLoaded)
@@ -273,6 +248,63 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'Add')
   },
   methods: {
+    buildSettingsView() {
+      this.settings = [
+          {
+            title: "Username (not editable)",
+            labelFor: "input-username",
+            labelWidth: "100%",
+            component: "TextInput",
+            type: "text",
+            saveDispatch: 'saveUserValue',
+            key: 'username',
+            value: this.$store.getters.currentUser.username,
+            disabled: true,
+          },
+          {
+            title: "Name",
+            labelFor: "input-name",
+            labelWidth: "100%",
+            component: "TextInput",
+            type: "text",
+            saveDispatch: 'saveUserValue',
+            key: 'name',
+            value: this.$store.getters.currentUser.name,
+            disabled: false,
+          },
+          {
+            title: "Email",
+            labelFor: "input-email",
+            labelWidth: "100%",
+            component: "TextInput",
+            type: "email",
+            saveDispatch: 'saveUserValue',
+            key: 'email',
+            value: this.$store.getters.currentUser.email,
+            disabled: false,
+          },
+          {
+            title: "Default Account",
+            labelFor: "default-account",
+            labelWidth: "100%",
+            component: "Select",
+            saveDispatch: 'saveSetting',
+            key: "defaultAccount",
+            value: this.$store.getters.settings.defaultAccount || "",
+            options: this.accountsList,
+          },
+          {
+            title: "Currency",
+            labelFor: 'input-currency',
+            labelWidth: "90%",
+            component: "Select",
+            saveDispatch: 'saveSetting',
+            key: 'currency',
+            value: window.currencySymbol,
+            options: this.currencySymbolList
+          }
+      ]
+    },
     async fetchSettings() {
       try {
         const settings = await this.$store.dispatch('fetchSettings', true)

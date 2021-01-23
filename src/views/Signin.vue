@@ -121,9 +121,14 @@ export default {
       this.signingIn = true
       try {
         const response = await this.$store.dispatch('getOauthToken',this.form)
-        await this.$store.dispatch('fetchSettings', true)
-        // go to home
-        this.$router.replace('/accounts')
+        const settings = await this.$store.dispatch('fetchSettings', true)
+        if (settings.defaultAccount && settings.defaultAccount !== "") {
+          // go to default account
+          this.$router.replace(`/accounts/${settings.defaultAccount}`)
+        } else {
+          // go to home
+          this.$router.replace('/accounts')
+        }
         this.signingIn = false
       } catch(error) {
         if (typeof error != 'string') {
