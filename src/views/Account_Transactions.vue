@@ -2,7 +2,7 @@
   <div class="page__content accounts-transactions">
     <v-ons-list v-if="ready && transactions.length > 0">
       <v-ons-list-header style="position: sticky; top: 0;">
-        Current Balance: {{ account.balance.amount | toCurrency }}
+        Current Balance: <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
       </v-ons-list-header>
         <v-ons-list-item
         v-for="(transaction,idx) in transactions"
@@ -84,6 +84,17 @@ export default {
     }
   },
   computed: {
+    amountClass() {
+      let amountClass = 'black'
+      if (this.account) {
+        const negativeIsRed = this.account.accountType.name != 'Credit'
+        if (this.account.balance.amount < 0) {
+          amountClass = 'red'
+        }
+      }
+      console.log(this.account.balance, amountClass)
+      return amountClass
+    },
     tablet() {
       return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
     },
@@ -256,6 +267,12 @@ export default {
 
 <style lang="scss">
   .accounts-transactions {
+    .black {
+      color: #000;
+    }
+    .red {
+      color: #f00;
+    }
     .loader {
       margin:auto;
       min-height:100%;
