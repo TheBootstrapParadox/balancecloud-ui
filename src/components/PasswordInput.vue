@@ -3,7 +3,7 @@
     <v-ons-input
       v-model="inputValue"
       class="form-control"
-      :autocomplete="autocomponete"
+      :autocomplete="autocomplete"
       :autocorrect="autocorrect"
       :autocapitalize="autocapitalize"
       :type="type"
