@@ -22,7 +22,6 @@ const store = {
     bannerPosition: 0,
     interstitialDisplaying: false,
     rewardDisplaying: false,
-    adFreeSeconds: 0,
   },
   mutations: {
     SET_ADMOB_ANDROID_ID(state, android) {
@@ -42,14 +41,10 @@ const store = {
     },
     SET_ADMOB_REWARD_DISPLAYING(state,setting) {
       state.rewardDisplaying = setting
-    },
-    GO_AD_FREE_FOR_SECONDS(state, seconds) {
-      state.adFreeSeconds = seconds
     }
   },
   actions: {
     setAdMobIds({ commit }, { android, ios }) {
-      console.log(`setAdMobIds`,android,ios)
       if (typeof cordova != 'undefined') {
         if (android) commit('SET_ADMOB_ANDROID_ID', android)
         if (ios) commit =('SET_ADMOB_IOS_ID', ios)
@@ -58,7 +53,8 @@ const store = {
       }
     },
 
-    disableAds({ commit }) {
+    disableAds(ctx) {
+      console.log(`Ad-free until ${ctx.getters.rewardExpiry}`)
       // commit('SET_ADMOB_BANNER_CREATED',false)
       // commit('SET_ADMOB_BANNER_DISPLAYING',false)
       // commit('SET_ADMOB_INTERSTITIAL_CREATED',false)
@@ -71,9 +67,9 @@ const store = {
 
     },
 
-    showBanner({ state, commit }, position = bottom) {
+    showBanner({ getters, state, commit }, position = bottom) {
       if (typeof cordova != 'undefined') {
-        if (state.adFreeSeconds == 0) {
+        if (getters.rewardExpired) {
           return admob.banner.show({
             id: {
               ios: state.adMobIds.ios.banner,
@@ -83,7 +79,7 @@ const store = {
           })
         } else {
           console.log("We have gone ad-free!")
-          return Promise.reject(new Error("We have gone ad-free"))
+          return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
         }
       } else {
         return Promise.reject(new Error("This is not a Cordova app"));
@@ -99,19 +95,23 @@ const store = {
       }
     },
 
-    showInterstitial({ state, commit }) {
+    showInterstitial({ getters, state, commit }) {
       if (typeof cordova != 'undefined') {
-        return admob.interstitial.load({
-          id: {
-            ios: state.adMobIds.ios.interstitial,
-            android: state.adMobIds.android.interstitial,
-          }
-        }).then(() => {
-          admob.interstitial.show()
-        })
-        .catch(() => {
-          console.error(`interstitial not shown`)
-        })
+        if (getters.rewardExpired) {
+          return admob.interstitial.load({
+            id: {
+              ios: state.adMobIds.ios.interstitial,
+              android: state.adMobIds.android.interstitial,
+            }
+          }).then(() => {
+            admob.interstitial.show()
+          })
+          .catch(() => {
+            console.error(`interstitial not shown`)
+          })
+        } else {
+          return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
+        }
       } else {
         return Promise.reject(new Error("This is not a Cordova app"));
       }
@@ -160,24 +160,19 @@ const store = {
       }
     },
 
-    goAdFreeFor({ state, commit }, { days, hours, minutes, seconds }) {
-      if (state.adFreeSeconds == 0) {
-        if (days) {
-          seconds = days * 86400
-        } else if (hours) {
-          seconds = hours * 3600
-        } else if (minutes) {
-          seconds = minutes * 60
-        }
-        commit('GO_AD_FREE_FOR_SECONDS', seconds)
-      } else {
-        throw new Error("Ad-free reward does not stack!")
+    goAdFreeFor({ state, dispatch }, { days, hours, minutes, seconds }) {
+      if (days) {
+        seconds = days * 86400
+      } else if (hours) {
+        seconds = hours * 3600
+      } else if (minutes) {
+        seconds = minutes * 60
       }
-    }
 
-  },
-  getters: {
-    adFree:(state) => state.adFree > 0
+      dispatch('setReward', {
+        expiresAt: new Date().valueOf() + seconds
+      })
+    }
   }
 }
 

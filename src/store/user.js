@@ -38,10 +38,11 @@ const store = {
         })
       }
     },
-    async getCurrentUser({ state, commit }) {
+    async getCurrentUser({ state, commit, dispatch }) {
       try {
         const response = await api.get('/me')
         if (response.data) {
+          dispatch('fetchReward')
           Storage.setJSON('user', response.data)
           context.commit('SET_USER_DATA', response.data)
           return response.data

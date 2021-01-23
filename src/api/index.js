@@ -81,6 +81,10 @@ const api = {
   getAccountTransactions: async (accountId, params) => {
     let queryString = parseQueryString(params)
     return service.get(`accounts/${accountId}/transactions${queryString}`)
+  },
+
+  postReward: async(payload) => {
+    return service.post('rewards', { payload })
   }
 }
 

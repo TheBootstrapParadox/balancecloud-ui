@@ -4,6 +4,7 @@ import Vuex from 'vuex'
 import app from '@/store/app'
 import auth from '@/store/auth'
 import admob from '@/store/admob'
+import adsettings from '@/store/adsettings'
 import accounts from '@/store/accounts'
 import cache from '@/store/cache'
 import keyevents from '@/store/keyevents'
@@ -19,6 +20,7 @@ const store = new Vuex.Store({
     auth,
     accounts,
     admob,
+    adsettings,
     cache,
     keyevents,
     settings,
