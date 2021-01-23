@@ -65,7 +65,13 @@ export default {
   },
   computed: {},
   watch: {},
-  created() {},
+  created() {
+    // Show Banner
+    if (this.$store.getters.isCordova) {
+      console.log('showing ad mob banner')
+      this.$store.dispatch('showBanner')
+    }
+  },
   async mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
@@ -80,6 +86,13 @@ export default {
     await this.getAccountDetails()
     this.getAccountTypes()
     this.ready = true
+  },
+  beforeDestroy() {
+    this.doUpEventListeners(false)
+    // Hide Banner
+    if (this.$store.getters.isCordova) {
+      this.$store.dispatch('hideBanner')
+    }
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'Add')
