@@ -107,19 +107,18 @@ export default {
         this.doKeyAction(keyEvent[0])
       }
     },
+    $route (to, from) {
+      if (from.name === to.name) {
+        this.refreshPage({ doLoad: true })
+      }
+    },
     filters(filters) {
       Storage.setJSON('accountTransactionsFilters',filters)
     }
   },
-  async created() {
+  created() {
     this.loadFilters();
     this.doUpEventListeners(true)
-    await this.getAccount()
-    this.$store.dispatch('setToolbarTitle', this.account.name)
-    this.transactionsList = this.$store.getters.transactions(this.account.id)
-    if (this.transactions.length > 0) {
-      this.ready = true
-    }
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'TransactionsFilter',
@@ -129,8 +128,7 @@ export default {
       },
       end: true
     })
-    await this.getAccountBalance()
-    await this.getTransactions()
+    this.refreshPage()
     this.ready = true
 
     // Show Banner
@@ -150,6 +148,13 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
+    async refreshPage() {
+      await this.getAccount()
+      this.$store.dispatch('setToolbarTitle', this.account.name)
+      this.transactionsList = this.$store.getters.transactions(this.account.id)
+      await this.getAccountBalance()
+      await this.getTransactions()
+    },
     loadFilters() {
       const filters = Storage.getJSON('accountTransactionsFilters')
       if (filters) {

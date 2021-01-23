@@ -8,24 +8,44 @@
         {{ user.name | initials }}
       </div>
     </v-ons-row>
-    <v-ons-list>
+    <v-ons-list ref="nav">
       <v-ons-list-header>Navigation</v-ons-list-header>
-      <v-ons-list-item
-        v-for="item in routes"
-        :key="item.path"
-        tappable
-        modifier="chevron"
-        @click="$emit('navigate',item.path)"
-      >
-        <div class="left">
-          <v-ons-icon
-            :icon="`${item.icon}, material:${item.mdIcon || item.icon}`"
-          />
-        </div>
-        <div class="center">
-          {{ item.title }}
-        </div>
-      </v-ons-list-item>
+      <template v-for="item in routes">
+        <v-ons-list-item
+          :key="item.path"
+          tappable
+          modifier="chevron"
+          @click="$emit('navigate',item.path)"
+        >
+          <div class="left">
+            <v-ons-icon
+              :icon="`${item.icon}, material:${item.mdIcon || item.icon}`"
+            />
+          </div>
+          <div class="center">
+            {{ item.title }}
+          </div>
+        </v-ons-list-item>
+        <template v-if="item.children">
+          <v-ons-list-item
+            v-for="child in item.children"
+            :key="child.path"
+            tappable
+            modifier="chevron"
+            @click.stop.prevent="$emit('navigate',child.path)"
+          >
+            <div class="left inset">
+              <v-ons-icon
+                :icon="child.icon"
+              />
+            </div>
+            <div class="center">
+              {{ child.title }}
+            </div>
+          </v-ons-list-item>
+        </template>
+
+      </template>
       <v-ons-list-item
         :key="'logout'"
         tappable
@@ -46,12 +66,30 @@ export default {
   data() {
     return {
       user: null,
-      routes: [
+    }
+  },
+  computed: {
+    accounts() {
+      const accounts = this.$store.getters.accounts
+      let accountList = accounts.map(account => {
+        return {
+          title: account.name,
+          path: `/accounts/${account.id}`,
+          icon: this.getIcon(account.accountType.name)
+        }
+      })
+      return accountList
+    },
+
+    routes() {
+      return [
         {
           title: "Accounts",
           icon: "fa-cube",
           mdIcon: "md-receipt",
-          path: "/accounts"
+          path: "/accounts",
+          children: this.accounts,
+          isExpanded: false
         },
 /*
         {
@@ -70,7 +108,6 @@ export default {
       ]
     }
   },
-  computed: {},
   watch: {
     '$store.getters.currentUser': {
       deep: true,
@@ -78,11 +115,25 @@ export default {
       handler(v) {
         this.user = v
       }
-    },
+    }
   },
-  created() {},
-  mounted() {},
-  methods: {},
+  methods: {
+    getIcon(param) {
+      switch (param) {
+        case 'Savings':
+          return 'fa-dollar-sign'
+          break
+        case 'Checking':
+          return 'fa-money-check'
+          break
+        case 'Credit':
+          return 'fa-credit-card'
+          break
+        default:
+          return 'fa-cube'
+      }
+    }
+  }
 }
 </script>
 
@@ -104,6 +155,11 @@ export default {
         line-height:250px;
         text-align:center;
       }
+    }
+  }
+  .list {
+    .inset {
+      padding-left: 2rem;
     }
   }
 }
