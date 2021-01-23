@@ -6,33 +6,37 @@ const service = axios.create({
   baseURL: `${process.env.API_HOST}${process.env.API_URL}`
 })
 
-service.interceptors.request.use((config) => {
-  const token = store.getters.token
-  if(token) {
-    config.headers.Authorization = `Bearer ${token}`
+service.interceptors.request.use(
+  (config) => {
+    const token = store.getters.token
+    if(token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    config.headers['Accept'] = 'application/json'
+    config.headers['Content-Type'] = 'application/json'
+    return config
+  }, error => {
+    Promise.reject(error)
   }
-  config.headers['Accept'] = 'application/json'
-  config.headers['Content-Type'] = 'application/json'
-  return config
-}, error => {
-  Promise.reject(error)
-})
+)
 
-service.interceptors.response.use((response) => {
-  return response
-}, error => {
-//*
-  if (error.response.status == 401) {
-  // Handle!
-  console.log("HEY WE UNAUTHORIZED!")
-  if (Router.currentRoute.path !== '/signin') {
-    console.log('WE ARE NOT AT SIGN IN')
-    store.dispatch('logout')
+service.interceptors.response.use(
+  (response) => {
+    return response
+  }, error => {
+    //*
+    if (error.response.status == 401) {
+    // Handle!
+      console.log("HEY WE UNAUTHORIZED!")
+      if (Router.currentRoute.path !== '/signin') {
+        console.log('WE ARE NOT AT SIGN IN')
+        store.dispatch('logout')
+      }
+    }
+    // */
+    throw(error.response)
   }
-}
-// */
-  throw(error.response)
-})
+)
 
 const parseQueryString = (params) => {
   let queryString = ''
