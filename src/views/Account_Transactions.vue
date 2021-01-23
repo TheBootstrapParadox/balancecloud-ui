@@ -140,7 +140,9 @@ export default {
       end: true
     })
     this.refreshPage()
-    this.ready = true
+    .then(() => {
+      this.ready = true
+    })
 
     // Show Banner
     if (this.$store.getters.isCordova) {
@@ -159,12 +161,18 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
-    async refreshPage() {
+    async refreshPage(params) {
+      if (!params) {
+        params = {
+          doLoad: false
+        }
+      }
       await this.getAccount()
       this.$store.dispatch('setToolbarTitle', this.account.name)
       this.transactionsList = this.$store.getters.transactions(this.account.id)
       await this.getAccountBalance()
-      await this.getTransactions()
+      await this.getTransactions(params.doLoad)
+      return
     },
     loadFilters() {
       const filters = Storage.getJSON('accountTransactionsFilters')
