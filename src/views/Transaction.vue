@@ -77,7 +77,7 @@
         <label
           class="center"
           :for="`switch-deposit`"
-        >Deposit?</label>
+        >{{ account.accountType.depositName }}?</label>
         <div class="right">
           <v-ons-switch
             v-if="transaction"
@@ -153,6 +153,9 @@ export default {
     }
   },
   computed: {
+    account() {
+      return this.$store.getters.account(this.$route.params.accountId);
+    },
     vCurrencyOptions(){
       return {
         locale: 'en-US',

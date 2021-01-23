@@ -78,6 +78,7 @@ const store = {
   },
   getters: {
     accounts:(state) => state.accounts,
+    account:(state) => (accountId) => state.accounts.filter(i => i.id == accountId)[0],
     transactions:(state) => (accountId) => state.transactions.filter(i => i.accountId == accountId)[0],
   },
 }
