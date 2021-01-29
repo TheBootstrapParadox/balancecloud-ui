@@ -6,7 +6,7 @@
     maxlength="1"
     :input-id="`input-currency`"
   >
-    <option v-for="item in options" :key="item" :value="getValue(item)">
+    <option v-for="(item,idx) in options" :key="idx" :value="getValue(item)">
       {{ getLabel(item) }}
     </option>
   </v-ons-select>

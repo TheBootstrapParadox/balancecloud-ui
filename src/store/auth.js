@@ -96,11 +96,16 @@ const store = {
       }
     },
 
-    async logout(context) {
+    async logout({ commit }) {
       try {
+        commit('SET_TOKEN',null)
+        commit('SET_USER_DATA', null)
+        commit('SET_ACCOUNTS', [])
+
         Storage.delete('accessToken')
-        context.commit('SET_TOKEN',null)
-        context.commit('SET_USER_DATA', null)
+        Storage.delete('user')
+        Storage.delete('settings')
+
         Router.replace('/signin')
       } catch(e) {
         throw e
