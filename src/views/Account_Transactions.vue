@@ -27,6 +27,12 @@
       <!-- <div style="height: 4rem;"></div> -->
     </v-ons-list>
 
+    <starting-balance
+      v-if="ready && account.startingBalance === null"
+      :account="account"
+      @starting-balance-updated="doRefreshAccount"
+    />
+
     <transactions-filter
       :visible="filterVisible"
       :filters="filters"
@@ -57,12 +63,12 @@ import moment from 'moment'
 export default {
   name: 'AccountTransactions',
   components: {
+    StartingBalance:()=>import('@/components/StartingBalance'),
     Loader:()=>import('@/components/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
   },
   data() {
     return {
-      ready: false,
       doingLoad: false,
       account: null,
       accountId: this.$route.params.accountId,
@@ -76,6 +82,9 @@ export default {
     }
   },
   computed: {
+    ready() {
+      return !!this.account
+    },
     amountClass() {
       let amountClass = 'black'
       if (this.account) {
@@ -138,8 +147,6 @@ export default {
       end: true
     })
     this.refreshPage()
-    this.ready = true
-
   },
   beforeDestroy() {
     this.doUpEventListeners(false)
@@ -187,6 +194,9 @@ export default {
     async getAccount() {
       await this.$store.dispatch('getAccounts')
       this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
+      if (this.account.startingBalance == null) {
+        console.warn('no starting balance was recorded!')
+      }
     },
 
     async getAccountBalance() {
@@ -219,6 +229,10 @@ export default {
       } else {
         element.removeEventListener(type,this.doKeyAction)
       }
+    },
+
+    doRefreshAccount() {
+      this.getAccount()
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
