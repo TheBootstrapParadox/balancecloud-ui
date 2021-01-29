@@ -32,10 +32,10 @@ export default {
   },
   methods: {
     getLabel(item) {
-      return item.hasOwnProperty('label') ? item.label : item
+      return item && item.hasOwnProperty('label') ? item.label : item
     },
     getValue(item) {
-      return item.hasOwnProperty('value') ? item.value : item
+      return item && item.hasOwnProperty('value') ? item.value : item
     },
   }
 }
