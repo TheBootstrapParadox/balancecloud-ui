@@ -57,7 +57,7 @@ import moment from 'moment'
 export default {
   name: 'AccountTransactions',
   components: {
-    Loader:()=>import('@/views/Loader'),
+    Loader:()=>import('@/components/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
   },
   data() {

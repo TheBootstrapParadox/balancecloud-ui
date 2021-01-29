@@ -142,7 +142,7 @@ export default {
     currency: CurrencyDirective
   },
   components: {
-    Loader:() => import ('@/views/Loader')
+    Loader:() => import ('@/components/Loader')
   },
   props: {},
   data() {

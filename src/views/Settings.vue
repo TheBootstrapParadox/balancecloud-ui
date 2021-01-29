@@ -134,7 +134,7 @@ import { mapGetters } from 'vuex'
 export default {
   name: 'Settings',
   components: {
-    Loader:()=>import('@/views/Loader'),
+    Loader:()=>import('@/components/Loader'),
     TextInput:()=>import('@/components/TextInput'),
     Select:()=>import('@/components/Select')
   },
