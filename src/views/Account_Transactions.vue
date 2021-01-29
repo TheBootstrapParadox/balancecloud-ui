@@ -26,14 +26,6 @@
       </v-ons-list-item>
       <!-- <div style="height: 4rem;"></div> -->
     </v-ons-list>
-    <v-ons-card v-if="ready && transactions.length == 0">
-      <div class="title">
-        No Transactions Yet
-      </div>
-      <div class="content">
-        Why don't you begin by adding a transaction?
-      </div>
-    </v-ons-card>
 
     <transactions-filter
       :visible="filterVisible"
@@ -50,7 +42,7 @@
       <v-ons-icon icon="md-plus" />
     </v-ons-fab>
 
-    <v-ons-modal :visible="doingLoad || !ready">
+    <v-ons-modal :visible="doingLoad">
       <p style="text-align: center">
         <loader />
       </p>
@@ -128,6 +120,12 @@ export default {
     }
   },
   created() {
+    // Show Banner
+    if (this.$store.getters.isCordova) {
+      console.log('showing ad mob banner')
+      this.$store.dispatch('showBanner')
+    }
+
     this.loadFilters();
     this.doUpEventListeners(true)
     this.$store.dispatch('addToolbarActionButton', {
@@ -142,11 +140,6 @@ export default {
     this.refreshPage()
     this.ready = true
 
-    // Show Banner
-    if (this.$store.getters.isCordova) {
-      console.log('showing ad mob banner')
-      this.$store.dispatch('showBanner')
-    }
   },
   beforeDestroy() {
     this.doUpEventListeners(false)

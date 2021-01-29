@@ -336,7 +336,6 @@ export default {
     },
     doSaveSettings() {
       this.settings.forEach(setting => {
-        console.log(setting, setting.saveDispatch)
         this.$store.dispatch(setting.saveDispatch, {
           key: setting.key,
           value: setting.value
