@@ -33,6 +33,7 @@ const store = {
           Storage.save('accessToken', response.data.accessToken)
           context.commit('SET_TOKEN', response.data.accessToken)
           await context.dispatch('getCurrentUser')
+          await context.dispatch('getAccounts', true)
           return response.data.accessToken
         }
       } catch(e) {
