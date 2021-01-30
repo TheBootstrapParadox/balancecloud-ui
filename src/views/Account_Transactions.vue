@@ -26,14 +26,12 @@
       </v-ons-list-item>
       <!-- <div style="height: 4rem;"></div> -->
     </v-ons-list>
-    <v-ons-card v-if="ready && transactions.length == 0">
-      <div class="title">
-        No Transactions Yet
-      </div>
-      <div class="content">
-        Why don't you begin by adding a transaction?
-      </div>
-    </v-ons-card>
+
+    <starting-balance
+      v-if="ready && account.startingBalance === null"
+      :account="account"
+      @starting-balance-updated="doRefreshAccount"
+    />
 
     <transactions-filter
       :visible="filterVisible"
@@ -50,7 +48,7 @@
       <v-ons-icon icon="md-plus" />
     </v-ons-fab>
 
-    <v-ons-modal :visible="doingLoad || !ready">
+    <v-ons-modal :visible="doingLoad">
       <p style="text-align: center">
         <loader />
       </p>
@@ -65,12 +63,12 @@ import moment from 'moment'
 export default {
   name: 'AccountTransactions',
   components: {
-    Loader:()=>import('@/views/Loader'),
+    StartingBalance:()=>import('@/components/StartingBalance'),
+    Loader:()=>import('@/components/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
   },
   data() {
     return {
-      ready: false,
       doingLoad: false,
       account: null,
       accountId: this.$route.params.accountId,
@@ -84,6 +82,9 @@ export default {
     }
   },
   computed: {
+    ready() {
+      return !!this.account
+    },
     amountClass() {
       let amountClass = 'black'
       if (this.account) {
@@ -128,6 +129,12 @@ export default {
     }
   },
   created() {
+    // Show Banner
+    if (this.$store.getters.isCordova) {
+      console.log('showing ad mob banner')
+      this.$store.dispatch('showBanner')
+    }
+
     this.loadFilters();
     this.doUpEventListeners(true)
     this.$store.dispatch('addToolbarActionButton', {
@@ -140,15 +147,6 @@ export default {
       end: true
     })
     this.refreshPage()
-    .then(() => {
-      this.ready = true
-    })
-
-    // Show Banner
-    if (this.$store.getters.isCordova) {
-      console.log('showing ad mob banner')
-      this.$store.dispatch('showBanner')
-    }
   },
   beforeDestroy() {
     this.doUpEventListeners(false)
@@ -161,18 +159,12 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
-    async refreshPage(params) {
-      if (!params) {
-        params = {
-          doLoad: false
-        }
-      }
+    async refreshPage() {
       await this.getAccount()
       this.$store.dispatch('setToolbarTitle', this.account.name)
       this.transactionsList = this.$store.getters.transactions(this.account.id)
       await this.getAccountBalance()
-      await this.getTransactions(params.doLoad)
-      return
+      await this.getTransactions()
     },
     loadFilters() {
       const filters = Storage.getJSON('accountTransactionsFilters')
@@ -202,6 +194,9 @@ export default {
     async getAccount() {
       await this.$store.dispatch('getAccounts')
       this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
+      if (this.account.startingBalance == null) {
+        console.warn('no starting balance was recorded!')
+      }
     },
 
     async getAccountBalance() {
@@ -234,6 +229,10 @@ export default {
       } else {
         element.removeEventListener(type,this.doKeyAction)
       }
+    },
+
+    doRefreshAccount() {
+      this.getAccount()
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {

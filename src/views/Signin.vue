@@ -18,53 +18,56 @@
         <div style="margin-bottom: 10px;">
           Sign in to your account
         </div>
-        <!-- <form novalidate @submit="doLogin"> -->
-        <v-ons-row :loading="signingIn">
-          <v-ons-col>
-            <v-ons-input
-              v-model="form.username"
-              class="form-control"
-              type="text"
-              autocomplete="username"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="Username"
-            />
-            <password-input
-              v-model="form.password"
-              class="form-control"
-              autocomplete="current-password"
-              autocorrect="off"
-              autocapitalize="off"
-              type="password"
-              placeholder="Password"
-              @keyup.enter="doLogin"
-            />
-          </v-ons-col>
-        </v-ons-row>
-        <v-ons-row :loading="signingIn">
-          <v-ons-col>
-            <v-ons-button
-              modifier="primary"
-              class="form-control"
-              @click="doLogin"
-            >
-              Sign in
-            </v-ons-button>
-          </v-ons-col>
-        </v-ons-row>
-        <v-ons-row :loading="signingIn">
-          <v-ons-col>
-            <v-ons-button v-if="false"
-              modifier="quiet"
-              class="form-control"
-            >
-              Forgot password?
-            </v-ons-button>
-          </v-ons-col>
-        </v-ons-row>
-        <!-- </form> -->
+        <form novalidate @submit="doLogin">
+          <v-ons-row>
+            <v-ons-col>
+              <v-ons-input
+                v-model="form.username"
+                class="form-control"
+                type="text"
+                autocomplete="username"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Username"
+              />
+              <password-input
+                v-model="form.password"
+                class="form-control"
+                autocomplete="current-password"
+                autocorrect="off"
+                autocapitalize="off"
+                type="password"
+                placeholder="Password"
+                @keyup.tab="doLogin"
+                @keyup.enter="doLogin"
+              />
+            </v-ons-col>
+          </v-ons-row>
+          <v-ons-row>
+            <v-ons-col>
+              <v-ons-button
+                modifier="primary"
+                class="form-control"
+                type="submit"
+                :disabled="signingIn"
+                @click="doLogin"
+              >
+                Sign in
+              </v-ons-button>
+            </v-ons-col>
+          </v-ons-row>
+          <v-ons-row>
+            <v-ons-col>
+              <v-ons-button v-if="false"
+                modifier="quiet"
+                class="form-control"
+              >
+                Forgot password?
+              </v-ons-button>
+            </v-ons-col>
+          </v-ons-row>
+        </form>
       </v-ons-col>
       <v-ons-col
         vertical-align="center"
@@ -101,7 +104,7 @@ export default {
   props: {},
   data() {
     return {
-      signingIn: true,
+      signingIn: false,
       form: {
         username: null,
         password: null,
@@ -124,6 +127,7 @@ export default {
         const settings = await this.$store.dispatch('fetchSettings', true)
         if (settings.defaultAccount && settings.defaultAccount !== "") {
           // go to default account
+          await this.$store.dispatch('getAccounts')
           this.$router.replace(`/accounts/${settings.defaultAccount}`)
         } else {
           // go to home
