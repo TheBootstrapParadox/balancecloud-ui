@@ -2,7 +2,7 @@
 import Storage from '@/utils/storage'
 
 const bottom = 'bottom'
-const interstitialThreshold = 18
+const interstitialThreshold = 50
 
 const store = {
   state: {

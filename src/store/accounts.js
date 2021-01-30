@@ -7,7 +7,7 @@ const store = {
     transactions:[],
   },
   mutations: {
-    SAVE_ACCOUNTS(state, list) {
+    SET_ACCOUNTS(state, list) {
       state.accounts = list
     },
 
@@ -55,7 +55,7 @@ const store = {
             }
           }
         })
-        commit('SAVE_ACCOUNTS', accounts)
+        commit('SET_ACCOUNTS', accounts)
         commit('LAST_ACCOUNT_UPDATE')
       }
       return state.accounts

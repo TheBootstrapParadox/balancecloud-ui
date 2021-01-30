@@ -61,7 +61,7 @@
 export default {
   name: 'Accounts',
   components: {
-    Loader:()=>import('@/views/Loader')
+    Loader:()=>import('@/components/Loader')
   },
   data() {
     return {

@@ -53,7 +53,7 @@ import api from '@/api'
 export default {
   name: 'Account',
   components: {
-    Loader:()=>import('@/views/Loader')
+    Loader:()=>import('@/components/Loader')
   },
   props: {},
   data() {
@@ -125,7 +125,7 @@ export default {
           response = await api.post(`/accounts`, account)
         }
         if (response.status >=200 && response.status < 299) {
-          this.$store.dispatch('getAccounts', true)
+          await this.$store.dispatch('getAccounts', true)
           this.$router.go(-1)
         }
       } catch (e) {

@@ -6,7 +6,7 @@
     maxlength="1"
     :input-id="`input-currency`"
   >
-    <option v-for="item in options" :key="item" :value="getValue(item)">
+    <option v-for="(item,idx) in options" :key="idx" :value="getValue(item)">
       {{ getLabel(item) }}
     </option>
   </v-ons-select>
@@ -32,10 +32,10 @@ export default {
   },
   methods: {
     getLabel(item) {
-      return item.hasOwnProperty('label') ? item.label : item
+      return item && item.hasOwnProperty('label') ? item.label : item
     },
     getValue(item) {
-      return item.hasOwnProperty('value') ? item.value : item
+      return item && item.hasOwnProperty('value') ? item.value : item
     },
   }
 }

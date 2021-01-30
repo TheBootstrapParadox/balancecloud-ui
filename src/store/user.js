@@ -50,8 +50,8 @@ const store = {
         const response = await api.get('/me')
         if (response.data) {
           dispatch('fetchReward')
+          commit('SET_USER_DATA', response.data)
           Storage.setJSON('user', response.data)
-          context.commit('SET_USER_DATA', response.data)
           return response.data
         }
       } catch (e) {
