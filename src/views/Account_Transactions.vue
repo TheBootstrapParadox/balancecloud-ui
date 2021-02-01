@@ -232,7 +232,7 @@ export default {
     },
 
     doRefreshAccount() {
-      this.getAccount()
+      this.refreshPage()
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
