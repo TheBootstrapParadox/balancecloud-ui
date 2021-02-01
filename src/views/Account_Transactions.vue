@@ -1,37 +1,30 @@
 <template>
   <div class="page__content accounts-transactions">
-    <v-ons-list v-if="ready && transactions.length > 0">
-      <v-ons-list-header style="position: sticky; top: 0;">
-        Current Balance: <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
-      </v-ons-list-header>
-        <v-ons-list-item
-        v-for="(transaction,idx) in transactions"
-        :key="`${transaction.id}_${idx}`"
-        tappable
-        modifier="chevron"
-        @click="() => {doOpenTransaction(transaction)}"
-      >
-        <div class="center">
-          <span class="list-item__title transaction-name">
-            {{ transaction.name }}
-          </span>
-          <span class="list-item__subtitle transaction-date">
-            {{ transaction.transactionDate | date }}
-            <span v-if="transaction.cleared">| cleared</span>
-          </span>
-        </div>
-        <div class="right">
-          <span :class="[transaction.type]">{{ transaction.amount | toCurrency }}</span>
-        </div>
-      </v-ons-list-item>
-      <!-- <div style="height: 4rem;"></div> -->
-    </v-ons-list>
-
     <starting-balance
       v-if="ready && account.startingBalance === null"
       :account="account"
       @starting-balance-updated="doRefreshAccount"
     />
+
+    <v-ons-list v-if="ready && account.balance">
+      <v-ons-list-header style="position: sticky; top: 0;">
+        Current Balance: <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
+      </v-ons-list-header>
+        <transaction-list-item
+        v-for="(transaction,idx) in transactions"
+        :key="`${transaction.id}_${idx}`"
+        :transaction="transaction"
+        @transaction-clicked="() => {doOpenTransaction(transaction)}"
+      />
+      <!-- <div style="height: 4rem;"></div> -->
+      <v-ons-list-item v-if="transactions.length == 0">
+        <div class="center">
+          <p>No transactions found.</p>
+          <p>Have you entered any transactions? Is your seleced filter too small?</p>
+        </div>
+      </v-ons-list-item>
+
+    </v-ons-list>
 
     <transactions-filter
       :visible="filterVisible"
@@ -64,6 +57,7 @@ export default {
   name: 'AccountTransactions',
   components: {
     StartingBalance:()=>import('@/components/StartingBalance'),
+    TransactionListItem:()=>import('@/components/TransactionListItem'),
     Loader:()=>import('@/components/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
   },
@@ -93,7 +87,6 @@ export default {
           amountClass = 'red'
         }
       }
-      console.log(this.account.balance, amountClass)
       return amountClass
     },
     tablet() {
@@ -159,8 +152,10 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
-    async refreshPage() {
-      await this.getAccount()
+    async refreshPage(params) {
+      params = params || {}
+      const force = params.force || false
+      await this.getAccount(force)
       this.$store.dispatch('setToolbarTitle', this.account.name)
       this.transactionsList = this.$store.getters.transactions(this.account.id)
       await this.getAccountBalance()
@@ -191,8 +186,8 @@ export default {
       return queryFilter;
     },
 
-    async getAccount() {
-      await this.$store.dispatch('getAccounts')
+    async getAccount(force) {
+      await this.$store.dispatch('getAccounts', force)
       this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
       if (this.account.startingBalance == null) {
         console.warn('no starting balance was recorded!')
@@ -232,6 +227,7 @@ export default {
     },
 
     doRefreshAccount() {
+      console.log('refreshing account')
       this.refreshPage()
     },
 
