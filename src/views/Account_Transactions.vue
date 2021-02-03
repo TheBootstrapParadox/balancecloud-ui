@@ -152,15 +152,14 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
-    async refreshPage(params) {
-      params = params || {}
-      const force = params.force || false
-      await this.getAccount(force)
+    async refreshPage() {
+      await this.getAccount(true)
       this.$store.dispatch('setToolbarTitle', this.account.name)
       this.transactionsList = this.$store.getters.transactions(this.account.id)
       await this.getAccountBalance()
       await this.getTransactions()
     },
+
     loadFilters() {
       const filters = Storage.getJSON('accountTransactionsFilters')
       if (filters) {
@@ -189,9 +188,12 @@ export default {
     async getAccount(force) {
       await this.$store.dispatch('getAccounts', force)
       this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
-      if (this.account.startingBalance == null) {
-        console.warn('no starting balance was recorded!')
-      }
+      this.$nextTick(() => {
+        console.log(JSON.parse(JSON.stringify(this.account)))
+        if (this.account.startingBalance == null) {
+          console.warn('no starting balance was recorded!')
+        }
+      })
     },
 
     async getAccountBalance() {
