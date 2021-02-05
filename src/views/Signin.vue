@@ -39,15 +39,14 @@
                 autocapitalize="off"
                 type="password"
                 placeholder="Password"
-                @keyup.tab="doLogin"
-                @keyup.enter="doLogin"
               />
             </v-ons-col>
           </v-ons-row>
           <v-ons-row>
             <v-ons-col>
+              <input type="submit" style="display: none;" />
               <v-ons-button
-                modifier="primary"
+                ripple
                 class="form-control"
                 type="submit"
                 :disabled="signingIn"
