@@ -15,6 +15,7 @@
               type="text"
               class="form-item"
               :input-id="`input-name`"
+              :autocapitalize="autocapitalizeSetting"
               :autofocus="true"
               placeholder="Transaction name"
             />
@@ -155,6 +156,9 @@ export default {
   computed: {
     account() {
       return this.$store.getters.account(this.$route.params.accountId);
+    },
+    autocapitalizeSetting() {
+      return this.$ons.platform.isAndroid() ? 'words' : 'on';
     },
     vCurrencyOptions(){
       return {
