@@ -8,7 +8,7 @@
 
     <v-ons-list v-if="ready && account.balance">
       <v-ons-list-header style="position: sticky; top: 0;">
-        Current Balance: <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
+        <current-balance :account.sync="account" />
       </v-ons-list-header>
         <transaction-list-item
         v-for="(transaction,idx) in transactions"
@@ -20,7 +20,7 @@
       <v-ons-list-item v-if="transactions.length == 0">
         <div class="center">
           <p>No transactions found.</p>
-          <p>Have you entered any transactions? Is your seleced filter too small?</p>
+          <!-- <p>Have you entered any transactions? Is your seleced filter too small?</p> -->
         </div>
       </v-ons-list-item>
 
@@ -57,6 +57,7 @@ export default {
   name: 'AccountTransactions',
   components: {
     StartingBalance:()=>import('@/components/StartingBalance'),
+    CurrentBalance:()=>import('@/components/CurrentBalance'),
     TransactionListItem:()=>import('@/components/TransactionListItem'),
     Loader:()=>import('@/components/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
@@ -79,16 +80,6 @@ export default {
     ready() {
       return !!this.account
     },
-    amountClass() {
-      let amountClass = 'black'
-      if (this.account) {
-        const negativeIsRed = this.account.accountType.name != 'Credit'
-        if (this.account.balance.amount < 0) {
-          amountClass = 'red'
-        }
-      }
-      return amountClass
-    },
     tablet() {
       return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
     },
@@ -106,6 +97,11 @@ export default {
     }
   },
   watch: {
+    '$route.params.accountId': {
+      handler(accountId) {
+        this.accountId = accountId
+      }
+    },
     '$store.getters.keyEvents': {
       deep: true,
       handler(keyEvent) {
@@ -189,7 +185,6 @@ export default {
       await this.$store.dispatch('getAccounts', force)
       this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
       this.$nextTick(() => {
-        console.log(JSON.parse(JSON.stringify(this.account)))
         if (this.account.startingBalance == null) {
           console.warn('no starting balance was recorded!')
         }

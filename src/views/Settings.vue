@@ -7,7 +7,20 @@
       <v-ons-list-item
         v-for="(setting,idx) in settings"
         :key="idx">
-        <template v-if="setting.labelWidth !== '100%'">
+        <template v-if="setting.component == 'SwitchInput'">
+          <label :for="setting.labelFor" class="center" v-html="setting.title" />
+          <div class="right">
+            <component
+              :is="setting.component"
+              float
+              class="form-item text-right"
+              v-bind="setting"
+              :input-id="setting.labelFor"
+              @input="doUpdateSetting(setting,$event)"
+              />
+          </div>
+        </template>
+        <template v-else-if="setting.labelWidth !== '100%'">
           <v-ons-row vertical-align="center">
             <v-ons-col :width="setting.labelWidth">
               <label :for="setting.labelFor" v-html="setting.title" />
@@ -136,6 +149,7 @@ export default {
   components: {
     Loader:()=>import('@/components/Loader'),
     TextInput:()=>import('@/components/TextInput'),
+    SwitchInput:()=>import('@/components/SwitchInput'),
     Select:()=>import('@/components/Select')
   },
   props: {},
@@ -164,6 +178,18 @@ export default {
         '¥',
         '₱',
         '€',
+      ]
+    },
+    futureList() {
+      return [
+        {
+          label: "Yes",
+          value: true,
+        },
+        {
+          label: "No",
+          value: false
+        }
       ]
     },
     accountsList() {
@@ -255,6 +281,16 @@ export default {
             disabled: false,
           },
           {
+            title: "Currency",
+            labelFor: 'input-currency',
+            labelWidth: "90%",
+            component: "Select",
+            saveDispatch: 'saveSetting',
+            key: 'currency',
+            value: window.currencySymbol,
+            options: this.currencySymbolList
+          },
+          {
             title: "Default Account",
             labelFor: "default-account",
             labelWidth: "100%",
@@ -265,15 +301,14 @@ export default {
             options: this.accountsList,
           },
           {
-            title: "Currency",
-            labelFor: 'input-currency',
-            labelWidth: "90%",
-            component: "Select",
-            saveDispatch: 'saveSetting',
-            key: 'currency',
-            value: window.currencySymbol,
-            options: this.currencySymbolList
-          }
+            title: "Show Future Balance",
+            labalFor: "show-future-balance",
+            component: "SwitchInput",
+            saveDispatch: "saveSetting",
+            key: "showFuture",
+            value: this.$store.getters.settings.showFuture || false,
+            options: this.futureList,
+          },
       ]
     },
     async fetchSettings() {
