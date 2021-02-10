@@ -1,11 +1,21 @@
 <template>
-  <span>
-    Current Balance: <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
-    <template v-if="account.balance.amount != account.balance.futureAmount && showFuture">
-      <br/>
-      Total Balance: <span :class="amountClass">{{ account.balance.futureAmount | toCurrency }}</span>
-    </template>
-  </span>
+  <div class="left">
+    <div @click="allowFuture && (displayFuture = !displayFuture)" class="flexy">
+      <span>
+        Current Balance:
+        <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
+      </span>
+      <div v-if="allowFuture" :class="{chevy:true,future:displayFuture}">
+        <i class="fa fa-chevron-right"/>
+      </div>
+    </div>
+    <div v-if="displayFuture">
+      <span>
+        Total Balance:
+        <span :class="amountClass">{{ account.balance.futureAmount | toCurrency }}</span>
+      </span>
+    </div>
+  </div>
 </template>
 
 <script>
@@ -25,12 +35,33 @@ export default {
       }
       return amountClass
     },
-    showFuture() {
-      return this.$store.getters.setting('showFuture')
+    allowFuture() {
+      return this.$store.getters.setting('showFuture') &&
+        (this.account.balance.amount != this.account.balance.futureAmount)
+    }
+  },
+  data() {
+    return {
+      displayFuture: false
     }
   }
 }
 </script>
 
 <style lang="scss">
+.flexy {
+  display: flex;
+  justify-content: space-between;
+
+  .chevy {
+    padding-right: 0.5rem;
+    transition: 0.3s all;
+    transform: rotateZ(0deg) translate3d(0, 0, 0);
+
+    &.future {
+      transform:rotateZ(90deg) translate3d(0.25rem, 0.25rem, 0.25rem);
+    }
+  }
+
+}
 </style>

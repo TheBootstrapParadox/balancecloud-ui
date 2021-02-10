@@ -7,10 +7,20 @@
     />
 
     <v-ons-list v-if="ready && account.balance">
-      <v-ons-list-header style="position: sticky; top: 0;">
+      <v-ons-pull-hook
+        :action="doRefreshPage"
+
+        @changestate="state = $event.state"
+        >
+        <span v-show="state === 'initial'"> <i class="fa fa-arrow-down"/> </span>
+        <span v-show="state === 'preaction'"> <i class="fa fa-arrow-up"/> </span>
+        <span v-show="state === 'action'"> <i class="fa fa-refresh spin"/> </span>
+      </v-ons-pull-hook>
+
+      <v-ons-list-title style="position: sticky; top: 0;">
         <current-balance :account.sync="account" />
-      </v-ons-list-header>
-        <transaction-list-item
+      </v-ons-list-title>
+      <transaction-list-item
         v-for="(transaction,idx) in transactions"
         :key="`${transaction.id}_${idx}`"
         :transaction="transaction"
@@ -74,6 +84,7 @@ export default {
         daysBack: 0,
       },
       filterVisible: false,
+      state: null,
     }
   },
   computed: {
@@ -223,6 +234,13 @@ export default {
       }
     },
 
+    doRefreshPage(done) {
+      this.refreshPage(true)
+      .then(() => {
+        done()
+      })
+    },
+
     doRefreshAccount() {
       console.log('refreshing account')
       this.refreshPage()
@@ -288,6 +306,19 @@ export default {
     }
     .transaction-date {
       font-size: 0.875rem;
+    }
+
+    .spin {
+      animation: spinning 1s linear infinite;
+    }
+  }
+
+  @keyframes spinning {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
     }
   }
 </style>
