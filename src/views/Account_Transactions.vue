@@ -6,12 +6,11 @@
       @starting-balance-updated="doRefreshAccount"
     />
 
-    <v-ons-list v-if="ready && account.balance">
+    <v-ons-list v-if="ready && account.balance && transactionsList">
       <v-ons-pull-hook
         :action="doRefreshPage"
-
         @changestate="state = $event.state"
-        >
+      >
         <span v-show="state === 'initial'"> <i class="fa fa-arrow-down"/> </span>
         <span v-show="state === 'preaction'"> <i class="fa fa-arrow-up"/> </span>
         <span v-show="state === 'action'"> <i class="fa fa-refresh spin"/> </span>
@@ -20,6 +19,7 @@
       <v-ons-list-title style="position: sticky; top: 0;">
         <current-balance :account.sync="account" />
       </v-ons-list-title>
+
       <transaction-list-item
         v-for="(transaction,idx) in transactions"
         :key="`${transaction.id}_${idx}`"
@@ -51,7 +51,7 @@
       <v-ons-icon icon="md-plus" />
     </v-ons-fab>
 
-    <v-ons-modal :visible="doingLoad">
+    <v-ons-modal :visible="doingLoad || !transactionsList">
       <p style="text-align: center">
         <loader />
       </p>
@@ -77,7 +77,7 @@ export default {
       doingLoad: false,
       account: null,
       accountId: this.$route.params.accountId,
-      transactionsList: [],
+      transactionsList: null,
       filters: {
         showCleared: false,
         showFuture: true,
