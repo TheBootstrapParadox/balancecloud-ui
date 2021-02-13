@@ -119,7 +119,12 @@ export default {
   },
   mounted() {},
   methods: {
-    async doLogin(){
+    async doLogin($evt){
+      if ($evt) {
+        if ($evt.hasOwnProperty('preventDefault')) {
+          $evt.preventDefault()
+        }
+      }
       this.signingIn = true
       try {
         const response = await this.$store.dispatch('getOauthToken',this.form)

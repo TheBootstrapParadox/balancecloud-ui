@@ -369,13 +369,18 @@ export default {
       // console.log(setting,value)
       setting.value = value
     },
-    doSaveSettings() {
-      this.settings.forEach(setting => {
-        this.$store.dispatch(setting.saveDispatch, {
+    async doSaveSettings() {
+      this.doingLoad = true
+      for (let i = this.settings.length -1; i >= 0; i--) {
+        let setting = this.settings[i]
+        await this.$store.dispatch(setting.saveDispatch, {
           key: setting.key,
           value: setting.value
         })
-      })
+      }
+      // await this.settings.forEach(async setting => {
+      // })
+      this.doingLoad = false
     },
     doHandlePostRewardResponse(response) {
       const data = response.data

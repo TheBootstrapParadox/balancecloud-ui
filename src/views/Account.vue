@@ -117,7 +117,12 @@ export default {
       this.accountTypes = (await api.get('/accounttypes')).data
     },
 
-    async doSaveAccount() {
+    async doSaveAccount($evt) {
+      if ($evt) {
+        if ($evt.hasOwnProperty('preventDefault')) {
+          $evt.preventDefault()
+        }
+      }
       var response
       const account = Object.assign({}, this.account)
 
