@@ -4,6 +4,7 @@ import AccountDetails from '@/views/Account'
 import AccountTransactions from '@/views/Account_Transactions'
 import TransactionDetails from '@/views/Transaction'
 import WhatsNew from '@/views/WhatsNew'
+import ContactUs from '@/views/ContactUs'
 import Settings from '@/views/Settings'
 
 const routes = [
@@ -56,6 +57,15 @@ const routes = [
           backButton: true,
         },
         component: TransactionDetails
+      },
+      {
+        path: 'contact',
+        name: 'Contact Us',
+        meta: {
+          requiresAuth: true,
+          backButton: false,
+        },
+        component: ContactUs
       },
       {
         path: 'settings',

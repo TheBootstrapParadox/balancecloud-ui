@@ -44,29 +44,33 @@ export default {
     }
   },
   mounted() {
-    
+
   },
   methods: {
     doKeyAction($event) {
       const key = $event.key
       const code = $event.code
       const shiftKey = $event.shiftKey
-      switch (key.toLowerCase()) {
-        case 'escape':
+      if (key) {
+        switch (key.toLowerCase()) {
+          case 'escape':
           if (shiftKey) {
             this.$emit('toggle-nav')
           } else {
             this.$store.dispatch('addKeyEvent',$event)
           }
           break;
-        case 'backspace':
+          case 'backspace':
           if (shiftKey) {
             this.$router.back()
           } else {
             this.$store.dispatch('addKeyEvent',$event)
           }
-        default:
+          default:
           this.$store.dispatch('addKeyEvent',$event)
+        }
+      } else {
+        console.warn('doKeyAction triggered without an actual keypress')
       }
     }
   }

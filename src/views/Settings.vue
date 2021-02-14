@@ -148,9 +148,9 @@ export default {
   name: 'Settings',
   components: {
     Loader:()=>import('@/components/Loader'),
-    TextInput:()=>import('@/components/TextInput'),
+    SelectInput:()=>import('@/components/SelectInput'),
     SwitchInput:()=>import('@/components/SwitchInput'),
-    Select:()=>import('@/components/Select')
+    TextInput:()=>import('@/components/TextInput'),
   },
   props: {},
   data() {
