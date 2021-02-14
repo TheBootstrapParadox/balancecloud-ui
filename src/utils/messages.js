@@ -14,9 +14,15 @@ const apiError = ({data, status, statusText}) => {
   $ons.notification.toast({message,timeout})
 }
 
+const warn = (message) => {
+  const timeout = 5000
+  $ons.notification.toast({message, timeout})
+}
+
 const install = function (Vue, options) {
   Vue.prototype.$messages = {
-    apiError
+    apiError,
+    warn
   }
 }
 

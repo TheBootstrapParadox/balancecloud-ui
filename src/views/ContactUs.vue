@@ -150,6 +150,9 @@ export default {
   },
   created() {
     this.addMetadata()
+    this.addUser()
+  },
+  mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
@@ -174,8 +177,17 @@ export default {
         console.log(this.contactForm.meta)
       }
     },
+    addUser() {
+      this.contactForm.name = this.$store.getters.currentUser.name
+      this.contactForm.email = this.$store.getters.currentUser.email
+    },
+    validateForm() {
+      return this.contactForm.name && this.contactForm.email && this.contactForm.subject && this.contactForm.message
+    },
     doSendForm() {
-      if (!this.sending) {
+      if (!this.validateForm()) {
+        this.$messages.warn("Please fill out all fields")
+      } else if (!this.sending) {
         this.sending = true
         api.post('contact-us', this.contactForm)
         .then(() => {
