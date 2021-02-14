@@ -18,7 +18,7 @@
         <div style="margin-bottom: 10px;">
           Sign Up
         </div>
-        <!-- <form novalidate @submit="doRegister"> -->
+        <form novalidate @submit="doRegister">
         <v-ons-row :loading="registering">
           <v-ons-col>
             <v-ons-input
@@ -76,6 +76,7 @@
                 By registering for this early bird app, you agree to basic privacy information.
               -->
             </p>
+            <input type="submit" style="display: none;" />
             <v-ons-button
               modifier="primary"
               class="form-control"
@@ -92,7 +93,7 @@
             </v-ons-button>
           </v-ons-col>
         </v-ons-row>
-        <!-- </form> -->
+        </form>
       </v-ons-col>
       <v-ons-col
         vertical-align="center"

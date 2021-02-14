@@ -58,11 +58,26 @@
           </v-ons-row>
           <v-ons-row>
             <v-ons-col>
-              <v-ons-button v-if="false"
+              <v-ons-button v-if="showForgotPasswordControl"
                 modifier="quiet"
                 class="form-control"
+                @click="doSendPasswordReset"
               >
                 Forgot password?
+              </v-ons-button>
+            </v-ons-col>
+          </v-ons-row>
+          <v-ons-row>
+            <v-ons-col>
+              <div style="margin-top:1rem;margin-bottom:1rem;font-size:0.75rem;">
+                Not signed up yet?
+              </div>
+              <v-ons-button
+                modifier="outline"
+                class="form-control"
+                @click="$router.push('signup')"
+              >
+                Sign up now for free
               </v-ons-button>
             </v-ons-col>
           </v-ons-row>
@@ -78,12 +93,11 @@
       style="height:40%;"
     >
       <v-ons-col>
-        <div style="font-size:0.75rem; text-align: center;">
-          No account?
-          <router-link to="signup">
-            Sign up now!
-          </router-link><br>
-          <strong>It's free!</strong>
+        <div style="font-size:0.875rem; text-align: center;">
+          Need help?<br />
+          <router-link to="contact">
+            Tap here to contact us
+          </router-link>
         </div>
       </v-ons-col>
     </v-ons-row>
@@ -110,7 +124,11 @@ export default {
       },
     }
   },
-  computed: {},
+  computed: {
+    showForgotPasswordControl() {
+      return false
+    }
+  },
   watch: {},
   created() {
     if (this.$store.getters.isAuthenticated) {
@@ -119,6 +137,9 @@ export default {
   },
   mounted() {},
   methods: {
+    async doSendPasswordReset() {
+      //
+    },
     async doLogin($evt){
       if ($evt) {
         if ($evt.hasOwnProperty('preventDefault')) {

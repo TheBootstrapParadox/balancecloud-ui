@@ -320,7 +320,7 @@ export default {
       }
     },
     async fetchAdvertisingId() {
-      if (this.$store.getters.isCordova) {
+      if (this.isCordova) {
         console.log(`Fetching IDFA or Android Advertising information`)
         const data = await cordova.plugins.idfa.getInfo()
         console.log(data.limitAdTracking)
