@@ -173,7 +173,7 @@ export default {
         const versionCode = await cordova.getAppVersion.getVersionCode()
         const packageName = await cordova.getAppVersion.getPackageName()
         const app = { packageName, version: { versionNumber, versionCode } }
-        this.contactForm.meta = { device, app, cordova }
+        this.contactForm.meta = { app, device }
         console.log(this.contactForm.meta)
       }
     },
