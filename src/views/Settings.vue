@@ -111,6 +111,25 @@
         <v-ons-list-item v-else>
           We are in development mode, but Cordova is not active in this platform.
         </v-ons-list-item>
+        <v-ons-list-item v-if="appVersionNumber">
+          <div class="center">
+            <v-ons-row vertical-align="center">
+              <v-ons-col :width="'50%'">
+                <label :for="'app-version'">
+                  App Version
+                </label>
+              </v-ons-col>
+              <v-ons-col>
+                <div style="text-align:right;">
+                  {{ appVersionNumber }}
+                  <template v-if="appVersionCode">
+                    ({{ appVersionCode }})
+                  </template>
+                </div>
+              </v-ons-col>
+            </v-ons-row>
+          </div>
+        </v-ons-list-item>
       </template>
     </v-ons-list>
     <v-ons-modal :visible="doingLoad">
@@ -158,7 +177,9 @@ export default {
       isReadyForThanks: false,
       settings: [],
       doingLoad: false,
-      advertisingId: null
+      advertisingId: null,
+      appVersionNumber: null,
+      appVersionCode: null,
     }
   },
   computed: {
@@ -224,6 +245,7 @@ export default {
     this.fetchSettings()
     this.fetchAdvertisingId()
     this.prepareVideoAd()
+    this.getAppVersions()
 
     this.$store.dispatch('addToolbarActionButton', {
       button: {
@@ -311,6 +333,15 @@ export default {
           },
       ]
     },
+    async getAppVersions() {
+      if (this.isCordova) {
+        this.appVersionNumber = await cordova.getAppVersion.getVersionNumber()
+        this.appVersionCode = await cordova.getAppVersion.getVersionCode()
+      } else {
+        this.appVersionNumber = "Web"
+      }
+
+    },
     async fetchSettings() {
       try {
         const settings = await this.$store.dispatch('fetchSettings', true)
@@ -331,7 +362,7 @@ export default {
       }
     },
     prepareVideoAd() {
-      if (this.isCordova) {
+      if (this.isCordova && !this.$store.getters.rewardExpired) {
         console.log('preparing a reward')
         this.$store.dispatch('prepareReward', { autoShow: false, force: true })
         .then((response) => {
