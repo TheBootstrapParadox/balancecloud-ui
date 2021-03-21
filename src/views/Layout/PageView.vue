@@ -25,7 +25,9 @@
         />
       </div>
     </v-ons-toolbar>
-    <router-view />
+    <transition>
+      <router-view />
+    </transition>
   </v-ons-page>
 </template>
 
