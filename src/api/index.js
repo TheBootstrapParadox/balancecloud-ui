@@ -24,17 +24,15 @@ service.interceptors.response.use(
   (response) => {
     return response
   }, error => {
-    //*
     if (error.response.status == 401) {
-    // Handle!
       console.log("HEY WE UNAUTHORIZED!")
       if (Router.currentRoute.path !== '/signin') {
         console.log('WE ARE NOT AT SIGN IN')
         store.dispatch('logout')
       }
+    } else {
+      throw(error.response)
     }
-    // */
-    throw(error.response)
   }
 )
 

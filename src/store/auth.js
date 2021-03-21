@@ -93,7 +93,7 @@ const store = {
         const response = await api.post('/register', form)
         return response.data
       } catch(e) {
-        throw e.response.data.message
+        throw(e)
       }
     },
 
