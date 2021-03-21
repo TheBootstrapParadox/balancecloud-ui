@@ -142,8 +142,11 @@ export default {
     },
     async doLogin($evt){
       if ($evt) {
-        if ($evt.hasOwnProperty('preventDefault')) {
+        try {
           $evt.preventDefault()
+          $evt.stopPropagation()
+        } catch(e) {
+          console.warn(e)
         }
       }
       this.signingIn = true

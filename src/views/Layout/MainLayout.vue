@@ -40,6 +40,9 @@
         return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
       }
     },
+    created() {
+      console.log('MainLayout created')
+    },
     methods: {
       handleNavAction(target) {
         this.$router.push(target)
