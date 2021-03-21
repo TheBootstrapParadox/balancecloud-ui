@@ -161,10 +161,12 @@ export default {
   methods: {
     async refreshPage() {
       await this.getAccount(true)
-      this.$store.dispatch('setToolbarTitle', this.account.name)
-      this.transactionsList = this.$store.getters.transactions(this.account.id)
-      await this.getAccountBalance()
-      await this.getTransactions()
+      if (this.account) {
+        this.$store.dispatch('setToolbarTitle', this.account.name)
+        this.transactionsList = this.$store.getters.transactions(this.account.id)
+        await this.getAccountBalance()
+        await this.getTransactions()
+      }
     },
 
     loadFilters() {
