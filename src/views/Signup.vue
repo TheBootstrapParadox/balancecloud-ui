@@ -129,6 +129,23 @@
         width="50px"
       />
     </v-ons-row>
+    <v-ons-row
+      vertical-align="bottom"
+      style="height:40%;"
+    >
+      <v-ons-col>
+        <div style="font-size:0.875rem; text-align: center;">
+          Need help?<br />
+          <router-link to="contact">
+            Tap here to contact us
+          </router-link>
+        </div>
+      </v-ons-col>
+    </v-ons-row>
+    <v-ons-row
+      vertical-align="bottom"
+      style="height:10%;"
+    />
   </v-ons-page>
 </template>
 
