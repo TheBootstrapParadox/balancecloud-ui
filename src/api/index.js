@@ -3,7 +3,9 @@ import store from '@/store'
 import Router from '@/router'
 
 const service = axios.create({
-  baseURL: `${process.env.API_HOST}${process.env.API_URL}`
+  baseURL: `${process.env.API_HOST}${process.env.API_URL}`,
+  timeout: 20000,
+  // timeout: 40, // for testing only - do not push this to production!
 })
 
 service.interceptors.request.use(
@@ -24,10 +26,21 @@ service.interceptors.response.use(
   (response) => {
     return response
   }, error => {
-    if (error.response.status == 401) {
-      console.log("HEY WE UNAUTHORIZED!")
+    window.latestApiError = error
+    if (error.message.startsWith('timeout')) {
+      $ons.notification.alert({
+        message: `An unexpected network error has occurred.`,
+        title: `Uh oh!`
+      })
+      throw(`An unexpected network error has occurred.`)
+    } else if (error.response.status == 503) {
+      $ons.notification.alert({
+        message: `The BalanceCloud server is unavailable right now.`,
+        title: `Uh oh!`
+      })
+      throw(`Uh oh. The BalanceCloud server is unavailable right now.`)
+    } else if (error.response.status == 401) {
       if (Router.currentRoute.path !== '/signin') {
-        console.log('WE ARE NOT AT SIGN IN')
         store.dispatch('logout')
       }
     } else {

@@ -195,16 +195,20 @@ export default {
     },
 
     async getAccount(force) {
-      await this.$store.dispatch('getAccounts', force)
-      this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
-      if (!this.account) {
-        this.$router.go(-1)
-      } else {
-        this.$nextTick(() => {
-          if (this.account.startingBalance == null) {
-            console.warn('no starting balance was recorded!')
-          }
-        })
+      try {
+        await this.$store.dispatch('getAccounts', force)
+        this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
+        if (!this.account) {
+          this.$router.go(-1)
+        } else {
+          this.$nextTick(() => {
+            if (this.account.startingBalance == null) {
+              console.warn('no starting balance was recorded!')
+            }
+          })
+        }
+      } catch(error) {
+        //
       }
     },
 
