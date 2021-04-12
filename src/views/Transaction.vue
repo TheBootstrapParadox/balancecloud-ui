@@ -239,7 +239,7 @@ export default {
         }
       } catch (error) {
         this.doingNetworkActivity = false
-        this.$ons.notification.toast('An error occurred trying to load this transaction.', { timeout: 5000})
+        this.$messages.apiError(error)
       }
     },
 
@@ -264,7 +264,7 @@ export default {
             this.doingNetworkActivity = false
           })
           .catch((error) => {
-            this.$ons.notification.toast(error.data.message, { timeout: 5000 })
+            this.$ons.apiError(error)
             this.doingNetworkActivity = false
           })
         } else {
@@ -321,8 +321,7 @@ export default {
           this.doingNetworkActivity = false
         }
       } catch(error) {
-        console.error(error)
-        this.$ons.notification.toast(error.data.message, { timeout: 5000 })
+        this.$messages.apiError(error)
         this.doingNetworkActivity = false
       }
     }

@@ -19,9 +19,25 @@ const warn = (message) => {
   $ons.notification.toast({message, timeout})
 }
 
+const show = (message) => {
+  const timeout = 5000
+  $ons.notification.toast({message, timeout})
+}
+
+const alert = (message) => {
+  return new Promise((resolve,reject) => {
+    $ons.notification.alert(message)
+    .then(() => {
+      resolve()
+    })
+  })
+}
+
 const install = function (Vue, options) {
   Vue.prototype.$messages = {
     apiError,
+    alert,
+    show,
     warn
   }
 }

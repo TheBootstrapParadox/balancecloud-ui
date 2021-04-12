@@ -76,7 +76,7 @@ export default {
 
     prepareCordovaInitialization() {
       document.addEventListener('deviceready', () => {
-        window.$ons = this.$ons
+        // window.$ons = this.$ons
         this.$ons.ready(() => {
           Storage.set('uuid',device.uuid)
 

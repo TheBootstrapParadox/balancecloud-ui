@@ -1,4 +1,5 @@
 import axios from 'axios'
+import $ons from 'vue-onsenui'
 import store from '@/store'
 import Router from '@/router'
 
