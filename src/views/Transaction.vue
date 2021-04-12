@@ -16,7 +16,7 @@
               class="form-item"
               :input-id="`input-name`"
               :autocapitalize="autocapitalizeSetting"
-              :autofocus="true"
+              :autofocus="shouldAutofocus"
               placeholder="Transaction name"
             />
           </v-ons-col>
@@ -173,6 +173,9 @@ export default {
     },
     existingTransaction() {
       return this.transaction && this.transaction.id
+    },
+    shouldAutofocus() {
+      return !this.existingTransaction
     }
   },
   watch: {
@@ -217,7 +220,6 @@ export default {
           this.doingNetworkActivity = false
           this.transaction = response.data
           this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
-          this.focusTransactionNameField()
         } else {
           this.transaction = {
             id: 0,
