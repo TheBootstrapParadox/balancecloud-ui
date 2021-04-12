@@ -416,7 +416,7 @@ export default {
     doHandlePostRewardResponse(response) {
       const data = response.data
       if (data.title && data.message) {
-        this.$ons.notification.alert(data)
+        this.$messages.alert(data)
         .then(() => {
           this.$store.dispatch('fetchSettings')
         });

@@ -188,7 +188,7 @@ export default {
         const newUser = await this.$store.dispatch('registerUser',this.form)
         const response = await this.$store.dispatch('getOauthToken',this.form)
 
-        this.$ons.notification.toast("New User created. You may now log in.", { timeout: 4000 })
+        this.$messages.show("New User created. You may now log in.", { timeout: 4000 })
         this.$router.replace('/accounts')
         this.registering = false
       } catch(error) {
@@ -197,9 +197,9 @@ export default {
           const data = error.data
           if (data.errors) {
             this.errors = data.errors
-            this.$ons.notification.toast(data.message, { timeout: 5000 })
+            this.$messages.warn(data.message)
           } else {
-            this.$ons.notification.toast(error.message, { timeout: 5000 })
+            this.$messages.warn(error.message)
           }
         }
         this.registering = false

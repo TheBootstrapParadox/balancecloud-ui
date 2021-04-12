@@ -169,13 +169,13 @@ export default {
             default:
               console.error(error)
               if (process.env.NODE_ENV == 'development') {
-                this.$ons.notification.toast(`An unexpected error has occurred. Please try again.<br>Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`, { timeout: 5000 })
+                this.$messages.warn(`An unexpected error has occurred. Please try again.<br>Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`)
               } else {
-                this.$ons.notification.toast(`An unexpected error has occurred. Please try again.`, { timeout: 5000 })
+                this.$messages.warn(`An unexpected error has occurred. Please try again.`)
               }
           }
         } else {
-          this.$ons.notification.toast(error, { timeout: 5000 })
+          this.$messages.warn(error)
         }
         this.signingIn = false
       }
