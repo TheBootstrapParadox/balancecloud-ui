@@ -75,8 +75,8 @@ export default {
     },
 
     prepareCordovaInitialization() {
+      window.$ons = this.$ons
       document.addEventListener('deviceready', () => {
-        // window.$ons = this.$ons
         this.$ons.ready(() => {
           Storage.set('uuid',device.uuid)
 
@@ -105,7 +105,7 @@ export default {
     },
 
     prepareWebInitialization() {
-      if (process.env.NODE_ENV === 'development') window.$ons = this.$ons
+      /*if (process.env.NODE_ENV === 'development') */window.$ons = this.$ons
       var firebaseConfig = {
         apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",
         authDomain: "balance-your-checkbook.firebaseapp.com",
