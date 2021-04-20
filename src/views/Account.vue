@@ -11,7 +11,7 @@
             <v-ons-input
               v-model="account.name"
               type="text"
-              autocapitalize="words"
+              :autocapitalize="autocapitalizeSetting"
               spellcheck="true"
               class="form-item"
               :input-id="`input-name`"
@@ -63,8 +63,11 @@ export default {
       accountTypes: [],
     }
   },
-  computed: {},
-  watch: {},
+  computed: {
+    autocapitalizeSetting() {
+      return this.$ons.platform.isAndroid() ? 'words' : 'on';
+    }
+  },
   created() {
     // Show Banner
     if (this.$store.getters.isCordova) {
@@ -114,7 +117,12 @@ export default {
       this.accountTypes = (await api.get('/accounttypes')).data
     },
 
-    async doSaveAccount() {
+    async doSaveAccount($evt) {
+      if ($evt) {
+        if ($evt.hasOwnProperty('preventDefault')) {
+          $evt.preventDefault()
+        }
+      }
       var response
       const account = Object.assign({}, this.account)
 

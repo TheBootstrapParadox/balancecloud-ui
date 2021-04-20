@@ -27,9 +27,18 @@ const store = {
         data = response.data
       }
       for (let v in data) {
-        let setting = {
+        let datavalue
+        switch (v) {
+          case 'showFuture':
+            datavalue = Boolean(Number(data[v]))
+            break;
+          default:
+            datavalue = data[v]
+            break;
+        }
+        const setting = {
           key: v,
-          value: data[v]
+          value: datavalue
         }
         commit('SAVE_SETTING', setting)
       }

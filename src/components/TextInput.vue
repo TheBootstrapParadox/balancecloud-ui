@@ -2,6 +2,7 @@
   <v-ons-input
     v-model="inputValue"
     :disabled="disabled"
+    :type="type"
     />
 </template>
 
@@ -12,6 +13,10 @@ export default {
   props: {
     value: String,
     disabled: Boolean,
+    type: {
+      type: String,
+      default: "text"
+    }
   },
   data() {
     return {

@@ -7,7 +7,7 @@
       v-else
       class="loader"
     >
-      <grid-loader />
+      <loader />
     </div>
 </template>
 
@@ -19,6 +19,9 @@ import firebaseui from 'firebaseui'
 
 export default {
   name: 'App',
+  components: {
+    Loader: ()=>import('@/components/Loader'),
+  },
   data() {
     return {
       ready: false

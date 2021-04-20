@@ -15,6 +15,8 @@ const store = {
       const account = state.accounts.filter(a => a.id == accountId)[0]
       if (account) {
         account.balance = balance
+      } else {
+        state.accounts.push(account)
       }
     },
 
