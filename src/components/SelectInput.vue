@@ -15,7 +15,7 @@
 <script>
 
 export default {
-  name: "Select",
+  name: "SelectInput",
   props: {
     value: [String,Number],
     options: Array

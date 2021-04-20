@@ -1,37 +1,40 @@
 <template>
   <div class="page__content accounts-transactions">
-    <v-ons-list v-if="ready && transactions.length > 0">
-      <v-ons-list-header style="position: sticky; top: 0;">
-        Current Balance: <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
-      </v-ons-list-header>
-        <v-ons-list-item
-        v-for="(transaction,idx) in transactions"
-        :key="`${transaction.id}_${idx}`"
-        tappable
-        modifier="chevron"
-        @click="() => {doOpenTransaction(transaction)}"
-      >
-        <div class="center">
-          <span class="list-item__title transaction-name">
-            {{ transaction.name }}
-          </span>
-          <span class="list-item__subtitle transaction-date">
-            {{ transaction.transactionDate | date }}
-            <span v-if="transaction.cleared">| cleared</span>
-          </span>
-        </div>
-        <div class="right">
-          <span :class="[transaction.type]">{{ transaction.amount | toCurrency }}</span>
-        </div>
-      </v-ons-list-item>
-      <!-- <div style="height: 4rem;"></div> -->
-    </v-ons-list>
-
     <starting-balance
       v-if="ready && account.startingBalance === null"
       :account="account"
       @starting-balance-updated="doRefreshAccount"
     />
+
+    <v-ons-list v-if="ready && account.balance && transactionsList">
+      <v-ons-pull-hook
+        :action="doRefreshPage"
+        @changestate="state = $event.state"
+      >
+        <span v-show="state === 'initial'"> <i class="fa fa-arrow-down"/> </span>
+        <span v-show="state === 'preaction'"> <i class="fa fa-arrow-up"/> </span>
+        <span v-show="state === 'action'"> <i class="fa fa-refresh spin"/> </span>
+      </v-ons-pull-hook>
+
+      <v-ons-list-title style="position: sticky; top: 0;">
+        <current-balance :account.sync="account" />
+      </v-ons-list-title>
+
+      <transaction-list-item
+        v-for="(transaction,idx) in transactions"
+        :key="`${transaction.id}_${idx}`"
+        :transaction="transaction"
+        @transaction-clicked="() => {doOpenTransaction(transaction)}"
+      />
+      <!-- <div style="height: 4rem;"></div> -->
+      <v-ons-list-item v-if="transactions.length == 0">
+        <div class="center">
+          <p>No transactions found.</p>
+          <!-- <p>Have you entered any transactions? Is your seleced filter too small?</p> -->
+        </div>
+      </v-ons-list-item>
+
+    </v-ons-list>
 
     <transactions-filter
       :visible="filterVisible"
@@ -48,7 +51,7 @@
       <v-ons-icon icon="md-plus" />
     </v-ons-fab>
 
-    <v-ons-modal :visible="doingLoad">
+    <v-ons-modal :visible="doingLoad || !transactionsList">
       <p style="text-align: center">
         <loader />
       </p>
@@ -64,6 +67,8 @@ export default {
   name: 'AccountTransactions',
   components: {
     StartingBalance:()=>import('@/components/StartingBalance'),
+    CurrentBalance:()=>import('@/components/CurrentBalance'),
+    TransactionListItem:()=>import('@/components/TransactionListItem'),
     Loader:()=>import('@/components/Loader'),
     TransactionsFilter:()=>import('@/views/TransactionsFilter')
   },
@@ -72,29 +77,19 @@ export default {
       doingLoad: false,
       account: null,
       accountId: this.$route.params.accountId,
-      transactionsList: [],
+      transactionsList: null,
       filters: {
         showCleared: false,
         showFuture: true,
         daysBack: 0,
       },
       filterVisible: false,
+      state: null,
     }
   },
   computed: {
     ready() {
       return !!this.account
-    },
-    amountClass() {
-      let amountClass = 'black'
-      if (this.account) {
-        const negativeIsRed = this.account.accountType.name != 'Credit'
-        if (this.account.balance.amount < 0) {
-          amountClass = 'red'
-        }
-      }
-      console.log(this.account.balance, amountClass)
-      return amountClass
     },
     tablet() {
       return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
@@ -113,6 +108,11 @@ export default {
     }
   },
   watch: {
+    '$route.params.accountId': {
+      handler(accountId) {
+        this.accountId = accountId
+      }
+    },
     '$store.getters.keyEvents': {
       deep: true,
       handler(keyEvent) {
@@ -160,12 +160,15 @@ export default {
   },
   methods: {
     async refreshPage() {
-      await this.getAccount()
-      this.$store.dispatch('setToolbarTitle', this.account.name)
-      this.transactionsList = this.$store.getters.transactions(this.account.id)
-      await this.getAccountBalance()
-      await this.getTransactions()
+      await this.getAccount(true)
+      if (this.account) {
+        this.$store.dispatch('setToolbarTitle', this.account.name)
+        this.transactionsList = this.$store.getters.transactions(this.account.id)
+        await this.getAccountBalance()
+        await this.getTransactions()
+      }
     },
+
     loadFilters() {
       const filters = Storage.getJSON('accountTransactionsFilters')
       if (filters) {
@@ -191,11 +194,21 @@ export default {
       return queryFilter;
     },
 
-    async getAccount() {
-      await this.$store.dispatch('getAccounts')
-      this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
-      if (this.account.startingBalance == null) {
-        console.warn('no starting balance was recorded!')
+    async getAccount(force) {
+      try {
+        await this.$store.dispatch('getAccounts', force)
+        this.account = this.$store.getters.accounts.filter(a => a.id == this.$route.params.accountId)[0]
+        if (!this.account) {
+          this.$router.go(-1)
+        } else {
+          this.$nextTick(() => {
+            if (this.account.startingBalance == null) {
+              console.warn('no starting balance was recorded!')
+            }
+          })
+        }
+      } catch(error) {
+        //
       }
     },
 
@@ -231,8 +244,16 @@ export default {
       }
     },
 
+    doRefreshPage(done) {
+      this.refreshPage(true)
+      .then(() => {
+        done()
+      })
+    },
+
     doRefreshAccount() {
-      this.getAccount()
+      console.log('refreshing account')
+      this.refreshPage()
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
@@ -295,6 +316,19 @@ export default {
     }
     .transaction-date {
       font-size: 0.875rem;
+    }
+
+    .spin {
+      animation: spinning 1s linear infinite;
+    }
+  }
+
+  @keyframes spinning {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
     }
   }
 </style>

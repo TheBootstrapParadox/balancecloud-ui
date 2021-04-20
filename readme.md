@@ -1,4 +1,4 @@
-# BALANCE 2.0
+# BALANCECLOUD 1.0
 
 ## Setup
 
@@ -17,7 +17,14 @@ These are already in `package.json`, included here for reference and documentati
 
 ## Cordova Plugins
 
+* cordova-plugin-device
 * cordova-plugin-ionic-webview
+* cordova-plugin-whitelist
+* cordova-plugin-screen-orientation
+* cordova-plugin-admob-plus
+* cordova-plugin-app-version
+* cordova-plugin-statusbar
+* cordova-plugin-inappbrowser
 
 
 ## Useful tools

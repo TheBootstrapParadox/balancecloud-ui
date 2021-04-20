@@ -18,87 +18,134 @@
         <div style="margin-bottom: 10px;">
           Sign Up
         </div>
-        <!-- <form novalidate @submit="doRegister"> -->
-        <v-ons-row :loading="registering">
-          <v-ons-col>
-            <v-ons-input
-              name="username"
-              v-model="form.username"
-              required
-              autocomplete="username"
-              class="form-control"
-              type="text"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="Username (used to sign in)"
-            />
-            <password-input
-              name="password"
-              v-model="form.password"
-              class="form-control"
-              required
-              autocomplete="new-password"
-              type="password"
-              placeholder="Password"
-              @keyup.enter="doRegister"
-            />
+        <form novalidate @submit="doRegister">
+          <v-ons-row :loading="registering">
+            <v-ons-col>
+              <v-ons-input
+                name="username"
+                v-model="form.username"
+                required
+                autocomplete="username"
+                class="form-control"
+                type="text"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Username (used to sign in)"
+              />
+              <errors
+                class="error"
+                v-if="errors.username"
+                :errors="errors.username"
+              />
+              <password-input
+                name="password"
+                v-model="form.password"
+                class="form-control"
+                required
+                autocomplete="new-password"
+                type="password"
+                placeholder="Password"
+                @keyup.enter="doRegister"
+              />
+              <errors
+                class="error"
+                v-if="errors.password"
+                :errors="errors.password"
+              />
+            </v-ons-col>
+          </v-ons-row>
+          <v-ons-row>
+            <v-ons-col>
+              <p class="fine-print">
+                <!--
+                  By registering for this early bird app, you agree to basic privacy information.
+                -->
+              </p>
+              <input type="submit" style="display: none;" />
+              <v-ons-button
+                modifier="primary"
+                class="form-control"
+                @click="doRegister"
+              >
+                Sign up
+              </v-ons-button>
+              <v-ons-button
+                modifier="quiet"
+                class="form-control"
+                @click="doCancel"
+              >
+                Cancel
+              </v-ons-button>
+            </v-ons-col>
+          </v-ons-row>
+          <v-ons-row>
+            <v-ons-col>
+              <p>
+                <strong>Optional Information</strong>
+              </p>
 
-            <p class="fine-print">
-                The following fields are optional. BalanceCloud values your privacy if you choose to fill them in.
-            </p>
-            <v-ons-input
-              name="name"
-              v-model="form.name"
-              autocomplete="first-name"
-              class="form-control"
-              type="text"
-              autocorrect="yes"
-              autocapitalize="word"
-              spellcheck="false"
-              placeholder="Your name (optional)"
-            />
-            <v-ons-input
-              name="email"
-              v-model="form.email"
-              required
-              autocomplete="email"
-              class="form-control"
-              type="email"
-              placeholder="Email (optional)"
-            />
-          </v-ons-col>
-        </v-ons-row>
-        <v-ons-row>
-          <v-ons-col>
-            <p class="fine-print">
-              <!--
-                By registering for this early bird app, you agree to basic privacy information.
-              -->
-            </p>
-            <v-ons-button
-              modifier="primary"
-              class="form-control"
-              @click="doRegister"
-            >
-              Sign up
-            </v-ons-button>
-            <v-ons-button
-              modifier="quiet"
-              class="form-control"
-              @click="doCancel"
-            >
-              Cancel
-            </v-ons-button>
-          </v-ons-col>
-        </v-ons-row>
-        <!-- </form> -->
+              <p class="fine-print">
+                The following fields are optional.
+                Filling them in does allow BalanceCloud to contact you if the need arises, but
+                your personal information is kept private.
+              </p>
+              <v-ons-input
+                name="name"
+                v-model="form.name"
+                autocomplete="first-name"
+                class="form-control"
+                type="text"
+                autocorrect="yes"
+                autocapitalize="word"
+                spellcheck="false"
+                placeholder="Your name (optional)"
+              />
+              <errors
+                class="error"
+                v-if="errors.name"
+                :errors="errors.name"
+              />
+              <v-ons-input
+                name="email"
+                v-model="form.email"
+                required
+                autocomplete="email"
+                class="form-control"
+                type="email"
+                placeholder="Email (optional)"
+              />
+              <errors
+                class="error"
+                v-if="errors.email"
+                :errors="errors.email"
+              />
+            </v-ons-col>
+          </v-ons-row>
+        </form>
       </v-ons-col>
       <v-ons-col
         vertical-align="center"
         width="50px"
       />
     </v-ons-row>
+    <v-ons-row
+      vertical-align="bottom"
+      style="height:40%;"
+    >
+      <v-ons-col>
+        <div style="font-size:0.875rem; text-align: center;">
+          Need help?<br />
+          <router-link to="contact">
+            Tap here to contact us
+          </router-link>
+        </div>
+      </v-ons-col>
+    </v-ons-row>
+    <v-ons-row
+      vertical-align="bottom"
+      style="height:10%;"
+    />
   </v-ons-page>
 </template>
 
@@ -106,11 +153,13 @@
 export default {
   name: 'Signup',
   components: {
-    PasswordInput: ()=>import('@/components/PasswordInput')
+    PasswordInput: ()=>import('@/components/PasswordInput'),
+    Errors: ()=>import('@/components/FormErrors'),
   },
   props: {},
   data() {
     return {
+      errors: {},
       registering: false,
       form: {
         email: null,
@@ -127,7 +176,13 @@ export default {
   },
   mounted() {},
   methods: {
-    async doRegister(){
+    async doRegister($evt){
+      try {
+        $evt.preventDefault()
+        $evt.stopPropagation()
+      } catch(e) {
+        console.warn(e)
+      }
       this.registering = true
       try {
         const newUser = await this.$store.dispatch('registerUser',this.form)
@@ -137,7 +192,16 @@ export default {
         this.$router.replace('/accounts')
         this.registering = false
       } catch(error) {
-        this.$ons.notification.toast(error, { timeout: 5000 })
+        console.error(error)
+        if (error.status == 400) {
+          const data = error.data
+          if (data.errors) {
+            this.errors = data.errors
+            this.$ons.notification.toast(data.message, { timeout: 5000 })
+          } else {
+            this.$ons.notification.toast(error.message, { timeout: 5000 })
+          }
+        }
         this.registering = false
       }
     },

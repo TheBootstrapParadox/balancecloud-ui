@@ -100,6 +100,11 @@ export default {
         },
 // */
         {
+          title: "Contact Us",
+          icon: "fa-comment",
+          path: "/contact"
+        },
+        {
           title: "Settings",
           icon: "fa-cog",
           mdIcon: "md-settings",

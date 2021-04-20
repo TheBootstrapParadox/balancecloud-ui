@@ -40,7 +40,9 @@ const store = {
         if (e.status) {
           console.warn(`HTTP Error ${e.status} ${e.statusText}`)
           if (e.status == 400) {
-            throw "Your sign-in details are incorrect"
+            throw "Your sign-in details are incorrect."
+          } else if (e.data && (e.data.error == 'invalid_grant' || e.data.code == 10)) {
+            throw `Your username and/or password is incorrect.`
           } else if (e.data && e.data.message ){
             throw e.data.message
           } else {
@@ -93,7 +95,7 @@ const store = {
         const response = await api.post('/register', form)
         return response.data
       } catch(e) {
-        throw e.response.data.message
+        throw(e)
       }
     },
 

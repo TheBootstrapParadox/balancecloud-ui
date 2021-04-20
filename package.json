@@ -50,6 +50,7 @@
     "cordova-android": "^9.0.0",
     "cordova-ios": "^6.1.1",
     "cordova-plugin-androidx": "^3.0.0",
+    "cordova-plugin-app-version": "^0.1.12",
     "cordova-plugin-device": "^2.0.3",
     "cordova-plugin-idfa": "^1.2.0",
     "cordova-plugin-inappbrowser": "^4.1.0",
@@ -138,7 +139,8 @@
         "APP_ID_ANDROID": "ca-app-pub-0429292532295045~3614871837",
         "APP_ID_IOS": "ca-app-pub-0429292532295045~6279142744",
         "PLAY_SERVICES_VERSION": "19.5.0"
-      }
+      },
+      "cordova-plugin-app-version": {}
     },
     "platforms": [
       "android",

@@ -7,7 +7,20 @@
       <v-ons-list-item
         v-for="(setting,idx) in settings"
         :key="idx">
-        <template v-if="setting.labelWidth !== '100%'">
+        <template v-if="setting.component == 'SwitchInput'">
+          <label :for="setting.labelFor" class="center" v-html="setting.title" />
+          <div class="right">
+            <component
+              :is="setting.component"
+              float
+              class="form-item text-right"
+              v-bind="setting"
+              :input-id="setting.labelFor"
+              @input="doUpdateSetting(setting,$event)"
+              />
+          </div>
+        </template>
+        <template v-else-if="setting.labelWidth !== '100%'">
           <v-ons-row vertical-align="center">
             <v-ons-col :width="setting.labelWidth">
               <label :for="setting.labelFor" v-html="setting.title" />
@@ -98,6 +111,25 @@
         <v-ons-list-item v-else>
           We are in development mode, but Cordova is not active in this platform.
         </v-ons-list-item>
+        <v-ons-list-item v-if="appVersionNumber">
+          <div class="center">
+            <v-ons-row vertical-align="center">
+              <v-ons-col :width="'50%'">
+                <label :for="'app-version'">
+                  App Version
+                </label>
+              </v-ons-col>
+              <v-ons-col>
+                <div style="text-align:right;">
+                  {{ appVersionNumber }}
+                  <template v-if="appVersionCode">
+                    ({{ appVersionCode }})
+                  </template>
+                </div>
+              </v-ons-col>
+            </v-ons-row>
+          </div>
+        </v-ons-list-item>
       </template>
     </v-ons-list>
     <v-ons-modal :visible="doingLoad">
@@ -135,8 +167,9 @@ export default {
   name: 'Settings',
   components: {
     Loader:()=>import('@/components/Loader'),
+    SelectInput:()=>import('@/components/SelectInput'),
+    SwitchInput:()=>import('@/components/SwitchInput'),
     TextInput:()=>import('@/components/TextInput'),
-    Select:()=>import('@/components/Select')
   },
   props: {},
   data() {
@@ -144,7 +177,9 @@ export default {
       isReadyForThanks: false,
       settings: [],
       doingLoad: false,
-      advertisingId: null
+      advertisingId: null,
+      appVersionNumber: null,
+      appVersionCode: null,
     }
   },
   computed: {
@@ -164,6 +199,18 @@ export default {
         '¥',
         '₱',
         '€',
+      ]
+    },
+    futureList() {
+      return [
+        {
+          label: "Yes",
+          value: true,
+        },
+        {
+          label: "No",
+          value: false
+        }
       ]
     },
     accountsList() {
@@ -198,6 +245,7 @@ export default {
     this.fetchSettings()
     this.fetchAdvertisingId()
     this.prepareVideoAd()
+    this.getAppVersions()
 
     this.$store.dispatch('addToolbarActionButton', {
       button: {
@@ -255,26 +303,44 @@ export default {
             disabled: false,
           },
           {
+            title: "Currency",
+            labelFor: 'input-currency',
+            labelWidth: "90%",
+            component: "SelectInput",
+            saveDispatch: 'saveSetting',
+            key: 'currency',
+            value: window.currencySymbol,
+            options: this.currencySymbolList
+          },
+          {
             title: "Default Account",
             labelFor: "default-account",
             labelWidth: "100%",
-            component: "Select",
+            component: "SelectInput",
             saveDispatch: 'saveSetting',
             key: "defaultAccount",
             value: this.$store.getters.settings.defaultAccount || null,
             options: this.accountsList,
           },
           {
-            title: "Currency",
-            labelFor: 'input-currency',
-            labelWidth: "90%",
-            component: "Select",
-            saveDispatch: 'saveSetting',
-            key: 'currency',
-            value: window.currencySymbol,
-            options: this.currencySymbolList
-          }
+            title: "Show Future Balance",
+            labalFor: "show-future-balance",
+            component: "SwitchInput",
+            saveDispatch: "saveSetting",
+            key: "showFuture",
+            value: this.$store.getters.settings.showFuture || false,
+            options: this.futureList,
+          },
       ]
+    },
+    async getAppVersions() {
+      if (this.isCordova) {
+        this.appVersionNumber = await cordova.getAppVersion.getVersionNumber()
+        this.appVersionCode = await cordova.getAppVersion.getVersionCode()
+      } else {
+        this.appVersionNumber = "Web"
+      }
+
     },
     async fetchSettings() {
       try {
@@ -285,7 +351,7 @@ export default {
       }
     },
     async fetchAdvertisingId() {
-      if (this.$store.getters.isCordova) {
+      if (this.isCordova) {
         console.log(`Fetching IDFA or Android Advertising information`)
         const data = await cordova.plugins.idfa.getInfo()
         console.log(data.limitAdTracking)
@@ -296,7 +362,7 @@ export default {
       }
     },
     prepareVideoAd() {
-      if (this.isCordova) {
+      if (this.isCordova && !this.$store.getters.rewardExpired) {
         console.log('preparing a reward')
         this.$store.dispatch('prepareReward', { autoShow: false, force: true })
         .then((response) => {
@@ -334,13 +400,18 @@ export default {
       // console.log(setting,value)
       setting.value = value
     },
-    doSaveSettings() {
-      this.settings.forEach(setting => {
-        this.$store.dispatch(setting.saveDispatch, {
+    async doSaveSettings() {
+      this.doingLoad = true
+      for (let i = this.settings.length -1; i >= 0; i--) {
+        let setting = this.settings[i]
+        await this.$store.dispatch(setting.saveDispatch, {
           key: setting.key,
           value: setting.value
         })
-      })
+      }
+      // await this.settings.forEach(async setting => {
+      // })
+      this.doingLoad = false
     },
     doHandlePostRewardResponse(response) {
       const data = response.data
