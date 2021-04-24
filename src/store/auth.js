@@ -63,26 +63,7 @@ const store = {
         }
       } catch (e) {
         if (e.response) {
-          console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
-          throw e.response.data.message
-        }
-      }
-    },
-
-    // TODO: I don't see this login action dispatched from anywhere. Is this used?
-    async login(context, credentials) {
-      throw ("This action is no longer supported.")
-      try {
-        const response = await api.post('/authenticate', credentials)
-        if (response.data) {
-          Storage.set('accessToken', response.data.accessToken)
-          context.commit('SET_TOKEN', response.data.accessToken)
-          context.dispatch('getCurrentUser')
-          return response.data.accessToken
-        }
-      } catch (e) {
-        if (e.response) {
-          console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
+          console.warn(`HTTP Error ${e.response.status} ${e.response.statusText}`)
           throw e.response.data.message
         }
       }

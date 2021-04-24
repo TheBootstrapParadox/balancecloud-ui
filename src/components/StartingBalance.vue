@@ -73,7 +73,6 @@ export default {
       try {
         let account = Object.assign({},this.$props.account)
         account.startingBalance = Number(this.newStartingBalance.replace(/[^\d]*/,''))
-        console.log(JSON.parse(JSON.stringify(account)))
         await api.put(`/accounts/${account.id}`, account)
         this.$emit('starting-balance-updated')
         this.newStartingBalance = null;

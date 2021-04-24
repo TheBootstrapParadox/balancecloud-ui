@@ -46,7 +46,6 @@ export default {
     }
   },
   created() {
-    console.log(this.$q.platform)
     // Show Banner
     if (this.$q.platform.is.cordova) {
       console.log('showing ad mob banner')

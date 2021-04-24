@@ -141,7 +141,7 @@ export default {
           $evt.preventDefault()
           $evt.stopPropagation()
         } catch(e) {
-          console.warn(e)
+          // console.warn(e)
         }
       }
       this.signingIn = true

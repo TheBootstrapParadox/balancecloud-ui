@@ -56,7 +56,7 @@ const store = {
         }
       } catch (e) {
         if (e.response) {
-          console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
+          console.warn(`HTTP Error ${e.response.status} ${e.response.statusText}`)
           throw e.response.data.message
         }
       }
@@ -93,7 +93,7 @@ const store = {
           })
           .catch((e) => {
             if (e.response) {
-              console.warn(`HTTP Error ${e.response.status} ${e.response.statusTex}`)
+              console.warn(`HTTP Error ${e.response.status} ${e.response.statusText}`)
               throw e.response.data.message
             }
           })
