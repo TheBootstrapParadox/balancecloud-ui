@@ -126,7 +126,6 @@ export default {
   },
   watch: {},
   created() {
-    console.log(this.$store.getters)
     if (this.$store.getters.isAuthenticated) {
       this.$router.replace('/app/accounts')
     }

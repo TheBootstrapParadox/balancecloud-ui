@@ -53,7 +53,7 @@ const store = {
     },
 
     disableAds(ctx) {
-      console.log(`Ad-free until ${ctx.getters.rewardExpiry}`)
+      // console.log(`Ad-free until ${ctx.getters.rewardExpiry}`)
       // commit('SET_ADMOB_BANNER_CREATED',false)
       // commit('SET_ADMOB_BANNER_DISPLAYING',false)
       // commit('SET_ADMOB_INTERSTITIAL_CREATED',false)
@@ -75,7 +75,7 @@ const store = {
         })
       }
 
-      return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
+      return Promise.reject(/*new Error(`Ad-free until ` + getters.rewardExpiry)*/)
     },
 
     hideBanner({ state }) {
