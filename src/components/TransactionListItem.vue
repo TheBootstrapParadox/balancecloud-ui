@@ -1,23 +1,37 @@
 <template>
-  <v-ons-list-item
-  tappable
-  modifier="chevron"
-  :class="['transaction',currentOrFuture]"
-  @click="() => $emit('transaction-clicked')"
->
-  <div class="center">
-    <span class="list-item__title transaction-name">
-      {{ transaction.name }}
-    </span>
-    <span class="list-item__subtitle transaction-date">
-      {{ transaction.transactionDate | date }}
-      <span v-if="transaction.cleared">| cleared</span>
-    </span>
-  </div>
-  <div class="right">
-    <span :class="[transaction.type]">{{ transaction.amount | toCurrency }}</span>
-  </div>
-</v-ons-list-item>
+  <q-slide-item
+    :left-color="transaction.cleared ? 'warning' : 'green'"
+    :right-color="'red'"
+    @click="$emit('transaction-clicked', transaction.id)"
+    @left="doClearTransaction"
+    @right="doDeleteTransaction"
+  >
+    <template v-slot:left>
+      <q-icon :name="transaction.cleared ? 'block' : 'done'" />
+    </template>
+    <template v-slot:right>
+      <q-icon :name="'delete'" />
+    </template>
+
+    <q-item
+      :class="['transaction',currentOrFuture,cleared]"
+      class="q-py-md"
+    >
+      <q-item-section>
+        <q-item-label :lines="1" class="text-body1">
+          {{ transaction.name }}
+        </q-item-label>
+        <q-item-label caption>
+          {{ transaction.transactionDate | date }}
+          <!-- <span v-if="transaction.cleared">| cleared</span> -->
+        </q-item-label>
+      </q-item-section>
+
+      <q-item-section side>
+        <span :class="[transaction.type]">{{ transaction.amount | toCurrency }}</span>
+      </q-item-section>
+    </q-item>
+  </q-slide-item>
 </template>
 
 <script>
@@ -30,8 +44,21 @@ export default {
   },
   computed: {
     currentOrFuture() {
-      console.log()
       return moment.utc(this.transaction.transactionDate) > moment.utc() ? 'future' : 'current'
+    },
+    cleared() {
+      return this.transaction.cleared ? 'cleared' : null
+    }
+  },
+  methods: {
+    doClearTransaction({reset}) {
+      reset()
+      this.$emit('transaction-cleared', this.transaction.id)
+    },
+
+    doDeleteTransaction({reset}) {
+      reset()
+      this.$emit('transaction-deleted', this.transaction.id)
     }
   }
 }
@@ -40,13 +67,25 @@ export default {
 <style lang="scss">
 .transaction {
 
+  $future: transparentize(#ddd, 0.5);
+  $current: #fff;
+  $cleared: transparentize($primary, 0.75);
+
   &.future {
-    background-color:#eeeeee;
-    opacity:0.75;
+    background-color: $future;
+  }
+
+  &.future.cleared {
+    background-color:mix($future, $cleared);
   }
 
   &.current {
-    background-color:#ffffff;
+    background-color: $current;
   }
+
+  &.current.cleared {
+    background-color:mix( $current, $cleared);
+  }
+
 }
 </style>

@@ -1,6 +1,6 @@
-import api from '@/api'
-import Storage from '@/utils/storage'
-import Router from '@/router'
+import api from 'src/api/index'
+import Storage from 'src/utils/storage'
+import Router from 'src/router/index'
 
 const store = {
   state: {
@@ -30,7 +30,7 @@ const store = {
         	scope: "*"
         })
         if (response.data) {
-          Storage.save('accessToken', response.data.accessToken)
+          Storage.set('accessToken', response.data.accessToken)
           context.commit('SET_TOKEN', response.data.accessToken)
           await context.dispatch('getCurrentUser')
           await context.dispatch('getAccounts', true)
@@ -38,10 +38,8 @@ const store = {
         }
       } catch(e) {
         if (e.status) {
-          console.warn(`HTTP Error ${e.status} ${e.statusText}`)
-          if (e.status == 400) {
-            throw "Your sign-in details are incorrect."
-          } else if (e.data && (e.data.error == 'invalid_grant' || e.data.code == 10)) {
+          // console.warn(`HTTP Error ${e.status} ${e.statusText}`)
+          if (e.data && (e.data.error == 'invalid_grant' || e.data.code == 10)) {
             throw `Your username and/or password is incorrect.`
           } else if (e.data && e.data.message ){
             throw e.data.message
@@ -58,7 +56,7 @@ const store = {
       try {
         const response = await api.post('/authenticate', {token: accessToken})
         if (response.data) {
-          Storage.save('accessToken', response.data.accessToken)
+          Storage.set('accessToken', response.data.accessToken)
           context.commit('SET_TOKEN', response.data.accessToken)
           context.dispatch('getCurrentUser')
           return response.data.accessToken
@@ -77,7 +75,7 @@ const store = {
       try {
         const response = await api.post('/authenticate', credentials)
         if (response.data) {
-          Storage.save('accessToken', response.data.accessToken)
+          Storage.set('accessToken', response.data.accessToken)
           context.commit('SET_TOKEN', response.data.accessToken)
           context.dispatch('getCurrentUser')
           return response.data.accessToken
@@ -105,9 +103,9 @@ const store = {
         commit('SET_USER_DATA', null)
         commit('SET_ACCOUNTS', [])
 
-        Storage.delete('accessToken')
-        Storage.delete('user')
-        Storage.delete('settings')
+        Storage.remove('accessToken')
+        Storage.remove('user')
+        Storage.remove('settings')
 
         Router.replace('/signin')
       } catch(e) {

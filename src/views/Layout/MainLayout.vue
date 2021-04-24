@@ -1,34 +1,71 @@
 <template>
-  <v-ons-splitter>
-    <v-ons-splitter-side
-      swipeable
-      collapse
-      style="box-shadow:0 0 3px rgba(0,0,0,0.2)"
-      class="navigation"
-      side="left"
-      :width="navWidth"
-      :open.sync="navStateOpen"
+  <q-layout view="hHh Lpr lff">
+    <q-header
+      elevated
     >
-      <navigation
-        @navigate="handleNavAction"
-      />
-    </v-ons-splitter-side>
-    <v-ons-splitter-content>
-      <page-view
-        @toggle-nav="handleNavStateChange"
-      />
-    </v-ons-splitter-content>
-  </v-ons-splitter>
+      <q-toolbar>
+        <q-btn
+          v-if="toolbar.isBackButtonVisible"
+          flat
+          dense
+          round
+          aria-label="Back"
+          :icon="backArrowIcon"
+          @click="doGoBack"
+        />
+        <q-btn
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="navStateOpen = !navStateOpen"
+        />
+
+        <!-- <q-space /> -->
+
+        <q-toolbar-title>
+          {{ title }}
+        </q-toolbar-title>
+
+        <!-- <q-space /> -->
+
+        <q-btn v-for="(button,idx) in toolbar.actions" :key="idx"
+          flat dense round :icon="button.icon" class="q-mr-sm"
+          @click="button.clickHandler"
+        />
+
+      </q-toolbar>
+    </q-header>
+
+    <q-drawer
+      v-model="navStateOpen"
+      show-if-above
+      :width="200"
+      :breakpoint="700"
+      bordered
+      content-class="bg-grey-1"
+    >
+      <navigation />
+    </q-drawer>
+
+    <q-page-container>
+      <transition>
+        <router-view />
+      </transition>
+    </q-page-container>
+
+  </q-layout>
 </template>
 
 <script>
+  import { mapState } from 'vuex'
+  
   export default {
     name: 'MainLayout',
     components: {
-      Navigation: () => import('@/views/Layout/Navigation'),
-      PageView: () => import('@/views/Layout/PageView')
+      Navigation: () => import('src/views/Layout/Navigation'),
     },
-    props: {},
     data() {
       return {
         navWidth: this.isTablet ? '40%' : '70%',
@@ -36,21 +73,21 @@
       }
     },
     computed: {
-      isTablet() {
-        return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
-      }
+      ...mapState([ 'toolbar' ]),
+      title() {
+        return `${process.env.DEV ? 'DEV:' : ''}${this.toolbar.title}`
+      },
+      backArrowIcon() {
+        return `arrow_back` + (this.$q.platform.is.ios ? '_ios' : '')
+      },
     },
     created() {
       console.log('MainLayout created')
     },
     methods: {
-      handleNavAction(target) {
-        this.$router.push(target)
-        this.navStateOpen = false
-      },
-      handleNavStateChange() {
-        this.navStateOpen = !this.navStateOpen
-      },
+      doGoBack() {
+        this.$router.go(-1)
+      }
     }
   }
 </script>

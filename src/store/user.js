@@ -1,7 +1,7 @@
-import api from '@/api'
-import Storage from '@/utils/storage'
-import Router from '@/router'
-import { hex } from '@/utils/random'
+import api from 'src/api/index'
+import Storage from 'src/utils/storage'
+import Router from 'src/router'
+import { hex } from 'src/utils/random'
 
 const saveDelayMs = 1000
 
@@ -39,7 +39,7 @@ const store = {
           .then((settings) => {
             if (settings.defaultAccount && settings.defaultAccount !== "") {
               // go to default account
-              Router.replace(`/accounts/${settings.defaultAccount}`)
+              Router.replace(`/app/accounts/${settings.defaultAccount}`)
             }
           })
         })

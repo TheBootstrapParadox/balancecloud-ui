@@ -1,21 +1,30 @@
 <template>
-  <div class="current-balance left">
-    <div @click="allowFuture && (displayFuture = !displayFuture)" class="flexy">
-      <span>
-        Current Balance:
-        <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
-      </span>
-      <div v-if="allowFuture" :class="{chevy:true,future:displayFuture}">
-        <i class="fa fa-chevron-right"/>
-      </div>
-    </div>
-    <div v-if="displayFuture">
-      <span>
-        Total Balance:
-        <span :class="futureAmountClass">{{ account.balance.futureAmount | toCurrency }}</span>
-      </span>
-    </div>
-  </div>
+  <q-card class="current-balance">
+    <q-card-section>
+      <template v-if="account && account.balance">
+        <div class="row">
+          <div class="col">
+            Current Balance:
+            <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
+          </div>
+          <template v-if="allowFuture">
+            <div class="col">
+              Total Balance:
+              <template v-if="account && account.balance">
+                <span :class="futureAmountClass">{{ account.balance.futureAmount | toCurrency }}</span>
+                </template>
+                <template v-else>
+                  <q-skeleton type="rect" />
+                </template>
+            </div>
+          </template>
+        </div>
+      </template>
+      <template v-else>
+        <q-skeleton type="rect" />
+      </template>
+    </q-card-section>
+  </q-card>
 </template>
 
 <script>
@@ -28,7 +37,7 @@ export default {
     amountClass() {
       let amountClass = 'black'
       if (this.account) {
-        const negativeIsRed = this.account.accountType.name != 'Credit'
+        const negativeIsRed = this.account?.accountType.name != 'Credit'
         if (this.account.balance.amount < 0) {
           amountClass = 'red'
         }
@@ -38,16 +47,22 @@ export default {
     futureAmountClass() {
       let amountClass = 'black'
       if (this.account) {
-        const negativeIsRed = this.account.accountType.name != 'Credit'
-        if (this.account.balance.futureAmount < 0) {
+        const negativeIsRed = this.account?.accountType.name != 'Credit'
+        if (this.account?.balance.futureAmount < 0) {
           amountClass = 'red'
         }
       }
       return amountClass
     },
+    showFuture() {
+      return true
+      return this.$store.getters.setting('showFuture')
+    },
+    futureBalance() {
+      return this.account?.balance.amount != this.account?.balance.futureAmount
+    },
     allowFuture() {
-      return this.$store.getters.setting('showFuture') &&
-        (this.account.balance.amount != this.account.balance.futureAmount)
+      return this.showFuture && this.futureBalance
     }
   },
   data() {
@@ -60,6 +75,9 @@ export default {
 
 <style lang="scss">
 .current-balance {
+  position: sticky;
+  top: 50px;
+  z-index: 5;
 
   .black {
     color: #000;

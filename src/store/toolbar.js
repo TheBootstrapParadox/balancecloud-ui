@@ -1,4 +1,5 @@
-import ons from 'vue-onsenui';
+import { Platform, Screen } from 'quasar'
+
 
 /**
  * ensures each button passes validation.
@@ -17,19 +18,19 @@ const validateActionButton = (button) => button.hasOwnProperty('name') && button
  */
 const store = {
   state: {
-    title: "App",
+    title: "BalanceCloud",
     actions: [],
-    backButtonIsVisible: false,
-    fabIsVisible: false,
+    isBackButtonVisible: false,
+    isFabVisible: false,
   },
 
   mutations: {
     SET_BACK_BUTTON_VISIBILITY (state, isVisible) {
-      state.backButtonIsVisible = isVisible;
+      state.isBackButtonVisible = isVisible;
     },
 
     SET_FAB_VISIBILITY (state, isVisible) {
-      state.FabIsVisible = isVisible;
+      state.isFabVisible = isVisible;
     },
 
     SET_TITLE (state, title) {
@@ -83,7 +84,8 @@ const store = {
     addToolbarActionButton({commit, state}, { button, end }) {
       return new Promise((resolve, reject) => {
         if (validateActionButton(button)) {
-          const isTablet = ons.platform.isIPad() || ons.platform.isAndroidTablet()
+          // const isTablet = ons.platform.isIPad() || ons.platform.isAndroidTablet()
+          const isTablet = Platform.is.ipad || Screen.gt.sm
           if (!isTablet && state.actions.length >= 2) {
             console.warn('Too many action buttons in the toolbar can cause display issues in the UI!')
           }
@@ -127,6 +129,13 @@ const store = {
         Promise.all(buttonsFunctions).then(resolve).catch(reject);
       });
     }
+  },
+
+  getters: {
+    title:(state) => state.title,
+    actions:(state) => state.actions,
+    isBackButtonVisible:(state) => state.isBackButtonVisible,
+    isFabVisible:(state) => state.isFabVisible,
   }
 }
 

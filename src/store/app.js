@@ -1,11 +1,9 @@
-import api from '@/api'
-import Storage from '@/utils/storage'
-import router from '@/router'
+import { Platform } from 'quasar'
 
 const store = {
   state: {
     isCordova: null,
-    fabIsVisible: false,
+    isFabVisible: false,
   },
   mutations: {
     SET_CORDOVA(state, isCordova) {
@@ -13,7 +11,7 @@ const store = {
     },
 
     SET_FAB_VISIBILITY (state, isVisible) {
-      state.fabIsVisible = isVisible;
+      state.isFabVisible = isVisible;
     },
   },
   actions: {
@@ -21,7 +19,7 @@ const store = {
       dispatch('fetchReward')
       dispatch('fetchStoredToken')
       dispatch('fetchStoredUser')
-      commit('SET_CORDOVA', (typeof(cordova) != 'undefined'))
+      commit('SET_CORDOVA', Platform.is.cordova)
     },
 
     setFabVisibility ({commit}, isVisible) {

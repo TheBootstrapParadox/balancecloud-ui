@@ -1,16 +1,16 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
 
-import app from '@/store/app'
-import auth from '@/store/auth'
-import admob from '@/store/admob'
-import adsettings from '@/store/adsettings'
-import accounts from '@/store/accounts'
-import cache from '@/store/cache'
-import keyevents from '@/store/keyevents'
-import settings from '@/store/settings'
-import toolbar from '@/store/toolbar'
-import user from '@/store/user'
+import app from './app'
+import auth from './auth'
+import admob from './admob'
+import adsettings from './adsettings'
+import accounts from './accounts'
+import cache from './cache'
+import keyevents from './keyevents'
+import settings from './settings'
+import toolbar from './toolbar'
+import user from './user'
 
 Vue.use(Vuex)
 
