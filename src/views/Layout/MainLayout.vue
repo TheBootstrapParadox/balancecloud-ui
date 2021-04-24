@@ -50,9 +50,7 @@
     </q-drawer>
 
     <q-page-container>
-      <transition>
-        <router-view />
-      </transition>
+      <router-view />
     </q-page-container>
 
   </q-layout>
