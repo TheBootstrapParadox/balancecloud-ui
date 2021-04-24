@@ -1,4 +1,4 @@
-import api from '@/api'
+import api from "src/api/index"
 
 const store = {
   state: {
@@ -63,14 +63,14 @@ const store = {
       return state.accounts
     },
 
-    async getAccountBalance({ commit, state }, accountId) {
+    async getAccountBalance({ commit }, accountId) {
       const response = await api.getAccountBalance(accountId)
       const data = response.data
       commit('SAVE_BALANCE', { accountId , balance: data })
       return data
     },
 
-    async getAccountTransactions({ commit, state }, { accountId, params }) {
+    async getAccountTransactions({ commit, dispatch }, { accountId, params }) {
       const response = await api.getAccountTransactions(accountId, params)
       const transactions = response.data
       commit('SAVE_TRANSACTIONS', { accountId, transactions })

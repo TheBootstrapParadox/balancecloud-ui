@@ -1,7 +1,6 @@
 import axios from 'axios'
-import $ons from 'vue-onsenui'
-import store from '@/store'
-import Router from '@/router'
+import store from 'src/store'
+import Router from 'src/router'
 
 const service = axios.create({
   baseURL: `${process.env.API_HOST}${process.env.API_URL}`,

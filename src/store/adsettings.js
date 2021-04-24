@@ -1,5 +1,5 @@
-import api from "@/api"
-import Storage from "@/utils/storage"
+import api from "src/api/index"
+import Storage from "src/utils/storage"
 
 const interval = (1000 * 60 * 60) // one hour
 

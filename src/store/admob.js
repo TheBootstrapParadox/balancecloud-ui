@@ -1,8 +1,10 @@
 // Refactor for Admobplus
-import Storage from '@/utils/storage'
+import Storage from 'src/utils/storage'
+import { Platform } from 'quasar'
 
 const bottom = 'bottom'
-const interstitialThreshold = 50
+const interstitialThreshold = 20
+const unsupportedPlatformErrorMessage = 'This platform is not ad-supported'
 
 const store = {
   state: {
@@ -45,12 +47,9 @@ const store = {
   },
   actions: {
     setAdMobIds({ commit }, { android, ios }) {
-      if (typeof cordova != 'undefined') {
-        if (android) commit('SET_ADMOB_ANDROID_ID', android)
-        if (ios) commit =('SET_ADMOB_IOS_ID', ios)
-      } else {
-        // throw new Error("This is not a Cordova project")
-      }
+      if (!Platform.is.cordova) return console.warn('action:setAdMobIds')
+      if (android) commit('SET_ADMOB_ANDROID_ID', android)
+      if (ios) commit('SET_ADMOB_IOS_ID', ios)
     },
 
     disableAds(ctx) {
@@ -63,112 +62,83 @@ const store = {
       // commit('SET_ADMOB_REWARD_DISPLAYING',false)
     },
 
-    addEventListener({ commit }, { name, handler }) {
+    showBanner({ getters, state }, position = bottom) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showBanner')*/)
 
+      if (getters.rewardExpired) {
+        return admob.banner.show({
+          id: {
+            ios: state.adMobIds.ios.banner,
+            android: state.adMobIds.android.banner,
+          },
+          position
+        })
+      }
+
+      return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
     },
 
-    showBanner({ getters, state, commit }, position = bottom) {
-      if (typeof cordova != 'undefined') {
-        if (getters.rewardExpired) {
-          return admob.banner.show({
-            id: {
-              ios: state.adMobIds.ios.banner,
-              android: state.adMobIds.android.banner,
-            },
-            position
-          })
-        } else {
-          console.log("We have gone ad-free!")
-          return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
-        }
-      } else {
-        return Promise.reject(new Error("This is not a Cordova app"));
-      }
+    hideBanner({ state }) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:hideBanner')*/)
+
+      const platform = Platform.is.android ? 'android' : 'ios'
+      return admob.banner.hide(state.adMobIds[platform].banner)
     },
 
-    hideBanner({ state, commit }) {
-      if (typeof cordova != 'undefined') {
-        const platform = /(android)/i.test(navigator.userAgent) ? 'android' : 'ios'
-        return admob.banner.hide(state.adMobIds[platform].banner)
-      } else {
-        return Promise.reject(new Error("This is not a Cordova app"));
+    showInterstitial({ getters, state }) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showInterstitial')*/)
+      
+      if (getters.rewardExpired) {
+        const ios = state.adMobIds.ios.interstitial
+        const android = state.adMobIds.android.interstitial
+        return admob.interstitial.load({ id: { ios, android } })
+        .then(() => {
+          admob.interstitial.show()
+        })
+        .catch(() => {
+          console.error(`interstitial not shown`)
+        })
       }
-    },
 
-    showInterstitial({ getters, state, commit }) {
-      if (typeof cordova != 'undefined') {
-        if (getters.rewardExpired) {
-          return admob.interstitial.load({
-            id: {
-              ios: state.adMobIds.ios.interstitial,
-              android: state.adMobIds.android.interstitial,
-            }
-          }).then(() => {
-            admob.interstitial.show()
-          })
-          .catch(() => {
-            console.error(`interstitial not shown`)
-          })
-        } else {
-          return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
-        }
-      } else {
-        return Promise.reject(new Error("This is not a Cordova app"));
-      }
+      return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
     },
 
     showInterstitialIfAtFive({ dispatch }) {
-      if (typeof cordova != 'undefined') {
-        return new Promise((resolve, reject) => {
-          try {
-            let interstitialCount = Number(Storage.get('interstitialCount'))
-            interstitialCount++
-            Storage.set('interstitialCount', interstitialCount)
-            if (interstitialCount % interstitialThreshold == 0) {
-              dispatch('showInterstitial')
-            }
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showInterstitialIfAtThreshold')*/)
 
-            resolve()
-          } catch(e) {
-            console.error(e)
-            resolve()
+      return new Promise((resolve, reject) => {
+        try {
+          let interstitialCount = Number(Storage.get('interstitialCount'))
+          interstitialCount++
+          Storage.set('interstitialCount', interstitialCount)
+          if (interstitialCount % interstitialThreshold == 0) {
+            dispatch('showInterstitial')
           }
-        });
-      } else {
-        return Promise.resolve(new Error("This is not a Cordova app"));
-      }
+          resolve()
+        } catch(e) {
+          console.error(e)
+          reject()
+        }
+      })
     },
 
-    prepareReward({ state, commit }) {
-      if (typeof cordova != 'undefined') {
-        return admob.rewardVideo.load({
-          id: {
-            ios: state.adMobIds.ios.reward,
-            android: state.adMobIds.android.reward,
-          }
-        })
-      } else {
-        return Promise.reject(new Error("This is not a Cordova app"));
-      }
+    prepareReward({ state }) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:prepareReward')*/)
+      const ios = state.adMobIds.ios.reward
+      const android = state.adMobIds.android.reward
+      return admob.rewardVideo.load({ id: { ios, android } })
     },
 
-    showReward({ state, commit }) {
-      if (typeof cordova != 'undefined') {
-        return admob.rewardVideo.show()
-      } else {
-        return Promise.reject(new Error("This is not a Cordova app"));
-      }
+    showReward() {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showReward')*/)
+      return admob.rewardVideo.show()
     },
 
-    goAdFreeFor({ state, dispatch }, { days, hours, minutes, seconds }) {
-      if (days) {
-        seconds = days * 86400
-      } else if (hours) {
-        seconds = hours * 3600
-      } else if (minutes) {
-        seconds = minutes * 60
-      }
-
+    goAdFreeFor({ dispatch }, { days, hours, minutes, seconds }) {
+      if (days) seconds = days * 86400
+      else if (hours) seconds = hours * 3600
+      else if (minutes) seconds = minutes * 60
+      
       dispatch('setReward', {
         expiresAt: new Date().valueOf() + seconds
       })

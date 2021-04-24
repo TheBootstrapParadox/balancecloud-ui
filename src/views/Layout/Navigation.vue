@@ -1,67 +1,31 @@
 <template>
-  <v-ons-page class="navigation">
-    <v-ons-row :class="['profile-section', false ? 'user' : null]">
-      <div
-        v-if="false"
-        class="avatar"
-      >
-        {{ user.name | initials }}
-      </div>
-    </v-ons-row>
-    <v-ons-list ref="nav">
-      <v-ons-list-header>Navigation</v-ons-list-header>
-      <template v-for="item in routes">
-        <v-ons-list-item
-          :key="item.path"
-          tappable
-          modifier="chevron"
-          @click="$emit('navigate',item.path)"
-        >
-          <div class="left">
-            <v-ons-icon
-              :icon="`${item.icon}, material:${item.mdIcon || item.icon}`"
-            />
-          </div>
-          <div class="center">
-            {{ item.title }}
-          </div>
-        </v-ons-list-item>
-        <template v-if="item.children">
-          <v-ons-list-item
-            v-for="child in item.children"
-            :key="child.path"
-            tappable
-            modifier="chevron"
-            @click.stop.prevent="$emit('navigate',child.path)"
-          >
-            <div class="left inset">
-              <v-ons-icon
-                :icon="child.icon"
-              />
-            </div>
-            <div class="center">
-              {{ child.title }}
-            </div>
-          </v-ons-list-item>
-        </template>
-
-      </template>
-      <v-ons-list-item
-        :key="'logout'"
-        tappable
-        modifier="chevron"
-        @click="$store.dispatch('logout')"
-      >
-        Sign out
-      </v-ons-list-item>
-    </v-ons-list>
-  </v-ons-page>
+  <q-list dense>
+    <navigation-link
+      v-for="link in routes"
+      :key="link.title"
+      v-bind="link"
+    />
+    <q-item
+      clickable
+      v-ripple
+      @click="$store.dispatch('logout')"
+    >
+      <q-item-section avatar>
+        <q-icon name="logout" />
+      </q-item-section>
+      <q-item-section>
+        <q-item-label>Sign Out</q-item-label>
+      </q-item-section>
+    </q-item>
+  </q-list>
 </template>
 
 <script>
 export default {
   name: 'Navigation',
-  components: {},
+  components: {
+    NavigationLink: () => import('src/components/NavigationLink')
+  },
   props: {},
   data() {
     return {
@@ -74,7 +38,7 @@ export default {
       let accountList = accounts.map(account => {
         return {
           title: account.name,
-          path: `/accounts/${account.id}`,
+          link: `/app/accounts/${account.id}`,
           icon: this.getIcon(account.accountType.name)
         }
       })
@@ -85,9 +49,8 @@ export default {
       return [
         {
           title: "Accounts",
-          icon: "fa-cube",
-          mdIcon: "md-receipt",
-          path: "/accounts",
+          icon: "account_balance",
+          link: "/app/accounts",
           children: this.accounts,
           isExpanded: false
         },
@@ -96,19 +59,18 @@ export default {
           title: "What's New?",
           icon: "fa-rss",
           mdIcon: "md-rss",
-          path: "/whats-new"
+          link: "/whats-new"
         },
 // */
         {
           title: "Contact Us",
-          icon: "fa-comment",
-          path: "/contact"
+          icon: "comment",
+          link: "/app/contact"
         },
         {
           title: "Settings",
-          icon: "fa-cog",
-          mdIcon: "md-settings",
-          path: "/settings"
+          icon: "settings",
+          link: "/app/settings"
         },
       ]
     }
@@ -126,16 +88,16 @@ export default {
     getIcon(param) {
       switch (param) {
         case 'Savings':
-          return 'fa-dollar-sign'
+          return 'savings'
           break
         case 'Checking':
-          return 'fa-money-check'
+          return 'payments'
           break
         case 'Credit':
-          return 'fa-credit-card'
+          return 'payment'
           break
         default:
-          return 'fa-cube'
+          return 'bento'
       }
     }
   }

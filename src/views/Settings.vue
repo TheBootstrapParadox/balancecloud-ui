@@ -1,175 +1,124 @@
 <template>
-  <div class="page__content settings">
-    <v-ons-list>
-      <v-ons-list-item>
-        <h2>Settings</h2>
-      </v-ons-list-item>
-      <v-ons-list-item
+  <q-page class="settings">
+    <q-list>
+      <q-item
         v-for="(setting,idx) in settings"
-        :key="idx">
-        <template v-if="setting.component == 'SwitchInput'">
-          <label :for="setting.labelFor" class="center" v-html="setting.title" />
-          <div class="right">
-            <component
-              :is="setting.component"
-              float
-              class="form-item text-right"
-              v-bind="setting"
-              :input-id="setting.labelFor"
-              @input="doUpdateSetting(setting,$event)"
+        :key="idx"
+      >
+        <template v-if="setting.component == 'InputSwitch'">
+          <q-item-section>
+            <q-item-label>
+              {{ setting.title }}
+            </q-item-label>
+          </q-item-section>
+          <q-item-section avatar>
+            <q-toggle
+              v-model="setting.value"
+              :disable="setting.disabled"
               />
-          </div>
-        </template>
-        <template v-else-if="setting.labelWidth !== '100%'">
-          <v-ons-row vertical-align="center">
-            <v-ons-col :width="setting.labelWidth">
-              <label :for="setting.labelFor" v-html="setting.title" />
-            </v-ons-col>
-            <v-ons-col>
-              <component
-                :is="setting.component"
-                float
-                class="form-item text-right"
-                v-bind="setting"
-                :input-id="setting.labelFor"
-                @input="doUpdateSetting(setting,$event)"
-                />
-            </v-ons-col>
-          </v-ons-row>
+          </q-item-section>
         </template>
         <template v-else>
-          <v-ons-row>
-            <v-ons-col :width="setting.labelWidth">
-              <label :for="setting.labelFor" class="small-label" v-html="setting.title" />
-            </v-ons-col>
-          </v-ons-row>
-          <v-ons-row>
-            <v-ons-col>
-              <component
-                :is="setting.component"
-                float
-                class="form-item text-right"
-                v-bind="setting"
-                :input-id="setting.labelFor"
-                @input="doUpdateSetting(setting,$event)"
-                />
-            </v-ons-col>
-          </v-ons-row>
+          <q-item-section>
+            <component
+              :is="setting.component"
+              v-bind="setting"
+              :placeholder="setting.title"
+              @input="doUpdateSetting(setting,$event)"
+            />
+          </q-item-section>
         </template>
-      </v-ons-list-item>
-      <v-ons-list-item v-if="isCordova && isReadyForThanks">
-        <v-ons-row vertical-align="center">
-          <v-ons-col>
-            <h2>Show thanks?</h2>
-            <!--
-            <p>
-              Making this app is a lot of work, and buying the developer a coffee would go a long way.
-              Unfortunately, with COVID, we can't exactly meet up for coffee, so you can do the next best thing and watch an ad.
-              (Also, let's see how fast this joke will get old.)
-              As a bonus, I'll disable the little ads at the bottom of the screen for a week.
-            </p>
-            -->
-            <p>
-              Once the developer of the reward video plugin provides the requisite server-side verification, you will be
-              able to watch a special video ad to turn off Ads for a week. For now, pressing the button just send anonymous thanks my way.
-            </p>
-            <v-ons-button
-              modifier="primary"
-              class="form-control"
-              @click="doShowVideoAd"
-            >
-              View Ad for Ad-Free Week
-            </v-ons-button>
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item>
-      <template v-if="isDev">
-        <v-ons-list-item v-if="$store.getters.isCordova">
-          <v-ons-row vertical-align="center">
-            <v-ons-col width="100%">
-              {{
-                $ons.platform.isAndroid()
-                  ? "Android Advertising ID"
-                  : "Apple IDFA"
-              }}
-            </v-ons-col>
-          </v-ons-row>
-          <v-ons-row v-if="isCordova" vertical-align="center">
-            <v-ons-col width="100%">
-              <template v-if="advertisingId">
-                {{ advertisingId }}
-              </template>
-              <template v-else-if="$ons.platform.isAndroid()">
-                You may have ads personalization disabled, so BalanceCloud will be unable to get your advertising ID.
-              </template>
-              <template v-else>
-                You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
-              </template>
-            </v-ons-col>
-          </v-ons-row>
-        </v-ons-list-item>
-        <v-ons-list-item v-else>
-          We are in development mode, but Cordova is not active in this platform.
-        </v-ons-list-item>
-        <v-ons-list-item v-if="appVersionNumber">
-          <div class="center">
-            <v-ons-row vertical-align="center">
-              <v-ons-col :width="'50%'">
-                <label :for="'app-version'">
-                  App Version
-                </label>
-              </v-ons-col>
-              <v-ons-col>
-                <div style="text-align:right;">
-                  {{ appVersionNumber }}
-                  <template v-if="appVersionCode">
-                    ({{ appVersionCode }})
-                  </template>
-                </div>
-              </v-ons-col>
-            </v-ons-row>
+      </q-item>
+      <q-item v-if="isCordova && isReadyForThanks">
+        <q-item-section>
+          <div class="row" vertical-align="center">
+            <div class="col">
+              <h2>Show thanks?</h2>
+              <!--
+              <p>
+                Making this app is a lot of work, and buying the developer a coffee would go a long way.
+                Unfortunately, with COVID, we can't exactly meet up for coffee, so you can do the next best thing and watch an ad.
+                (Also, let's see how fast this joke will get old.)
+                As a bonus, I'll disable the little ads at the bottom of the screen for a week.
+              </p>
+              -->
+              <p>
+                Once the developer of the reward video plugin provides the requisite server-side verification, you will be
+                able to watch a special video ad to turn off Ads for a week. For now, pressing the button just send anonymous thanks my way.
+              </p>
+              <q-btn
+                modifier="primary"
+                class="form-control"
+                @click="doShowVideoAd"
+              >
+                View Ad for Ad-Free Week
+              </q-btn>
+            </div>
           </div>
-        </v-ons-list-item>
+        </q-item-section>
+      </q-item>
+      <template v-if="isDev">
+        <q-item v-if="$store.getters.isCordova">
+          <q-item-section>
+            <div class="row" vertical-align="center">
+              <div class="col" width="100%">
+                {{
+                  $q.platform.is.android
+                    ? "Android Advertising ID"
+                    : "Apple IDFA"
+                }}
+              </div>
+            </div>
+            <div class="row" v-if="isCordova" vertical-align="center">
+              <div class="col" width="100%">
+                <template v-if="advertisingId">
+                  {{ advertisingId }}
+                </template>
+                <template v-else-if="$q.platform.is.android">
+                  You may have ads personalization disabled, so BalanceCloud will be unable to get your advertising ID.
+                </template>
+                <template v-else>
+                  You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
+                </template>
+              </div>
+            </div>
+          </q-item-section>
+        </q-item>
+        <q-item v-else>
+          <q-item-section>
+            We are in development mode, but Cordova is not active in this platform.
+          </q-item-section>
+        </q-item>
+        <q-item v-if="appVersionNumber">
+          <q-item-section>
+            <q-item-label>
+              App Version
+            </q-item-label>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>
+              {{ appVersionNumber }}
+              <template v-if="appVersionCode">
+                ({{ appVersionCode }})
+              </template>
+            </q-item-label>
+          </q-item-section>
+        </q-item>
       </template>
-    </v-ons-list>
-    <v-ons-modal :visible="doingLoad">
-      <p style="text-align: center">
-        <loader />
-      </p>
-    </v-ons-modal>
-<!--
-    <div
-      v-if="!isCordova"
-      style="position:absolute;bottom:0;width:100%;text-align:center;"
-      >
-      <iframe
-        v-if="randomAd.src"
-        :src="randomAd.src"
-        :width="randomAd.width"
-        :height="randomAd.height"
-        style="border:none;"
-      />
-      <span v-if="randomAd.html" v-html="randomAd.html" />
-      <div style="font-size:0.75rem;">
-        Ad
-      </div>
-    </div>
--->
-  </div>
+    </q-list>
+  </q-page>
 </template>
 
 <script>
-import api from '@/api'
-import Storage from '@/utils/storage'
+import api from 'src/api'
 import { mapGetters } from 'vuex'
 
 export default {
   name: 'Settings',
   components: {
-    Loader:()=>import('@/components/Loader'),
-    SelectInput:()=>import('@/components/SelectInput'),
-    SwitchInput:()=>import('@/components/SwitchInput'),
-    TextInput:()=>import('@/components/TextInput'),
+    InputSelect:()=>import('src/components/InputSelect'),
+    InputSwitch:()=>import('src/components/InputSwitch'),
+    InputText:()=>import('src/components/InputText'),
   },
   props: {},
   data() {
@@ -250,7 +199,7 @@ export default {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
-        icon: 'fa-check',
+        icon: 'done',
         dataButtonType:'toolbar-save-button',
         clickHandler: this.doSaveSettings
       },
@@ -273,7 +222,7 @@ export default {
             title: "Username (not editable)",
             labelFor: "input-username",
             labelWidth: "100%",
-            component: "TextInput",
+            component: "InputText",
             type: "text",
             saveDispatch: 'saveUserValue',
             key: 'username',
@@ -284,7 +233,7 @@ export default {
             title: "Name",
             labelFor: "input-name",
             labelWidth: "100%",
-            component: "TextInput",
+            component: "InputText",
             type: "text",
             saveDispatch: 'saveUserValue',
             key: 'name',
@@ -295,7 +244,7 @@ export default {
             title: "Email",
             labelFor: "input-email",
             labelWidth: "100%",
-            component: "TextInput",
+            component: "InputText",
             type: "email",
             saveDispatch: 'saveUserValue',
             key: 'email',
@@ -306,7 +255,7 @@ export default {
             title: "Currency",
             labelFor: 'input-currency',
             labelWidth: "90%",
-            component: "SelectInput",
+            component: "InputSelect",
             saveDispatch: 'saveSetting',
             key: 'currency',
             value: window.currencySymbol,
@@ -316,7 +265,7 @@ export default {
             title: "Default Account",
             labelFor: "default-account",
             labelWidth: "100%",
-            component: "SelectInput",
+            component: "InputSelect",
             saveDispatch: 'saveSetting',
             key: "defaultAccount",
             value: this.$store.getters.settings.defaultAccount || null,
@@ -325,7 +274,7 @@ export default {
           {
             title: "Show Future Balance",
             labalFor: "show-future-balance",
-            component: "SwitchInput",
+            component: "InputSwitch",
             saveDispatch: "saveSetting",
             key: "showFuture",
             value: this.$store.getters.settings.showFuture || false,
@@ -409,9 +358,8 @@ export default {
           value: setting.value
         })
       }
-      // await this.settings.forEach(async setting => {
-      // })
       this.doingLoad = false
+      this.$messages.show('Settings saved.')
     },
     doHandlePostRewardResponse(response) {
       const data = response.data

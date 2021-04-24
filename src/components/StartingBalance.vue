@@ -1,5 +1,5 @@
 <template>
-  <v-ons-card>
+  <q-card>
     <div class="title">
       Enter your starting Balance
     </div>
@@ -18,25 +18,25 @@
           v-model="newStartingBalance"
           v-currency="vCurrencyOptions"
           type="text"
-          class="text-input"
+          class="input-text"
           inputmode="decimal"
           pattern="[a-z]*"
           placeholder="Amount of withdrawal"
           step="0.01"
         >
-        <span class="text-input__label text-input--material__label--active">
+        <span class="input-text__label input-text--material__label--active">
           Amount of withdrawal
         </span>
       </ons-input>
-      <v-ons-button @click="doSaveAccount" style="width: 100%;">
+      <q-btn @click="doSaveAccount" style="width: 100%;">
         Save
-      </v-ons-button>
+      </q-btn>
     </div>
-  </v-ons-card>
+  </q-card>
 </template>
 
 <script>
-import api from "@/api"
+import api from "src/api"
 import { CurrencyDirective } from 'vue-currency-input'
 
 export default {

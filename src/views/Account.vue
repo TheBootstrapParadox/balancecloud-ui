@@ -1,61 +1,38 @@
 <template>
-  <div class="page__content accounts">
-    <loader v-if="!ready" />
-    <v-ons-list v-if="ready">
-      <v-ons-list-item>
-        <v-ons-row vertical-align="center">
-          <v-ons-col width="25%">
-            <label :for="`input-name`">Name</label>
-          </v-ons-col>
-          <v-ons-col>
-            <v-ons-input
-              v-model="account.name"
-              type="text"
-              :autocapitalize="autocapitalizeSetting"
-              spellcheck="true"
-              class="form-item"
-              :input-id="`input-name`"
-              placeholder="Account name"
-            />
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item>
-      <v-ons-list-item>
-        <v-ons-row vertical-align="center">
-          <v-ons-col width="25%">
-            <label :for="`input-name`">Type</label>
-          </v-ons-col>
-          <v-ons-col>
-            <v-ons-select
-              v-model="account.accountTypeId"
-              class="form-item"
-              :input-id="`input-name`"
-              placeholder="Account Type"
-            >
-              <option
-                v-for="item in accountTypes"
-                :key="item.id"
-                :value="item.id"
-              >
-                {{ item.name }}
-              </option>
-            </v-ons-select>
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item>
-    </v-ons-list>
-  </div>
+  <q-page class="account" padding>
+    <q-form
+      v-if="ready"
+      @submit="doSaveAccount"
+      class="q-gutter-md"
+    >
+      <input-text
+        v-model="account.name"
+        type="text"
+        :autocapitalize="autocapitalizeSetting"
+        spellcheck="true"
+        placeholder="Account name"
+      />
+
+      <input-select
+        v-model="account.accountTypeId"
+        placeholder="Account Type"
+        :options="accountTypes"
+        option-value="id"
+        option-label="name"
+      />
+    </q-form>
+  </q-page>
 </template>
 
 <script>
-import api from '@/api'
+import api from 'src/api'
 
 export default {
   name: 'Account',
   components: {
-    Loader:()=>import('@/components/Loader')
+    InputSelect: () => import('src/components/InputSelect'),
+    InputText: () => import('src/components/InputText')
   },
-  props: {},
   data() {
     return {
       ready: false,
@@ -65,12 +42,13 @@ export default {
   },
   computed: {
     autocapitalizeSetting() {
-      return this.$ons.platform.isAndroid() ? 'words' : 'on';
+      return this.$q.platform.is.android ? 'words' : 'on';
     }
   },
   created() {
+    console.log(this.$q.platform)
     // Show Banner
-    if (this.$store.getters.isCordova) {
+    if (this.$q.platform.is.cordova) {
       console.log('showing ad mob banner')
       this.$store.dispatch('showBanner')
     }
@@ -79,7 +57,7 @@ export default {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
-        icon: 'fa-check',
+        icon: 'done',
         dataButtonType:'toolbar-save-button',
         clickHandler: this.doSaveAccount
       },
@@ -146,7 +124,7 @@ export default {
 </script>
 
 <style lang="scss">
-  .accounts {
+  .account {
     .loader {
       margin:auto;
       min-height:100%;
