@@ -138,9 +138,9 @@ module.exports = function (ctx) {
       workboxPluginMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
       workboxOptions: {}, // only for GenerateSW
       manifest: {
-        name: `BalanceCloud`,
+        name: `BalanceCloud: Balance Your Checkbook`,
         short_name: `BalanceCloud`,
-        description: `The new BalanceCloud client app using Quasar!`,
+        description: `The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.`,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffffff',
