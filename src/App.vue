@@ -18,7 +18,6 @@ export default {
     }
   },
   created() {
-    console.log('created')
     this.$store.dispatch('initialize')
 
     // Cordova vs non-cordova:
@@ -29,7 +28,6 @@ export default {
     }
   },
   mounted() {
-    console.log('mounted')
     // Admob
     this.prepareAdMobInitialization()
   },

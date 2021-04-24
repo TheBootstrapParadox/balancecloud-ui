@@ -80,7 +80,6 @@
       },
     },
     created() {
-      console.log('MainLayout created')
     },
     methods: {
       doGoBack() {
