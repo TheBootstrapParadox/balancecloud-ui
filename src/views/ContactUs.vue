@@ -178,7 +178,6 @@ export default {
         const packageName = await cordova.getAppVersion.getPackageName()
         const app = { packageName, version: { versionNumber, versionCode } }
         this.contactForm.meta = { app, device }
-        console.log(this.contactForm.meta)
       }
     },
     addUser() {

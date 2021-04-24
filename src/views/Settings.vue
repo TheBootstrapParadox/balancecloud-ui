@@ -137,7 +137,7 @@ export default {
       return process.env.NODE_ENV == "development"
     },
     isCordova() {
-      return typeof cordova != 'undefined'
+      return typeof this.$q.platform.is.cordova
     },
     currencySymbolList() {
       return [
@@ -316,7 +316,6 @@ export default {
         this.$store.dispatch('prepareReward', { autoShow: false, force: true })
         .then((response) => {
           console.log(response)
-
         })
         .catch((error) => {
           console.error(error)
@@ -346,7 +345,6 @@ export default {
       this.$store.dispatch('showReward')
     },
     doUpdateSetting(setting,value) {
-      // console.log(setting,value)
       setting.value = value
     },
     async doSaveSettings() {

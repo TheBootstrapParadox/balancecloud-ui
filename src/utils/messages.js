@@ -34,15 +34,13 @@ const alert = (message) => {
       message,
     })
     .onOk(() => {
-      console.log('OK')
       resolve()
     })
     .onCancel(() => {
-      console.log('cancel')
       reject()
     })
     .onDismiss(() => {
-      console.log('dismiss')
+      //
     })
   })
 }
@@ -56,15 +54,13 @@ const confirm = (message) => {
       persistent: true
     })
     .onOk(() => {
-      console.log('OK')
       resolve(true)
     })
     .onCancel(() => {
-      console.log('cancel')
       resolve(false)
     })
     .onDismiss(() => {
-      console.log('dismiss')
+      // 
     })
   })
 }
