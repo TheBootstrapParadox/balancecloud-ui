@@ -270,7 +270,6 @@ export default {
     },
 
     doRefreshAccount() {
-      console.log('refreshing account')
       this.refreshPage()
     },
 
@@ -284,7 +283,6 @@ export default {
     },
 
     doOpenTransaction(id) {
-      console.log(id)
       if (id) {
         this.$router.push(`/app/accounts/${this.$route.params.accountId}/transactions/${id}`)
       } else {

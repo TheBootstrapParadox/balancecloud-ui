@@ -137,7 +137,6 @@ export default {
   created() {
     // Show Banner
     if (this.$store.getters.isCordova) {
-      console.log('showing ad mob banner')
       this.$store.dispatch('showBanner')
     }
   },
@@ -187,7 +186,6 @@ export default {
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
-      // process.env.NODE_ENV == 'development' && console.log(this,key.toLowerCase(),code)
       switch (key.toLowerCase()) {
         case 'n':
           if (shiftKey)
