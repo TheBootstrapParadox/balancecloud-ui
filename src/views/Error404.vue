@@ -1,24 +1,29 @@
 <template>
-  <div class="fullscreen bg-blue text-white text-center q-pa-md flex flex-center">
-    <div>
-      <div style="font-size: 30vh">
-        404
-      </div>
+  <div class="fullscreen bg-primary text-white text-center q-pa-md flex flex-center">
+    <transition appear enter-active-class="animated bounceIn" leave-active-class="animated bounceOut">
+      <div>
+        <div class="text-h2 font-weight-bold">
+          Error
+        </div>
 
-      <div class="text-h2" style="opacity:.4">
-        Oops. Nothing here...
-      </div>
+        <div class="text-subtitle" style="opacity:0.75">
+          View Not Found
+        </div>
+        <div class="text-subtitle2" style="opacity:0.40">
+          Oops. How did you even get here?
+        </div>
 
-      <q-btn
-        class="q-mt-xl"
-        color="white"
-        text-color="blue"
-        unelevated
-        to="/"
-        label="Go Home"
-        no-caps
-      />
-    </div>
+        <q-btn
+          class="q-mt-xl"
+          color="white"
+          text-color="primary"
+          unelevated
+          to="/"
+          label="Reload"
+          no-caps
+        />
+      </div>
+    </transition>
   </div>
 </template>
 
