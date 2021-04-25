@@ -84,6 +84,32 @@
         </q-item-section>
       </q-item>
     </q-list>
+    <template v-if="$q.screen.gt.sm">
+      <div class="row">
+        <div class="col-4"></div>
+        <div class="col-8 text-right">
+          <q-btn-group
+            unelevated
+            class="q-mb-lg q-mx-md"
+          >
+            <q-btn
+              outline
+              ripple
+              icon="close"
+              label="cancel"
+              @click="$router.go(-1)"
+            />
+            <q-btn
+              ripple
+              color="primary"
+              icon="done"
+              :label="`Save ${(transaction && !transaction.id) ? 'New Transaction' : 'Transaction'}`"
+              @click="doSaveTransaction"
+            />
+          </q-btn-group>
+        </div>
+      </div>
+    </template>
     <q-btn
       flat
       v-if="existingTransaction"

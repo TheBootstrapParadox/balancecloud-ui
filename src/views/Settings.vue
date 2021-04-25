@@ -137,7 +137,7 @@ export default {
       return process.env.NODE_ENV == "development"
     },
     isCordova() {
-      return typeof this.$q.platform.is.cordova
+      return this.$q.platform.is.cordova
     },
     currencySymbolList() {
       return [
