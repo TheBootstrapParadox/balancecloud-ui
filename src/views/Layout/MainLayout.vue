@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHh Lpr lff">
+  <q-layout view="hHh lpr lff">
     <q-header
       elevated
     >
@@ -14,12 +14,13 @@
           @click="doGoBack"
         />
         <q-btn
+          v-if="!$q.screen.gt.sm"
           flat
           dense
           round
           icon="menu"
           aria-label="Menu"
-          @click="navStateOpen = !navStateOpen"
+          @click="doToggleNav"
         />
 
         <!-- <q-space /> -->
@@ -39,11 +40,11 @@
     </q-header>
 
     <q-drawer
-      v-model="navStateOpen"
-      show-if-above
-      :width="200"
-      :breakpoint="700"
+      v-model="isNavOpen"
       bordered
+      show-if-above
+      :width="navWidth"
+      :breakpoint="700"
       content-class="bg-grey-1"
     >
       <navigation />
@@ -66,8 +67,7 @@
     },
     data() {
       return {
-        navWidth: this.isTablet ? '40%' : '70%',
-        navStateOpen: false,
+        isNavOpen: false,
       }
     },
     computed: {
@@ -78,10 +78,27 @@
       backArrowIcon() {
         return `arrow_back` + (this.$q.platform.is.ios ? '_ios' : '')
       },
+      navWidth() {
+        const w = this.$q.screen.width
+        const computedWidth = (this.$q.screen.width > this.$q.screen.sizes.md / 2) ? (w * 0.3) : (w * 0.8)
+        return Math.round(Math.round(computedWidth))
+      }
+    },
+    watch: {
+      '$q.screen.width'(w) {
+        if (w >= this.$q.screen.sizes.md) this.isNavOpen  = true
+      }
     },
     created() {
+      if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen  = true
     },
     methods: {
+      doToggleNav() {
+        const newNavOpenState = this.$q.screen.gt.sm ? true : !this.isNavOpen
+        this.isNavOpen = newNavOpenState
+
+      },
+
       doGoBack() {
         this.$router.go(-1)
       }

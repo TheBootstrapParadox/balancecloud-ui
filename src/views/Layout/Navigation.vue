@@ -7,7 +7,7 @@
     />
     <q-item
       clickable
-      v-ripple
+      ripple
       @click="$store.dispatch('logout')"
     >
       <q-item-section avatar>

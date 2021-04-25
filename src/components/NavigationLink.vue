@@ -12,7 +12,7 @@
     </q-item-section>
 
     <q-item-section>
-      <q-item-label>{{ title }}</q-item-label>
+      <q-item-label :lines="1">{{ title }}</q-item-label>
       <q-item-label v-if="caption" caption>
         {{ caption }}
       </q-item-label>
