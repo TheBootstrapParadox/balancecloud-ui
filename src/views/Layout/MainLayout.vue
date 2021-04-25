@@ -1,5 +1,6 @@
 <template>
   <q-layout view="hHh lpr lff">
+    <q-bar v-if="$q.platform.is.electron" class="q-electron-drag" />
     <q-header
       elevated
     >
