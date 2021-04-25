@@ -1,10 +1,38 @@
 <template>
   <q-layout view="hHh lpr lff">
-    <q-bar v-if="$q.platform.is.electron" class="q-electron-drag" />
     <q-header
       elevated
     >
-      <q-toolbar>
+      <q-bar v-if="$q.platform.is.electron" class="q-electron-drag">
+        <q-btn
+          v-if="toolbar.isBackButtonVisible"
+          flat
+          dense
+          round
+          aria-label="Back"
+          :icon="backArrowIcon"
+          @click="doGoBack"
+        />
+        <q-btn
+          v-if="!$q.screen.gt.sm"
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="doToggleNav"
+        />
+        <q-toolbar-title>
+          {{ title }}
+        </q-toolbar-title>
+
+        <q-btn v-for="(button,idx) in toolbar.actions" :key="idx"
+          flat dense round :icon="button.icon" class="q-mr-sm"
+          @click="button.clickHandler"
+        />
+      </q-bar>
+
+      <q-toolbar v-else>
         <q-btn
           v-if="toolbar.isBackButtonVisible"
           flat
