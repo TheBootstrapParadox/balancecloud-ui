@@ -108,4 +108,8 @@ export default {
   z-index: 10;
   width: 100%;  
 }
+.electron .tf {
+  top: 32px;
+}
+
 </style>
