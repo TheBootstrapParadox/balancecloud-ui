@@ -1,5 +1,8 @@
 <template>
   <q-layout>
+    <q-bar v-if="$q.platform.is.electron" class="q-electron-drag bg-white color-primary">
+      <q-btn flat icon="close" @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()" />
+    </q-bar>
     <q-page-container>
       <q-page padding class="sign-up">
         <div class="row"
