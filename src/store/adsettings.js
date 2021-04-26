@@ -20,7 +20,7 @@ const store = {
       } else {
         reward = Storage.getJSON('reward')
       }
-      if (reward && reward.hasOwnProperty('expiresAt')) {
+      if (reward && 'expiresAt' in reward) {
         commit('SET_REWARD_EXPIRY', reward.expiresAt)
       }
     },

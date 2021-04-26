@@ -99,7 +99,7 @@ export default {
     },
     transactions() {
       try {
-        if (this.transactionsList && this.transactionsList.hasOwnProperty('transactions')) {
+        if (this.transactionsList && 'transactions' in this.transactionsList) {
           return this.transactionsList.transactions
         } else {
           return []

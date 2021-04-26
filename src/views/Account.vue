@@ -95,10 +95,8 @@ export default {
     },
 
     async doSaveAccount($evt) {
-      if ($evt) {
-        if ($evt.hasOwnProperty('preventDefault')) {
-          $evt.preventDefault()
-        }
+      if ($evt && 'preventDefault' in $evt) {
+        $evt.preventDefault()
       }
       var response
       const account = Object.assign({}, this.account)

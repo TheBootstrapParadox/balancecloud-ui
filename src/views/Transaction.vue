@@ -175,7 +175,7 @@ export default {
     },
 
     transactionTypeDeposit(v) {
-      if (this.transaction.hasOwnProperty('type')) {
+      if ('type' in this.transaction) {
         this.transaction.type = v ? 'deposit' : 'withdrawal'
       }
     },
