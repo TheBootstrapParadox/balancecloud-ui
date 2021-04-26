@@ -40,10 +40,10 @@ export default {
   },
   methods: {
     getLabel(item) {
-      return item && item.hasOwnProperty('label') ? item.label : item
+      return item && 'label' in item ? item.label : item
     },
     getValue(item) {
-      return item && item.hasOwnProperty('value') ? item.value : item
+      return item && 'value' in item ? item.value : item
     },
   }
 }

@@ -11,7 +11,7 @@ import { Platform, Screen } from 'quasar'
  * @param button
  * @return Boolean
  */
-const validateActionButton = (button) => button.hasOwnProperty('name') && button.hasOwnProperty('icon') && button.hasOwnProperty('clickHandler');
+const validateActionButton = (button) => 'name' in button && 'icon' in button && 'clickHandler' in button;
 
 /**
  * the Toolbar Store
@@ -83,20 +83,18 @@ const store = {
      */
     addToolbarActionButton({commit, state}, { button, end }) {
       return new Promise((resolve, reject) => {
-        if (validateActionButton(button)) {
-          // const isTablet = ons.platform.isIPad() || ons.platform.isAndroidTablet()
-          const isTablet = Platform.is.ipad || Screen.gt.sm
-          if (!isTablet && state.actions.length >= 2) {
-            console.warn('Too many action buttons in the toolbar can cause display issues in the UI!')
-          }
-          commit(end ? 'APPEND_ACTION' : 'PREPEND_ACTION', button);
-        } else {
-          if (button.hasOwnProperty('name')) {
-            reject(new Error(`Action Button [${button.name}] is invalid. All Actions must contain 'name', 'icon', 'clickHandler'`));
-          } else {
-            reject(new Error(`Action Button [undefined] is invalid. All Actions must contain 'name', 'icon', 'clickHandler'`));
-          }
+        if (!validateActionButton(button)) {
+          const buttonName = button && 'name' in button ? button.name : 'undefined'
+          reject(
+            new Error(`Action Button [${buttonName}] is invalid. All Actions must contain 'name', 'icon', 'clickHandler'`)
+          );
         }
+        const isTablet = Platform.is.ipad || Screen.gt.sm
+        if (!isTablet && state.actions.length >= 2) {
+          console.warn('Too many action buttons in the toolbar can cause display issues in the UI!')
+        }
+        commit(end ? 'APPEND_ACTION' : 'PREPEND_ACTION', button);
+        resolve()
       })
     },
 
