@@ -7,14 +7,15 @@
       @cancel="doCancelTransactionFilter"
     />
 
-    <starting-balance
-      v-if="ready && account.startingBalance === null"
-      :account="account"
-      @starting-balance-updated="doRefreshAccount"
-    />
-
     <q-pull-to-refresh @refresh="doRefreshPage">
       <current-balance :account.sync="account" />
+
+      <starting-balance
+        v-if="ready && account.startingBalance === null"
+        :account="account"
+        @starting-balance-updated="doRefreshAccount"
+      />
+
 
       <q-list bordered separator v-if="!ready">
         <q-item
