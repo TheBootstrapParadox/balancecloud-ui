@@ -15,6 +15,7 @@
   "devDependencies": {
     "cordova-admob-plus": "^0.42.0",
     "cordova-android": "^9.1.0",
+    "cordova-ios": "^6.2.0",
     "cordova-plugin-app-version": "^0.1.12",
     "cordova-plugin-device": "^2.0.3",
     "cordova-plugin-extension": "^1.5.4",

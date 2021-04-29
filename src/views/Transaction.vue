@@ -103,7 +103,7 @@
               ripple
               color="primary"
               icon="done"
-              :label="`Save ${(transaction && !transaction.id) ? 'New Transaction' : 'Transaction'}`"
+              :label="`Save ${(existingTransaction) ? 'New Transaction' : 'Transaction'}`"
               @click="doSaveTransaction"
             />
           </q-btn-group>
@@ -160,7 +160,7 @@ export default {
       }
     },
     existingTransaction() {
-      return this.transaction && this.transaction.id
+      return Boolean(this.transaction?.id)
     },
     shouldAutofocus() {
       return !this.existingTransaction
