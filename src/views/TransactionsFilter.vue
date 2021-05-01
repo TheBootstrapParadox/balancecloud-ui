@@ -30,6 +30,7 @@
                 v-model="data.daysBack"
                 :min="daysBackMin"
                 :max="daysBackMax"
+                :step="30"
               />
             </q-item-section>
           </q-item>
