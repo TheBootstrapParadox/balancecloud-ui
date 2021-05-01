@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { LoadingBar } from 'quasar'
 import store from 'src/store'
 import Router from 'src/router'
 
@@ -22,10 +23,17 @@ service.interceptors.request.use(
   }
 )
 
+service.interceptors.request.use((request) => {
+  LoadingBar.start()
+  return request
+})
+
 service.interceptors.response.use(
   (response) => {
+    LoadingBar.stop()
     return response
-  }, error => {
+  }, (error) => {
+    LoadingBar.stop()
     window.latestApiError = error
     if (error.message.startsWith('timeout')) {
       $ons.notification.alert({

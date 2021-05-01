@@ -114,11 +114,18 @@ module.exports = function (ctx) {
     framework: {
       iconSet: 'material-icons', // Quasar icon set
       lang: 'en-us', // Quasar language pack
-      config: {},
+      config: {
+        loadingBar: {
+          color: 'primary',
+          position: 'bottom',
+          size: '5px'
+        }
+      },
       importStrategy: 'auto',
       plugins: [
         'Dialog',
         'Notify',
+        'LoadingBar',
         'LocalStorage',
         'SessionStorage',
       ]

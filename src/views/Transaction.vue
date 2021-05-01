@@ -1,89 +1,93 @@
 <template>
   <q-page class="transactions">
-    <q-list>
-      <q-item>
-        <q-item-section>
-            <input-text
+    <q-form
+      @submit="doSaveTransaction"
+    >
+      <q-list>
+        <q-item>
+          <q-item-section>
+              <input-text
+                v-if="transaction"
+                ref="transactionName"
+                v-model="transaction.name"
+                spellcheck="true"
+                type="text"
+                class="form-item"
+                :input-id="`input-name`"
+                :autocapitalize="autocapitalizeSetting"
+                :autofocus="shouldAutofocus"
+                placeholder="Transaction name"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <input-currency
               v-if="transaction"
-              ref="transactionName"
-              v-model="transaction.name"
-              spellcheck="true"
+              v-model="transaction.amount"
+              ref="transactionAmount"
               type="text"
-              class="form-item"
-              :input-id="`input-name`"
-              :autocapitalize="autocapitalizeSetting"
-              :autofocus="shouldAutofocus"
-              placeholder="Transaction name"
+              pattern="[a-z]*"
+              inputmode="decimal"
+              step="0.01"
+              input-id="input-amount"
+              placeholder="Amount"
             />
-        </q-item-section>
-      </q-item>
-      <q-item>
-        <q-item-section>
-          <input-currency
-            v-if="transaction"
-            v-model="transaction.amount"
-            ref="transactionAmount"
-            type="text"
-            pattern="[a-z]*"
-            inputmode="decimal"
-            step="0.01"
-            input-id="input-amount"
-            placeholder="Amount"
-          />
-        </q-item-section>
-      </q-item>
-      <q-item>
-        <q-item-section>
-            <q-input
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+              <q-input
+                v-if="transaction"
+                v-model="transaction.transactionDate"
+                class="form-item"
+                type="datetime-local"
+                :input-id="`input-name`"
+                placeholder="Date of transaction"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-item-label>
+              {{ account.accountType.depositName }}?
+            </q-item-label>
+          </q-item-section>
+          <q-item-section avatar>
+            <q-toggle
               v-if="transaction"
-              v-model="transaction.transactionDate"
-              class="form-item"
-              type="datetime-local"
-              :input-id="`input-name`"
-              placeholder="Date of transaction"
+              v-model="transactionTypeDeposit"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-item-label>
+              Cleared?
+            </q-item-label>
+          </q-item-section>
+          <q-item-section avatar>
+            <q-toggle
+              v-if="transaction"
+              v-model="transaction.cleared"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <input-text
+              filled
+              clickable
+              ripple
+              v-if="transaction"
+              v-model="transaction.notes.note"
+              placeholder="Notes"
+              type="textarea"
             />
-        </q-item-section>
-      </q-item>
-      <q-item>
-        <q-item-section>
-          <q-item-label>
-            {{ account.accountType.depositName }}?
-          </q-item-label>
-        </q-item-section>
-        <q-item-section avatar>
-          <q-toggle
-            v-if="transaction"
-            v-model="transactionTypeDeposit"
-            />
-        </q-item-section>
-      </q-item>
-      <q-item>
-        <q-item-section>
-          <q-item-label>
-            Cleared?
-          </q-item-label>
-        </q-item-section>
-        <q-item-section avatar>
-          <q-toggle
-            v-if="transaction"
-            v-model="transaction.cleared"
-            />
-        </q-item-section>
-      </q-item>
-      <q-item>
-        <q-item-section>
-          <input-text
-            filled
-            clickable
-            ripple
-            v-if="transaction"
-            v-model="transaction.notes.note"
-            placeholder="Notes"
-            type="textarea"
-          />
-        </q-item-section>
-      </q-item>
-    </q-list>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-form>
     <template v-if="$q.screen.gt.sm">
       <div class="row">
         <div class="col-4"></div>
@@ -104,6 +108,7 @@
               color="primary"
               icon="done"
               :label="`Save ${(existingTransaction) ? 'New Transaction' : 'Transaction'}`"
+              type="submit"
               @click="doSaveTransaction"
             />
           </q-btn-group>
