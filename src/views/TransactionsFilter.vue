@@ -9,6 +9,20 @@
         <q-list dense>
           <q-item>
             <q-item-section>
+              <input-text
+                ref="transactionName"
+                v-model="data.name"
+                spellcheck="true"
+                type="text"
+                :input-id="`input-name`"
+                :autocapitalize="false"
+                :autofocus="false"
+                placeholder="Transaction Name"
+              />
+            </q-item-section>
+          </q-item>
+          <q-item>
+            <q-item-section>
               Days Back: {{ daysBack }}
             </q-item-section>
             <q-item-section>
@@ -64,8 +78,13 @@
 </template>
 
 <script>
+import InputText from 'src/components/InputText'
+
 export default {
   name: 'TransactionsFilter',
+  components: {
+    InputText
+  },
   props: {
     visible: Boolean,
     filters: Object

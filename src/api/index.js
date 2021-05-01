@@ -57,14 +57,23 @@ service.interceptors.response.use(
   }
 )
 
+const prepareParam = (param) => {
+  if (!(param instanceof Array)) {
+    return [param]
+  } else {
+    return param
+  }
+}
+
 const parseQueryString = (params) => {
   let queryString = ''
   let queryArray =[]
   if ((typeof params == 'object') && params) {
     for (let prop in params) {
+      const param = prepareParam(params[prop])
       queryArray.push({
         name: prop,
-        value: params[prop].join(',')
+        value: param.join(',')
       })
     }
     if (queryArray.length > 0) {
