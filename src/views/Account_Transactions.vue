@@ -192,19 +192,12 @@ export default {
     parseFilters() {
       let queryFilter = {};
       if (this.filters) {
-        if (this.filters.showCleared != null) {
-          queryFilter.showCleared = [this.filters.showCleared]
-        }
-        if (this.filters.daysBack) {
-        // queryFilter.maxDate = [moment.utc().toISOString()]
-        queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
-        }
-        if (!this.filters.showFuture) {
-        queryFilter.maxDate = [moment.utc().toISOString()]
-        // queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
-        }
+        if (this.filters.showCleared != null) queryFilter.showCleared = this.filters.showCleared
+        if (this.filters.daysBack) queryFilter.minDate = moment.utc().subtract(this.filters.daysBack,"days").toISOString()
+        if (!this.filters.showFuture) queryFilter.maxDate = moment.utc().toISOString()
+        if (this.filters.name)  queryFilter.name = this.filters.name
       }
-      return queryFilter;
+      return queryFilter
     },
 
     async getAccount(force) {
