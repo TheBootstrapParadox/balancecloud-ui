@@ -100,4 +100,7 @@ export default {
     }
   }
 }
+.electron .current-balance {
+  top: 32px;
+}
 </style>
