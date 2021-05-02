@@ -17,6 +17,19 @@
         <q-item-label>Sign Out</q-item-label>
       </q-item-section>
     </q-item>
+    <q-item
+      v-if="$q.platform.is.electron"
+      clickable
+      ripple
+      @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
+    >
+      <q-item-section avatar>
+        <q-icon name="close" />
+      </q-item-section>
+      <q-item-section>
+        <q-item-label>Quit</q-item-label>
+      </q-item-section>
+    </q-item>
   </q-list>
 </template>
 
