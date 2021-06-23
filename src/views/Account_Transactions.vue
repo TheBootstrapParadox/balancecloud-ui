@@ -47,6 +47,20 @@
             @transaction-cleared="doClearTransaction"
             @transaction-deleted="doDeleteTransaction"
           />
+
+          <q-item
+            :class="['transaction']"
+            class="q-py-md"
+          >
+            <q-item-section>
+              <q-item-label :lines="1" class="text-body1"> </q-item-label>
+              <q-item-label caption> </q-item-label>
+            </q-item-section>
+
+            <q-item-section side>
+              <span></span>
+            </q-item-section>
+          </q-item>
         </q-list>
       </q-infinite-scroll>
 
