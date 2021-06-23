@@ -40,10 +40,10 @@ export default {
   },
   methods: {
     getLabel(item) {
-      return item && 'label' in item ? item.label : item
+      return item && typeof item == 'object' && 'label' in item ? item.label : item
     },
     getValue(item) {
-      return item && 'value' in item ? item.value : item
+      return item && typeof item == 'object' && 'value' in item ? item.value : item
     },
   }
 }
