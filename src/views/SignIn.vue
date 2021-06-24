@@ -11,7 +11,7 @@
             vertical-align="center"
             style="text-align: center;"
           >
-            <div style="margin-bottom: 10px;">
+            <div style="margin-bottom: 10px; margin-top:40px;">
               <h2 class="q-my-md">BalanceCloud</h2>
             </div>
             <div style="margin-bottom: 10px;">
