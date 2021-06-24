@@ -6,7 +6,7 @@
     @left="doClearTransaction"
     @right="doDeleteTransaction"
   >
-    <template v-slot:left>
+    <template v-slot:left v-if="!futureTransaction">
       <q-icon :name="transaction.cleared ? 'block' : 'done'" />
     </template>
     <template v-slot:right>
@@ -43,8 +43,11 @@ export default {
     transaction: Object
   },
   computed: {
+    futureTransaction() {
+      return moment.utc(this.transaction.transactionDate) > moment.utc()
+    },
     currentOrFuture() {
-      return moment.utc(this.transaction.transactionDate) > moment.utc() ? 'future' : 'current'
+      return this.futureTransaction ? 'future' : 'current'
     },
     cleared() {
       return this.transaction.cleared ? 'cleared' : null
