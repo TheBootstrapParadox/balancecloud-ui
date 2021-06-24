@@ -34,8 +34,8 @@
         </q-item>
       </q-list>
 
-      <q-infinite-scroll
-        v-if="ready && account.balance && transactionsList"
+      <q-infinite-scroll v-if="ready && account.balance && transactionsList"
+        :offset="140"
         @load="doFetchMoreTransactions"
       >
         <q-list bordered separator>
@@ -82,6 +82,9 @@ import api from 'src/api'
 import Storage from 'src/utils/storage'
 import moment from 'moment'
 
+import { dom } from 'quasar'
+const { height, width } = dom
+
 export default {
   name: 'AccountTransactions',
   components: {
@@ -101,6 +104,8 @@ export default {
         showFuture: true,
         daysBack: 0,
       },
+      take: 25,
+      skip: 0,
       filterVisible: false,
       state: null,
     }
@@ -158,6 +163,7 @@ export default {
     this.refreshPage()
   },
   mounted() {
+    this.calculateTake()
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'TransactionsFilter',
@@ -177,6 +183,12 @@ export default {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
+    calculateTake() {
+      const viewHeight = height(this.$el)
+      const transactionHeight = 70
+      this.take = Math.floor(viewHeight / transactionHeight * 1.5)
+    },
+
     async refreshPage() {
       // Add these up front in case the account's already been fetched this session
       // TODO: Fix duplication of work
@@ -188,7 +200,6 @@ export default {
       await this.getAccount(true)
       if (this.account) {
         this.$store.dispatch('setToolbarTitle', this.account.name)
-        this.take = 50
         this.skip = 0
         this.transactionsList = this.$store.getters.transactions(this.account.id)
         await this.getAccountBalance()
@@ -210,6 +221,10 @@ export default {
         if (this.filters.daysBack) queryFilter.minDate = moment.utc().subtract(this.filters.daysBack,"days").toISOString()
         if (!this.filters.showFuture) queryFilter.maxDate = moment.utc().toISOString()
         if (this.filters.name)  queryFilter.name = this.filters.name
+        if (this.skip > 0) {
+          queryFilter.skip = this.skip * this.take
+        }
+        queryFilter.take = this.take
       }
       return queryFilter
     },
@@ -242,20 +257,30 @@ export default {
         this.doingLoad = true
       }
       const queryFilter = this.parseFilters()
-      const transactions = await this.$store.dispatch('getAccountTransactions', {
+      const accountTransactions = await this.$store.dispatch('getAccountTransactions', {
         accountId: this.account.id,
         params: queryFilter
       })
-      this.transactionsList = transactions
+      this.transactionsList = accountTransactions
       if (doLoad) {
         this.doingLoad = false
       }
     },
 
-    doFetchMoreTransactions(index, done) {
+    async doFetchMoreTransactions(index, done) {
       // TODO: Refactor all this so we can have an infinitely scrolling transaction list
-      // console.log(index)
-      done(true)
+      if (!index || !this.account) {
+        return
+      }
+
+      this.skip++
+      const queryFilter = this.parseFilters()
+      const accountTransactions = await this.$store.dispatch('getAccountTransactions', {
+        accountId: this.account.id,
+        params: queryFilter
+      })
+      this.transactionsList.transactions.push(...accountTransactions.transactions)
+      done((accountTransactions.transactions.length == 0))
     },
 
     doUpEventListeners(on) {
@@ -342,6 +367,7 @@ export default {
       Storage.setJSON('accountTransactionsFilters',filters)
       this.filters = filters
       this.filterVisible = false
+      this.skip = 0
       this.getTransactions(true)
     },
 
@@ -379,17 +405,5 @@ export default {
       font-size: 0.875rem;
     }
 
-    .spin {
-      animation: spinning 1s linear infinite;
-    }
-  }
-
-  @keyframes spinning {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
   }
 </style>
