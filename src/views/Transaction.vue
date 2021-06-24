@@ -107,7 +107,7 @@
               ripple
               color="primary"
               icon="done"
-              :label="`Save ${(existingTransaction) ? 'New Transaction' : 'Transaction'}`"
+              :label="`Save ${(!existingTransaction) ? 'New Transaction' : 'Transaction'}`"
               type="submit"
               @click="doSaveTransaction"
             />
