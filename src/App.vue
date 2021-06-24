@@ -1,7 +1,5 @@
 <template>
-  <div id="q-app">
-    <router-view v-if="ready" />
-  </div>
+    <router-view id="q-app" v-if="ready" />
 </template>
 
 <script>
