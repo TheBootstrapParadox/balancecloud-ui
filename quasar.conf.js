@@ -191,7 +191,8 @@ module.exports = function (ctx) {
         '/',
         '/signin',
         '/app/accounts'
-      ]
+      ],
+      version: '2.0.1',
     },
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/developing-capacitor-apps/configuring-capacitor
