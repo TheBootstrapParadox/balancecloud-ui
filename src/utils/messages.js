@@ -1,4 +1,4 @@
-import $ons from 'vue-onsenui'
+import { Dialog, Notify } from 'quasar'
 
 const apiError = ({data, status, statusText}) => {
   const timeout = 5000
@@ -11,12 +11,68 @@ const apiError = ({data, status, statusText}) => {
     message = `An error has occurred during the request: ${statusText}`
   }
 
-  $ons.notification.toast({message,timeout})
+  Notify.create({ message, timeout, color: 'negative' })
+}
+
+const warn = (message) => {
+  show(message, 'warning')
+}
+
+const error = (message) => {
+  show(message, 'negative')
+}
+
+const show = (message, type = 'info') => {
+  const timeout = 5000
+  Notify.create({ message, timeout, color: type })
+}
+
+const alert = (message) => {
+  return new Promise((resolve,reject) => {
+    Dialog.create({
+      title: "BalanceCloud",
+      message,
+    })
+    .onOk(() => {
+      resolve()
+    })
+    .onCancel(() => {
+      reject()
+    })
+    .onDismiss(() => {
+      //
+    })
+  })
+}
+
+const confirm = (message) => {
+  return new Promise((resolve,reject) => {
+    Dialog.create({
+      title: "BalanceCloud",
+      message,
+      cancel: true,
+      persistent: true
+    })
+    .onOk(() => {
+      resolve(true)
+    })
+    .onCancel(() => {
+      resolve(false)
+    })
+    .onDismiss(() => {
+      // 
+    })
+  })
 }
 
 const install = function (Vue, options) {
   Vue.prototype.$messages = {
-    apiError
+    apiError,
+    alert,
+    confirm,
+    show,
+    warn,
+    error
   }
 }
 

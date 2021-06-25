@@ -1,26 +1,50 @@
-import MainLayout from '@/views/Layout/MainLayout'
-import Accounts from '@/views/Accounts'
-import AccountDetails from '@/views/Account'
-import AccountTransactions from '@/views/Account_Transactions'
-import TransactionDetails from '@/views/Transaction'
-import WhatsNew from '@/views/WhatsNew'
-import Settings from '@/views/Settings'
+import MainLayout from 'src/views/Layout/MainLayout'
+import Accounts from 'src/views/Accounts'
+import AccountDetails from 'src/views/Account'
+import AccountTransactions from 'src/views/Account_Transactions'
+import ContactUs from 'src/views/ContactUs'
+// import WhatsNew from 'src/views/WhatsNew'
+import PageContactUs from 'src/views/PageContactUs'
+import SignIn from 'src/views/SignIn'
+import SignUp from 'src/views/SignUp'
+import Settings from 'src/views/Settings'
+import TransactionDetails from 'src/views/Transaction'
 
 const routes = [
   {
     path: '/',
+    redirect: '/signin'
+  },
+  {
+    path: '/signin',
+    component: SignIn
+  },
+  {
+    path: '/signup',
+    component: SignUp
+  },
+  {
+    path: '/contact',
+    meta: {
+      requiresAuth: false,
+      backButton: false,
+    },
+    component: PageContactUs
+  },
+  {
+    path: '/app',
     component: MainLayout,
-    redirect: '/accounts',
+    redirect: '/app/accounts',
     children: [
-      {
-        path: 'whats-new',
-        name: 'Whats New',
-        meta: {
-          requresAuth: false,
-          backButton: false
-        },
-        component: WhatsNew
-      },
+      // {
+      //   path: 'whats-new',
+      //   name: 'Whats New',
+      //   meta: {
+      //     requresAuth: false,
+      //     backButton: false
+      //   },
+      //   component: WhatsNew
+      // },
       {
         path: 'accounts',
         name: 'Accounts',
@@ -62,26 +86,23 @@ const routes = [
         name: 'Settings',
         meta: {
           requiresAuth: true,
-          backButton: false,
+          backButton: true,
         },
         component: Settings
+      },
+      {
+        path: 'contact',
+        name: 'Contact Us',
+        meta: {
+          backButton: true,
+        },
+        component: ContactUs,
       }
     ]
   },
   {
-    path: '/signin',
-    name: 'Sign in',
-    component: () => import('@/views/Signin')
-  },
-  {
-    path: '/signup',
-    name: 'Sign up',
-    component: () => import('@/views/Signup')
-  },
-  {
-    path: '/migrate',
-    name: 'Migrate',
-    component: () => import ('@/views/Migrate')
+    path: '*',
+    component: () => import('src/views/Error404.vue')
   }
 ]
 

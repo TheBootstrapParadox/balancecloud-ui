@@ -1,0 +1,111 @@
+import api from 'src/api/index'
+import Storage from 'src/utils/storage'
+import Router from 'src/router'
+import { hex } from 'src/utils/random'
+
+const saveDelayMs = 1000
+
+const store = {
+  state: {
+    user: null,
+    saveState: null,
+    saveProps: [],
+  },
+  mutations: {
+    SET_USER_DATA(state, user) {
+      state.user = user
+    },
+    SET_USER_INFO(state, { key, value }) {
+      state.user[key] = value
+    },
+    SET_USER_SAVE_STATE(state, value) {
+      state.saveState = value
+    },
+    PUSH_SAVE_PROP(state, value) {
+      state.saveProps.push(value)
+    },
+    CLEAR_SAVE_PROPS(state) {
+      state.saveProps = []
+    }
+  },
+  actions: {
+    fetchStoredUser({ dispatch, commit }) {
+      const user = Storage.getJSON('user')
+      if (user) {
+        commit('SET_USER_DATA', user)
+        dispatch('getCurrentUser')
+        .then((user) => {
+          dispatch('fetchSettings')
+          .then((settings) => {
+            if (settings.defaultAccount && settings.defaultAccount !== "") {
+              // go to default account
+              Router.replace(`/app/accounts/${settings.defaultAccount}`)
+            }
+          })
+        })
+      }
+    },
+    async getCurrentUser({ state, commit, dispatch }) {
+      try {
+        const response = await api.get('/me')
+        if (response.data) {
+          dispatch('fetchReward')
+          commit('SET_USER_DATA', response.data)
+          Storage.setJSON('user', response.data)
+          return response.data
+        }
+      } catch (e) {
+        if (e.response) {
+          console.warn(`HTTP Error ${e.response.status} ${e.response.statusText}`)
+          throw e.response.data.message
+        }
+      }
+    },
+    saveUserValue({ state, commit, dispatch }, { key, value }) {
+      const currentUser = Object.assign({}, state.user)
+      if (currentUser[key] != value) {
+        commit('SET_USER_INFO', { key, value })
+        dispatch('queueSaveUserValue',key)
+      }
+    },
+
+    queueSaveUserValue({ state, commit }, key) {
+      const stateHex = hex()
+      commit('PUSH_SAVE_PROP', key)
+      commit('SET_USER_SAVE_STATE', stateHex)
+      setTimeout(() => {
+        if (state.saveState == stateHex) {
+          const userData = {}
+          state.saveProps.forEach(key => {
+            userData[key] = state.user[key]
+          })
+
+          api.patch('/me', userData)
+          .then((response) => {
+            if (response.data) {
+              Storage.setJSON('user', response.data)
+              commit('SET_USER_DATA', response.data)
+            }
+          })
+          .then(() => {
+            commit('SET_USER_SAVE_STATE', null)
+            commit('CLEAR_SAVE_PROPS')
+          })
+          .catch((e) => {
+            if (e.response) {
+              console.warn(`HTTP Error ${e.response.status} ${e.response.statusText}`)
+              throw e.response.data.message
+            }
+          })
+        }
+      },saveDelayMs)
+    }
+  },
+  getters: {
+    currentUser: (state) => state.user
+  }
+}
+
+
+
+export default store

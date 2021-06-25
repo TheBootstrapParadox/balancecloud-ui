@@ -1,80 +1,129 @@
 <template>
-  <div class="page__content accounts">
-    <loader v-if="!ready"  />
-    <v-ons-list v-if="ready && accountsList.length > 0">
-      <v-ons-list-item
+  <q-page class="accounts">
+
+    <q-list bordered separator dense v-if="ready && accountsList.length">
+      <q-item
         v-for="account in accountsList"
+        style="height: 80px"
         :key="account.id"
         :class="[account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
-        tappable
-        modifier="chevron"
+        clickable
+        v-ripple
         @click="doOpenAccount(account)"
       >
-        <div class="left" @click="doOpenAccountSettings($event, account)">
-          <i class="fa fa-cog" />
-        </div>
-        <div class="center">
-          <span class="list-item__title">{{ account.name }}</span>
-          <span class="list-item__subtitle">
+        <q-item-section avatar @click.prevent.stop="doOpenAccountSettings(account)">
+          <q-icon name="settings" />
+        </q-item-section>
+        <q-item-section>
+          <q-item-label class="text-body1">
+            {{ account.name }}
+          </q-item-label>
+          <q-item-label caption>
             <span v-if="account.accountType">
-              Type: {{ account.accountType.name }}
-              <br/>
+              {{ account.accountType.name }}<br />
             </span>
-            <span :class="shouldBeRed(account) ? 'red' : 'black'">
-              Balance: {{ account.balance.amount | toCurrency }}
+            Available Balance: 
+            <span :class="shouldBeRed(account, account.balance.amount) ? 'red' : 'black'">
+              {{ account.balance.amount | toCurrency }}
             </span>
-          </span>
-        </div>
-        <!-- <div class="right" @click="doOpenAccount(account)"></div> -->
-      </v-ons-list-item>
-    </v-ons-list>
-    <v-ons-card v-else-if="ready && accountsList.length == 0">
+            <template v-if="shouldShowFuture(account.balance)"> 
+              <br />
+              Future Balance:
+              <span :class="shouldBeRed(account, account.balance.futureAmount) ? 'red' : 'black'">
+                {{ account.balance.futureAmount | toCurrency }}
+              </span>
+            </template>
+          </q-item-label>
+        </q-item-section>
+      </q-item>
+    </q-list>
+    <q-card v-else-if="ready && accountsList.length == 0">
       <div class="title">
         No Accounts Yet
       </div>
       <div class="content">
         Why don't you begin by creating an account?
       </div>
-    </v-ons-card>
+    </q-card>
+    <q-list separator dense v-else>
+      <q-item v-for="item in [0,1,2,3]" :key="item">
+        <q-item-section avatar>
+          <q-icon name="settings" />
+        </q-item-section>
+        <q-item-section>
+          <q-item-label>
+            <q-skeleton type="text" />
+          </q-item-label>
+          <q-item-label caption>
+            <span>
+              <q-skeleton type="text" />
+            </span>
+            <span>
+              <q-skeleton type="text" />
+            </span>
+          </q-item-label>
+        </q-item-section>
+      </q-item>
+    </q-list> 
 
-    <v-ons-card v-else>
-      <div class="title">
-        Something may have gone wrong
-      </div>
-
-      <div class="content">
-        You should be looking at your accounts right now.
-        <pre>
-{{ ready }}
-        </pre>
-        <hr>
-        <pre>
-{{ accountsList }}
-        </pre>
-      </div>
-    </v-ons-card>
-
-    <v-ons-fab
-      data-action="new-account"
-      :position="'bottom right'"
-      @click="doCreateAccount"
+<!--
+    <q-carousel
+      v-model="currentSlide"
+      transition-prev="slide-right"
+      transition-next="slide-left"
+      control-color="primary"
+      animated
+      swipeable
+      arrows
+      navigation
+      padding
+      height="180px"
     >
-      <v-ons-icon icon="md-plus" />
-    </v-ons-fab>
-  </div>
+      <q-carousel-slide
+        v-for="account in accountsList"
+        :key="account.id"
+        :name="account.id"
+      >
+        <q-card
+        >
+          <q-card-section horizontal>
+            <q-btn
+              flat
+              icon="settings"
+              @click.stop="doOpenAccountSettings(account)"
+            />
+          </q-card-section>
+          <q-card-section horizontal>
+            <div class="text-subtitle">{{ account.name }}</div>
+            <div class="text-subtitle2">{{ account.accountType.name }}</div>
+            <div :class="shouldBeRed(account, account.balance.amount) ? 'red' : 'black'">
+              Available Balance: {{ account.balance.amount | toCurrency }}
+            </div>
+          </q-card-section>
+        </q-card>
+      </q-carousel-slide>
+    </q-carousel>
+-->
+    <q-page-sticky position="bottom-right" :offset="[18, 18]">
+      <q-btn
+        fab icon="add" color="primary"
+        data-action="new-account"
+        @click="doCreateAccount"
+      />
+    </q-page-sticky>
+    
+  </q-page>
 </template>
 
 <script>
 export default {
   name: 'Accounts',
-  components: {
-    Loader:()=>import('@/views/Loader')
-  },
   data() {
     return {
       ready: false,
       fabVisible: true,
       accountsList: [],
+      currentSlide: null
     }
   },
   watch: {
@@ -85,42 +134,58 @@ export default {
       }
     }
   },
+  created() {
+    // Show Banner
+    if (this.$store.getters.isCordova) {
+      this.$store.dispatch('showBanner')
+    }
+  },
   mounted() {
     this.getAccounts()
     .then(() => {
-      this.ready = true
+      this.$nextTick(() => {
+        this.ready = true
+      })
     })
+  },
+  beforeDestroy() {
+    // Hide Banner
+    if (this.$store.getters.isCordova) {
+      this.$store.dispatch('hideBanner')
+    }
   },
   methods: {
     async getAccounts() {
       const accounts = await this.$store.dispatch('getAccounts')
       this.accountsList = accounts
+      this.currentSlide = accounts[0].id
     },
 
-    shouldBeRed(account) {
+    shouldShowFuture(balance) {
+      return balance.amount != balance.futureAmount
+    },
+
+    shouldBeRed(account, amount) {
       if (account.accountType.name == 'Credit') {
         return false
       } else {
-        return account.balance.amount < 0
+        return amount < 0
       }
     },
 
     doCreateAccount(account) {
-      this.$router.push(`/accounts/detail/`)
+      this.$router.push(`/app/accounts/detail/`)
     },
 
-    doOpenAccountSettings($event, account) {
-      $event.preventDefault()
-      $event.stopPropagation()
-      this.$router.push(`/accounts/detail/${account.id}`)
+    doOpenAccountSettings(account) {
+      this.$router.push(`/app/accounts/detail/${account.id}`)
     },
 
     doOpenAccount(account){
-      this.$router.push(`/accounts/${account.id}`)
+      this.$router.push(`/app/accounts/${account.id}`)
     },
 
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
-      // process.env.NODE_ENV == 'development' && console.log(this,key.toLowerCase(),code)
       switch (key.toLowerCase()) {
         case 'n':
           if (shiftKey)
@@ -135,10 +200,10 @@ export default {
 <style lang="scss">
   .accounts {
     .black {
-      color: #000;
+      color: #0000008a;
     }
     .red {
-      color: #f00;
+      color: #ff0000;
     }
   }
 </style>

@@ -1,148 +1,142 @@
 <template>
-  <div class="page__content transactions">
-    <v-ons-list>
-      <v-ons-list-item>
-        <v-ons-row vertical-align="center">
-          <v-ons-col width="25%">
-            <label :for="`input-name`">Name</label>
-          </v-ons-col>
-          <v-ons-col>
-            <v-ons-input
+  <q-page class="transactions">
+    <q-form
+      @submit="doSaveTransaction"
+    >
+      <q-list>
+        <q-item>
+          <q-item-section>
+              <input-text
+                v-if="transaction"
+                ref="transactionName"
+                v-model="transaction.name"
+                spellcheck="true"
+                type="text"
+                class="form-item"
+                :input-id="`input-name`"
+                :autocapitalize="autocapitalizeSetting"
+                :autofocus="shouldAutofocus"
+                placeholder="Transaction name"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <input-currency
               v-if="transaction"
-              ref="transactionName"
-              v-model="transaction.name"
-              spellcheck="true"
-              type="text"
-              class="form-item"
-              :input-id="`input-name`"
-              :autofocus="true"
-              placeholder="Transaction name"
-            />
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item>
-      <v-ons-list-item>
-        <v-ons-row vertical-align="center">
-          <v-ons-col width="25%">
-            <label :for="`input-amount`">Amount</label>
-          </v-ons-col>
-          <v-ons-col>
-            <ons-input
-              v-if="transaction"
+              v-model="transaction.amount"
               ref="transactionAmount"
               type="text"
               pattern="[a-z]*"
               inputmode="decimal"
               step="0.01"
               input-id="input-amount"
-              placeholder="Amount of withdrawal"
-              class="form-item"
-            >
-              <input
-                id="input-amount"
-                v-model="transaction.amount"
-                v-currency="vCurrencyOptions"
-                type="text"
-                class="text-input"
-                inputmode="decimal"
-                pattern="[a-z]*"
-                placeholder="Amount of withdrawal"
-                step="0.01"
-              >
-              <span class="text-input__label text-input--material__label--active">
-                Amount of withdrawal
-              </span>
-            </ons-input>
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item>
-      <v-ons-list-item>
-        <v-ons-row vertical-align="center">
-          <v-ons-col width="25%">
-            <label :for="`input-name`">Date</label>
-          </v-ons-col>
-          <v-ons-col>
-            <v-ons-input
-              v-if="transaction"
-              v-model="transaction.transactionDate"
-              class="form-item"
-              type="datetime-local"
-              :input-id="`input-name`"
-              placeholder="Date of transaction"
+              placeholder="Amount"
             />
-          </v-ons-col>
-        </v-ons-row>
-      </v-ons-list-item>
-      <v-ons-list-item>
-        <label
-          class="center"
-          :for="`switch-deposit`"
-        >Deposit?</label>
-        <div class="right">
-          <v-ons-switch
-            v-if="transaction"
-            v-model="transactionTypeDeposit"
-            :input-id="`switch-deposit`"
-          />
-        </div>
-      </v-ons-list-item>
-      <v-ons-list-item>
-        <label
-          class="center"
-          :for="`switch-cleared`"
-        >Cleared?</label>
-        <div class="right">
-          <v-ons-switch
-            v-if="transaction"
-            v-model="transaction.cleared"
-            :input-id="`switch-cleared`"
-          />
-        </div>
-      </v-ons-list-item>
-      <v-ons-list-item>
-        <div class="center">
-          <span class="list-item__title">
-            Notes
-          </span>
-          <span class="list-item__subtitle">
-            <textarea
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+              <q-input
+                v-if="transaction"
+                v-model="transaction.transactionDate"
+                class="form-item"
+                type="datetime-local"
+                :input-id="`input-name`"
+                placeholder="Date of transaction"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-item-label>
+              {{ account.accountType.depositName }}?
+            </q-item-label>
+          </q-item-section>
+          <q-item-section avatar>
+            <q-toggle
+              v-if="transaction"
+              v-model="transactionTypeDeposit"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-item-label>
+              Cleared?
+            </q-item-label>
+          </q-item-section>
+          <q-item-section avatar>
+            <q-toggle
+              v-if="transaction"
+              v-model="transaction.cleared"
+              />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <input-text
+              filled
+              clickable
+              ripple
               v-if="transaction"
               v-model="transaction.notes.note"
-              class="form-item textarea"
-              rows="6"
+              placeholder="Notes"
+              type="textarea"
             />
-          </span>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-form>
+    <template v-if="$q.screen.gt.sm">
+      <div class="row">
+        <div class="col-4"></div>
+        <div class="col-8 text-right">
+          <q-btn-group
+            unelevated
+            class="q-mb-lg q-mx-md"
+          >
+            <q-btn
+              outline
+              ripple
+              icon="close"
+              label="cancel"
+              @click="$router.go(-1)"
+            />
+            <q-btn
+              ripple
+              color="primary"
+              icon="done"
+              :label="`Save ${(!existingTransaction) ? 'New Transaction' : 'Transaction'}`"
+              type="submit"
+              @click="doSaveTransaction"
+            />
+          </q-btn-group>
         </div>
-      </v-ons-list-item>
-    </v-ons-list>
-    <v-ons-button
+      </div>
+    </template>
+    <q-btn
+      flat
       v-if="existingTransaction"
-      modifier="large"
-      class="danger"
+      color="negative"
+      class="full-width q-mt-lg"
+      icon="delete"
+      label="Delete Transaction"
       @click="doDeleteTransaction"
-    >
-      Delete Transaction
-    </v-ons-button>
-    <v-ons-modal :visible="doingNetworkActivity">
-      <p style="text-align: center">
-        <loader />
-      </p>
-    </v-ons-modal>
-  </div>
+    />
+  </q-page>
 </template>
 
 <script>
-import api from '@/api'
+import api from 'src/api'
 import moment from 'moment'
-import { CurrencyDirective } from 'vue-currency-input'
 
 export default {
   name: 'Transaction',
-  directives: {
-    currency: CurrencyDirective
-  },
   components: {
-    Loader:() => import ('@/views/Loader')
+    InputText: () => import ('src/components/InputText'),
+    InputCurrency: () => import ('src/components/InputCurrency'),
+    // InputSelect: () => import ('src/components/InputSelect'),
   },
   props: {},
   data() {
@@ -153,6 +147,12 @@ export default {
     }
   },
   computed: {
+    account() {
+      return this.$store.getters.account(this.$route.params.accountId);
+    },
+    autocapitalizeSetting() {
+      return this.$q.platform.is.android ? 'words' : 'on';
+    },
     vCurrencyOptions(){
       return {
         locale: 'en-US',
@@ -165,7 +165,10 @@ export default {
       }
     },
     existingTransaction() {
-      return this.transaction && this.transaction.id
+      return Boolean(this.transaction?.id)
+    },
+    shouldAutofocus() {
+      return !this.existingTransaction
     }
   },
   watch: {
@@ -177,7 +180,7 @@ export default {
     },
 
     transactionTypeDeposit(v) {
-      if (this.transaction.hasOwnProperty('type')) {
+      if ('type' in this.transaction) {
         this.transaction.type = v ? 'deposit' : 'withdrawal'
       }
     },
@@ -190,7 +193,7 @@ export default {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
-        icon: 'fa-check',
+        icon: 'done',
         dataButtonType:'toolbar-save-button',
         clickHandler: this.doSaveTransaction
       },
@@ -210,7 +213,6 @@ export default {
           this.doingNetworkActivity = false
           this.transaction = response.data
           this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
-          this.focusTransactionNameField()
         } else {
           this.transaction = {
             id: 0,
@@ -230,7 +232,7 @@ export default {
         }
       } catch (error) {
         this.doingNetworkActivity = false
-        this.$ons.notification.toast('An error occurred trying to load this transaction.', { timeout: 5000})
+        this.$messages.apiError(error)
       }
     },
 
@@ -242,10 +244,7 @@ export default {
 
     doDeleteTransaction(){
       this.doingNetworkActivity = true
-      this.$ons.notification.confirm({
-        title: "Are you sure?",
-        message: "Things like this are not undoable."
-      })
+      this.$messages.confirm("This cannot be undone.")
       .then((confirmDelete) => {
         if (confirmDelete) {
           api.delete(`/transactions/${this.transaction.id}`)
@@ -255,7 +254,7 @@ export default {
             this.doingNetworkActivity = false
           })
           .catch((error) => {
-            this.$ons.notification.toast(error.data.message, { timeout: 5000 })
+            this.$messages.apiError(error)
             this.doingNetworkActivity = false
           })
         } else {
@@ -312,8 +311,7 @@ export default {
           this.doingNetworkActivity = false
         }
       } catch(error) {
-        console.error(error)
-        this.$ons.notification.toast(error.data.message, { timeout: 5000 })
+        this.$messages.apiError(error)
         this.doingNetworkActivity = false
       }
     }

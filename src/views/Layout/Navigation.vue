@@ -1,85 +1,119 @@
 <template>
-  <v-ons-page class="navigation">
-    <v-ons-row :class="['profile-section', false ? 'user' : null]">
-      <div
-        v-if="false"
-        class="avatar"
-      >
-        {{ user.user.name | initials }}
-      </div>
-    </v-ons-row>
-    <v-ons-list>
-      <v-ons-list-header>Navigation</v-ons-list-header>
-      <v-ons-list-item
-        v-for="item in routes"
-        :key="item.path"
-        tappable
-        modifier="chevron"
-        @click="$emit('navigate',item.path)"
-      >
-        <div class="left">
-          <v-ons-icon
-            :icon="`${item.icon}, material:${item.mdIcon || item.icon}`"
-          />
-        </div>
-        <div class="center">
-          {{ item.title }}
-        </div>
-      </v-ons-list-item>
-      <v-ons-list-item
-        :key="'logout'"
-        tappable
-        modifier="chevron"
-        @click="$store.dispatch('logout')"
-      >
-        Sign out
-      </v-ons-list-item>
-    </v-ons-list>
-  </v-ons-page>
+  <q-list dense>
+    <navigation-link
+      v-for="link in routes"
+      :key="link.title"
+      v-bind="link"
+    />
+    <q-item
+      clickable
+      ripple
+      @click="$store.dispatch('logout')"
+    >
+      <q-item-section avatar>
+        <q-icon name="logout" />
+      </q-item-section>
+      <q-item-section>
+        <q-item-label>Sign Out</q-item-label>
+      </q-item-section>
+    </q-item>
+    <q-item
+      v-if="$q.platform.is.electron"
+      clickable
+      ripple
+      @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
+    >
+      <q-item-section avatar>
+        <q-icon name="close" />
+      </q-item-section>
+      <q-item-section>
+        <q-item-label>Quit</q-item-label>
+      </q-item-section>
+    </q-item>
+  </q-list>
 </template>
 
 <script>
 export default {
   name: 'Navigation',
-  components: {},
+  components: {
+    NavigationLink: () => import('src/components/NavigationLink')
+  },
   props: {},
   data() {
     return {
       user: null,
-      routes: [
+    }
+  },
+  computed: {
+    accounts() {
+      const accounts = this.$store.getters.accounts
+      let accountList = accounts.map(account => {
+        return {
+          title: account.name,
+          link: `/app/accounts/${account.id}`,
+          icon: this.getIcon(account.accountType.name)
+        }
+      })
+      return accountList
+    },
+
+    routes() {
+      return [
         {
           title: "Accounts",
-          icon: "fa-cube",
-          mdIcon: "md-receipt",
-          path: "/accounts"
+          icon: "account_balance",
+          link: "/app/accounts",
+          children: this.accounts,
+          isExpanded: false
         },
+/*
         {
           title: "What's New?",
           icon: "fa-rss",
           mdIcon: "md-rss",
-          path: "/whats-new"        },
+          link: "/whats-new"
+        },
+// */
+        {
+          title: "Contact Us",
+          icon: "comment",
+          link: "/app/contact"
+        },
         {
           title: "Settings",
-          icon: "fa-cog",
-          mdIcon: "md-settings",
-          path: "/settings"
+          icon: "settings",
+          link: "/app/settings"
         },
       ]
     }
   },
-  computed: {},
   watch: {
-    '$store.state.app.user': {
+    '$store.getters.currentUser': {
       deep: true,
       immediate:true,
       handler(v) {
         this.user = v
       }
-    },
+    }
   },
-  created() {},
-  mounted() {},
-  methods: {},
+  methods: {
+    getIcon(param) {
+      switch (param) {
+        case 'Savings':
+          return 'savings'
+          break
+        case 'Checking':
+          return 'payments'
+          break
+        case 'Credit':
+          return 'payment'
+          break
+        default:
+          return 'bento'
+      }
+    }
+  }
 }
 </script>
 
@@ -101,6 +135,11 @@ export default {
         line-height:250px;
         text-align:center;
       }
+    }
+  }
+  .list {
+    .inset {
+      padding-left: 2rem;
     }
   }
 }

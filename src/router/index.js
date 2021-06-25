@@ -1,20 +1,28 @@
 import Vue from 'vue'
-import Router from 'vue-router'
-import routes from '@/router/routes'
-import store from '@/store'
+import VueRouter from 'vue-router'
 
-Vue.use(Router)
+import { Platform } from 'quasar'
 
-const router  = new Router({
-  routes
-})
+import routes from './routes'
+import Store from 'src/store'
 
-router.beforeResolve((to, from, next) => {
-  store.dispatch('setToolbarTitle', to.name || 'Balance')
-  store.dispatch('setToolbarBackButtonVisibility',!!to.matched.some(record => record.meta.backButton))
-  store.dispatch('setFabVisibility',!!to.matched.some(record => record.meta.fab))
+Vue.use(VueRouter)
+
+const Router = new VueRouter(
+  {
+    routes,
+    mode: process.env.VUE_ROUTER_MODE,
+    base: process.env.VUE_ROUTER_BASE
+  }
+)
+
+Router.beforeResolve((to, from, next) => {
+  if (Platform.is.cordova) Store.dispatch('showInterstitialIfAtFive')
+  Store.dispatch('setToolbarTitle', to.name || 'BalanceCloud')
+  Store.dispatch('setToolbarBackButtonVisibility',!!to.matched.some(record => record.meta.backButton))
+  Store.dispatch('setFabVisibility',!!to.matched.some(record => record.meta.fab))
   if(to.matched.some(record => record.meta.requiresAuth)) {
-    if(!store.getters.isAuthenticated) {
+    if(!Store.getters.isAuthenticated) {
       next({
         path: '/signin',
         query: { redirect: to.fullPath }
@@ -23,8 +31,8 @@ router.beforeResolve((to, from, next) => {
       next()
     }
   } else if(to.matched.some(record => record.meta.requiresNoAuth)) {
-    if(store.getters.isAuthenticated) {
-      next({ path: '/' })
+    if(Store.getters.isAuthenticated) {
+      next({ path: '/app' })
     } else {
       next()
     }
@@ -33,4 +41,5 @@ router.beforeResolve((to, from, next) => {
   }
 })
 
-export default router
+
+export default Router

@@ -1,4 +1,4 @@
-import api from '@/api'
+import api from "src/api/index"
 
 const store = {
   state: {
@@ -7,7 +7,7 @@ const store = {
     transactions:[],
   },
   mutations: {
-    SAVE_ACCOUNTS(state, list) {
+    SET_ACCOUNTS(state, list) {
       state.accounts = list
     },
 
@@ -15,6 +15,8 @@ const store = {
       const account = state.accounts.filter(a => a.id == accountId)[0]
       if (account) {
         account.balance = balance
+      } else {
+        state.accounts.push(account)
       }
     },
 
@@ -55,20 +57,20 @@ const store = {
             }
           }
         })
-        commit('SAVE_ACCOUNTS', accounts)
+        commit('SET_ACCOUNTS', accounts)
         commit('LAST_ACCOUNT_UPDATE')
       }
       return state.accounts
     },
 
-    async getAccountBalance({ commit, state }, accountId) {
+    async getAccountBalance({ commit }, accountId) {
       const response = await api.getAccountBalance(accountId)
       const data = response.data
       commit('SAVE_BALANCE', { accountId , balance: data })
       return data
     },
 
-    async getAccountTransactions({ commit, state }, { accountId, params }) {
+    async getAccountTransactions({ commit, dispatch }, { accountId, params }) {
       const response = await api.getAccountTransactions(accountId, params)
       const transactions = response.data
       commit('SAVE_TRANSACTIONS', { accountId, transactions })
@@ -78,6 +80,7 @@ const store = {
   },
   getters: {
     accounts:(state) => state.accounts,
+    account:(state) => (accountId) => state.accounts.filter(i => i.id == accountId)[0],
     transactions:(state) => (accountId) => state.transactions.filter(i => i.accountId == accountId)[0],
   },
 }

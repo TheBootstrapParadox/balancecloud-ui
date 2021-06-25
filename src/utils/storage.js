@@ -1,36 +1,33 @@
+import { LocalStorage } from 'quasar'
+
 export default {
   has(prop) {
-    return localStorage.hasOwnProperty(prop)
+    return LocalStorage.has(prop)
   },
   get(prop) {
     if (prop) {
-      return localStorage.getItem(prop)
+      return LocalStorage.getItem(prop)
     } else {
-      return localStorage
+      return LocalStorage.getAll()
     }
   },
   getJSON(prop) {
-    const val = localStorage.getItem(prop)
+    const val = LocalStorage.getItem(prop)
     try {
-      return JSON.parse(val)
+      if (typeof val == 'string') return JSON.parse(val)
+      else return val
     } catch(e) {
       console.warn(`Storage.${prop} not JSON`)
       return val
     }
   },
   set(prop, value) {
-    return localStorage.setItem(prop, value)
-  },
-  save(prop, value) {
-    return localStorage.setItem(prop, value)
+    return LocalStorage.set(prop, value)
   },
   setJSON(prop, value) {
-    return localStorage.setItem(prop, JSON.stringify(value))
+    return LocalStorage.set(prop, value)
   },
-  saveJSON(prop, value) {
-    return localStorage.setItem(prop, JSON.stringify(value))
-  },
-  delete(prop) {
-    return localStorage.removeItem(prop)
+  remove(prop) {
+    return LocalStorage.remove(prop)
   }
 }

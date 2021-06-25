@@ -1,53 +1,136 @@
 <template>
-  <v-ons-splitter>
-    <v-ons-splitter-side
-      swipeable
-      collapse
-      style="box-shadow:0 0 3px rgba(0,0,0,0.2)"
-      class="navigation"
-      side="left"
-      :width="navWidth"
-      :open.sync="navStateOpen"
+  <q-layout view="HHh Lpr fFf">
+    <q-header
+      elevated
     >
-      <navigation
-        @navigate="handleNavAction"
-      />
-    </v-ons-splitter-side>
-    <v-ons-splitter-content>
-      <page-view
-        @toggle-nav="handleNavStateChange"
-      />
-    </v-ons-splitter-content>
-  </v-ons-splitter>
+      <q-bar v-if="$q.platform.is.electron" class="q-electron-drag">
+        <q-btn
+          v-if="toolbar.isBackButtonVisible"
+          flat
+          dense
+          round
+          aria-label="Back"
+          :icon="backArrowIcon"
+          @click="doGoBack"
+        />
+        <q-btn
+          v-if="!$q.screen.gt.sm"
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="doToggleNav"
+        />
+        <q-toolbar-title>
+          {{ title }}
+        </q-toolbar-title>
+
+        <q-btn v-for="(button,idx) in toolbar.actions" :key="idx"
+          flat dense round :icon="button.icon" class="q-mr-sm"
+          @click="button.clickHandler"
+        />
+      </q-bar>
+
+      <q-toolbar v-else>
+        <q-btn
+          v-if="toolbar.isBackButtonVisible"
+          flat
+          dense
+          round
+          aria-label="Back"
+          :icon="backArrowIcon"
+          @click="doGoBack"
+        />
+        <q-btn
+          v-if="!$q.screen.gt.sm"
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="doToggleNav"
+        />
+
+        <!-- <q-space /> -->
+
+        <q-toolbar-title>
+          {{ title }}
+        </q-toolbar-title>
+
+        <!-- <q-space /> -->
+
+        <q-btn v-for="(button,idx) in toolbar.actions" :key="idx"
+          flat dense round :icon="button.icon" class="q-mr-sm"
+          @click="button.clickHandler"
+        />
+
+      </q-toolbar>
+    </q-header>
+
+    <q-drawer
+      v-model="isNavOpen"
+      bordered
+      show-if-above
+      :width="navWidth"
+      :breakpoint="700"
+      content-class="bg-grey-1"
+    >
+      <navigation />
+    </q-drawer>
+
+    <q-page-container>
+      <router-view />
+    </q-page-container>
+
+  </q-layout>
 </template>
 
 <script>
+  import { mapState } from 'vuex'
+  
   export default {
     name: 'MainLayout',
     components: {
-      Navigation: () => import('@/views/Layout/Navigation'),
-      PageView: () => import('@/views/Layout/PageView')
+      Navigation: () => import('src/views/Layout/Navigation'),
     },
-    props: {},
     data() {
       return {
-        navWidth: this.isTablet ? '40%' : '70%',
-        navStateOpen: false,
+        isNavOpen: false,
       }
     },
     computed: {
-      isTablet() {
-        return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
+      ...mapState([ 'toolbar' ]),
+      title() {
+        return `${process.env.DEV ? 'DEV:' : ''}${this.toolbar.title}`
+      },
+      backArrowIcon() {
+        return `arrow_back` + (this.$q.platform.is.ios ? '_ios' : '')
+      },
+      navWidth() {
+        const w = this.$q.screen.width
+        const computedWidth = (this.$q.screen.width > this.$q.screen.sizes.md / 2) ? (w * 0.3) : (w * 0.8)
+        return Math.round(Math.round(computedWidth))
       }
     },
+    watch: {
+      '$q.screen.width'(w) {
+        if (w >= this.$q.screen.sizes.md) this.isNavOpen  = true
+      }
+    },
+    created() {
+      if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen  = true
+    },
     methods: {
-      handleNavAction(target) {
-        this.$router.push(target)
-        this.navStateOpen = false
+      doToggleNav() {
+        const newNavOpenState = this.$q.screen.gt.sm ? true : !this.isNavOpen
+        this.isNavOpen = newNavOpenState
+
       },
-      handleNavStateChange() {
-        this.navStateOpen = !this.navStateOpen
-      },
+
+      doGoBack() {
+        this.$router.go(-1)
+      }
     }
   }
 </script>

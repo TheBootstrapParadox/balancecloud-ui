@@ -1,29 +1,29 @@
 <template>
   <div class="page__content whats-new">
-    <v-ons-list>
-      <v-ons-list-header>
+    <q-list>
+      <q-list-header>
         What's new?
-      </v-ons-list-header>
-      <v-ons-list-item v-for="item in newStuff" :key="`${item.version}_${item.version_type}`">
+      </q-list-header>
+      <q-item v-for="item in newStuff" :key="`${item.version}_${item.version_type}`">
         <div style="display: block;">
           <h2>Version {{ item.version }}</h2>
           <span v-html="md.render(item.updates)" />
         </div>
-      </v-ons-list-item>
-      <v-ons-list-item v-if="!$store.getters.isCordova">
+      </q-item>
+      <q-item v-if="!$store.getters.isCordova">
         <span v-html="md.render(didYouKnow)" />
-      </v-ons-list-item>
-      <v-ons-list-item>
+      </q-item>
+      <q-item>
         <div class="center">
           Feedback? <a href="mailto:info@bspdx.com?subject=BalanceCloud">Email us</a>!
         </div>
-      </v-ons-list-item>
-    </v-ons-list>
+      </q-item>
+    </q-list>
   </div>
 </template>
 <script>
 import MarkdownIt from "markdown-it";
-import api from '@/api'
+import api from 'src/api'
 import moment from 'moment'
 
 export default {
