@@ -1,30 +1,36 @@
+// Refactor for Admobplus
+import Storage from 'src/utils/storage'
+import { Platform } from 'quasar'
+
+const bottom = 'bottom'
+const interstitialThreshold = 20
+const unsupportedPlatformErrorMessage = 'This platform is not ad-supported'
+
 const store = {
   state: {
     adMobIds: {
-      banner: null,
-      interstitial: null,
-      reward: null,
+      android: {
+        banner: null,
+        interstitial: null,
+        reward: null,
+      },
+      ios: {
+        banner: null,
+        interstitial: null,
+        reward: null,
+      }
     },
-    bannerCreated: false,
     bannerDisplaying: false,
     bannerPosition: 0,
-    interstitialCreated: false,
     interstitialDisplaying: false,
-    rewardCreated: false,
     rewardDisplaying: false,
   },
   mutations: {
-    SET_ADMOB_BANNER_ID(state, banner) {
-      state.adMobIds.banner = banner
+    SET_ADMOB_ANDROID_ID(state, android) {
+      state.adMobIds.android = android
     },
-    SET_ADMOB_INTERSTITIAL_ID(state, interstitial) {
-      state.adMobIds.interstitial = interstitial
-    },
-    SET_ADMOB_INTERSTITIAL_ID(state, reward) {
-      state.adMobIds.reward = reward
-    },
-    SET_ADMOB_BANNER_CREATED(state,setting) {
-      state.bannerCreated = setting
+    SET_ADMOB_IOS_ID(state, ios) {
+      state.adMobIds.ios = ios
     },
     SET_ADMOB_BANNER_POSITION(state,setting) {
       state.bannerPosition = setting
@@ -32,200 +38,111 @@ const store = {
     SET_ADMOB_BANNER_DISPLAYING(state,setting) {
       state.bannerDisplaying = setting
     },
-    SET_ADMOB_INTERSTITIAL_CREATED(state,setting) {
-      state.interstitialCreated = setting
-    },
     SET_ADMOB_INTERSTITIAL_DISPLAYING(state,setting) {
       state.interstitialDisplaying = setting
     },
-    SET_ADMOB_REWARD_CREATED(state,setting) {
-      state.rewardCreated = setting
-    },
     SET_ADMOB_REWARD_DISPLAYING(state,setting) {
       state.rewardDisplaying = setting
-    },
+    }
   },
   actions: {
-    setAdMobIds({ commit }, { banner, interstitial, reward }) {
-      if (typeof cordova != 'undefined') {
-        if (banner) commit('SET_ADMOB_BANNER_ID', banner)
-        if (interstitial) commit('SET_ADMOB_INTERSTITIAL_ID', interstitial)
-        if (reward) commit('SET_ADMOB_REWARD_ID', reward)
-      } else {
-        throw new Error("This is not a Cordova project")
+    setAdMobIds({ commit }, { android, ios }) {
+      if (!Platform.is.cordova) return console.warn('action:setAdMobIds')
+      if (android) commit('SET_ADMOB_ANDROID_ID', android)
+      if (ios) commit('SET_ADMOB_IOS_ID', ios)
+    },
+
+    disableAds(ctx) {
+      // console.log(`Ad-free until ${ctx.getters.rewardExpiry}`)
+      // commit('SET_ADMOB_BANNER_CREATED',false)
+      // commit('SET_ADMOB_BANNER_DISPLAYING',false)
+      // commit('SET_ADMOB_INTERSTITIAL_CREATED',false)
+      // commit('SET_ADMOB_INTERSTITIAL_DISPLAYING',false)
+      // commit('SET_ADMOB_REWARD_CREATED',false)
+      // commit('SET_ADMOB_REWARD_DISPLAYING',false)
+    },
+
+    showBanner({ getters, state }, position = bottom) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showBanner')*/)
+
+      if (getters.rewardExpired) {
+        return admob.banner.show({
+          id: {
+            ios: state.adMobIds.ios.banner,
+            android: state.adMobIds.android.banner,
+          },
+          position
+        })
       }
+
+      return Promise.reject(/*new Error(`Ad-free until ` + getters.rewardExpiry)*/)
     },
 
-    disableAds({ commit }) {
-      commit('SET_ADMOB_BANNER_CREATED',false)
-      commit('SET_ADMOB_BANNER_DISPLAYING',false)
-      commit('SET_ADMOB_INTERSTITIAL_CREATED',false)
-      commit('SET_ADMOB_INTERSTITIAL_DISPLAYING',false)
-      commit('SET_ADMOB_REWARD_CREATED',false)
-      commit('SET_ADMOB_REWARD_DISPLAYING',false)
+    hideBanner({ state }) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:hideBanner')*/)
+
+      const platform = Platform.is.android ? 'android' : 'ios'
+      return admob.banner.hide(state.adMobIds[platform].banner)
     },
 
-    createBanner({ state, commit }, { position = null, autoShow = null }) {
+    showInterstitial({ getters, state }) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showInterstitial')*/)
+      
+      if (getters.rewardExpired) {
+        const ios = state.adMobIds.ios.interstitial
+        const android = state.adMobIds.android.interstitial
+        return admob.interstitial.load({ id: { ios, android } })
+        .then(() => {
+          admob.interstitial.show()
+        })
+        .catch(() => {
+          console.error(`interstitial not shown`)
+        })
+      }
+
+      return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
+    },
+
+    showInterstitialIfAtFive({ dispatch }) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showInterstitialIfAtThreshold')*/)
+
       return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          if (state.bannerCreated) {
-            throw new Error("Banner already created")
-            return
-          } else {
-            const adId = state.adMobIds.banner
-            if (autoShow == null) autoShow = false
-            if (position == null) position = AdMob.AD_POSITION.BOTTOM_CENTER
-            AdMob.createBanner({
-              adId, position, autoShow
-            }, (success) => {
-              console.log(success)
-              commit('SET_ADMOB_BANNER_CREATED', true)
-              commit('SET_ADMOB_BANNER_POSITION', position)
-              resolve()
-            }, (error) => {
-              commit('SET_ADMOB_BANNER_CREATED', false)
-              reject(error)
-            })
+        try {
+          let interstitialCount = Number(Storage.get('interstitialCount'))
+          interstitialCount++
+          Storage.set('interstitialCount', interstitialCount)
+          if (interstitialCount % interstitialThreshold == 0) {
+            dispatch('showInterstitial')
           }
-        } else {
-          throw new Error("This is not a Cordova project")
-        }
-      })
-    },
-
-    showBanner({ state, commit }, position = null) {
-      return new Promise((resolve,reject) => {
-        if (typeof cordova != 'undefined') {
-          if (!state.bannerDisplaying)
-          AdMob.showBanner(position || state.bannerPosition)
-          commit('SET_ADMOB_BANNER_DISPLAYING', true)
           resolve()
-        } else {
-          reject(new Error("This is not a Cordova project"))
+        } catch(e) {
+          console.error(e)
+          reject()
         }
       })
     },
 
-    hideBanner({ state, commit }) {
-      return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          AdMob.hideBanner()
-          commit('SET_ADMOB_BANNER_DISPLAYING',false)
-          resolve()
-        } else {
-          reject (new Error("This is not a Cordova project"))
-        }
-      })
+    prepareReward({ state }) {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:prepareReward')*/)
+      const ios = state.adMobIds.ios.reward
+      const android = state.adMobIds.android.reward
+      return admob.rewardVideo.load({ id: { ios, android } })
     },
 
-    removeBanner({ state, commit }) {
-      return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          AdMob.removeBanner()
-          commit('SET_ADMOB_BANNER_DISPLAYING',false)
-          commit('SET_ADMOB_BANNER_CREATED',false)
-          resolve()
-        } else {
-          reject(Error("This is not a Cordova project"))
-        }
-      })
+    showReward() {
+      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showReward')*/)
+      return admob.rewardVideo.show()
     },
 
-    prepareInterstitial({ state, commit }, { autoShow = null }) {
-      return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          if (state.interstitialCreated) {
-            resolve()
-            console.warn("Interstitial already prepared")
-          }
-          const adId = state.adMobIds.banner
-          if (autoShow == null) autoShow = false
-          AdMob.prepareInterstitial({ adId, autoShow }, (success) => {
-            console.log(success)
-            commit('SET_ADMOB_INTERSTITIAL_CREATED', true)
-            resolve()
-          }, (error) => {
-            commit('SET_ADMOB_INTERSTITIAL_CREATED', false)
-            reject(error)
-          })
-          commit('SET_ADMOB_INTERSTITIAL_CREATED', true)
-        } else {
-          reject(Error("This is not a Cordova project"))
-        }
+    goAdFreeFor({ dispatch }, { days, hours, minutes, seconds }) {
+      if (days) seconds = days * 86400
+      else if (hours) seconds = hours * 3600
+      else if (minutes) seconds = minutes * 60
+      
+      dispatch('setReward', {
+        expiresAt: new Date().valueOf() + seconds
       })
-    },
-
-    showInterstitial({ state, commit }) {
-      return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          if (!state.bannerDisplaying)
-          AdMob.showInterstitial((success) => {
-            resolve()
-          }, (error) => {
-            reject(error)
-          })
-        } else {
-          reject(new Error("This is not a Cordova project"))
-        }
-      })
-    },
-
-    /**
-     * @return Promise
-    **/
-    isInterstitialReady({ state, commit }) {
-      return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          AdMob.isInterstitialReady((ready) => {
-            if (ready) resolve()
-            else reject()
-          })
-        } else {
-          reject (new Error("This is not a Cordova project"))
-        }
-      })
-    },
-
-    prepareReward({ state, commit }, { autoShow }) {
-      return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          if (state.interstitialCreated) {
-            throw new Error("Interstitial already prepared")
-            return
-          }
-          const adId = state.adMobIds.reward
-          AdMob.prepareRewardVideoAd({ adId, autoShow }, (success) => {
-            console.log(success)
-            commit('SET_ADMOB_REWARD_CREATED', true)
-            resolve()
-          }, (error) => {
-            commit('SET_ADMOB_REWARD_CREATED', false)
-            reject()
-          })
-          commit('SET_ADMOB_REWARD_CREATED', true)
-        } else {
-          throw new Error("This is not a Cordova project")
-        }
-      })
-    },
-
-    showReward({ state, commit }) {
-      return new Promise((resolve, reject) => {
-        if (typeof cordova != 'undefined') {
-          if (!state.bannerDisplaying)
-          AdMob.showRewardVideoAd()
-          resolve()
-        } else {
-          throw new Error("This is not a Cordova project")
-        }
-      })
-    },
-  },
-  getters: {
-    adMobBannerReady: (state) => state.bannerCreated,
-    adMobBannerDisplaying: (state) => state.bannerDisplaying,
-    adMobInterstitialReady: (state) => state.interstitialCreated,
-    adMobInterstitialDisplaying: (state) => state.interstitialDisplaying,
+    }
   }
 }
 

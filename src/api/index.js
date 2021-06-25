@@ -1,47 +1,79 @@
 import axios from 'axios'
-import store from '@/store'
-import Router from '@/router'
+import { LoadingBar } from 'quasar'
+import store from 'src/store'
+import Router from 'src/router'
 
 const service = axios.create({
-  baseURL: `${process.env.API_HOST}${process.env.API_URL}`
+  baseURL: `${process.env.API_HOST}${process.env.API_URL}`,
+  timeout: 20000,
+  // timeout: 40, // for testing only - do not push this to production!
 })
 
-service.interceptors.request.use((config) => {
-  const token = store.state.app.token
-  if(token) {
-    config.headers.Authorization = `Bearer ${token}`
+service.interceptors.request.use(
+  (config) => {
+    const token = store.getters.token
+    if(token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    config.headers['Accept'] = 'application/json'
+    config.headers['Content-Type'] = 'application/json'
+    return config
+  }, error => {
+    Promise.reject(error)
   }
-  config.headers['Accept'] = 'application/json'
-  config.headers['Content-Type'] = 'application/json'
-  return config
-}, error => {
-  Promise.reject(error)
+)
+
+service.interceptors.request.use((request) => {
+  LoadingBar.start()
+  return request
 })
 
-service.interceptors.response.use((response) => {
-  return response
-}, error => {
-//*
-  if (error.response.status == 401) {
-  // Handle!
-  console.log("HEY WE UNAUTHORIZED!")
-  if (Router.currentRoute.path !== '/signin') {
-    console.log('WE ARE NOT AT SIGN IN')
-    store.dispatch('logout')
+service.interceptors.response.use(
+  (response) => {
+    LoadingBar.stop()
+    return response
+  }, (error) => {
+    LoadingBar.stop()
+    window.latestApiError = error
+    if (error.message.startsWith('timeout')) {
+      $ons.notification.alert({
+        message: `An unexpected network error has occurred.`,
+        title: `Uh oh!`
+      })
+      throw(`An unexpected network error has occurred.`)
+    } else if (error.response.status == 503) {
+      $ons.notification.alert({
+        message: `The BalanceCloud server is unavailable right now.`,
+        title: `Uh oh!`
+      })
+      throw(`Uh oh. The BalanceCloud server is unavailable right now.`)
+    } else if (error.response.status == 401) {
+      if (Router.currentRoute.path !== '/signin') {
+        store.dispatch('logout')
+      }
+    } else {
+      throw(error.response)
+    }
+  }
+)
+
+const prepareParam = (param) => {
+  if (!(param instanceof Array)) {
+    return [param]
+  } else {
+    return param
   }
 }
-// */
-  throw(error.response)
-})
 
 const parseQueryString = (params) => {
   let queryString = ''
   let queryArray =[]
   if ((typeof params == 'object') && params) {
     for (let prop in params) {
+      const param = prepareParam(params[prop])
       queryArray.push({
         name: prop,
-        value: params[prop].join(',')
+        value: param.join(',')
       })
     }
     if (queryArray.length > 0) {
@@ -57,6 +89,7 @@ const api = {
   get: (url) => { return service.get(url) },
   post: (url, body) => { return service.post(url, body) },
   put: (url, body) => { return service.put(url, body) },
+  patch: (url, body) => { return service.patch(url, body) },
   delete: (url) => { return service.delete(url) },
 
   getAccounts: (params) => {
@@ -76,6 +109,10 @@ const api = {
   getAccountTransactions: async (accountId, params) => {
     let queryString = parseQueryString(params)
     return service.get(`accounts/${accountId}/transactions${queryString}`)
+  },
+
+  postReward: async(payload) => {
+    return service.post('rewards', { payload })
   }
 }
 

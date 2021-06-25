@@ -1,95 +1,143 @@
 <template>
-  <div class="page__content accounts-transactions">
-    <v-ons-list v-if="ready && transactions.length > 0">
-      <v-ons-list-header style="position: sticky; top: 0;">
-        Current Balance: {{ account.balance.amount | toCurrency }}
-      </v-ons-list-header>
-        <v-ons-list-item
-        v-for="(transaction,idx) in transactions"
-        :key="`${transaction.id}_${idx}`"
-        tappable
-        modifier="chevron"
-        @click="() => {doOpenTransaction(transaction)}"
-      >
-        <div class="center">
-          <span class="list-item__title transaction-name">
-            {{ transaction.name }}
-          </span>
-          <span class="list-item__subtitle transaction-date">
-            {{ transaction.transactionDate | date }}
-            <span v-if="transaction.cleared">| cleared</span>
-          </span>
-        </div>
-        <div class="right">
-          <span :class="[transaction.type]">{{ transaction.amount | toCurrency }}</span>
-        </div>
-      </v-ons-list-item>
-      <div style="height: 4rem;"></div>
-    </v-ons-list>
-    <v-ons-card v-if="ready && transactions.length == 0">
-      <div class="title">
-        No Transactions Yet
-      </div>
-      <div class="content">
-        Why don't you begin by adding a transaction?
-      </div>
-    </v-ons-card>
-
+  <q-page class="accounts-transactions">
     <transactions-filter
-      :visible="filterVisible"
+      v-if="filterVisible"
       :filters="filters"
       @filter-changed="doApplyFilters"
       @cancel="doCancelTransactionFilter"
     />
 
-    <v-ons-fab
-      data-action="new-transaction"
-      :position="'bottom right'"
-      @click="() => { doOpenTransaction() }"
-    >
-      <v-ons-icon icon="md-plus" />
-    </v-ons-fab>
+    <q-scroll-area :style="`height: calc(100vh - ${headerHeight}`">
+      <q-pull-to-refresh
+        @refresh="doRefreshPage">
+        <current-balance :account.sync="account" />
 
-    <v-ons-modal :visible="doingLoad || !ready">
-      <p style="text-align: center">
-        <loader />
-      </p>
-    </v-ons-modal>
-  </div>
+        <starting-balance
+          v-if="ready && account.startingBalance === null"
+          ref="startingBalance"
+          :account="account"
+          @starting-balance-updated="doRefreshAccount"
+        />
+
+        <q-list v-if="!ready"  bordered separator>
+          <q-item
+            v-for="idx in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]"
+            :key="idx"
+            class="q-py-md"
+          >
+            <q-item-section>
+              <q-item-label :lines="1" class="text-body1">
+                <q-skeleton type="text" />
+              </q-item-label>
+              <q-item-label caption>
+                <q-skeleton type="text" />
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
+
+
+        <q-list
+          bordered
+          separator
+        >
+          <q-infinite-scroll v-if="ready && account.balance && transactionsList && transactionsList.transactions.length"
+            :offset="200"
+            @load="doFetchMoreTransactions"
+          >
+            <transaction-list-item
+              v-for="(transaction,idx) in transactions"
+              :key="`${transaction.id}_${idx}`"
+              :transaction="transaction"
+              @transaction-clicked="doOpenTransaction"
+              @transaction-cleared="doClearTransaction"
+              @transaction-deleted="doDeleteTransaction"
+            />
+
+            <template v-slot:loading>
+              <div class="row justify-center q-my-md">
+                <q-spinner-dots color="primary" size="40px" />
+              </div>
+            </template>
+          </q-infinite-scroll>
+
+          <q-item
+            :class="['transaction','no-border']"
+            class="q-py-md"
+          >
+            <q-item-section>
+              <q-item-label :lines="1" class="text-body1"> </q-item-label>
+              <q-item-label caption> </q-item-label>
+            </q-item-section>
+
+            <q-item-section side>
+              <span></span>
+            </q-item-section>
+          </q-item>
+        </q-list>
+
+      </q-pull-to-refresh>
+    </q-scroll-area>
+
+    <q-page-sticky position="bottom-right" :offset="[18, 18]">
+      <q-btn
+        fab icon="add" color="primary"
+        data-action="new-transaction"
+        @click="doOpenTransaction()"
+      >
+      </q-btn>
+    </q-page-sticky>
+  </q-page>
 </template>
 
 <script>
-import Storage from '@/utils/storage'
+import api from 'src/api'
+import Storage from 'src/utils/storage'
 import moment from 'moment'
+
+import { dom } from 'quasar'
+const { height, width } = dom
 
 export default {
   name: 'AccountTransactions',
   components: {
-    Loader:()=>import('@/views/Loader'),
-    TransactionsFilter:()=>import('@/views/TransactionsFilter')
+    StartingBalance:()=>import('src/components/StartingBalance'),
+    CurrentBalance:()=>import('src/components/CurrentBalance'),
+    TransactionListItem:()=>import('src/components/TransactionListItem'),
+    TransactionsFilter:()=>import('src/views/TransactionsFilter')
   },
   data() {
     return {
-      ready: false,
       doingLoad: false,
       account: null,
       accountId: this.$route.params.accountId,
-      transactionsList: [],
+      transactionsList: null,
+      counter: 0,
       filters: {
         showCleared: false,
         showFuture: true,
         daysBack: 0,
       },
+      take: 25,
+      skip: 0,
       filterVisible: false,
+      state: null,
     }
   },
   computed: {
+    ready() {
+      return !!this.account
+    },
     tablet() {
-      return this.$ons.platform.isAndroidTablet() || this.$ons.platform.isIPad()
+      return this.$q.platform.is.ipad || this.$q.screen.gt.sm
+    },
+    headerHeight() {
+      this.counter
+      return "100px"
     },
     transactions() {
       try {
-        if (this.transactionsList && this.transactionsList.hasOwnProperty('transactions')) {
+        if (this.transactionsList && 'transactions' in this.transactionsList) {
           return this.transactionsList.transactions
         } else {
           return []
@@ -101,55 +149,89 @@ export default {
     }
   },
   watch: {
+    '$refs': {
+      deep: true,
+      handler(v) {
+        console.log(v)
+        this.counter++
+      }
+    },
+    '$route.params.accountId': {
+      handler(accountId) {
+        this.accountId = accountId
+      }
+    },
     '$store.getters.keyEvents': {
       deep: true,
       handler(keyEvent) {
         this.doKeyAction(keyEvent[0])
       }
     },
+    $route (to, from) {
+      if (from.name === to.name) {
+        this.refreshPage({ doLoad: true })
+      }
+    },
     filters(filters) {
       Storage.setJSON('accountTransactionsFilters',filters)
     }
   },
-  async created() {
-    this.loadFilters();
-    this.doUpEventListeners(true)
-    await this.getAccount()
-    this.$store.dispatch('setToolbarTitle', this.account.name)
-    this.transactionsList = this.$store.getters.transactions(this.account.id)
-    if (this.transactions.length > 0) {
-      this.ready = true
-    }
-    this.$store.dispatch('addToolbarActionButton', {
-      button: {
-        name: 'TransactionsFilter',
-        icon: 'fa-filter',
-        dataButtonType:'toolbar-filter-button',
-        clickHandler: this.doOpenFilterTransactions
-      },
-      end: true
-    })
-    await this.getAccountBalance()
-    await this.getTransactions()
-    this.ready = true
-
+  created() {
     // Show Banner
-    if (this.$store.getters.adMobBannerReady) {
+    if (this.$q.platform.is.cordova) {
       console.log('showing ad mob banner')
       this.$store.dispatch('showBanner')
     }
+
+    this.loadFilters()
+    this.doUpEventListeners(true)
+    this.refreshPage()
   },
-  beforeDestroy() {
-    this.doUpEventListeners(false)
-    // Hide Banner
-    if (this.$store.getters.adMobBannerDisplaying) {
-      this.$store.dispatch('hideBanner')
-    }
+  mounted() {
+    this.calculateTake()
+    this.$store.dispatch('addToolbarActionButton', {
+      button: {
+        name: 'TransactionsFilter',
+        icon: 'filter_alt',
+        dataButtonType:'toolbar-filter-button',
+        clickHandler: this.doToggleFilterTransactions
+      },
+      end: true
+    })
   },
   destroyed() {
+    this.doUpEventListeners(false)
+    // Hide Banner
+    if (this.$store.getters.isCordova) {
+      this.$store.dispatch('hideBanner')
+    }
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter')
   },
   methods: {
+    calculateTake() {
+      const viewHeight = height(this.$el)
+      const transactionHeight = 70
+      this.take = Math.floor(viewHeight / transactionHeight * 2)
+    },
+
+    async refreshPage() {
+      // Add these up front in case the account's already been fetched this session
+      // TODO: Fix duplication of work
+      this.account = this.$store.getters.accounts.find(a => a.id == this.$route.params.accountId)
+      if (this.account) {
+        this.transactionsList = this.$store.getters.transactions(this.account.id)
+      }
+      
+      await this.getAccount(true)
+      if (this.account) {
+        this.$store.dispatch('setToolbarTitle', this.account.name)
+        this.skip = 0
+        this.transactionsList = this.$store.getters.transactions(this.account.id)
+        await this.getAccountBalance()
+        await this.getTransactions()
+      }
+    },
+
     loadFilters() {
       const filters = Storage.getJSON('accountTransactionsFilters')
       if (filters) {
@@ -160,24 +242,34 @@ export default {
     parseFilters() {
       let queryFilter = {};
       if (this.filters) {
-        if (this.filters.showCleared != null) {
-          queryFilter.showCleared = [this.filters.showCleared]
+        if (this.filters.showCleared != null) queryFilter.showCleared = this.filters.showCleared
+        if (this.filters.daysBack) queryFilter.minDate = moment.utc().subtract(this.filters.daysBack,"days").toISOString()
+        if (!this.filters.showFuture) queryFilter.maxDate = moment.utc().toISOString()
+        if (this.filters.name)  queryFilter.name = this.filters.name
+        if (this.skip > 0) {
+          queryFilter.skip = this.skip * this.take
         }
-        if (this.filters.daysBack) {
-        // queryFilter.maxDate = [moment.utc().toISOString()]
-        queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
-        }
-        if (!this.filters.showFuture) {
-        queryFilter.maxDate = [moment.utc().toISOString()]
-        // queryFilter.minDate = [moment.utc().subtract(this.filters.daysBack,"days").toISOString()]
-        }
+        queryFilter.take = this.take
       }
-      return queryFilter;
+      return queryFilter
     },
 
-    async getAccount() {
-      await this.$store.dispatch('getAccounts')
-      this.account = this.$store.state.accounts.accounts.filter(a => a.id == this.$route.params.accountId)[0]
+    async getAccount(force) {
+      try {
+        await this.$store.dispatch('getAccounts', force)
+        this.account = this.$store.getters.accounts.find(a => a.id == this.$route.params.accountId)
+        if (!this.account) {
+          this.$router.go(-1)
+        } else {
+          this.$nextTick(() => {
+            if (this.account.startingBalance == null) {
+              console.warn('no starting balance was recorded!')
+            }
+          })
+        }
+      } catch(error) {
+        //
+      }
     },
 
     async getAccountBalance() {
@@ -190,14 +282,29 @@ export default {
         this.doingLoad = true
       }
       const queryFilter = this.parseFilters()
-      const transactions = await this.$store.dispatch('getAccountTransactions', {
+      const accountTransactions = await this.$store.dispatch('getAccountTransactions', {
         accountId: this.account.id,
         params: queryFilter
       })
-      this.transactionsList = transactions
+      this.transactionsList = accountTransactions
       if (doLoad) {
         this.doingLoad = false
       }
+    },
+
+    async doFetchMoreTransactions(index, done) {
+      if (!index || !this.account) {
+        return
+      }
+
+      this.skip++
+      const queryFilter = this.parseFilters()
+      const accountTransactions = await this.$store.dispatch('getAccountTransactions', {
+        accountId: this.account.id,
+        params: queryFilter
+      })
+      this.transactionsList.transactions.push(...accountTransactions.transactions)
+      done((accountTransactions.transactions.length == 0))
     },
 
     doUpEventListeners(on) {
@@ -212,6 +319,17 @@ export default {
       }
     },
 
+    doRefreshPage(done) {
+      this.refreshPage(true)
+      .then(() => {
+        done()
+      })
+    },
+
+    doRefreshAccount() {
+      this.refreshPage()
+    },
+
     doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
       switch (key.toLowerCase()) {
         case 'n':
@@ -221,22 +339,59 @@ export default {
       }
     },
 
-    doOpenTransaction(transaction) {
-      if (transaction) {
-        this.$router.push(`/accounts/${this.$route.params.accountId}/transactions/${transaction.id}`)
+    doOpenTransaction(id) {
+      if (id) {
+        this.$router.push(`/app/accounts/${this.$route.params.accountId}/transactions/${id}`)
       } else {
-        this.$router.push(`/accounts/${this.$route.params.accountId}/transactions/`)
+        this.$router.push(`/app/accounts/${this.$route.params.accountId}/transactions/`)
       }
     },
 
-    doOpenFilterTransactions() {
+    async doClearTransaction(id) {
+      try {
+        const transaction = this.transactionsList.transactions.filter(transaction => transaction.id == id)[0]
+        transaction.cleared = !transaction.cleared
+        const response = await api.put(`/transactions/${transaction.id}`, transaction)
+        if (!this.filters.showCleared) {
+          this.transactionsList.transactions.splice(
+            this.transactionsList.transactions.findIndex(transaction => transaction.id == id),
+            1
+          )
+        }
+      } catch(e) {
+        //
+      }
+    },
+
+    async doDeleteTransaction(id) {
+      try {
+        const transaction = this.transactionsList.transactions.filter(transaction => transaction.id == id)[0]
+        transaction.cleared = !transaction.cleared
+        const response = await api.delete(`/transactions/${transaction.id}`)
+        this.transactionsList.transactions.splice(
+          this.transactionsList.transactions.findIndex(transaction => transaction.id == id),
+          1
+        )
+        this.doRefreshAccount()
+      } catch(e) {
+        //
+      }
+    },
+
+    doToggleFilterTransactions() {
       this._filters = JSON.parse(JSON.stringify(this.filters))
-      this.filterVisible = true
+      if (!this.filterVisible) {
+        this.filterVisible = true
+      } else {
+        this.doCancelTransactionFilter(true)
+      }
     },
 
     doApplyFilters(filters) {
       Storage.setJSON('accountTransactionsFilters',filters)
+      this.filters = filters
       this.filterVisible = false
+      this.skip = 0
       this.getTransactions(true)
     },
 
@@ -251,6 +406,12 @@ export default {
 
 <style lang="scss">
   .accounts-transactions {
+    .black {
+      color: #000;
+    }
+    .red {
+      color: #f00;
+    }
     .loader {
       margin:auto;
       min-height:100%;
@@ -267,5 +428,6 @@ export default {
     .transaction-date {
       font-size: 0.875rem;
     }
+
   }
 </style>

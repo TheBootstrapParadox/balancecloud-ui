@@ -1,27 +1,26 @@
-# BALANCE 2.0
+# BalanceCloud (balance-cloud)
 
-## Setup
+The new BalanceCloud client app using Quasar!
 
-1. Clone repo
-2. Install dependencies
+## Install the dependencies
+```bash
+npm install
+```
 
-## Required Packages
+### Start the app in development mode (hot-code reloading, error reporting, etc.)
+```bash
+quasar dev
+```
 
-These are already in `package.json`, included here for reference and documentation purposes.
+### Lint the files
+```bash
+npm run lint
+```
 
-* [axios](https://www.npmjs.com/package/axios)
-* [vue-onsenui](https://www.npmjs.com/package/vue-onsenui)
-* [moment](https://www.npmjs.com/package/moment)
-* [@saeris/vue-spinners](https://www.npmjs.com/package/@saeris/vue-spinners)
-* [markdown-it](https://www.npmjs.com/package/markdown-it)
+### Build the app for production
+```bash
+quasar build
+```
 
-## Cordova Plugins
-
-* cordova-plugin-ionic-webview
-
-
-## Useful tools
-
-Maybe use https://www.npmjs.com/package/pwa-asset-generator to generate assets?
-
-`npx pwa-asset-generator --icon-only resources/icon-1024.png`
+### Customize the configuration
+See [Configuring quasar.conf.js](https://v1.quasar.dev/quasar-cli/quasar-conf-js).

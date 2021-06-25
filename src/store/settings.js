@@ -1,5 +1,5 @@
-import api from '@/api'
-import Storage from '@/utils/storage'
+import api from 'src/api/index'
+import Storage from 'src/utils/storage'
 
 const store = {
   state: {
@@ -27,9 +27,18 @@ const store = {
         data = response.data
       }
       for (let v in data) {
-        let setting = {
+        let datavalue
+        switch (v) {
+          case 'showFuture':
+            datavalue = Boolean(Number(data[v]))
+            break;
+          default:
+            datavalue = data[v]
+            break;
+        }
+        const setting = {
           key: v,
-          value: data[v]
+          value: datavalue
         }
         commit('SAVE_SETTING', setting)
       }
@@ -42,9 +51,13 @@ const store = {
       })
       const data = response.data
       commit('SAVE_SETTING', { key, value })
-    }
+    },
   },
-  getters: {},
+  getters: {
+    settings: (state) => state.settings,
+    setting: (state) => (index) => state.settings[index],
+    defaultAccount: (state) => state.settings.defaultAccount
+  },
 }
 
 export default store
