@@ -42,7 +42,7 @@
           separator
         >
           <q-infinite-scroll v-if="ready && account.balance && transactionsList && transactionsList.transactions.length"
-            :offset="140"
+            :offset="200"
             @load="doFetchMoreTransactions"
           >
             <transaction-list-item
