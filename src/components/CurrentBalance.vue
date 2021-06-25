@@ -76,7 +76,7 @@ export default {
 <style lang="scss">
 .current-balance {
   position: sticky;
-  top: 50px;
+  top: 0;
   z-index: 5;
 
   .black {

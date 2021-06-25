@@ -7,49 +7,62 @@
       @cancel="doCancelTransactionFilter"
     />
 
-    <q-pull-to-refresh @refresh="doRefreshPage">
-      <current-balance :account.sync="account" />
+    <q-scroll-area :style="`height: calc(100vh - ${headerHeight}`">
+      <q-pull-to-refresh
+        @refresh="doRefreshPage">
+        <current-balance :account.sync="account" />
 
-      <starting-balance
-        v-if="ready && account.startingBalance === null"
-        :account="account"
-        @starting-balance-updated="doRefreshAccount"
-      />
+        <starting-balance
+          v-if="ready && account.startingBalance === null"
+          ref="startingBalance"
+          :account="account"
+          @starting-balance-updated="doRefreshAccount"
+        />
+
+        <q-list v-if="!ready"  bordered separator>
+          <q-item
+            v-for="idx in [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]"
+            :key="idx"
+            class="q-py-md"
+          >
+            <q-item-section>
+              <q-item-label :lines="1" class="text-body1">
+                <q-skeleton type="text" />
+              </q-item-label>
+              <q-item-label caption>
+                <q-skeleton type="text" />
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
 
 
-      <q-list bordered separator v-if="!ready">
-        <q-item
-          v-for="idx in [1,2,3,4,5,6]"
-          :key="idx"
-          class="q-py-md"
+        <q-list
+          bordered
+          separator
         >
-          <q-item-section>
-            <q-item-label :lines="1" class="text-body1">
-              <q-skeleton type="text" />
-            </q-item-label>
-            <q-item-label caption>
-              <q-skeleton type="text" />
-            </q-item-label>
-          </q-item-section>
-        </q-item>
-      </q-list>
+          <q-infinite-scroll v-if="ready && account.balance && transactionsList && transactionsList.transactions.length"
+            :offset="140"
+            @load="doFetchMoreTransactions"
+          >
+            <transaction-list-item
+              v-for="(transaction,idx) in transactions"
+              :key="`${transaction.id}_${idx}`"
+              :transaction="transaction"
+              @transaction-clicked="doOpenTransaction"
+              @transaction-cleared="doClearTransaction"
+              @transaction-deleted="doDeleteTransaction"
+            />
 
-      <q-infinite-scroll v-if="ready && account.balance && transactionsList"
-        :offset="140"
-        @load="doFetchMoreTransactions"
-      >
-        <q-list bordered separator>
-          <transaction-list-item
-            v-for="(transaction,idx) in transactions"
-            :key="`${transaction.id}_${idx}`"
-            :transaction="transaction"
-            @transaction-clicked="doOpenTransaction"
-            @transaction-cleared="doClearTransaction"
-            @transaction-deleted="doDeleteTransaction"
-          />
+            <template v-slot:loading>
+              <div class="row justify-center q-my-md">
+                <q-spinner-dots color="primary" size="40px" />
+              </div>
+            </template>
+          </q-infinite-scroll>
 
           <q-item
-            :class="['transaction']"
+            :class="['transaction','no-border']"
             class="q-py-md"
           >
             <q-item-section>
@@ -62,9 +75,9 @@
             </q-item-section>
           </q-item>
         </q-list>
-      </q-infinite-scroll>
 
-    </q-pull-to-refresh>
+      </q-pull-to-refresh>
+    </q-scroll-area>
 
     <q-page-sticky position="bottom-right" :offset="[18, 18]">
       <q-btn
@@ -99,6 +112,7 @@ export default {
       account: null,
       accountId: this.$route.params.accountId,
       transactionsList: null,
+      counter: 0,
       filters: {
         showCleared: false,
         showFuture: true,
@@ -117,6 +131,10 @@ export default {
     tablet() {
       return this.$q.platform.is.ipad || this.$q.screen.gt.sm
     },
+    headerHeight() {
+      this.counter
+      return "100px"
+    },
     transactions() {
       try {
         if (this.transactionsList && 'transactions' in this.transactionsList) {
@@ -131,6 +149,13 @@ export default {
     }
   },
   watch: {
+    '$refs': {
+      deep: true,
+      handler(v) {
+        console.log(v)
+        this.counter++
+      }
+    },
     '$route.params.accountId': {
       handler(accountId) {
         this.accountId = accountId
@@ -186,7 +211,7 @@ export default {
     calculateTake() {
       const viewHeight = height(this.$el)
       const transactionHeight = 70
-      this.take = Math.floor(viewHeight / transactionHeight * 1.5)
+      this.take = Math.floor(viewHeight / transactionHeight * 2)
     },
 
     async refreshPage() {
@@ -268,7 +293,6 @@ export default {
     },
 
     async doFetchMoreTransactions(index, done) {
-      // TODO: Refactor all this so we can have an infinitely scrolling transaction list
       if (!index || !this.account) {
         return
       }

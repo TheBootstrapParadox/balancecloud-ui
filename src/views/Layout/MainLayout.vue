@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHh lpr lff">
+  <q-layout view="HHh Lpr fFf">
     <q-header
       elevated
     >
