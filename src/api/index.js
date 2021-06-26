@@ -11,6 +11,7 @@ const service = axios.create({
 
 service.interceptors.request.use(
   (config) => {
+    LoadingBar.start()
     const token = store.getters.token
     if(token) {
       config.headers.Authorization = `Bearer ${token}`
@@ -19,14 +20,10 @@ service.interceptors.request.use(
     config.headers['Content-Type'] = 'application/json'
     return config
   }, error => {
+    LoadingBar.stop()
     Promise.reject(error)
   }
 )
-
-service.interceptors.request.use((request) => {
-  LoadingBar.start()
-  return request
-})
 
 service.interceptors.response.use(
   (response) => {
