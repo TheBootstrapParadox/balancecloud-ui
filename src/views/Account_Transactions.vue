@@ -340,7 +340,7 @@ export default {
 
     doUpEventListeners(on) {
       // TODO: Somehow, removing the key event listener doesn't help
-      // return
+      return
       const type = "keydown"
       const element = document.querySelector("body")
       on = !!on
@@ -364,7 +364,6 @@ export default {
 
     doKeyAction(evt) {
       const { key, code, shiftKey, altKey, ctrlKey, metaKey } = evt
-      evt.preventDefault()
       switch (key.toLowerCase()) {
         case "n":
           if (shiftKey) this.doOpenTransaction(null)
