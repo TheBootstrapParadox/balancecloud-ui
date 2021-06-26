@@ -73,9 +73,10 @@ const store = {
     async getAccountTransactions({ commit, dispatch }, { accountId, params }) {
       const response = await api.getAccountTransactions(accountId, params)
       const transactions = response.data
+      const count = transactions.length
       commit('SAVE_TRANSACTIONS', { accountId, transactions })
       commit('LAST_ACCOUNT_UPDATE')
-      return { accountId, transactions }
+      return { accountId, transactions, count }
     }
   },
   getters: {
