@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="2021062401" id="app.balancecloud" ios-CFBundleVersion="2021.0624.01" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="2021062601" id="app.balancecloud" ios-CFBundleVersion="2021.0626.01" version="2.1.1" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name short="BalanceCloud">BalanceCloud</name>
     <description>The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.</description>
     <author email="info@bspdx.com" href="https://bspdx.com">
@@ -57,18 +57,19 @@
         <preference name="deployment-target" value="11.0" />
         <preference name="target-device" value="universal" />
         <preference name="SwiftVersion" value="5.3" />
-        <config-file target="*-Info.plist">
-            <dict>
-                <key>GADApplicationIdentifier</key>
-                <string>ca-app-pub-3940256099942544~6279142744</string>
-                <key>SKAdNetworkItems</key>
-                <array>
-                    <dict>
-                        <key>SKAdNetworkIdentifier</key>
-                        <string>cstr6suwn9.skadnetwork</string>
-                    </dict>
-                </array>
-            </dict>
+        <config-file parent="GADApplicationIdentifier" target="*-Info.plist">
+            <string>ca-app-pub-3940256099942544~6279142744</string>
+        </config-file>
+        <config-file parent="SKAdNetworkItems" target="*-Info.plist">
+            <array>
+                <dict>
+                    <key>SKAdNetworkIdentifier</key>
+                    <string>cstr6suwn9.skadnetwork</string>
+                </dict>
+            </array>
+        </config-file>
+        <config-file parent="NSUserTrackingUsageDescription" target="*-Info.plist">
+            <string>Some users may receive product advertisements through partners like Google AdSense.</string>
         </config-file>
         <resource-file src="resources/GoogleService-Info.plist" target="GoogleService-Info.plist" />
         <allow-intent href="itms:*" />

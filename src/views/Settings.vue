@@ -29,36 +29,8 @@
           </q-item-section>
         </template>
       </q-item>
-      <q-item v-if="isCordova && isReadyForThanks">
-        <q-item-section>
-          <div class="row" vertical-align="center">
-            <div class="col">
-              <h2>Show thanks?</h2>
-              <!--
-              <p>
-                Making this app is a lot of work, and buying the developer a coffee would go a long way.
-                Unfortunately, with COVID, we can't exactly meet up for coffee, so you can do the next best thing and watch an ad.
-                (Also, let's see how fast this joke will get old.)
-                As a bonus, I'll disable the little ads at the bottom of the screen for a week.
-              </p>
-              -->
-              <p>
-                Once the developer of the reward video plugin provides the requisite server-side verification, you will be
-                able to watch a special video ad to turn off Ads for a week. For now, pressing the button just send anonymous thanks my way.
-              </p>
-              <q-btn
-                modifier="primary"
-                class="form-control"
-                @click="doShowVideoAd"
-              >
-                View Ad for Ad-Free Week
-              </q-btn>
-            </div>
-          </div>
-        </q-item-section>
-      </q-item>
       <template v-if="isDev">
-        <q-item v-if="$store.getters.isCordova">
+        <q-item v-if="isCordova">
           <q-item-section>
             <div class="row" vertical-align="center">
               <div class="col" width="100%">
@@ -89,22 +61,53 @@
             We are in development mode, but Cordova is not active in this platform.
           </q-item-section>
         </q-item>
-        <q-item v-if="appVersionNumber">
-          <q-item-section>
-            <q-item-label>
-              App Version
-            </q-item-label>
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>
-              {{ appVersionNumber }}
-              <template v-if="appVersionCode">
-                ({{ appVersionCode }})
-              </template>
-            </q-item-label>
-          </q-item-section>
-        </q-item>
       </template>
+      <q-item v-if="appVersionNumber">
+        <q-item-section>
+          <q-item-label>
+            App Version
+          </q-item-label>
+        </q-item-section>
+        <q-item-section>
+          <q-item-label>
+            {{ appVersionNumber }}
+            <template v-if="appVersionCode">
+              ({{ appVersionCode }})
+            </template>
+          </q-item-label>
+        </q-item-section>
+      </q-item>
+      <q-item v-if="isCordova && isReadyForThanks">
+        <q-item-section>
+          <q-card>
+            <q-card-section>
+              <span class="text-h4">Show thanks?</span>
+            </q-card-section>
+              
+            <q-card-section>
+              <p>
+                Making this app is a lot of work, and buying the developer a coffee would go a long way.
+                But unless you live in the same time, we can't exactly just meet up for coffee, so you can do the next best thing and watch an ad.
+                As a bonus, I'll disable the little ads at the bottom of the screen for a week.
+              </p>
+             
+              <!-- <p>
+                Once the developer of the reward video plugin provides the requisite server-side verification, you will be
+                able to watch a special video ad to turn off Ads for a week. For now, pressing the button just send anonymous thanks my way.
+              </p> -->
+            </q-card-section>
+            <q-card-actions>
+              <q-btn
+                modifier="primary"
+                class="form-control"
+                @click="doShowVideoAd"
+              >
+                View Ad for Ad-Free Week
+              </q-btn>
+            </q-card-actions>
+          </q-card>
+        </q-item-section>
+      </q-item>
     </q-list>
   </q-page>
 </template>
@@ -302,21 +305,21 @@ export default {
     async fetchAdvertisingId() {
       if (this.isCordova) {
         console.log(`Fetching IDFA or Android Advertising information`)
-        const data = await cordova.plugins.idfa.getInfo()
-        console.log(data.limitAdTracking)
-        if (!data.limitAdTracking) {
+        const data = await this.$store.dispatch('getIdfaOrAaid')
+        console.log(data)
+        if (!data.trackingLimited) {
           this.advertisingId = data.idfa || data.aaid
           console.log(this.advertisingId)
+        } else {
+          this.advertisingId = null
         }
       }
     },
     prepareVideoAd() {
-      if (this.isCordova && !this.$store.getters.rewardExpired) {
+      console.log(this.$store.getters.rewardExpired, this.$store.getters.rewardExpiry, this.isCordova)
+      if (this.isCordova && this.$store.getters.rewardExpired) {
         console.log('preparing a reward')
         this.$store.dispatch('prepareReward', { autoShow: false, force: true })
-        .then((response) => {
-          console.log(response)
-        })
         .catch((error) => {
           console.error(error)
         })
@@ -337,9 +340,10 @@ export default {
       this.prepareVideoAd()
     },
     doMarkAdRewarded() {
+      this.isReadyForThanks = false
       api.postReward({
         triggered: "manually"
-      }).then(doHandlePostRewardResponse)
+      }).then(this.doHandlePostRewardResponse)
     },
     doShowVideoAd() {
       this.$store.dispatch('showReward')

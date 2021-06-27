@@ -28,9 +28,14 @@ const show = (message, type = 'info') => {
 }
 
 const alert = (message) => {
+  let title = "BalanceCloud"
+  if (typeof message == 'object') {
+    title = title || message.title
+    message = message.message
+  }
   return new Promise((resolve,reject) => {
     Dialog.create({
-      title: "BalanceCloud",
+      title,
       message,
     })
     .onOk(() => {
@@ -46,9 +51,14 @@ const alert = (message) => {
 }
 
 const confirm = (message) => {
+  let title = "BalanceCloud"
+  if (typeof message == 'object') {
+    title = title || message.title
+    message = message.message
+  }
   return new Promise((resolve,reject) => {
     Dialog.create({
-      title: "BalanceCloud",
+      title,
       message,
       cancel: true,
       persistent: true
