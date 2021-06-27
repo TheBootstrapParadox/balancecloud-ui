@@ -19,7 +19,7 @@
     "cordova-plugin-app-version": "^0.1.12",
     "cordova-plugin-device": "^2.0.3",
     "cordova-plugin-extension": "^1.5.4",
-    "cordova-plugin-idfa": "^1.2.0",
+    "cordova-plugin-idfa": "^2.0.0",
     "cordova-plugin-inappbrowser": "^4.1.0",
     "cordova-plugin-ionic-webview": "^5.0.0",
     "cordova-plugin-screen-orientation": "^3.0.2",
@@ -35,7 +35,6 @@
       "cordova-plugin-whitelist": {},
       "cordova-plugin-screen-orientation": {},
       "cordova-plugin-ionic-webview": {},
-      "cordova-plugin-idfa": {},
       "cordova-plugin-inappbrowser": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-device": {},
@@ -45,7 +44,8 @@
         "PLAY_SERVICES_VERSION": "19.5.0"
       },
       "cordova-plugin-app-version": {},
-      "cordova-plugin-splashscreen": {}
+      "cordova-plugin-splashscreen": {},
+      "cordova-plugin-idfa": {}
     },
     "platforms": [
       "android",

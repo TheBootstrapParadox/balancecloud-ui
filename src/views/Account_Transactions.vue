@@ -205,7 +205,11 @@ export default {
     this.doUpEventListeners(false)
     // Hide Banner
     if (this.$store.getters.isCordova) {
-      this.$store.dispatch("hideBanner")
+      try {
+        this.$store.dispatch('hideBanner')
+      } catch(error) {
+        console.error(error)
+      }
     }
     this.$store.dispatch("removeToolbarActionButton", "TransactionsFilter")
   },

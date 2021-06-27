@@ -7,6 +7,7 @@ import admob from './admob'
 import adsettings from './adsettings'
 import accounts from './accounts'
 import cache from './cache'
+import idfa from './idfa'
 import keyevents from './keyevents'
 import settings from './settings'
 import toolbar from './toolbar'
@@ -22,6 +23,7 @@ const store = new Vuex.Store({
     admob,
     adsettings,
     cache,
+    idfa,
     keyevents,
     settings,
     toolbar,

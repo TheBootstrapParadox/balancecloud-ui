@@ -1,22 +1,22 @@
 <template>
-    <router-view id="q-app" v-if="ready" />
+  <router-view id="q-app" v-if="ready" />
 </template>
 
 <script>
-import Storage from 'src/utils/storage'
+import Storage from "src/utils/storage";
 
-import firebase from 'firebase/app'
+import firebase from "firebase/app"
 // import firebaseui from 'firebaseui'
 
 export default {
-  name: 'App',
+  name: "App",
   data() {
     return {
-      ready: false
+      ready: false,
     }
   },
   created() {
-    this.$store.dispatch('initialize')
+    this.$store.dispatch("initialize")
 
     // Cordova vs non-cordova:
     if (this.$q.platform.is.cordova) {
@@ -32,27 +32,27 @@ export default {
   methods: {
     prepareAdMobInitialization() {
       if (this.$q.platform.is.cordova) {
-        document.addEventListener('deviceready', async () => {
-          // console.log(`Setting up AdMob`)
-          let admobid = process.env.ADMOB_IDS;
+        document.addEventListener("deviceready", async () => {
+          const permission = await this.$store.dispatch('readTrackingPermission')
 
-          this.$store.dispatch('setAdMobIds', admobid)
+          let admobid = process.env.ADMOB_IDS
 
-          // await this.$store.dispatch('createBanner', { position:AdMob.AD_POSITION.BOTTOM_CENTER, autoShow: false })
-          // this.$store.dispatch('prepareInterstitial', { autoShow: false})
+          this.$store.dispatch("setAdMobIds", admobid)
         })
       } else {
-        this.$store.dispatch('disableAds')
+        this.$store.dispatch("disableAds")
       }
     },
 
     prepareCordovaInitialization() {
-      document.addEventListener('deviceready', () => {
-        Storage.set('uuid',device.uuid)
+      document.addEventListener("deviceready", () => {
+        Storage.set("uuid", device.uuid)
 
-        if (this.$q.platform.is.android) StatusBar.backgroundColorByHexString("#0A7F01")
-        if (!this.$q.platform.is.ipad) screen.orientation.lock('portrait-primary')
-        
+        if (this.$q.platform.is.android)
+          StatusBar.backgroundColorByHexString("#0A7F01")
+        if (!this.$q.platform.is.ipad)
+          screen.orientation.lock("portrait-primary")
+
         this.ready = true
       })
     },
@@ -75,6 +75,6 @@ export default {
     //     }
     //   })
     // }
-  }
+  },
 }
 </script>
