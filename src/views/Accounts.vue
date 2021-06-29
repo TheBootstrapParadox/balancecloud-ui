@@ -134,29 +134,16 @@ export default {
       }
     }
   },
-  created() {
-    // Show Banner
-    if (this.$store.getters.isCordova) {
-      this.$store.dispatch('showBanner')
-    }
-  },
   mounted() {
+    this.$nextTick(() => {
+      this.$store.dispatch('calculateAppHeaderHeight')
+    })
     this.getAccounts()
     .then(() => {
       this.$nextTick(() => {
         this.ready = true
       })
     })
-  },
-  beforeDestroy() {
-    // Hide Banner
-    if (this.$store.getters.isCordova) {
-      try {
-        this.$store.dispatch('hideBanner')
-      } catch(error) {
-        console.error(error)
-      }
-    }
   },
   methods: {
     async getAccounts() {

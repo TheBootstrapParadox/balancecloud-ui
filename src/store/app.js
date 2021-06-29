@@ -4,6 +4,7 @@ const store = {
   state: {
     isCordova: null,
     isFabVisible: false,
+    appHeaderHeight: 0,
   },
   mutations: {
     SET_CORDOVA(state, isCordova) {
@@ -13,8 +14,17 @@ const store = {
     SET_FAB_VISIBILITY (state, isVisible) {
       state.isFabVisible = isVisible;
     },
+
+    SET_APP_HEADER_HEIGHT(state, height) {
+      state.appHeaderHeight = height
+    },
   },
   actions: {
+    calculateAppHeaderHeight({commit}){
+      const height = document.querySelector('.q-header').offsetHeight
+      console.log(height)
+      commit('SET_APP_HEADER_HEIGHT',height)
+    },
     initialize({commit, dispatch}) {
       dispatch('fetchReward')
       dispatch('fetchStoredToken')
@@ -30,7 +40,8 @@ const store = {
     },
   },
   getters: {
-    isCordova: (state) => state.isCordova
+    isCordova: (state) => state.isCordova,
+    appHeaderHeight: (state) => state.appHeaderHeight,
   },
 }
 

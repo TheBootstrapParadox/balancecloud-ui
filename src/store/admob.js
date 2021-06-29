@@ -2,8 +2,8 @@
 import Storage from 'src/utils/storage'
 import { Platform } from 'quasar'
 
-const bottom = 'bottom'
-const interstitialThreshold = 20
+const defaultPosition = 'bottom'
+const interstitialThreshold = 15
 const unsupportedPlatformErrorMessage = 'This platform is not ad-supported'
 
 const store = {
@@ -20,6 +20,12 @@ const store = {
         reward: null,
       }
     },
+    adObject: {
+      banner: null,
+      interstitial: null,
+      reward: null
+    },
+
     bannerDisplaying: false,
     bannerPosition: 0,
     interstitialDisplaying: false,
@@ -43,9 +49,16 @@ const store = {
     },
     SET_ADMOB_REWARD_DISPLAYING(state,setting) {
       state.rewardDisplaying = setting
+    },
+    SET_ADMOB_AD(state,{ type, ad }) {
+      if (!['banner','interstitial','reward'].includes(type)) throw new Error("Type must be 'banner', 'interstitial', or 'reward'")
+      state.adObject[type] = ad
     }
   },
   actions: {
+    initializeAdmob() {
+      return admob.start()
+    },
     setAdMobIds({ commit }, { android, ios }) {
       if (!Platform.is.cordova) return console.warn('action:setAdMobIds')
       if (android) commit('SET_ADMOB_ANDROID_ID', android)
@@ -62,76 +75,137 @@ const store = {
       // commit('SET_ADMOB_REWARD_DISPLAYING',false)
     },
 
-    showBanner({ getters, state }, position = bottom) {
-      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showBanner')*/)
+    setNpa({ getters }, adOptions) {
+      if (getters.trackingPermission) {
+        return adOptions
+      } else {
+        const updatedAdOptions = Object.assign(adOptions, {npa: "1"})
+        return updatedAdOptions
+      }
+    },
 
-      if (getters.rewardExpired) {
-        return admob.banner.show({
-          id: {
-            ios: state.adMobIds.ios.banner,
-            android: state.adMobIds.android.banner,
-          },
+    async prepareBanner({ getters, state, dispatch, commit }, position = defaultPosition) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      if (!state.adObject.banner) {
+        console.log("Preparing a Banner Ad")
+        const platform = Platform.is.android ? 'android' : 'ios'
+        const opts = await dispatch('setNpa', {
+          adUnitId: state.adMobIds[platform].banner,
           position
         })
+        const banner = new admob.BannerAd(opts)
+        commit('SET_ADMOB_AD', { type: 'banner', ad: banner })
+        return banner
+      } else {
+        return state.adObject.banner.load()
       }
-
-      return Promise.reject(/*new Error(`Ad-free until ` + getters.rewardExpiry)*/)
     },
 
-    hideBanner({ state }) {
-      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:hideBanner')*/)
-
+    async prepareInterstitial({ getters, state, dispatch, commit }) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      if (!state.adObject.interstitial) {
+        console.log("Preparing an Interstitial Ad")
+        const platform = Platform.is.android ? 'android' : 'ios'
+        const interstitial = new admob.InterstitialAd(await dispatch('setNpa', {
+          adUnitId: state.adMobIds[platform].interstitial
+        }))
+        commit('SET_ADMOB_AD', { type: 'interstitial', ad: interstitial})
+        await interstitial.load()
+      } else {
+        return state.adObject.interstitial.load()
+      }
+    },
+    
+    async prepareReward({ getters, state, dispatch, commit }) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      if (state.adObject.reward) return state.adObject.reward.load()
+      console.log("Preparing a Reward Ad")
       const platform = Platform.is.android ? 'android' : 'ios'
-      return admob.banner.hide(state.adMobIds[platform].banner)
-    },
-
-    showInterstitial({ getters, state }) {
-      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showInterstitial')*/)
-      
-      if (getters.rewardExpired) {
-        const ios = state.adMobIds.ios.interstitial
-        const android = state.adMobIds.android.interstitial
-        return admob.interstitial.load({ id: { ios, android } })
-        .then(() => {
-          admob.interstitial.show()
-        })
-        .catch(() => {
-          console.error(`interstitial not shown`)
-        })
-      }
-
-      return Promise.reject(new Error(`Ad-free until ` + getters.rewardExpiry))
-    },
-
-    showInterstitialIfAtFive({ dispatch }) {
-      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showInterstitialIfAtThreshold')*/)
-
-      return new Promise((resolve, reject) => {
-        try {
-          let interstitialCount = Number(Storage.get('interstitialCount'))
-          interstitialCount++
-          Storage.set('interstitialCount', interstitialCount)
-          if (interstitialCount % interstitialThreshold == 0) {
-            dispatch('showInterstitial')
-          }
-          resolve()
-        } catch(e) {
-          console.error(e)
-          reject()
+      const reward = new admob.RewardedAd(await dispatch('setNpa', {
+        adUnitId: state.adMobIds[platform].reward,
+        serverSideVerification: {
+          customData: JSON.stringify(device),
+          userId: getters.currentUser.id,
         }
-      })
+      }))
+      commit('SET_ADMOB_AD', { type: 'reward', ad: reward})
+      return reward.load()
     },
 
-    prepareReward({ state }) {
-      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:prepareReward')*/)
-      const ios = state.adMobIds.ios.reward
-      const android = state.adMobIds.android.reward
-      return admob.rewardVideo.load({ id: { ios, android } })
+    async removeAdUnit({ commit }, unitType) {
+      if (!['banner','interstitial','reward'].includes(unitType)) {
+        throw new Error ("Type must be 'banner', 'interstitial', or 'reward'")
+      }
+      commit('SET_ADMOB_ID', { type: unitType, ad: null })
     },
 
-    showReward() {
-      if (!Platform.is.cordova) return Promise.reject(/*console.warn('action:showReward')*/)
-      return admob.rewardVideo.show()
+    async showBanner({ getters, state, dispatch, commit }, position = defaultPosition) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      if (!state.adObject.banner) {
+        console.log("Preparing a Banner Ad")
+        const platform = Platform.is.android ? 'android' : 'ios'
+        let banner
+        const opts = await dispatch('setNpa', {
+          adUnitId: state.adMobIds[platform].banner,
+          position
+        })
+        banner = new admob.BannerAd(opts)  
+        commit('SET_ADMOB_AD', { type: 'banner', ad: banner })
+        await banner.load()
+        return banner.show()
+      } else {
+        console.log("Showing a Banner Ad")
+        await state.adObject.banner.load()
+        return state.adObject.banner.show()
+      }
+    },
+
+    async hideBanner({ state, getters }) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      return state.adObject.banner.hide()
+    },
+    
+    async showInterstitial({ getters, state, dispatch, commit }) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      if (!state.adObject.interstitial) {
+        console.log("Preparing an Interstitial Ad")
+        const platform = Platform.is.android ? 'android' : 'ios'
+        const interstitial = new admob.InterstitialAd(await dispatch('setNpa', {
+          adUnitId: state.adMobIds[platform].interstitial
+        }))
+        commit('SET_ADMOB_AD', { type: 'interstitial', ad: interstitial})
+        await interstitial.load()
+      }
+      console.log("Showing an Interstitial Ad")
+      return state.adObject.interstitial.show()
+    },
+
+    async showInterstitialIfAtThreshold({ getters, dispatch }) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      try {
+        let interstitialCount = Number(Storage.get('interstitialCount'))
+        interstitialCount++
+        Storage.set('interstitialCount', interstitialCount)
+        if (interstitialCount % interstitialThreshold == 0) {
+          return dispatch('showInterstitial')
+        }
+      } catch(e) {
+        console.error(e)
+      }
+    },
+
+    async showReward({ getters, state }) {
+      if (!Platform.is.cordova) return
+      if (!getters.rewardExpired) throw new Error(`Ad-free until ` + getters.rewardExpiry)
+      console.log("Showing a Reward Ad")
+      return state.adObject.reward.show()
     },
 
     goAdFreeFor({ dispatch }, { days, hours, minutes, seconds }) {

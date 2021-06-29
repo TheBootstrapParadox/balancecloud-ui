@@ -1,8 +1,14 @@
 import { Platform } from 'quasar'
 
 const store = {
-  state: {},
-  mutations: {},
+  state: {
+    permission: 0
+  },
+  mutations: {
+    SET_PERMISSION(state, permission) {
+      state.permission = permission
+    }
+  },
   actions: {
     async getIdfaOrAaid() {
       let info = await cordova.plugins.idfa.getInfo()
@@ -23,7 +29,7 @@ const store = {
       return info
     },
 
-    readTrackingPermission() {
+    readTrackingPermission({ commit }) {
       return new Promise((resolve,reject) => {
         cordova.plugins.idfa.getInfo()
         .then((info) => {
@@ -34,14 +40,29 @@ const store = {
           if (info.trackingPermission == cordova.plugins.idfa.TRACKING_PERMISSION_NOT_DETERMINED) {
             cordova.plugins.idfa.requestPermission()
             .then((result) => {
+              commit("SET_PERMISSION", result)
               resolve(result)
             })
+          } else {
+            console.log(info)
+            commit("SET_PERMISSION", info.trackingPermission)
+            resolve(info.trackingPermission)
           }
         })
       })
     }
   },
-  getters: {},
+  getters: {
+    trackingPermission(state) {
+      switch (state.permission) {
+        case cordova.plugins.idfa.TRACKING_PERMISSION_AUTHORIZED:
+          return true
+          break
+        default:
+          return false
+      }
+    }
+  },
 }
 
 export default store

@@ -13,7 +13,14 @@ import TransactionDetails from 'src/views/Transaction'
 const routes = [
   {
     path: '/',
-    redirect: '/signin'
+    component: {
+      render() {
+        return document.createElement('span')
+      },
+      created() {
+        this.$router.push(this.$store.getters.isAuthenticated ? '/app/accounts' : '/signin')
+      }
+    }
   },
   {
     path: '/signin',

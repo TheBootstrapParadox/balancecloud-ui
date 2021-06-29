@@ -86,7 +86,6 @@ export default {
   created() {
     // Show Banner
     if (this.$q.platform.is.cordova) {
-      console.log('showing ad mob banner')
       this.$store.dispatch('showBanner')
     }
   },
