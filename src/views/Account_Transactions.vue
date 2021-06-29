@@ -9,7 +9,7 @@
 
     <q-scroll-area
       ref="scrollArea"
-      :style="`height: calc(100vh - ${headerHeight}`"
+      :style="`height: calc(100vh - ${headerHeight}px`"
     >
       <!-- Skeleton -->
       <q-list v-if="!ready" bordered separator>
@@ -142,7 +142,7 @@ export default {
     },
     headerHeight() {
       this.counter
-      return "53px"
+      return this.$store.getters.appHeaderHeight
     },
     transactions() {
       try {
@@ -181,7 +181,6 @@ export default {
   created() {
     // Show Banner
     if (this.$q.platform.is.cordova) {
-      console.log("showing ad mob banner")
       this.$store.dispatch("showBanner")
     }
 

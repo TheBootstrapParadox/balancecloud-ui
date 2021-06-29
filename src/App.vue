@@ -3,8 +3,7 @@
 </template>
 
 <script>
-import Storage from "src/utils/storage";
-
+import Storage from "src/utils/storage"
 import firebase from "firebase/app"
 // import firebaseui from 'firebaseui'
 
@@ -33,11 +32,14 @@ export default {
     prepareAdMobInitialization() {
       if (this.$q.platform.is.cordova) {
         document.addEventListener("deviceready", async () => {
-          const permission = await this.$store.dispatch('readTrackingPermission')
 
-          let admobid = process.env.ADMOB_IDS
 
+          console.warn("DEVICE IS READY SO IT'S TIME TO DO ALL THE THINGS!")
+          const admobid = process.env.ADMOB_IDS
+          console.log(await this.$store.dispatch('readTrackingPermission'))
           this.$store.dispatch("setAdMobIds", admobid)
+          console.log(await this.$store.dispatch("initializeAdmob"))
+          console.log(await this.$store.dispatch("prepareBanner"))
         })
       } else {
         this.$store.dispatch("disableAds")
@@ -64,17 +66,6 @@ export default {
       }
       this.ready = true
     },
-
-    // askToExitApp() {
-    //   this.$messages.confirm({
-    //     message: "Are you sure you want to exit the app?"
-    //   })
-    //   .then((responseIndex) => {
-    //     if (responseIndex) {
-    //       navigator.app.exitApp()
-    //     }
-    //   })
-    // }
   },
 }
 </script>

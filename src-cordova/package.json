@@ -13,7 +13,6 @@
   "author": "Apache Cordova Team",
   "license": "Apache-2.0",
   "devDependencies": {
-    "cordova-admob-plus": "^0.42.0",
     "cordova-android": "^9.1.0",
     "cordova-ios": "^6.2.0",
     "cordova-plugin-app-version": "^0.1.12",
@@ -38,18 +37,23 @@
       "cordova-plugin-inappbrowser": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-device": {},
-      "cordova-admob-plus": {
-        "APP_ID_ANDROID": "ca-app-pub-0429292532295045~3614871837",
-        "APP_ID_IOS": "ca-app-pub-0429292532295045~6279142744",
-        "PLAY_SERVICES_VERSION": "19.5.0"
-      },
       "cordova-plugin-app-version": {},
       "cordova-plugin-splashscreen": {},
-      "cordova-plugin-idfa": {}
+      "cordova-plugin-idfa": {},
+      "admob-plus-cordova": {
+        "APP_ID_ANDROID": "ca-app-pub-0429292532295045~3614871837",
+        "APP_ID_IOS": "ca-app-pub-0429292532295045~6279142744",
+        "PLAY_SERVICES_VERSION": "20.2.0",
+        "USAGE": "Some users may receive product advertisements through partners like Google AdSense. This identifier will be used to deliver personalized ads to you.",
+        "DISABLESDKCRASHREPORTING": "false"
+      }
     },
     "platforms": [
       "android",
       "ios"
     ]
+  },
+  "dependencies": {
+    "admob-plus-cordova": "1.19.0"
   }
 }

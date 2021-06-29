@@ -1,114 +1,116 @@
 <template>
   <q-page class="settings">
-    <q-list>
-      <q-item
-        v-for="(setting,idx) in settings"
-        :key="idx"
-      >
-        <template v-if="setting.component == 'InputSwitch'">
+    <q-scroll-area :style="`height:calc(100vh - ${$store.getters.appHeaderHeight}px);`">
+      <q-list>
+        <q-item
+          v-for="(setting,idx) in settings"
+          :key="idx"
+        >
+          <template v-if="setting.component == 'InputSwitch'">
+            <q-item-section>
+              <q-item-label>
+                {{ setting.title }}
+              </q-item-label>
+            </q-item-section>
+            <q-item-section avatar>
+              <q-toggle
+                v-model="setting.value"
+                :disable="setting.disabled"
+                />
+            </q-item-section>
+          </template>
+          <template v-else>
+            <q-item-section>
+              <component
+                :is="setting.component"
+                v-bind="setting"
+                :placeholder="setting.title"
+                @input="doUpdateSetting(setting,$event)"
+              />
+            </q-item-section>
+          </template>
+        </q-item>
+        <template v-if="isDev">
+          <q-item v-if="isCordova">
+            <q-item-section>
+              <div class="row" vertical-align="center">
+                <div class="col" width="100%">
+                  {{
+                    $q.platform.is.android
+                      ? "Android Advertising ID"
+                      : "Apple IDFA"
+                  }}
+                </div>
+              </div>
+              <div class="row" v-if="isCordova" vertical-align="center">
+                <div class="col" width="100%">
+                  <template v-if="advertisingId">
+                    {{ advertisingId }}
+                  </template>
+                  <template v-else-if="$q.platform.is.android">
+                    You may have ads personalization disabled, so BalanceCloud will be unable to get your advertising ID.
+                  </template>
+                  <template v-else>
+                    You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
+                  </template>
+                </div>
+              </div>
+            </q-item-section>
+          </q-item>
+          <q-item v-else>
+            <q-item-section>
+              We are in development mode, but Cordova is not active in this platform.
+            </q-item-section>
+          </q-item>
+        </template>
+        <q-item v-if="appVersionNumber">
           <q-item-section>
             <q-item-label>
-              {{ setting.title }}
+              App Version
             </q-item-label>
           </q-item-section>
-          <q-item-section avatar>
-            <q-toggle
-              v-model="setting.value"
-              :disable="setting.disabled"
-              />
-          </q-item-section>
-        </template>
-        <template v-else>
           <q-item-section>
-            <component
-              :is="setting.component"
-              v-bind="setting"
-              :placeholder="setting.title"
-              @input="doUpdateSetting(setting,$event)"
-            />
-          </q-item-section>
-        </template>
-      </q-item>
-      <template v-if="isDev">
-        <q-item v-if="isCordova">
-          <q-item-section>
-            <div class="row" vertical-align="center">
-              <div class="col" width="100%">
-                {{
-                  $q.platform.is.android
-                    ? "Android Advertising ID"
-                    : "Apple IDFA"
-                }}
-              </div>
-            </div>
-            <div class="row" v-if="isCordova" vertical-align="center">
-              <div class="col" width="100%">
-                <template v-if="advertisingId">
-                  {{ advertisingId }}
-                </template>
-                <template v-else-if="$q.platform.is.android">
-                  You may have ads personalization disabled, so BalanceCloud will be unable to get your advertising ID.
-                </template>
-                <template v-else>
-                  You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
-                </template>
-              </div>
-            </div>
+            <q-item-label>
+              {{ appVersionNumber }}
+              <template v-if="appVersionCode">
+                ({{ appVersionCode }})
+              </template>
+            </q-item-label>
           </q-item-section>
         </q-item>
-        <q-item v-else>
+        <q-item v-if="isCordova && isReadyForThanks">
           <q-item-section>
-            We are in development mode, but Cordova is not active in this platform.
-          </q-item-section>
-        </q-item>
-      </template>
-      <q-item v-if="appVersionNumber">
-        <q-item-section>
-          <q-item-label>
-            App Version
-          </q-item-label>
-        </q-item-section>
-        <q-item-section>
-          <q-item-label>
-            {{ appVersionNumber }}
-            <template v-if="appVersionCode">
-              ({{ appVersionCode }})
-            </template>
-          </q-item-label>
-        </q-item-section>
-      </q-item>
-      <q-item v-if="isCordova && isReadyForThanks">
-        <q-item-section>
-          <q-card>
-            <q-card-section>
-              <span class="text-h4">Show thanks?</span>
-            </q-card-section>
+            <q-card>
+              <q-card-section>
+                <span class="text-h4">Show thanks?</span>
+              </q-card-section>
+                
+              <q-card-section>
+                <p>
+                  Making this app is a lot of work, and buying the developer a coffee would go a long way.
+                  But unless you live in the same time, we can't exactly just meet up for coffee, so you can do the next best thing and watch an ad.
+                  As a bonus, I'll disable the little ads at the bottom of the screen for a day.
+                </p>
               
-            <q-card-section>
-              <p>
-                Making this app is a lot of work, and buying the developer a coffee would go a long way.
-                But unless you live in the same time, we can't exactly just meet up for coffee, so you can do the next best thing and watch an ad.
-                As a bonus, I'll disable the little ads at the bottom of the screen for a week.
-              </p>
-             
-              <!-- <p>
-                Once the developer of the reward video plugin provides the requisite server-side verification, you will be
-                able to watch a special video ad to turn off Ads for a week. For now, pressing the button just send anonymous thanks my way.
-              </p> -->
-            </q-card-section>
-            <q-card-actions>
-              <q-btn
-                modifier="primary"
-                class="form-control"
-                @click="doShowVideoAd"
-              >
-                View Ad for Ad-Free Week
-              </q-btn>
-            </q-card-actions>
-          </q-card>
-        </q-item-section>
-      </q-item>
-    </q-list>
+                <!-- <p>
+                  Once the developer of the reward video plugin provides the requisite server-side verification, you will be
+                  able to watch a special video ad to turn off Ads for a day. For now, pressing the button just send anonymous thanks my way.
+                </p> -->
+              </q-card-section>
+              <q-card-actions>
+                <q-btn
+                  modifier="primary"
+                  class="form-control"
+                  @click="doShowVideoAd"
+                >
+                  View Ad for Ad-Free Week
+                </q-btn>
+              </q-card-actions>
+            </q-card>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-scroll-area>
   </q-page>
 </template>
 
@@ -188,11 +190,11 @@ export default {
     this.buildSettingsView()
   },
   mounted() {
-    document.addEventListener('admob.reward_video.load', this.doMarkAdLoaded)
-    document.addEventListener('admob.reward_video.load_fail', this.doMarkAdFailed)
-    document.addEventListener('admob.reward_video.close', this.doMarkAdClosed)
-    document.addEventListener('admob.reward_video.complete', this.doMarkAdCompleted)
-    document.addEventListener('admob.reward_video.reward', this.doMarkAdRewarded)
+    document.addEventListener('admob.rewarded.load', this.doMarkAdLoaded)
+    document.addEventListener('admob.rewarded.loadfail', this.doMarkAdFailed)
+    document.addEventListener('admob.rewarded.dismiss', this.doMarkAdClosed)
+    document.addEventListener('admob.rewarded.impression', this.doMarkAdCompleted)
+    document.addEventListener('admob.rewarded.reward', this.doMarkAdRewarded)
 
     this.fetchSettings()
     this.fetchAdvertisingId()
@@ -210,11 +212,11 @@ export default {
     })
   },
   beforeDestroy() {
-    document.removeEventListener('admob.reward_video.load', this.doMarkAdLoaded)
-    document.removeEventListener('admob.reward_video.load_fail', this.doMarkAdFailed)
-    document.removeEventListener('admob.reward_video.close', this.doMarkAdClosed)
-    document.removeEventListener('admob.reward_video.complete', this.doMarkAdCompleted)
-    document.removeEventListener('admob.reward_video.reward', this.doMarkAdRewarded)
+    document.removeEventListener('admob.rewarded.load', this.doMarkAdLoaded)
+    document.removeEventListener('admob.rewarded.loadfail', this.doMarkAdFailed)
+    document.removeEventListener('admob.rewarded.dismiss', this.doMarkAdClosed)
+    document.removeEventListener('admob.rewarded.impression', this.doMarkAdCompleted)
+    document.removeEventListener('admob.rewarded.reward', this.doMarkAdRewarded)
 
     this.$store.dispatch('removeToolbarActionButton', 'Add')
   },
@@ -339,7 +341,8 @@ export default {
       console.log('this one was completed')
       this.prepareVideoAd()
     },
-    doMarkAdRewarded() {
+    doMarkAdRewarded(params) {
+      console.log('this one was rewarded', params)
       this.isReadyForThanks = false
       api.postReward({
         triggered: "manually"

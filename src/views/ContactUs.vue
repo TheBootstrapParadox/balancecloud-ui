@@ -1,109 +1,111 @@
 <template>
-  <transition
-    appear
-    enter-active-class="animated backInDown"
-    leave-active-class="animated backOutDown"
-  >
-    <q-page padding class="contact-us">
-      <q-card>
-        <q-card-section>
-          <template v-if="noLayout">
-            <p class="text-h4 text-weight-bold">
-              Contact Us
-            </p>
-            <p class="text-subtitle">
-              Have any thoughts or need help? Let us know!
-            </p>
-          </template>
-          <q-list>
-            <q-item>
-              <q-item-section>
-                <input-text
-                  v-model="contactForm.name"
-                  type="text"
-                  placeholder="Name"
-                  :autocapitalize="'words'"
-                  :autocomplete="'name'"
-                  spellcheck="true"
-                  class="form-item"
-                  :input-id="`input-name`"
-                />
-              </q-item-section>
-            </q-item>
+  <q-scroll-area :style="`height:calc(100vh - ${$store.getters.appHeaderHeight}px);`">
+    <transition
+      appear
+      enter-active-class="animated backInDown"
+      leave-active-class="animated backOutDown"
+    >
+      <q-page padding class="contact-us">
+        <q-card>
+          <q-card-section>
+            <template v-if="noLayout">
+              <p class="text-h4 text-weight-bold">
+                Contact Us
+              </p>
+              <p class="text-subtitle">
+                Have any thoughts or need help? Let us know!
+              </p>
+            </template>
+            <q-list>
+              <q-item>
+                <q-item-section>
+                  <input-text
+                    v-model="contactForm.name"
+                    type="text"
+                    placeholder="Name"
+                    :autocapitalize="'words'"
+                    :autocomplete="'name'"
+                    spellcheck="true"
+                    class="form-item"
+                    :input-id="`input-name`"
+                  />
+                </q-item-section>
+              </q-item>
 
-            <q-item>
-              <q-item-section>
-                <input-text
-                  v-model="contactForm.email"
-                  type="email"
-                  placeholder="E-mail"
-                  :autocomplete="'email'"
-                  class="form-item"
-                  :input-id="`input-email`"
-                />
-              </q-item-section>
-            </q-item>
+              <q-item>
+                <q-item-section>
+                  <input-text
+                    v-model="contactForm.email"
+                    type="email"
+                    placeholder="E-mail"
+                    :autocomplete="'email'"
+                    class="form-item"
+                    :input-id="`input-email`"
+                  />
+                </q-item-section>
+              </q-item>
 
-            <q-item>
-              <q-item-section>
-                <input-select
-                  v-model="contactForm.subject"
-                  :options="messageSubjects"
-                  :input-id="`input-subject`"
-                  placeholder="Subject"
-                />
-              </q-item-section>
-            </q-item>
+              <q-item>
+                <q-item-section>
+                  <input-select
+                    v-model="contactForm.subject"
+                    :options="messageSubjects"
+                    :input-id="`input-subject`"
+                    placeholder="Subject"
+                  />
+                </q-item-section>
+              </q-item>
 
-            <q-item>
-              <q-item-section>
-                <input-text
-                  v-model="contactForm.message"
-                  filled
-                  type="textarea"
-                />
-              </q-item-section>
-            </q-item>
+              <q-item>
+                <q-item-section>
+                  <input-text
+                    v-model="contactForm.message"
+                    filled
+                    type="textarea"
+                  />
+                </q-item-section>
+              </q-item>
 
-            <q-item v-if="showBugInstructions">
-              <div class="center" style="display:block;">
-                <p>
-                  <strong>Reporting a bug</strong>
-                </p>
-                <p>
-                  In order to help us fix the problem, please include the following:
-                </p>
-                <ol>
-                  <li>How to reproduce the bug</li>
-                  <li>What you expect to happen</li>
-                  <li>What actually happened.</li>
-                </ol>
-                <p>
-                  For example:
-                </p>
-                <blockquote :style="instructionsStyle">
-                  My transactions won't clear<br />
-                  To reproduce:<br />
-                  1. I opened my Transaction dated 4/11/2022 for $80.00<br />
-                  2. I turned on the 'Cleared' switch<br />
-                  3. I hit the save button.<br />
-                  Expected: When I'm returned to my Transactions list, the transaction disappears<br />
-                  Actual: It's still there. It doesn't even say "cleared".
-                </blockquote>
+              <q-item v-if="showBugInstructions">
+                <div class="center" style="display:block;">
+                  <p>
+                    <strong>Reporting a bug</strong>
+                  </p>
+                  <p>
+                    In order to help us fix the problem, please include the following:
+                  </p>
+                  <ol>
+                    <li>How to reproduce the bug</li>
+                    <li>What you expect to happen</li>
+                    <li>What actually happened.</li>
+                  </ol>
+                  <p>
+                    For example:
+                  </p>
+                  <blockquote :style="instructionsStyle">
+                    My transactions won't clear<br />
+                    To reproduce:<br />
+                    1. I opened my Transaction dated 4/11/2022 for $80.00<br />
+                    2. I turned on the 'Cleared' switch<br />
+                    3. I hit the save button.<br />
+                    Expected: When I'm returned to my Transactions list, the transaction disappears<br />
+                    Actual: It's still there. It doesn't even say "cleared".
+                  </blockquote>
 
-              </div>
-            </q-item>
-          </q-list>
-        </q-card-section>
-        <q-card-actions v-if="noLayout">
-          <div class="text-right">
-            <q-btn flat @click="$router.go(-1)">Cancel</q-btn>
-            <q-btn color="primary" @click="doSendForm">Send</q-btn>
-          </div>
-        </q-card-actions>
-      </q-card>
-    </q-page>
-  </transition>
+                </div>
+              </q-item>
+            </q-list>
+          </q-card-section>
+          <q-card-actions v-if="noLayout">
+            <div class="text-right">
+              <q-btn flat @click="$router.go(-1)">Cancel</q-btn>
+              <q-btn color="primary" @click="doSendForm">Send</q-btn>
+            </div>
+          </q-card-actions>
+        </q-card>
+      </q-page>
+    </transition>
+  </q-scroll-area>
 </template>
 
 <script>
