@@ -6,17 +6,23 @@
       <q-list>
         <q-item>
           <q-item-section>
-              <input-text
+              <input-select
                 v-if="transaction"
                 ref="transactionName"
+                use-input
                 v-model="transaction.name"
                 spellcheck="true"
                 type="text"
                 class="form-item"
                 :input-id="`input-name`"
+                :options="transactionNamesList"
+                :option-label="'name'"
+                :option-value="'name'"
                 :autocapitalize="autocapitalizeSetting"
                 :autofocus="shouldAutofocus"
                 placeholder="Transaction name"
+                @filter="doFilterTransactionNames"
+                @new-value="doAddValue"
               />
           </q-item-section>
         </q-item>
@@ -136,7 +142,7 @@ export default {
   components: {
     InputText: () => import ('src/components/InputText'),
     InputCurrency: () => import ('src/components/InputCurrency'),
-    // InputSelect: () => import ('src/components/InputSelect'),
+    InputSelect: () => import ('src/components/InputSelect'),
   },
   props: {},
   data() {
@@ -144,6 +150,7 @@ export default {
       transaction: null,
       transactionTypeDeposit: false,
       doingNetworkActivity: false,
+      transactionNamesList: []
     }
   },
   computed: {
@@ -199,12 +206,23 @@ export default {
       },
       end: true
     })
+    this.transactionNamesList = await this.fetchTransactionNames()
     await this.getTransaction()
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'Add')
   },
   methods: {
+    async fetchTransactionNames(search = null) {
+      try {
+        const take = search ? 10 : 100
+        const response = await api.get(`transaction-names?take=${take}` + (search ? `&search=${encodeURIComponent(search)}` : ''))
+        return response.data
+      } catch (e) {
+        this.$messages.apiError(error)
+      }
+    },
+
     async getTransaction() {
       try {
         if (this.$route.params.transactionId) {
@@ -279,6 +297,19 @@ export default {
       } else if (shiftKey && key == 'Enter') {
         this.doSaveTransaction($keyEvent)
       }
+    },
+
+    doAddValue({ val, done }) {
+      done(val, 'add-unique')
+    },
+
+    async doFilterTransactionNames({ val, update, abort }) {
+      console.log(val)
+      const needle = val.toLowerCase()
+      const transactions = await this.fetchTransactionNames(needle)
+      update(() => {
+        this.transactionNamesList = transactions
+      })
     },
 
     async doSaveTransaction(evt) {
