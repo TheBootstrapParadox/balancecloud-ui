@@ -1,5 +1,6 @@
 <template>
   <q-select
+    v-if="!useInput"
     v-model="dataValue"
     maxlength="1"
     emit-value
@@ -11,6 +12,21 @@
     :readonly="disabled"
     v-bind="$attrs"
   />
+  <q-select
+    v-else
+    v-model="dataValue"
+    emit-value
+    use-input
+    map-options
+    :label="placeholder"
+    :options="options"
+    :option-label="optionLabel"
+    :option-value="optionValue"
+    :readonly="disabled"
+    v-bind="$attrs"
+    @filter="doFilterInput"
+    @new-value="doAddValue"
+  />
 </template>
 
 <script>
@@ -18,6 +34,7 @@
 export default {
   name: "InputSelect",
   props: {
+    useInput: Boolean,
     disabled: {
       type: Boolean,
       default: false
@@ -44,6 +61,14 @@ export default {
     },
     getValue(item) {
       return item && typeof item == 'object' && 'value' in item ? item.value : item
+    },
+
+    doAddValue(val, done) {
+      this.$emit('new-value', { val, done })
+    },
+
+    async doFilterInput(val, update, abort) {
+      this.$emit('filter', { val, update, abort })
     },
   }
 }
