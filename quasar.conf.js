@@ -167,28 +167,48 @@ module.exports = function (ctx) {
         theme_color: '#027be3',
         icons: [
           {
-            src: 'icons/icon-128x128.png',
-            sizes: '128x128',
+            src: 'resources/ios/icon/icon-20.png',
+            sizes: '20x20',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-192x192.png',
+            src: 'resources/ios/icon/icon-60@2.png',
+            sizes: '120x120',
+            type: 'image/png'
+          },
+          {
+            src: 'resources/ios/icon/icon-76@2.png',
+            sizes: '152x152',
+            type: 'image/png'
+          },
+          {
+            src: 'resources/ios/icon/icon-83.5@2.png',
+            sizes: '167x167',
+            type: 'image/png'
+          },
+          {
+            src: 'resources/ios/icon/icon-86@2.png',
+            sizes: '172x172',
+            type: 'image/png'
+          },
+          {
+            src: 'resources/ios/icon/icon-60@3.png',
+            sizes: '180x180',
+            type: 'image/png'
+          },
+          {
+            src: 'resources/android/icon/drawable-xxxhdpi-icon.png',
             sizes: '192x192',
             type: 'image/png'
           },
           {
-            src: 'icons/icon-256x256.png',
-            sizes: '256x256',
-            type: 'image/png'
-          },
-          {
-            src: 'icons/icon-384x384.png',
-            sizes: '384x384',
-            type: 'image/png'
-          },
-          {
-            src: 'icons/icon-512x512.png',
+            src: 'resources/BalanceCloud Icon@0.5x.png',
             sizes: '512x512',
+            type: 'image/png'
+          },
+          {
+            src: 'resources/ios/icon/icon-1024.png',
+            sizes: '1024x1024',
             type: 'image/png'
           }
         ]
