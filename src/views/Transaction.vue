@@ -76,6 +76,7 @@
             <q-toggle
               v-if="transaction"
               v-model="transaction.cleared"
+              :disable="isClearDisabled"
               />
           </q-item-section>
         </q-item>
@@ -155,10 +156,17 @@ export default {
   },
   computed: {
     account() {
-      return this.$store.getters.account(this.$route.params.accountId);
+      return this.$store.getters.account(this.$route.params.accountId)
     },
     autocapitalizeSetting() {
-      return this.$q.platform.is.android ? 'words' : 'on';
+      return this.$q.platform.is.android ? 'words' : 'on'
+    },
+    isClearDisabled() {
+      if (!this.transaction) {
+        return false
+      } else {
+        return this.transaction.transactionDate > moment().format("YYYY-MM-DDTHH:mm:ss")
+      }
     },
     vCurrencyOptions(){
       return {
@@ -183,6 +191,12 @@ export default {
       deep: true,
       handler(keyEvent) {
         this.doKeyAction(keyEvent[0])
+      }
+    },
+
+    isClearDisabled(v) {
+      if (v && this.transaction?.cleared) {
+        this.transaction.cleared = false
       }
     },
 
@@ -304,7 +318,6 @@ export default {
     },
 
     async doFilterTransactionNames({ val, update, abort }) {
-      console.log(val)
       const needle = val.toLowerCase()
       const transactions = await this.fetchTransactionNames(needle)
       update(() => {
