@@ -131,6 +131,7 @@ export default {
       skip: 0,
       filterVisible: false,
       state: null,
+      bannerTimer: new Date
     }
   },
   computed: {
@@ -180,9 +181,7 @@ export default {
   },
   created() {
     // Show Banner
-    if (this.$q.platform.is.cordova) {
-      this.$store.dispatch("showBanner")
-    }
+    this.showBanner(true)
 
     this.loadFilters()
     this.doUpEventListeners(true)
@@ -213,6 +212,14 @@ export default {
     this.$store.dispatch("removeToolbarActionButton", "TransactionsFilter")
   },
   methods: {
+    showBanner(force = false) {
+      if (force || this.bannerTimer + (1000 * 60) < new Date) {
+        if (this.$q.platform.is.cordova) {
+          this.$store.dispatch("showBanner")
+        }
+        this.bannerTimer = new Date
+      }
+    },
     calculateTake() {
       const viewHeight = height(this.$el)
       const transactionHeight = 70
@@ -362,6 +369,7 @@ export default {
     },
 
     doRefreshAccount() {
+      this.showBanner()
       this.refreshPage()
     },
 
@@ -404,6 +412,7 @@ export default {
             1
           )
         }
+        this.doRefreshAccount()
       } catch (e) {
         //
       }
