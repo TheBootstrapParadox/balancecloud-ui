@@ -29,6 +29,23 @@ export default {
     this.prepareAdMobInitialization()
   },
   methods: {
+    loadAdSense() {
+      if (this.$q.platform.is.cordova) {
+        return
+      }
+
+      const dataAdClientElement = document.createElement('script')
+      const scriptElement = document.createElement('script')
+
+      dataAdClientElement.setAttribute('data-ad-client',process.env.ADSENSE_CLIENT_ID)
+      scriptElement.setAttribute('src','https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
+
+      document.body.appendChild(dataAdClientElement)
+      setTimeout(() => {
+        document.body.appendChild(scriptElement)
+      }, 1000)
+    },
+
     prepareAdMobInitialization() {
       if (this.$q.platform.is.cordova) {
         document.addEventListener("deviceready", async () => {
@@ -64,6 +81,7 @@ export default {
         const firebaseConfig = process.env.FIREBASE_CONFIG
         firebase.initializeApp(firebaseConfig)
       }
+      this.loadAdSense()
       this.ready = true
     },
   },
