@@ -62,6 +62,8 @@ module.exports = function (ctx) {
       }
     } : {}
 
+  const ADSENSE_CLIENT_ID = 'ca-pub-0429292532295045'
+
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",
     authDomain: "balance-your-checkbook.firebaseapp.com",
@@ -105,6 +107,7 @@ module.exports = function (ctx) {
         CLIENT_SECRET,
         CLIENT_ID: 1,
         ADMOB_IDS,
+        ADSENSE_CLIENT_ID,
         FIREBASE_CONFIG
       },
 
