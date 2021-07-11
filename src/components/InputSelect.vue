@@ -66,6 +66,10 @@ export default {
     },
     
     doUseInput() {
+      if (this.$q.platform.is.ios) {
+        return
+      }
+
       const inputValue = this.$refs.qSelect.inputValue
       this.$refs.qSelect.hidePopup()
       this.$emit('input', inputValue)
