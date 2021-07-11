@@ -221,6 +221,7 @@ export default {
       end: true
     })
     this.transactionNamesList = await this.fetchTransactionNames()
+    this._cleanTransactionNamesList = JSON.parse(JSON.stringify(this.transactionNamesList))
     await this.getTransaction()
   },
   destroyed() {
@@ -318,11 +319,17 @@ export default {
     },
 
     async doFilterTransactionNames({ val, update, abort }) {
-      const needle = val.toLowerCase()
-      const transactions = await this.fetchTransactionNames(needle)
-      update(() => {
-        this.transactionNamesList = transactions
-      })
+      if (val.length < 2) {
+        update(() => {
+          this.transactionNamesList = this._cleanTransactionNamesList
+        })
+      } else {
+        const needle = val.toLowerCase()
+        const transactions = await this.fetchTransactionNames(needle)
+        update(() => {
+          this.transactionNamesList = transactions
+        })
+      }
     },
 
     async doSaveTransaction(evt) {
