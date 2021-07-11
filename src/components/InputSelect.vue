@@ -18,14 +18,16 @@
     emit-value
     use-input
     map-options
+    ref="qSelect"
     :label="placeholder"
     :options="options"
     :option-label="optionLabel"
     :option-value="optionValue"
     :readonly="disabled"
     v-bind="$attrs"
+    new-value-mode="add"
     @filter="doFilterInput"
-    @new-value="doAddValue"
+    @keyup.enter="doUseInput"
   />
 </template>
 
@@ -61,6 +63,13 @@ export default {
     },
     getValue(item) {
       return item && typeof item == 'object' && 'value' in item ? item.value : item
+    },
+    
+    doUseInput() {
+      const inputValue = this.$refs.qSelect.inputValue
+      this.$refs.qSelect.hidePopup()
+      this.$emit('input', inputValue)
+      this.$refs.qSelect.updateInputValue(inputValue,false)
     },
 
     doAddValue(val, done) {
