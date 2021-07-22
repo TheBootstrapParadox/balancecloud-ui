@@ -16,7 +16,7 @@ const store = {
     async fetchReward({getters, commit}) {
       let reward
       if (getters.isAuthenticated) {
-        reward = (await api.get('/rewards')).data[0]
+        reward = (await api.get('/rewards')).data
       } else {
         reward = Storage.getJSON('reward')
       }

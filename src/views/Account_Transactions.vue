@@ -7,6 +7,13 @@
       @cancel="doCancelTransactionFilter"
     />
 
+    <starting-balance
+      v-if="ready && account.startingBalance === null"
+      ref="startingBalance"
+      :account="account"
+      @starting-balance-updated="doRefreshAccount"
+    />
+
     <q-scroll-area
       ref="scrollArea"
       :style="`height: calc(100vh - ${headerHeight}px`"
@@ -44,13 +51,6 @@
       >
         <q-pull-to-refresh @refresh="doRefreshPage">
           <current-balance :account.sync="account" />
-
-          <starting-balance
-            v-if="ready && account.startingBalance === null"
-            ref="startingBalance"
-            :account="account"
-            @starting-balance-updated="doRefreshAccount"
-          />
 
           <q-list bordered separator>
             <transaction-list-item
