@@ -120,12 +120,28 @@
     },
     created() {
       if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen  = true
+      window.addEventListener('keyup', this.doEmitKeyEvent)
+    },
+    beforeDestroy() {
+      window.removeEventListener('keyup', this.doEmitKeyEvent)
     },
     methods: {
       doToggleNav() {
         const newNavOpenState = this.$q.screen.gt.sm ? true : !this.isNavOpen
         this.isNavOpen = newNavOpenState
+      },
 
+      doEmitKeyEvent($event) {
+        const { isTrusted, ctrlKey, metaKey, shiftKey, target } = $event
+        const key = $event.key.toLowerCase()
+        this.$store.dispatch('addKeyEvent', {
+          isTrusted,
+          key,
+          ctrlKey,
+          metaKey,
+          shiftKey,
+          target
+        })
       },
 
       doGoBack() {
