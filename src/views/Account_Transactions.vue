@@ -2,6 +2,7 @@
   <q-page class="accounts-transactions">
     <transactions-filter
       v-if="filterVisible"
+      ref="transactionFilters"
       :filters="filters"
       @filter-changed="doApplyFilters"
       @cancel="doCancelTransactionFilter"
@@ -164,10 +165,9 @@ export default {
         this.accountId = accountId
       },
     },
-    "$store.getters.keyEvents": {
-      deep: true,
+    "$store.getters.latestKey": {
       handler(keyEvent) {
-        this.doKeyAction(keyEvent[0])
+        this.doKeyAction(keyEvent)
       },
     },
     $route(to, from) {
@@ -184,7 +184,6 @@ export default {
     this.showBanner(true)
 
     this.loadFilters()
-    this.doUpEventListeners(true)
     this.refreshPage()
   },
   mounted() {
@@ -200,7 +199,6 @@ export default {
     })
   },
   beforeDestroy() {
-    this.doUpEventListeners(false)
     // Hide Banner
     if (this.$store.getters.isCordova) {
       try {
@@ -348,20 +346,6 @@ export default {
       done(accountTransactions.count < this.take)
     },
 
-    doUpEventListeners(on) {
-      // TODO: Somehow, removing the key event listener doesn't help
-      return
-      const type = "keydown"
-      const element = document.querySelector("body")
-      on = !!on
-      console.log(`key event listeners`, on)
-      if (on) {
-        element.addEventListener(type, this.doKeyAction.bind(this))
-      } else {
-        element.removeEventListener(type, this.doKeyAction)
-      }
-    },
-
     doRefreshPage(done) {
       this.refreshPage(true).then(() => {
         done()
@@ -374,10 +358,23 @@ export default {
     },
 
     doKeyAction(evt) {
-      const { key, code, shiftKey, altKey, ctrlKey, metaKey } = evt
-      switch (key.toLowerCase()) {
+      const { key, shiftKey } = evt
+      switch (key) {
         case "n":
           if (shiftKey) this.doOpenTransaction(null)
+          break
+        case "/":
+          this.doToggleFilterTransactions()
+          break
+        case "escape":
+          if (this.filterVisible) {
+            this.doCancelTransactionFilter(true)
+          }
+          break
+        case "enter":
+          if (this.filterVisible) {
+            this.doApplyFilters(this.$refs.transactionFilters.data)
+          }
           break
       }
     },
@@ -447,6 +444,7 @@ export default {
     },
 
     doApplyFilters(filters) {
+      console.log(filters)
       Storage.setJSON("accountTransactionsFilters", filters)
       this.filters = filters
       this.filterVisible = false

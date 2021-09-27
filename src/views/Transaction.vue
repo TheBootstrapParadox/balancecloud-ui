@@ -46,9 +46,10 @@
               <q-input
                 v-if="transaction"
                 v-model="transaction.transactionDate"
+                ref="transactionDate"
                 class="form-item"
                 type="datetime-local"
-                :input-id="`input-name`"
+                :input-id="`input-date`"
                 placeholder="Date of transaction"
               />
           </q-item-section>
@@ -88,6 +89,8 @@
               ripple
               v-if="transaction"
               v-model="transaction.notes.note"
+              ref="transactionNotes"
+              :input-id="`input-notes`"
               placeholder="Notes"
               type="textarea"
             />
@@ -187,10 +190,9 @@ export default {
     }
   },
   watch: {
-    '$store.getters.keyEvents': {
-      deep: true,
+    '$store.getters.latestKey': {
       handler(keyEvent) {
-        this.doKeyAction(keyEvent[0])
+        this.doKeyAction(keyEvent)
       }
     },
 
@@ -297,20 +299,37 @@ export default {
     },
 
     doKeyAction($keyEvent) {
-      const target = $keyEvent.target
-      const shiftKey = $keyEvent.shiftKey
-      const key = $keyEvent.key
-      if (target.tagName !== 'INPUT' && shiftKey) {
-        switch (key.toLowerCase()) {
+      const { target, shiftKey, ctrlKey, altKey, key } = $keyEvent
+      const isInput = ['INPUT','TEXTAREA'].includes(target.tagName)
+
+      if (!isInput && shiftKey) {
+        switch (key) {
           case 'c':
             this.transaction.cleared = !this.transaction.cleared
             break;
           case 'd':
             this.transactionTypeDeposit = !this.transactionTypeDeposit
             break;
+          case 'enter':
+              this.doSaveTransaction()
+              break;
         }
-      } else if (shiftKey && key == 'Enter') {
-        this.doSaveTransaction($keyEvent)
+      } else if (!isInput && (ctrlKey || altKey)) {
+        switch (key) {
+          case 't':
+            this.$refs.transactionName.$el.querySelector('[input-id="input-name"]').focus()
+            break;
+          case 'a':
+            this.$refs.transactionAmount.$el.querySelector('.v-money').focus()
+            break;
+          case 'd':
+            this.$refs.transactionDate.$el.querySelector('[input-id="input-date"]').focus()
+            break;
+          case 'n':
+            this.$refs.transactionNotes.$el.querySelector('[input-id="input-notes"]').focus()
+            break;
+
+        }
       }
     },
 
@@ -332,7 +351,7 @@ export default {
       }
     },
 
-    async doSaveTransaction(evt) {
+    async doSaveTransaction() {
       if (this.doingNetworkActivity) {
         return
       }

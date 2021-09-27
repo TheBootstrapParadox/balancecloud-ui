@@ -10,11 +10,15 @@ const store = {
   },
   actions: {
     addKeyEvent({commit}, keyEvent) {
+      if (['control', 'meta', 'shift', 'alt'].includes(keyEvent.key)) {
+        return
+      }
       commit('ADD_KEY_EVENT',keyEvent)
     }
   },
   getters: {
-    keyEvents: (state) => state.items
+    keyEvents: (state) => state.items,
+    latestKey: (state) => state.items[0]
   },
 }
 
