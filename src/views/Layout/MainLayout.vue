@@ -87,7 +87,7 @@
 </template>
 
 <script>
-  import { mapState } from 'vuex'
+  import { mapState, mapGetters } from 'vuex'
   
   export default {
     name: 'MainLayout',
@@ -116,7 +116,10 @@
     watch: {
       '$q.screen.width'(w) {
         if (w >= this.$q.screen.sizes.md) this.isNavOpen  = true
-      }
+      },
+      '$store.getters.latestKey'(key) {
+        console.log(key)
+      },
     },
     created() {
       if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen  = true

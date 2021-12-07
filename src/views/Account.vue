@@ -20,6 +20,12 @@
         option-value="id"
         option-label="name"
       />
+
+      <input-currency
+        v-model="account.startingBalance"
+        placeholder="Starting Balance"
+      />
+
       <template v-if="$q.screen.gt.sm">
       <div class="row">
         <div class="col-4"></div>
@@ -65,6 +71,7 @@ import api from 'src/api'
 export default {
   name: 'Account',
   components: {
+    InputCurrency: () => import('src/components/InputCurrency'),
     InputSelect: () => import('src/components/InputSelect'),
     InputText: () => import('src/components/InputText')
   },
