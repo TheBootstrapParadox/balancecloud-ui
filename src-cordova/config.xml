@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="2021091701" id="app.balancecloud" ios-CFBundleVersion="2021.0917.01" version="2.2.1" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="2021120101" id="app.balancecloud" ios-CFBundleVersion="2021.1201.01" version="2.2.3" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name short="BalanceCloud">BalanceCloud</name>
     <description>The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.</description>
     <author email="info@bspdx.com" href="https://bspdx.com">
@@ -17,16 +17,13 @@
     <platform name="android">
         <allow-intent href="market:*" />
         <allow-navigation href="https://balancecloud/*" />
-        <preference name="android-minSdkVersion" value="26" />
-        <preference name="android-targetSdkVersion" value="31" />
+        <preference name="android-minSdkVersion" value="28" />
+        <preference name="android-targetSdkVersion" value="30" />
         <preference name="Scheme" value="https" />
         <preference name="AndroidXEnabled" value="true" />
         <resource-file src="resources/google-services.json" target="app/google-services.json" />
         <config-file parent="/manifest/application" target="AndroidManifest.xml">
             <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-0429292532295045~3614871837" />
-        </config-file>
-        <config-file file="AndroidManifest.xml" target="/manifest/supports-screens">
-            <supports-screens android:anyDensity="true" android:largeScreens="true" android:normalScreens="true" android:resizeable="true" android:smallScreens="true" android:xlargeScreens="false" />
         </config-file>
         <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application/activity[@android:name='MainActivity']">
             <activity android:exported="true" />

@@ -310,9 +310,6 @@ export default {
           case 'd':
             this.transactionTypeDeposit = !this.transactionTypeDeposit
             break;
-          case 'enter':
-              this.doSaveTransaction()
-              break;
         }
       } else if (!isInput && (ctrlKey || altKey)) {
         switch (key) {
@@ -328,8 +325,11 @@ export default {
           case 'n':
             this.$refs.transactionNotes.$el.querySelector('[input-id="input-notes"]').focus()
             break;
-
         }
+      } else if (key === 'escape') {
+        this.$router.go(-1)
+      } else if (key === 'enter' && shiftKey) {
+        this.doSaveTransaction()
       }
     },
 

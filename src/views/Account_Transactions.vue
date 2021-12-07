@@ -358,24 +358,33 @@ export default {
     },
 
     doKeyAction(evt) {
-      const { key, shiftKey } = evt
-      switch (key) {
-        case "n":
-          if (shiftKey) this.doOpenTransaction(null)
-          break
-        case "/":
-          this.doToggleFilterTransactions()
-          break
-        case "escape":
-          if (this.filterVisible) {
+      const { key, shiftKey, metaKey, altKey } = evt
+      if (!this.filterVisible) {
+        if (shiftKey) {
+          switch (key) {
+            case "n":
+              this.doOpenTransaction(null)
+              break
+            case "?":
+              break
+          }
+        }
+        if (!shiftKey && !metaKey && !altKey) {
+          switch (key) {
+            case "/":
+              this.doToggleFilterTransactions()
+              break
+          }
+        }
+      } else if (this.filterVisible) {
+        switch(key) {
+          case "escape":
             this.doCancelTransactionFilter(true)
-          }
-          break
-        case "enter":
-          if (this.filterVisible) {
+            break
+          case "enter":
             this.doApplyFilters(this.$refs.transactionFilters.data)
-          }
-          break
+            break
+        }
       }
     },
 
