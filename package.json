@@ -28,6 +28,9 @@
   },
   "devDependencies": {
     "@quasar/app": "^2.2.10",
+    "@quasar/quasar-app-extension-testing": "^1.0.5",
+    "@quasar/quasar-app-extension-testing-security": "^1.0.0-alpha.8",
+    "@quasar/quasar-app-extension-testing-unit-jest": "^2.2.3",
     "babel-eslint": "^10.0.1",
     "devtron": "^1.4.0",
     "electron": "^9.4.4",
