@@ -17,7 +17,8 @@
                 :input-id="`input-name`"
                 :autocapitalize="false"
                 :autofocus="false"
-                placeholder="Transaction Name"
+                :clearable="true"
+                placeholder="Filter by Transaction Name"
               />
             </q-item-section>
           </q-item>
