@@ -32,8 +32,8 @@ module.exports = function (ctx) {
 
   const adPlatform = process.env.ADS == 'test' ? 'dev' : ctx.targetName
   
-  // Android main is ca-app-pub-0429292532295045~3614871837
-  // iOS main is ca-app-pub-0429292532295045~6279142744
+  // Android main is ca-app-pub-7932351103067524~3227434610
+  // iOS main is ca-app-pub-7932351103067524~3035862923
   const ADMOB_IDS =
     adPlatform === 'dev' ? {
       android: {
@@ -49,16 +49,16 @@ module.exports = function (ctx) {
     } :
     adPlatform === 'android' ? {
       android: {
-        banner: 'ca-app-pub-0429292532295045/4496902183',
-        interstitial: 'ca-app-pub-0429292532295045/5618412169',
-        reward: 'ca-app-pub-0429292532295045/4508510473'
+        banner: 'ca-app-pub-7932351103067524/3394616260',
+        interstitial: 'ca-app-pub-7932351103067524/5829207917',
+        reward: 'ca-app-pub-7932351103067524/4470866542'
       }
     } :
     adPlatform === 'ios' ? {
       ios: {
-        banner: 'ca-app-pub-0429292532295045/1594804037',
-        interstitial: 'ca-app-pub-0429292532295045/7779926676',
-        reward: 'ca-app-pub-0429292532295045/3673160709'
+        banner: 'ca-app-pub-7932351103067524/7176936847',
+        interstitial: 'ca-app-pub-7932351103067524/9983897731',
+        reward: 'ca-app-pub-7932351103067524/4731571053'
       }
     } : {}
 
