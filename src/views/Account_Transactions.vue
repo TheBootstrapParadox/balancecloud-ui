@@ -1,5 +1,5 @@
 <template>
-  <q-page :style-fn="stylePage">
+  <q-page class="accounts-transactions" :style-fn="stylePage">
     <transactions-filter
       v-if="filterVisible"
       ref="transactionFilters"
@@ -62,7 +62,7 @@
 
         <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list bordered separator>
-            <q-item v-if="filters.name">
+            <q-item v-if="filters.name" class="transaction-filter-name-header">
               <q-item-section>
                 <q-item-label :lines="1" class="text-body1">
                   <div class="row">
@@ -530,6 +530,10 @@ export default {
 
   .withdrawal {
     color: #f00;
+  }
+
+  .transaction-filter-name-header {
+    position:sticky; top: 0; z-index:600; background-color:#fff;
   }
 
   .transaction-name {
