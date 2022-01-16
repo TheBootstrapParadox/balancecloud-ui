@@ -62,6 +62,26 @@
 
         <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list bordered separator>
+            <q-item v-if="filters.name">
+              <q-item-section>
+                <q-item-label :lines="1" class="text-body1">
+                  <div class="row">
+                    <div class="col">
+                      Searching for
+                      <strong>
+                        {{ filters.name }}
+                      </strong>
+                    </div>
+                    <div class="col text-right">
+                      <q-icon
+                        :name="'close'"
+                        @click="doRemoveTransactionNameFilter"
+                      />
+                    </div>
+                  </div>
+                </q-item-label>
+              </q-item-section>
+            </q-item>
             <transaction-list-item
               v-for="(transaction, idx) in transactions"
               :key="`${transaction.id}_${idx}`"
@@ -468,8 +488,12 @@ export default {
       }
     },
 
+    doRemoveTransactionNameFilter() {
+      this.filters.name = null
+      this.doApplyFilters(this.filters)
+    },
+
     doApplyFilters(filters) {
-      console.log(filters)
       Storage.setJSON("accountTransactionsFilters", filters)
       this.filters = filters
       this.filterVisible = false
