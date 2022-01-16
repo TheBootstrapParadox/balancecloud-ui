@@ -26,7 +26,7 @@ export default {
   },
   mounted() {
     // Admob
-    this.prepareAdMobInitialization()
+    (!process.env.DEV) && this.prepareAdMobInitialization()
   },
   methods: {
     loadAdSense() {

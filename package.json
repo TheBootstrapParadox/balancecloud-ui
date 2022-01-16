@@ -8,6 +8,7 @@
   "scripts": {
     "quasar": "quasar",
     "dev": "quasar dev",
+    "dev:ios:emulator": "API=prod quasar dev -m cordova -T ios",
     "build": "quasar build",
     "lint": "eslint --ext .js,.vue ./",
     "test": "echo \"See package.json => scripts for available tests.\" && exit 0",

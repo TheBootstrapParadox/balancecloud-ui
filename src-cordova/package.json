@@ -42,7 +42,7 @@
       "cordova-plugin-whitelist": {},
       "admob-plus-cordova": {
         "APP_ID_ANDROID": "ca-app-pub-7932351103067524~3227434610",
-        "APP_ID_IOS": "ca-app-pub-0429292532295045~6279142744",
+        "APP_ID_IOS": "ca-app-pub-7932351103067524~3035862923",
         "PLAY_SERVICES_VERSION": "20.3.0",
         "USAGE": "Some users may receive product advertisements through partners like Google AdSense. This identifier will be used to deliver personalized ads to you.",
         "DISABLESDKCRASHREPORTING": "false"

@@ -23,7 +23,7 @@
         <preference name="AndroidXEnabled" value="true" />
         <resource-file src="resources/google-services.json" target="app/google-services.json" />
         <config-file parent="/manifest/application" target="AndroidManifest.xml">
-            <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-0429292532295045~3614871837" />
+            <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7932351103067524~3227434610" />
         </config-file>
         <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application/activity[@android:name='MainActivity']">
             <activity android:exported="true" />
@@ -56,7 +56,7 @@
         <preference name="target-device" value="universal" />
         <preference name="SwiftVersion" value="5.3" />
         <config-file parent="GADApplicationIdentifier" target="*-Info.plist">
-            <string>ca-app-pub-3940256099942544~6279142744</string>
+            <string>ca-app-pub-7932351103067524~3035862923</string>
         </config-file>
         <config-file parent="SKAdNetworkItems" target="*-Info.plist">
             <array>

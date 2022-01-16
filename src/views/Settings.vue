@@ -1,6 +1,6 @@
 <template>
-  <q-page class="settings">
-    <q-scroll-area :style="`height:calc(100vh - ${$store.getters.appHeaderHeight}px);`">
+  <q-page class="settings" :style-fn="stylePage">
+    <q-scroll-area :style="`height:${pageHeight}px;`">
       <q-list>
         <q-item
           v-for="(setting,idx) in settings"
@@ -116,10 +116,12 @@
 
 <script>
 import api from 'src/api'
+import stylePage from "src/utils/stylepage"
 import { mapGetters } from 'vuex'
 
 export default {
   name: 'Settings',
+  mixins: [ stylePage ],
   components: {
     InputSelect:()=>import('src/components/InputSelect'),
     InputSwitch:()=>import('src/components/InputSwitch'),

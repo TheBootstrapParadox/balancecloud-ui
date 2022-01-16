@@ -1,5 +1,5 @@
 <template>
-  <q-page class="accounts-transactions">
+  <q-page :style-fn="stylePage">
     <transactions-filter
       v-if="filterVisible"
       ref="transactionFilters"
@@ -8,36 +8,45 @@
       @cancel="doCancelTransactionFilter"
     />
 
-    <starting-balance
-      v-if="ready && account.startingBalance === null"
-      ref="startingBalance"
-      :account="account"
-      @starting-balance-updated="doRefreshAccount"
-    />
+    <template>
+      <starting-balance
+        v-if="ready && account.startingBalance === null"
+        ref="startingBalance"
+        :account="account"
+        @starting-balance-updated="doRefreshAccount"
+      />
 
+      <current-balance
+        v-else
+        ref="currentBalance"
+        :account.sync="account"
+      />
+    </template>
+
+    <!-- Skeleton -->
+    <q-list v-if="!ready" bordered separator>
+      <q-item
+        v-for="idx in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"
+        :key="idx"
+        class="q-py-md"
+      >
+        <q-item-section>
+          <q-item-label :lines="1" class="text-body1">
+            <q-skeleton type="text" />
+          </q-item-label>
+          <q-item-label caption>
+            <q-skeleton type="text" />
+          </q-item-label>
+        </q-item-section>
+      </q-item>
+    </q-list>
+    <!--/Skeleton -->
+
+    
     <q-scroll-area
       ref="scrollArea"
-      :style="`height: calc(100vh - ${headerHeight}px`"
+      :style="`height: ${pageHeight - 53}px`"
     >
-      <!-- Skeleton -->
-      <q-list v-if="!ready" bordered separator>
-        <q-item
-          v-for="idx in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"
-          :key="idx"
-          class="q-py-md"
-        >
-          <q-item-section>
-            <q-item-label :lines="1" class="text-body1">
-              <q-skeleton type="text" />
-            </q-item-label>
-            <q-item-label caption>
-              <q-skeleton type="text" />
-            </q-item-label>
-          </q-item-section>
-        </q-item>
-      </q-list>
-      <!--/Skeleton -->
-
       <q-infinite-scroll
         v-if="
           ready &&
@@ -50,9 +59,8 @@
         :offset="70"
         @load="doFetchMoreTransactions"
       >
-        <q-pull-to-refresh @refresh="doRefreshPage">
-          <current-balance :account.sync="account" />
 
+        <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list bordered separator>
             <transaction-list-item
               v-for="(transaction, idx) in transactions"
@@ -104,17 +112,19 @@
 import api from "src/api"
 import Storage from "src/utils/storage"
 import moment from "moment"
+import stylePage from "src/utils/stylepage"
 
 import { dom } from "quasar"
 const { height, width } = dom
 
 export default {
   name: "AccountTransactions",
+  mixins: [ stylePage ],
   components: {
     StartingBalance: () => import("src/components/StartingBalance"),
     CurrentBalance: () => import("src/components/CurrentBalance"),
     TransactionListItem: () => import("src/components/TransactionListItem"),
-    TransactionsFilter: () => import("src/views/TransactionsFilter"),
+    TransactionsFilter: () => import("src/components/TransactionsFilter"),
   },
   data() {
     return {
@@ -122,8 +132,9 @@ export default {
       account: null,
       accountId: this.$route.params.accountId,
       transactionsList: null,
-      counter: 0,
+      scrollAreaHeight: 0,
       filters: {
+        name: null,
         showCleared: false,
         showFuture: true,
         daysBack: 0,
@@ -142,8 +153,13 @@ export default {
     tablet() {
       return this.$q.platform.is.ipad || this.$q.screen.gt.sm
     },
+    currentBalanceHeight() {
+      console.log('currentBalanceRef', this.$refs.currentBalance)
+      return 0
+    },
     headerHeight() {
       this.counter
+      console.log(this.currentBalanceHeight)
       return this.$store.getters.appHeaderHeight
     },
     transactions() {
