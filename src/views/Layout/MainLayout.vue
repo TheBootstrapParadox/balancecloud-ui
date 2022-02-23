@@ -74,7 +74,7 @@
       show-if-above
       :width="navWidth"
       :breakpoint="700"
-      content-class="bg-grey-1"
+      :content-class="$q.dark.isActive?'':'bg-grey-1'"
     >
       <navigation />
     </q-drawer>

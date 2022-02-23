@@ -23,8 +23,11 @@ export default {
     } else {
       this.prepareWebInitialization()
     }
+
+    this.setDarkModePreference()
   },
   mounted() {
+    window.Quasar = this.$q
     // Admob
     (!process.env.DEV) && this.prepareAdMobInitialization()
   },
@@ -83,6 +86,11 @@ export default {
       }
       this.loadAdSense()
       this.ready = true
+    },
+
+    setDarkModePreference() {
+      const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
+      this.$q.dark.set(darkMode)
     },
   },
 }
