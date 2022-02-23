@@ -69,25 +69,26 @@ export default {
 
 <style lang="scss">
 .transaction {
-
-  $future: transparentize(#ddd, 0.5);
-  $current: #fff;
-  $cleared: transparentize($primary, 0.75);
-
+/*-moz-animation:
+  --transaction-list-item-current: #ffffff;
+  --transaction-list-item-future: #d3d3d3;
+  --transaction-list-item-cleared-current: #0a7f01;
+  --transaction-list-item-cleared-future: #6fa96a; 
+*/
   &.future {
-    background-color: $future;
+    background-color: var(--transaction-list-item-future);
   }
 
   &.future.cleared {
-    background-color:mix($future, $cleared);
+    background-color: var(--transaction-list-item-cleared-future);
   }
 
   &.current {
-    background-color: $current;
+    background-color: var(--transaction-list-item-current);
   }
 
   &.current.cleared {
-    background-color:mix( $current, $cleared);
+    background-color: var(--transaction-list-item-cleared-current);
   }
 
 }

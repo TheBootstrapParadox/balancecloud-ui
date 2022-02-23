@@ -80,10 +80,10 @@ export default {
   z-index: 5;
 
   .black {
-    color: #000;
+    color: var(--balance-positive);
   }
   .red {
-    color: #f00;
+    color: var(--balance-negative);
   }
   .flexy {
     display: flex;

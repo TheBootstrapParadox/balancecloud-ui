@@ -260,7 +260,7 @@ export default {
       this.take = Math.floor((viewHeight / transactionHeight) * 2)
     },
 
-    async refreshPage() {
+    async refreshPage(resetSkip = true) {
       // Add these up front in case the account's already been fetched this session
       // TODO: Fix duplication of work
       this.account = this.$store.getters.accounts.find(
@@ -275,7 +275,7 @@ export default {
       await this.getAccount(true)
       if (this.account) {
         this.$store.dispatch("setToolbarTitle", this.account.name)
-        this.skip = 0
+        if (resetSkip) this.skip = 0
         this.transactionsList = this.$store.getters.transactions(
           this.account.id
         )
@@ -390,7 +390,8 @@ export default {
 
     doRefreshAccount() {
       this.showBanner()
-      this.refreshPage()
+      this.getAccountBalance()
+      // this.refreshPage(false)
     },
 
     doKeyAction(evt) {
@@ -517,10 +518,10 @@ export default {
 <style lang="scss">
 .accounts-transactions {
   .black {
-    color: #000;
+    color: var(--balance-positive);
   }
   .red {
-    color: #f00;
+    color: var(--balance-negative);
   }
   .loader {
     margin: auto;
@@ -529,7 +530,11 @@ export default {
   }
 
   .withdrawal {
-    color: #f00;
+    color: var(--balance-negative);
+  }
+
+  .deposit {
+    color: var(--balance-positive);
   }
 
   .transaction-filter-name-header {

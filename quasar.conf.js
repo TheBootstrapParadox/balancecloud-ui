@@ -139,6 +139,7 @@ module.exports = function (ctx) {
       },
       importStrategy: 'auto',
       plugins: [
+        'Dark',
         'Dialog',
         'Notify',
         'LoadingBar',
