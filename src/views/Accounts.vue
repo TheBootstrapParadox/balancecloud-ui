@@ -191,10 +191,10 @@ export default {
 <style lang="scss">
   .accounts {
     .black {
-      color: #0000008a;
+      color: var(--balance-positive);
     }
     .red {
-      color: #ff0000;
+      color: var(--balance-negative);
     }
   }
 </style>
