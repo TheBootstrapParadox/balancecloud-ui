@@ -226,6 +226,15 @@ export default {
     this.calculateTake()
     this.$store.dispatch("addToolbarActionButton", {
       button: {
+        name: "TransactionsTotals",
+        icon: "timeline",
+        dataButtonType: "toolbar-timeline-button",
+        clickHandler: this.doOpenTimeline,
+      },
+      end: true,
+    })
+    this.$store.dispatch("addToolbarActionButton", {
+      button: {
         name: "TransactionsFilter",
         icon: "filter_alt",
         dataButtonType: "toolbar-filter-button",
@@ -243,6 +252,7 @@ export default {
         console.error(error)
       }
     }
+    this.$store.dispatch("removeToolbarActionButton", "TransactionsTotals")
     this.$store.dispatch("removeToolbarActionButton", "TransactionsFilter")
   },
   methods: {
@@ -478,6 +488,12 @@ export default {
       } catch (e) {
         //
       }
+    },
+
+    doOpenTimeline() {
+      this.$router.push(
+        `/app/accounts/${this.$route.params.accountId}/totals`
+      );
     },
 
     doToggleFilterTransactions() {
