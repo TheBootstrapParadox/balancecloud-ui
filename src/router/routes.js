@@ -9,6 +9,7 @@ import SignIn from 'src/views/SignIn'
 import SignUp from 'src/views/SignUp'
 import Settings from 'src/views/Settings'
 import TransactionDetails from 'src/views/Transaction'
+import TransactionTotals from 'src/views/TransactionTotals'
 
 const routes = [
   {
@@ -87,6 +88,15 @@ const routes = [
           backButton: true,
         },
         component: TransactionDetails
+      },
+      {
+        path: 'accounts/:accountId/totals',
+        name: 'Transaction Totals',
+        meta: {
+          requiresAuth: true,
+          backButton: true,
+        },
+        component: TransactionTotals,
       },
       {
         path: 'settings',
