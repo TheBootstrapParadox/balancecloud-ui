@@ -51,12 +51,12 @@
         :key="item.name"
         class="q-py-md"
       >
-        <q-item-section>
+        <q-item-section @click="doOpenTransactionFilters(item)">
           <q-item-label :lines="1" class="text-body1">
             {{ item.name }}
           </q-item-label>
         </q-item-section>
-        <q-item-section side>
+        <q-item-section side @click="doOpenTransactionFilters(item)">
           <span :class="getItemClass(item.amount)">{{ Math.abs(item.amount) | toCurrency }}</span>
         </q-item-section>
       </q-item>
@@ -114,6 +114,12 @@ export default {
     },
     getItemClass(amount) {
       return amount < 0 ? 'negative' : 'positive'
+    },
+    doOpenTransactionFilters(item) {
+      const { name } = item
+      const { minDate, maxDate } = this
+      const filter = JSON.stringify({ name, minDate, maxDate })
+      this.$router.push(`/app/accounts/${this.accountId}?filter=${btoa(filter)}`)
     },
     doKeyAction({ctrlKey, shiftKey, metaKey, key}) {
       console.log(keyEvent);
