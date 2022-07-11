@@ -14,7 +14,7 @@ service.interceptors.request.use(
     LoadingBar.start()
     const token = store.getters.token
     if(token) {
-      config.headers.Authorization = `Bearer ${token}`
+      config.headers['Authorization'] = `Bearer ${token}`
     }
     config.headers['Accept'] = 'application/json'
     config.headers['Content-Type'] = 'application/json'

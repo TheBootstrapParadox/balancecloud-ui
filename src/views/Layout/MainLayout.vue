@@ -118,7 +118,7 @@
         if (w >= this.$q.screen.sizes.md) this.isNavOpen  = true
       },
       '$store.getters.latestKey'(key) {
-        console.log(key)
+        // console.log(key)
       },
     },
     created() {

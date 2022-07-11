@@ -5,22 +5,44 @@
         <template>
           <div class="row">
             <div class="col-1">
-              <!-- <q-btn> -->
-                <q-icon name="chevron_left"
+              <q-icon
+                name="chevron_left"
+                size="md"
+                :disabled="isEarliest"
+                @click="doGoPrevMonth"
+              />
+            </div>
+            <div
+              class="col-10 self-center text-center"
+            >
+              Transaction Totals for
+              {{ minDate | toMonth }} {{ minDate.substr(0,4) }}
+              <!-- {{ minDate | toLocaleDate }}
+              to
+              {{ maxDate | toLocaleDate }} -->
+              <q-popup-proxy ref="datePopup">
+                <q-date
+                  ref="dateInput"
+                  v-model="minDate"
+                  emit-immediately
+                  default-view="Months"
+                  years-in-month-view
+                  mask="YYYY-MM-DD"
+                  :navigation-min-year-month="getQuasarDateYearMonth(earliestTransaction)"
+                  :navigation-max-year-month="getQuasarDateYearMonth(latestTransaction)"
+                  :default-year-month="getQuasarDateYearMonth(minDate)"
+                  :landscape="$q.screen.gt.xs"
+                  @input="handleDateInput"
                 />
-              <!-- </q-btn> -->
-            </div>
-            <div class="col-5">
-              From:<br />{{ minDate }}
-            </div>
-            <div class="col-5">
-              To:<br />{{ maxDate }}
+              </q-popup-proxy>
             </div>
             <div class="col-1">
-              <!-- <q-btn> -->
-                <q-icon name="chevron_right"
-                />
-              <!-- </q-btn> -->
+              <q-icon
+                name="chevron_right"
+                size="md"
+                :disabled="isLatest"
+                @click="doGoNextMonth"
+              />
             </div>
           </div>
         </template>
@@ -45,7 +67,7 @@
     </q-list>
     <!--/Skeleton -->
 
-    <q-list bordered separator>
+    <q-list v-if="totalsData.length" bordered separator>
       <q-item
         v-for="item in totalsData"
         :key="item.name"
@@ -61,6 +83,16 @@
         </q-item-section>
       </q-item>
     </q-list>
+
+    <q-card v-else>
+      <q-card-section>
+        <h2> Whoops </h2>
+        <p>
+          Looks like there is no data for
+          <strong> {{ minDate | toMonth(true) }} {{ minDate.substr(0,4) }}. </strong>
+        </p>
+      </q-card-section>
+    </q-card>
   </q-page>
 </template>
 
@@ -74,13 +106,29 @@ export default {
     return {
       ready: false,
       totalsData: [],
-      minDate: this.getMonthStart(),
-      maxDate: this.getMonthEnd(),
+      minDate: this.getMonth('start'),
+      maxDate: this.getMonth('end'),
+      apiDelay: null,
+      isDatePickerVisible: false,
+      earliestTransaction: null,
+      latestTransaction: null,
     }
   },
   computed: {
     accountId() {
       return this.$route.params.accountId
+    },
+    isEarliest() {
+      if (!this.minDate || !this.earliestTransaction) return null
+      const [ year, month ] = this.earliestTransaction?.split('-')
+      const earliestMonth = this.getMonth('start', year, month)
+      return this.minDate <= earliestMonth
+    },
+    isLatest() {
+      if (!this.maxDate || !this.latestTransaction) return null
+      const [ year, month ] = this.latestTransaction?.split('-')
+      const latestMonth = this.getMonth('end', year, month)
+      return this.maxDate >= latestMonth
     }
   },
   watch: {
@@ -88,32 +136,75 @@ export default {
       handler(keyEvent) {
         this.doKeyAction(keyEvent)
       }
-    },
+    }
   },
   mounted() {
     this.getTotals()
   },
   methods: {
-    getMonthStart(year = null, month = null, day = null) {
+    getQuasarDateYearMonth(datetime) {
+      return datetime?.substr(0,7).replace('-','/')
+    },
+    getMonth(type = null, year = null, month = null) {
       window.moment = moment;
-      const minYear = year ?? moment.utc().format('YYYY')
-      const minMonth = month ?? moment.utc().format('MM')
-      const minDay = day ?? '01'
-      return moment.utc().format(`${minYear}-${minMonth}-${minDay}`)
+      if (!type) {
+        throw new Error("MissingParameterError: type must be declared")
+      }
+      year = year ?? moment.utc().format('YYYY')
+      month = String(month ?? moment.utc().format('MM')).padStart(2,'0')
+      const maxDay = new Date(year, month, 0).getDate()
+      if (type == 'start') return moment.utc().format(`${year}-${month}-01`)
+      return moment.utc().format(`${year}-${month}-${maxDay}`)
     },
-    getMonthEnd(year = null, month = null, day = null) {
-      const maxYear = year ?? moment.utc().format('YYYY')
-      const maxMonth = month ?? moment.utc().format('MM')
-      const maxDay = day ?? new Date(maxYear, maxMonth, 0).getDate()
-      return moment.utc().format(`${maxYear}-${maxMonth}-${maxDay}`)
+    getTotals(isDelayed = false) {
+      if (isDelayed) {
+        clearTimeout(this.apiDelay)
+        this.apiDelay = setTimeout(this.debouncedGetTotals, 120)
+        return
+      }
+
+      this.debouncedGetTotals()
     },
-    async getTotals() {
-      const { data } = await api.get(`/accounts/${this.accountId}/transaction-totals?min_date=${this.minDate}&max_date=${this.maxDate}`)
-      this.totalsData = data
-      this.ready = true
+    debouncedGetTotals() {
+      api.get(`/accounts/${this.accountId}/transaction-totals?min_date=${this.minDate}&max_date=${this.maxDate}`)
+        .then(({ data, headers }) => {
+          this.earliestTransaction = headers['x-earliest-transaction']
+          this.latestTransaction = headers['x-latest-transaction']
+          this.totalsData = data
+          this.ready = true
+        })
     },
     getItemClass(amount) {
       return amount < 0 ? 'negative' : 'positive'
+    },
+    assignDates(year = null, month = null) {
+      this.minDate = this.getMonth('start', year, month)
+      this.maxDate = this.getMonth('end', year, month)
+    },
+    doOpenDatePicker() {
+      this.isDatePickerVisible = true
+    },
+    doGoPrevMonth() {
+      if (this.isEarliest) return
+      let [ year, month ] = this.minDate?.split('-')
+      month--
+      if (month < 1) {
+        month = 12
+        year--
+      }
+      this.assignDates(year, month)
+      this.getTotals(true)
+    },
+    doGoNextMonth() {
+      if (this.isLatest) return
+      let [ year, month ] = this.maxDate?.split('-')
+      month++
+      if (month > 12) {
+        month = 1
+        year++
+      }
+      this.assignDates(year, month)
+      this.getTotals(true)
     },
     doOpenTransactionFilters(item) {
       const { name } = item
@@ -122,16 +213,33 @@ export default {
       this.$router.push(`/app/accounts/${this.accountId}?filter=${btoa(filter)}`)
     },
     doKeyAction({ctrlKey, shiftKey, metaKey, key}) {
-      console.log(keyEvent);
       if (ctrlKey || shiftKey || metaKey) {
-        return;
+        return
       }
 
+      console.log(key)
       switch (key) {
         case 'arrowleft':
-          break;
+          this.doGoPrevMonth()
+          break
         case 'arrowright':
+          this.doGoNextMonth()
+          break
       }
+    },
+    handleDateInput(date, reason, obj) {
+      if (reason === 'year') {
+        console.log(this.$refs.dateInput.setView('Months'))
+      } else if (reason === 'month') {
+        const [year, month] = date.split('-')
+        console.log(year, month)
+        this.assignDates(year, month)
+        this.getTotals()
+        this.$refs.datePopup.hide()
+      } else {
+        console.debug(`weird`)
+      }
+      
     }
   },
 }
