@@ -21,11 +21,7 @@ Vue.filter('toCurrency', (value) => {
   }
 })
 
-Vue.filter('initials', (value) => {
-  let words = value.split(' ')
-  return words.map(v => v.substr(0,1).toUpperCase()).join('')
-})
-
-Vue.filter('date', (value) => {
-  return moment.utc(value).local().format('L LT')
-})
+Vue.filter('toLocaleDate', (value) => new Date(value).toLocaleDateString())
+Vue.filter('toMonth', (value, isFull = false) => moment(value).format(`${isFull ? 'MMMM' : 'MMM'}`))
+Vue.filter('initials', (value) => value?.split(' ').map(v => v.substr(0,1).toUpperCase()).join(''))
+Vue.filter('date', (value) => moment.utc(value).local().format('L LT'))
