@@ -67,12 +67,11 @@ export default {
           children: this.accounts,
           isExpanded: false
         },
-/*
+//*
         {
           title: "What's New?",
-          icon: "fa-rss",
-          mdIcon: "md-rss",
-          link: "/whats-new"
+          icon: "rss_feed",
+          link: "/app/whats-new"
         },
 // */
         {
