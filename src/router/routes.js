@@ -3,7 +3,7 @@ import Accounts from 'src/views/Accounts'
 import AccountDetails from 'src/views/Account'
 import AccountTransactions from 'src/views/Account_Transactions'
 import ContactUs from 'src/views/ContactUs'
-// import WhatsNew from 'src/views/WhatsNew'
+import WhatsNew from 'src/views/WhatsNew'
 import PageContactUs from 'src/views/PageContactUs'
 import SignIn from 'src/views/SignIn'
 import SignUp from 'src/views/SignUp'
@@ -44,15 +44,15 @@ const routes = [
     component: MainLayout,
     redirect: '/app/accounts',
     children: [
-      // {
-      //   path: 'whats-new',
-      //   name: 'Whats New',
-      //   meta: {
-      //     requresAuth: false,
-      //     backButton: false
-      //   },
-      //   component: WhatsNew
-      // },
+      {
+        path: 'whats-new',
+        name: 'Whats New',
+        meta: {
+          requresAuth: false,
+          backButton: false
+        },
+        component: WhatsNew
+      },
       {
         path: 'accounts',
         name: 'Accounts',
