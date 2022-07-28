@@ -242,6 +242,14 @@ export default {
       },
       end: true,
     })
+
+    try {
+      if (this.$route.query?.filter) {
+        this.filters = {...this.filters, ...JSON.parse(atob(this.$route.query?.filter))};
+      }
+    } catch(error) {
+      // 
+    }
   },
   beforeDestroy() {
     // Hide Banner
@@ -306,7 +314,7 @@ export default {
       if (this.filters) {
         if (this.filters.showCleared != null)
           queryFilter.showCleared = this.filters.showCleared
-        if (this.filters.daysBack)
+        if (this.filters.daysBack && !this.filters.minDate)
           queryFilter.minDate = moment
             .utc()
             .subtract(this.filters.daysBack, "days")
@@ -497,8 +505,10 @@ export default {
     },
 
     doToggleFilterTransactions() {
-      this._filters = JSON.parse(JSON.stringify(this.filters))
       if (!this.filterVisible) {
+        this._filters = JSON.parse(JSON.stringify(this.filters))
+        delete this.filters.minDate
+        delete this.filters.maxDate
         this.filterVisible = true
       } else {
         this.doCancelTransactionFilter(true)
@@ -554,7 +564,10 @@ export default {
   }
 
   .transaction-filter-name-header {
-    position:sticky; top: 0; z-index:600; background-color:#fff;
+    position:sticky;
+    top: 0;
+    z-index:600;
+    background-color:var(--transaction-list-item-current);
   }
 
   .transaction-name {
