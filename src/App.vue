@@ -29,7 +29,7 @@ export default {
   mounted() {
     window.Quasar = this.$q
     // Admob
-    (!process.env.DEV) && this.prepareAdMobInitialization()
+    /* (!process.env.DEV) && */ this.prepareAdMobInitialization();
   },
   methods: {
     loadAdSense() {
@@ -67,7 +67,9 @@ export default {
     },
 
     prepareCordovaInitialization() {
+      console.log(`Preparing Cordova Initialization`);
       document.addEventListener("deviceready", () => {
+        console.log(`Device is ready! Doing the things!`);
         Storage.set("uuid", device.uuid)
 
         if (this.$q.platform.is.android)
@@ -80,11 +82,11 @@ export default {
     },
 
     prepareWebInitialization() {
-      if (!process.env.DEV) {
-        const firebaseConfig = process.env.FIREBASE_CONFIG
-        firebase.initializeApp(firebaseConfig)
-      }
-      this.loadAdSense()
+      // if (!process.env.DEV) {
+      //   const firebaseConfig = process.env.FIREBASE_CONFIG
+      //   firebase.initializeApp(firebaseConfig)
+      // }
+      // this.loadAdSense()
       this.ready = true
     },
 

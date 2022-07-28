@@ -1,6 +1,6 @@
 {
   "name": "balance-cloud",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.",
   "productName": "BalanceCloud",
   "author": "Jason Vertucio <jayv@bspdx.com>",
@@ -8,7 +8,8 @@
   "scripts": {
     "quasar": "quasar",
     "dev": "quasar dev",
-    "dev:ios:emulator": "API=prod quasar dev -m cordova -T ios",
+    "dev:ios:emulator": "API=prod ADS=test quasar dev -m cordova -T ios",
+    "dev:android": "API=prod quasar dev -m cordova -T android",
     "build": "quasar build",
     "lint": "eslint --ext .js,.vue ./",
     "test": "echo \"See package.json => scripts for available tests.\" && exit 0",
