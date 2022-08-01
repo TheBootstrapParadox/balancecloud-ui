@@ -34,7 +34,7 @@ Router.beforeResolve((to, from, next) => {
   // postObject.id = sessionRouteVar++
   // api.post('/url-trace',postObject)
 
-  if (Platform.is.cordova) Store.dispatch('showInterstitialIfAtThreshold')
+  // if (Platform.is.cordova) Store.dispatch('showInterstitialIfAtThreshold')
   Store.dispatch('setToolbarTitle', to.name || 'BalanceCloud')
   Store.dispatch('setToolbarBackButtonVisibility',!!to.matched.some(record => record.meta.backButton))
   Store.dispatch('setFabVisibility',!!to.matched.some(record => record.meta.fab))
