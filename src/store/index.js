@@ -10,6 +10,7 @@ import cache from './cache'
 import idfa from './idfa'
 import keyevents from './keyevents'
 import settings from './settings'
+import transactions from './transactions'
 import toolbar from './toolbar'
 import user from './user'
 
@@ -26,6 +27,7 @@ const store = new Vuex.Store({
     idfa,
     keyevents,
     settings,
+    transactions,
     toolbar,
     user
   }
