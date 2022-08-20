@@ -186,7 +186,7 @@ export default {
       return Boolean(this.transaction?.id)
     },
     shouldAutofocus() {
-      return !this.existingTransaction
+      return !this.existingTransaction && this.transactionNamesList.length > 0
     }
   },
   watch: {
@@ -212,7 +212,7 @@ export default {
       this.transactionTypeDeposit = v == 'deposit'
     }
   },
-  async mounted() {
+  mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
@@ -222,9 +222,8 @@ export default {
       },
       end: true
     })
-    this.transactionNamesList = await this.fetchTransactionNames()
-    this._cleanTransactionNamesList = JSON.parse(JSON.stringify(this.transactionNamesList))
-    await this.getTransaction()
+    this.fetchTransactionNames()
+    this.getTransaction()
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'Add')
@@ -232,10 +231,15 @@ export default {
   methods: {
     async fetchTransactionNames(search = null) {
       try {
-        const take = search ? 10 : 100
-        const response = await api.get(`transaction-names?take=${take}` + (search ? `&search=${encodeURIComponent(search)}` : ''))
-        return response.data
-      } catch (e) {
+        const data = JSON.parse(JSON.stringify(this.$store.getters.transactionNames))
+        if (search) {
+          this.transactionNamesList = data.filter( i => i.name.toLowerCase().includes(search)).splice(0,10)
+        } else {
+          this.transactionNamesList = data.splice(0,100)
+          this._cleanTransactionNamesList = JSON.parse(JSON.stringify(this.transactionNamesList))
+        }
+      } catch (error) {
+        console.error(error)
         this.$messages.apiError(error)
       }
     },
@@ -338,17 +342,20 @@ export default {
     },
 
     async doFilterTransactionNames({ val, update, abort }) {
-      if (val.length < 2) {
+      if (!val.length) {
         update(() => {
           this.transactionNamesList = this._cleanTransactionNamesList
         })
-      } else {
-        const needle = val.toLowerCase()
-        const transactions = await this.fetchTransactionNames(needle)
-        update(() => {
-          this.transactionNamesList = transactions
-        })
+        return
       }
+      if (val.length < 3) {
+        abort()
+        return
+      }
+
+      const needle = val.toLowerCase()
+      await this.fetchTransactionNames(needle)
+      update()
     },
 
     async doSaveTransaction() {
@@ -377,6 +384,7 @@ export default {
         }
         if (response.status >=200 && response.status < 299) {
           this.$store.dispatch('getAccounts', true)
+          this.$store.dispatch('fetchTransactionNames')
           this.$router.go(-1)
           this.doingNetworkActivity = false
         }
