@@ -18,7 +18,7 @@
         <allow-intent href="market:*" />
         <allow-navigation href="https://balancecloud/*" />
         <preference name="android-minSdkVersion" value="28" />
-        <preference name="android-targetSdkVersion" value="30" />
+        <preference name="android-targetSdkVersion" value="32" />
         <preference name="Scheme" value="https" />
         <preference name="AndroidXEnabled" value="true" />
         <resource-file src="resources/google-services.json" target="app/google-services.json" />
