@@ -23,7 +23,7 @@
     "test:unit:ui": "majestic"
   },
   "dependencies": {
-    "@quasar/extras": "^1.12.2",
+    "@quasar/extras": "^1.15.8",
     "@saeris/vue-spinners": "^1.0.8",
     "axios": "^0.21.1",
     "core-js": "^3.6.5",
@@ -31,16 +31,16 @@
     "firebase": "^8.4.1",
     "firebaseui": "^4.8.0",
     "markdown-it": "^12.0.6",
-    "quasar": "^1.16.3",
+    "quasar": "^1.22.3",
     "v-money": "^0.8.1",
     "vue-currency-input": "^1.22.6",
     "vue-emotion": "^0.4.29"
   },
   "devDependencies": {
-    "@quasar/app": "^2.2.10",
+    "@quasar/app": "^2.4.3",
     "@quasar/quasar-app-extension-testing": "^1.0.5",
     "@quasar/quasar-app-extension-testing-security": "^1.0.0-alpha.8",
-    "@quasar/quasar-app-extension-testing-unit-jest": "^2.2.3",
+    "@quasar/quasar-app-extension-testing-unit-jest": "^2.2.5",
     "babel-eslint": "^10.0.1",
     "devtron": "^1.4.0",
     "electron": "^9.4.4",
@@ -49,12 +49,12 @@
     "electron-packager": "^14.2.1",
     "eslint": "^7.21.0",
     "eslint-config-prettier": "^8.1.0",
+    "eslint-plugin-jest": "^24.1.0",
     "eslint-plugin-vue": "^7.7.0",
     "eslint-webpack-plugin": "^2.4.0",
-    "workbox-webpack-plugin": "^5.1.4",
-    "eslint-plugin-jest": "^24.1.0",
+    "majestic": "^1.2.24",
     "wallaby-vue-compiler": "^1.0.3",
-    "majestic": "^1.2.24"
+    "workbox-webpack-plugin": "^5.1.4"
   },
   "browserslist": [
     "last 10 Chrome versions",
