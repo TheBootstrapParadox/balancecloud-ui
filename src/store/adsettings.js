@@ -1,7 +1,7 @@
-import api from "src/api/index"
-import Storage from "src/utils/storage"
+import api from 'src/api/index';
+import Storage from 'src/utils/storage';
 
-const interval = (1000 * 60 * 60) // one hour
+// const interval = (1000 * 60 * 60); // one hour
 
 const store = {
   state: {
@@ -9,33 +9,31 @@ const store = {
   },
   mutations: {
     SET_REWARD_EXPIRY(state, expiry) {
-      state.rewardExpiry = new Date(expiry)
-    }
+      state.rewardExpiry = new Date(expiry);
+    },
   },
   actions: {
-    async fetchReward({getters, commit}) {
-      let reward
+    async fetchReward({ getters, commit }) {
+      let reward;
       if (getters.isAuthenticated) {
-        reward = (await api.get('/rewards')).data
+        reward = (await api.get('/rewards')).data;
       } else {
-        reward = Storage.getJSON('reward')
+        reward = Storage.getJSON('reward');
       }
       if (reward && 'expiresAt' in reward) {
-        commit('SET_REWARD_EXPIRY', reward.expiresAt)
+        commit('SET_REWARD_EXPIRY', reward.expiresAt);
       }
     },
 
-    setReward({commit}, reward) {
-      Storage.setJSON('reward', reward)
-      commit('SET_REWARD_EXPIRY', reward.expiresAt)
-    }
+    setReward({ commit }, reward) {
+      Storage.setJSON('reward', reward);
+      commit('SET_REWARD_EXPIRY', reward.expiresAt);
+    },
   },
   getters: {
-    rewardExpired: (state) => state.rewardExpiry < new Date,
-    rewardExpiry: (state) => state.rewardExpiry
-  }
-}
+    rewardExpired: (state) => state.rewardExpiry < new Date(),
+    rewardExpiry: (state) => state.rewardExpiry,
+  },
+};
 
-
-
-export default store
+export default store;

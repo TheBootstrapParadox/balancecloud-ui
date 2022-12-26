@@ -8,20 +8,18 @@
       @cancel="doCancelTransactionFilter"
     />
 
-    <template>
-      <starting-balance
-        v-if="ready && account.startingBalance === null"
-        ref="startingBalance"
-        :account="account"
-        @starting-balance-updated="doRefreshAccount"
-      />
+    <starting-balance
+      v-if="ready && account.startingBalance === null"
+      ref="startingBalance"
+      :account="account"
+      @starting-balance-updated="doRefreshAccount"
+    />
 
-      <current-balance
-        v-else
-        ref="currentBalance"
-        :account.sync="account"
-      />
-    </template>
+    <current-balance
+      v-else
+      ref="currentBalance"
+      :account.sync="account"
+    />
 
     <!-- Skeleton -->
     <q-list v-if="!ready" bordered separator>
@@ -42,7 +40,6 @@
     </q-list>
     <!--/Skeleton -->
 
-    
     <q-scroll-area
       ref="scrollArea"
       :style="`height: ${pageHeight - 53}px`"
@@ -91,7 +88,7 @@
               @transaction-deleted="doDeleteTransaction"
             />
 
-            <template v-slot:loading>
+            <template #loading>
               <div class="row justify-center q-my-md">
                 <q-spinner-dots color="primary" size="40px" />
               </div>
@@ -129,23 +126,24 @@
 </template>
 
 <script>
-import api from "src/api"
-import Storage from "src/utils/storage"
-import moment from "moment"
-import stylePage from "src/utils/stylepage"
+import api from 'src/api';
+import Storage from 'src/utils/storage';
+import moment from 'moment';
+import stylePage from 'src/utils/stylepage';
 
-import { dom } from "quasar"
-const { height, width } = dom
+import { dom } from 'quasar';
+
+const { height } = dom;
 
 export default {
-  name: "AccountTransactions",
-  mixins: [ stylePage ],
+  name: 'AccountTransactions',
   components: {
-    StartingBalance: () => import("src/components/StartingBalance"),
-    CurrentBalance: () => import("src/components/CurrentBalance"),
-    TransactionListItem: () => import("src/components/TransactionListItem"),
-    TransactionsFilter: () => import("src/components/TransactionsFilter"),
+    StartingBalance: () => import('src/components/StartingBalance'),
+    CurrentBalance: () => import('src/components/CurrentBalance'),
+    TransactionListItem: () => import('src/components/TransactionListItem'),
+    TransactionsFilter: () => import('src/components/TransactionsFilter'),
   },
+  mixins: [stylePage],
   data() {
     return {
       doingLoad: false,
@@ -163,187 +161,186 @@ export default {
       skip: 0,
       filterVisible: false,
       state: null,
-      bannerTimer: new Date
-    }
+      bannerTimer: new Date(),
+    };
   },
   computed: {
     ready() {
-      return !!this.account
+      return !!this.account;
     },
     tablet() {
-      return this.$q.platform.is.ipad || this.$q.screen.gt.sm
+      return this.$q.platform.is.ipad || this.$q.screen.gt.sm;
     },
     currentBalanceHeight() {
-      console.log('currentBalanceRef', this.$refs.currentBalance)
-      return 0
+      console.debug('currentBalanceRef', this.$refs.currentBalance);
+      return 0;
     },
     headerHeight() {
-      this.counter
-      console.log(this.currentBalanceHeight)
-      return this.$store.getters.appHeaderHeight
+      // eslint-disable-next-line no-unused-expressions
+      this.counter;
+      console.debug(this.currentBalanceHeight);
+      return this.$store.getters.appHeaderHeight;
     },
     transactions() {
       try {
-        if (this.transactionsList && "transactions" in this.transactionsList) {
-          return this.transactionsList.transactions
-        } else {
-          return []
+        if (this.transactionsList && 'transactions' in this.transactionsList) {
+          return this.transactionsList.transactions;
         }
+        return [];
       } catch (e) {
-        console.error(e)
-        return []
+        console.error(e);
+        return [];
       }
     },
   },
   watch: {
-    "$route.params.accountId": {
+    '$route.params.accountId': {
       handler(accountId) {
-        this.accountId = accountId
+        this.accountId = accountId;
       },
     },
-    "$store.getters.latestKey": {
+    '$store.getters.latestKey': {
       handler(keyEvent) {
-        this.doKeyAction(keyEvent)
+        this.doKeyAction(keyEvent);
       },
     },
     $route(to, from) {
       if (from.name === to.name) {
-        this.refreshPage({ doLoad: true })
+        this.refreshPage({ doLoad: true });
       }
     },
     filters(filters) {
-      Storage.setJSON("accountTransactionsFilters", filters)
+      Storage.setJSON('accountTransactionsFilters', filters);
     },
   },
   created() {
     // Show Banner
-    this.showBanner(true)
+    this.showBanner(true);
 
-    this.loadFilters()
-    this.refreshPage()
+    this.loadFilters();
+    this.refreshPage();
   },
   mounted() {
-    this.calculateTake()
-    this.$store.dispatch("addToolbarActionButton", {
+    this.calculateTake();
+    this.$store.dispatch('addToolbarActionButton', {
       button: {
-        name: "TransactionsTotals",
-        icon: "timeline",
-        dataButtonType: "toolbar-timeline-button",
+        name: 'TransactionsTotals',
+        icon: 'timeline',
+        dataButtonType: 'toolbar-timeline-button',
         clickHandler: this.doOpenTimeline,
       },
       end: true,
-    })
-    this.$store.dispatch("addToolbarActionButton", {
+    });
+    this.$store.dispatch('addToolbarActionButton', {
       button: {
-        name: "TransactionsFilter",
-        icon: "filter_alt",
-        dataButtonType: "toolbar-filter-button",
+        name: 'TransactionsFilter',
+        icon: 'filter_alt',
+        dataButtonType: 'toolbar-filter-button',
         clickHandler: this.doToggleFilterTransactions,
       },
       end: true,
-    })
+    });
 
     try {
       if (this.$route.query?.filter) {
-        this.filters = {...this.filters, ...JSON.parse(atob(this.$route.query?.filter))};
+        this.filters = { ...this.filters, ...JSON.parse(atob(this.$route.query?.filter)) };
       }
-    } catch(error) {
-      // 
+    } catch (error) {
+      //
     }
   },
   beforeDestroy() {
     // Hide Banner
     if (this.$store.getters.isCordova) {
       try {
-        this.$store.dispatch('hideBanner')
-      } catch(error) {
-        console.error(error)
+        this.$store.dispatch('hideBanner');
+      } catch (error) {
+        console.error(error);
       }
     }
-    this.$store.dispatch("removeToolbarActionButton", "TransactionsTotals")
-    this.$store.dispatch("removeToolbarActionButton", "TransactionsFilter")
+    this.$store.dispatch('removeToolbarActionButton', 'TransactionsTotals');
+    this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter');
   },
   methods: {
     showBanner(force = false) {
-      if (force || this.bannerTimer + (1000 * 60) < new Date) {
+      if (force || this.bannerTimer + (1000 * 60) < new Date()) {
         if (this.$q.platform.is.cordova) {
-          this.$store.dispatch("showBanner")
+          this.$store.dispatch('showBanner');
         }
-        this.bannerTimer = new Date
+        this.bannerTimer = new Date();
       }
     },
     calculateTake() {
-      const viewHeight = height(this.$el)
-      const transactionHeight = 70
-      this.take = Math.floor((viewHeight / transactionHeight) * 2)
+      const viewHeight = height(this.$el);
+      const transactionHeight = 70;
+      this.take = Math.floor((viewHeight / transactionHeight) * 2);
     },
 
     async refreshPage(resetSkip = true) {
       // Add these up front in case the account's already been fetched this session
       // TODO: Fix duplication of work
       this.account = this.$store.getters.accounts.find(
-        (a) => a.id == this.$route.params.accountId
-      )
+        (a) => a.id === this.$route.params.accountId,
+      );
       if (this.account) {
         this.transactionsList = this.$store.getters.transactions(
-          this.account.id
-        )
+          this.account.id,
+        );
       }
 
-      await this.getAccount(true)
+      await this.getAccount(true);
       if (this.account) {
-        this.$store.dispatch("setToolbarTitle", this.account.name)
-        if (resetSkip) this.skip = 0
+        this.$store.dispatch('setToolbarTitle', this.account.name);
+        if (resetSkip) this.skip = 0;
         this.transactionsList = this.$store.getters.transactions(
-          this.account.id
-        )
-        await this.getAccountBalance()
-        await this.getTransactions()
+          this.account.id,
+        );
+        await this.getAccountBalance();
+        await this.getTransactions();
       }
     },
 
     loadFilters() {
-      const filters = Storage.getJSON("accountTransactionsFilters")
+      const filters = Storage.getJSON('accountTransactionsFilters');
       if (filters) {
-        this.filters = filters
+        this.filters = filters;
       }
     },
 
     parseFilters() {
-      let queryFilter = {}
+      const queryFilter = {};
       if (this.filters) {
-        if (this.filters.showCleared != null)
-          queryFilter.showCleared = this.filters.showCleared
-        if (this.filters.daysBack && !this.filters.minDate)
+        if (this.filters.showCleared != null) queryFilter.showCleared = this.filters.showCleared;
+        if (this.filters.daysBack && !this.filters.minDate) {
           queryFilter.minDate = moment
             .utc()
-            .subtract(this.filters.daysBack, "days")
-            .toISOString()
-        if (!this.filters.showFuture)
-          queryFilter.maxDate = moment.utc().toISOString()
-        if (this.filters.name) queryFilter.name = this.filters.name
-        if (this.skip > 0) {
-          queryFilter.skip = this.skip * this.take
+            .subtract(this.filters.daysBack, 'days')
+            .toISOString();
         }
-        queryFilter.take = this.take
+        if (!this.filters.showFuture) queryFilter.maxDate = moment.utc().toISOString();
+        if (this.filters.name) queryFilter.name = this.filters.name;
+        if (this.skip > 0) {
+          queryFilter.skip = this.skip * this.take;
+        }
+        queryFilter.take = this.take;
       }
-      return queryFilter
+      return queryFilter;
     },
 
     async getAccount(force) {
       try {
-        await this.$store.dispatch("getAccounts", force)
+        await this.$store.dispatch('getAccounts', force);
         this.account = this.$store.getters.accounts.find(
-          (a) => a.id == this.$route.params.accountId
-        )
+          (a) => a.id === this.$route.params.accountId,
+        );
         if (!this.account) {
-          this.$router.go(-1)
+          this.$router.go(-1);
         } else {
           this.$nextTick(() => {
             if (this.account.startingBalance == null) {
-              console.warn("no starting balance was recorded!")
+              console.warn('no starting balance was recorded!');
             }
-          })
+          });
         }
       } catch (error) {
         //
@@ -352,93 +349,98 @@ export default {
 
     async getAccountBalance() {
       const balanceData = await this.$store.dispatch(
-        "getAccountBalance",
-        this.accountId
-      )
-      this.account.balance = balanceData
+        'getAccountBalance',
+        this.accountId,
+      );
+      this.account.balance = balanceData;
     },
 
     async getTransactions(doLoad) {
       if (doLoad) {
-        this.doingLoad = true
+        this.doingLoad = true;
       }
-      const queryFilter = this.parseFilters()
+      const queryFilter = this.parseFilters();
       const accountTransactions = await this.$store.dispatch(
-        "getAccountTransactions",
+        'getAccountTransactions',
         {
           accountId: this.account.id,
           params: queryFilter,
-        }
-      )
-      this.transactionsList = accountTransactions
+        },
+      );
+      this.transactionsList = accountTransactions;
       if (doLoad) {
-        this.doingLoad = false
+        this.doingLoad = false;
       }
     },
 
     async doFetchMoreTransactions(index, done) {
       if (!index || !this.account) {
-        done()
-        return
-      } else if (this.transactionsList.transactions.length < this.take) {
-        done()
-        return
+        done();
+        return;
+      } if (this.transactionsList.transactions.length < this.take) {
+        done();
+        return;
       }
 
-      this.skip++
-      const queryFilter = this.parseFilters()
+      this.skip++;
+      const queryFilter = this.parseFilters();
       const accountTransactions = await this.$store.dispatch(
-        "getAccountTransactions",
+        'getAccountTransactions',
         {
           accountId: this.account.id,
           params: queryFilter,
-        }
-      )
+        },
+      );
       this.transactionsList.transactions.push(
-        ...accountTransactions.transactions
-      )
-      done(accountTransactions.count < this.take)
+        ...accountTransactions.transactions,
+      );
+      done(accountTransactions.count < this.take);
     },
 
     doRefreshPage(done) {
       this.refreshPage(true).then(() => {
-        done()
-      })
+        done();
+      });
     },
 
     doRefreshAccount() {
-      this.showBanner()
-      this.getAccountBalance()
+      this.showBanner();
+      this.getAccountBalance();
       // this.refreshPage(false)
     },
 
     doKeyAction(evt) {
-      const { key, shiftKey, metaKey, altKey } = evt
+      const {
+        key, shiftKey, metaKey, altKey,
+      } = evt;
       if (!this.filterVisible) {
         if (shiftKey) {
           switch (key) {
-            case "n":
-              this.doOpenTransaction(null)
-              break
-            case "?":
-              break
+            case 'n':
+              this.doOpenTransaction(null);
+              break;
+            case '?':
+              break;
+            default: break;
           }
         }
         if (!shiftKey && !metaKey && !altKey) {
           switch (key) {
-            case "/":
-              this.doToggleFilterTransactions()
-              break
+            case '/':
+              this.doToggleFilterTransactions();
+              break;
+            default: break;
           }
         }
       } else if (this.filterVisible) {
-        switch(key) {
-          case "escape":
-            this.doCancelTransactionFilter(true)
-            break
-          case "enter":
-            this.doApplyFilters(this.$refs.transactionFilters.data)
-            break
+        switch (key) {
+          case 'escape':
+            this.doCancelTransactionFilter(true);
+            break;
+          case 'enter':
+            this.doApplyFilters(this.$refs.transactionFilters.data);
+            break;
+          default: break;
         }
       }
     },
@@ -446,34 +448,39 @@ export default {
     doOpenTransaction(id) {
       if (id) {
         this.$router.push(
-          `/app/accounts/${this.$route.params.accountId}/transactions/${id}`
-        )
+          `/app/accounts/${this.$route.params.accountId}/transactions/${id}`,
+        );
       } else {
         this.$router.push(
-          `/app/accounts/${this.$route.params.accountId}/transactions/`
-        )
+          `/app/accounts/${this.$route.params.accountId}/transactions/`,
+        );
       }
     },
 
     async doClearTransaction(id) {
       try {
-        const transaction = this.transactionsList.transactions.filter(
-          (transaction) => transaction.id == id
-        )[0]
-        transaction.cleared = !transaction.cleared
-        const response = await api.put(
+        const transaction = this
+          .transactionsList
+          .transactions
+          .find(
+            // eslint-disable-next-line no-shadow
+            (transaction) => transaction.id === id,
+          );
+        transaction.cleared = !transaction.cleared;
+        await api.put(
           `/transactions/${transaction.id}`,
-          transaction
-        )
+          transaction,
+        );
         if (!this.filters.showCleared) {
           this.transactionsList.transactions.splice(
             this.transactionsList.transactions.findIndex(
-              (transaction) => transaction.id == id
+              // eslint-disable-next-line no-shadow
+              (transaction) => transaction.id === id,
             ),
-            1
-          )
+            1,
+          );
         }
-        this.doRefreshAccount()
+        this.doRefreshAccount();
       } catch (e) {
         //
       }
@@ -482,17 +489,17 @@ export default {
     async doDeleteTransaction(id) {
       try {
         const transaction = this.transactionsList.transactions.filter(
-          (transaction) => transaction.id == id
-        )[0]
-        transaction.cleared = !transaction.cleared
-        const response = await api.delete(`/transactions/${transaction.id}`)
+          (singleTransaction) => singleTransaction.id === id,
+        )[0];
+        transaction.cleared = !transaction.cleared;
+        await api.delete(`/transactions/${transaction.id}`);
         this.transactionsList.transactions.splice(
           this.transactionsList.transactions.findIndex(
-            (transaction) => transaction.id == id
+            (singleTransaction) => singleTransaction.id === id,
           ),
-          1
-        )
-        this.doRefreshAccount()
+          1,
+        );
+        this.doRefreshAccount();
       } catch (e) {
         //
       }
@@ -500,45 +507,45 @@ export default {
 
     doOpenTimeline() {
       this.$router.push(
-        `/app/accounts/${this.$route.params.accountId}/totals`
+        `/app/accounts/${this.$route.params.accountId}/totals`,
       );
     },
 
     doToggleFilterTransactions() {
       if (!this.filterVisible) {
-        this._filters = JSON.parse(JSON.stringify(this.filters))
-        delete this.filters.minDate
-        delete this.filters.maxDate
-        this.filterVisible = true
+        this._filters = JSON.parse(JSON.stringify(this.filters));
+        delete this.filters.minDate;
+        delete this.filters.maxDate;
+        this.filterVisible = true;
       } else {
-        this.doCancelTransactionFilter(true)
+        this.doCancelTransactionFilter(true);
       }
     },
 
     doRemoveTransactionNameFilter() {
-      this.filters.name = null
-      this.doApplyFilters(this.filters)
+      this.filters.name = null;
+      this.doApplyFilters(this.filters);
     },
 
     doApplyFilters(filters) {
-      Storage.setJSON("accountTransactionsFilters", filters)
-      this.filters = filters
-      this.filterVisible = false
-      this.skip = 0
-      this.$refs.scrollArea.setScrollPosition(0, 120)
+      Storage.setJSON('accountTransactionsFilters', filters);
+      this.filters = filters;
+      this.filterVisible = false;
+      this.skip = 0;
+      this.$refs.scrollArea.setScrollPosition(0, 120);
       setTimeout(() => {
-        this.getTransactions(true)
-        this.$refs.infiniteScroller.resume()
-        this.$refs.infiniteScroller.reset()
-      }, 60)
+        this.getTransactions(true);
+        this.$refs.infiniteScroller.resume();
+        this.$refs.infiniteScroller.reset();
+      }, 60);
     },
 
     doCancelTransactionFilter(cancelled) {
-      if (cancelled) this.filters = this._filters
-      this.filterVisible = false
+      if (cancelled) this.filters = this._filters;
+      this.filterVisible = false;
     },
   },
-}
+};
 </script>
 
 <style lang="scss">
@@ -549,12 +556,6 @@ export default {
   .red {
     color: var(--balance-negative);
   }
-  .loader {
-    margin: auto;
-    min-height: 100%;
-    text-align: center;
-  }
-
   .withdrawal {
     color: var(--balance-negative);
   }

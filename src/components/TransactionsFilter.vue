@@ -62,7 +62,7 @@
           flat
           round
           color="info"
-          @click="$emit('cancel')" 
+          @click="$emit('cancel')"
         >
           Cancel
         </q-btn>
@@ -70,7 +70,7 @@
           flat
           round
           color="primary"
-          @click="$emit('filter-changed', data)" 
+          @click="$emit('filter-changed', data)"
         >
           Save
         </q-btn>
@@ -80,30 +80,26 @@
 </template>
 
 <script>
-import InputText from 'src/components/InputText'
+import InputText from 'src/components/InputText';
 
 export default {
   name: 'TransactionsFilter',
   components: {
-    InputText
+    InputText,
   },
   props: {
     visible: Boolean,
-    filters: Object
+    filters: {
+      type: Object,
+      required: true,
+    },
   },
   data() {
     return {
       daysBackMin: 0,
       daysBackMax: 180,
-      data: {...this.filters}
-    }
-  },
-  watch: {
-    'data.daysBack': {
-      handler (val) {
-        this.data.daysBack = Number(val)
-      }
-    }
+      data: { ...this.filters },
+    };
   },
   computed: {
     daysBack: {
@@ -111,15 +107,21 @@ export default {
         switch (this.data.daysBack) {
           case this.daysBackMin:
           // case this.daysBackMax:
-            return 'No limit'
-            break
+            return 'No limit';
           default:
-            return this.data.daysBack
+            return this.data.daysBack;
         }
-      }
-    }
-  }
-}
+      },
+    },
+  },
+  watch: {
+    'data.daysBack': {
+      handler(val) {
+        this.data.daysBack = Number(val);
+      },
+    },
+  },
+};
 </script>
 
 <style lang="scss">
@@ -127,7 +129,7 @@ export default {
   position: sticky;
   top: 50px;
   z-index: 10;
-  width: 100%;  
+  width: 100%;
 }
 .electron .tf {
   top: 32px;

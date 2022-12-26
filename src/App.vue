@@ -1,84 +1,80 @@
 <template>
-  <router-view id="q-app" v-if="ready" />
+  <router-view v-if="ready" id="q-app" />
 </template>
 
 <script>
-import Storage from "src/utils/storage"
-import firebase from "firebase/app"
+import Storage from 'src/utils/storage';
+// import firebase from "firebase/app"
 // import firebaseui from 'firebaseui'
 
 export default {
-  name: "App",
+  name: 'App',
   data() {
     return {
       ready: false,
-    }
+    };
   },
   created() {
-    this.$store.dispatch("initialize")
+    this.$store.dispatch('initialize');
 
     // Cordova vs non-cordova:
     if (this.$q.platform.is.cordova) {
-      this.prepareCordovaInitialization()
+      this.prepareCordovaInitialization();
     } else {
-      this.prepareWebInitialization()
+      this.prepareWebInitialization();
     }
 
-    this.setDarkModePreference()
+    this.setDarkModePreference();
   },
   mounted() {
-    window.Quasar = this.$q
+    window.Quasar = this.$q;
     // Admob
     /* (!process.env.DEV) && */ this.prepareAdMobInitialization();
   },
   methods: {
     loadAdSense() {
       if (this.$q.platform.is.cordova) {
-        return
+        return;
       }
 
-      const dataAdClientElement = document.createElement('script')
-      const scriptElement = document.createElement('script')
+      const dataAdClientElement = document.createElement('script');
+      const scriptElement = document.createElement('script');
 
-      dataAdClientElement.setAttribute('data-ad-client',process.env.ADSENSE_CLIENT_ID)
-      scriptElement.setAttribute('src','https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
+      dataAdClientElement.setAttribute('data-ad-client', process.env.ADSENSE_CLIENT_ID);
+      scriptElement.setAttribute('src', 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
 
-      document.body.appendChild(dataAdClientElement)
+      document.body.appendChild(dataAdClientElement);
       setTimeout(() => {
-        document.body.appendChild(scriptElement)
-      }, 1000)
+        document.body.appendChild(scriptElement);
+      }, 1000);
     },
 
     prepareAdMobInitialization() {
       if (this.$q.platform.is.cordova) {
-        document.addEventListener("deviceready", async () => {
-
-
-          console.warn("DEVICE IS READY SO IT'S TIME TO DO ALL THE THINGS!")
-          const admobid = process.env.ADMOB_IDS
-          console.log(await this.$store.dispatch('readTrackingPermission'))
-          this.$store.dispatch("setAdMobIds", admobid)
-          console.log(await this.$store.dispatch("initializeAdmob"))
-          console.log(await this.$store.dispatch("prepareBanner"))
-        })
+        document.addEventListener('deviceready', async () => {
+          console.warn("DEVICE IS READY SO IT'S TIME TO DO ALL THE THINGS!");
+          const admobid = process.env.ADMOB_IDS;
+          console.debug(await this.$store.dispatch('readTrackingPermission'));
+          this.$store.dispatch('setAdMobIds', admobid);
+          console.debug(await this.$store.dispatch('initializeAdmob'));
+          console.debug(await this.$store.dispatch('prepareBanner'));
+        });
       } else {
-        this.$store.dispatch("disableAds")
+        this.$store.dispatch('disableAds');
       }
     },
 
     prepareCordovaInitialization() {
-      console.log(`Preparing Cordova Initialization`);
-      document.addEventListener("deviceready", () => {
-        console.log(`Device is ready! Doing the things!`);
-        Storage.set("uuid", device.uuid)
+      console.debug('Preparing Cordova Initialization');
+      document.addEventListener('deviceready', () => {
+        console.debug('Device is ready! Doing the things!');
+        Storage.set('uuid', device.uuid);
 
-        if (this.$q.platform.is.android)
-          StatusBar.backgroundColorByHexString("#0A7F01")
-        if (!this.$q.platform.is.ipad)
-          screen.orientation.lock("portrait-primary")
+        if (this.$q.platform.is.android) StatusBar.backgroundColorByHexString('#0A7F01');
+        if (!this.$q.platform.is.ipad) window.screen.orientation.lock('portrait-primary');
 
-        this.ready = true
-      })
+        this.ready = true;
+      });
     },
 
     prepareWebInitialization() {
@@ -87,13 +83,13 @@ export default {
       //   firebase.initializeApp(firebaseConfig)
       // }
       // this.loadAdSense()
-      this.ready = true
+      this.ready = true;
     },
 
     setDarkModePreference() {
-      const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
-      this.$q.dark.set(darkMode)
+      const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      this.$q.dark.set(darkMode);
     },
   },
-}
+};
 </script>

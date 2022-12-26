@@ -1,62 +1,78 @@
 <template>
   <q-field
+    v-model="inputValue"
     :prefix="currency"
     mask="###.##"
     fill-mask="0"
     :label="placeholder"
-    v-model="inputValue"
     :readonly="disabled"
     :type="type"
-
     reverse-fill-mask
   >
-    <template v-slot:control="{id, floatingLabel, value, emitValue }">
-      <money :id="id" class="q-field__input" :value="value" @input="emitValue" v-bind="moneyFormat" v-show="floatingLabel" />
+    <!-- eslint-disable-next-line vue/no-template-shadow -->
+    <template #control="{ id, floatingLabel, value, emitValue }">
+      <money
+        v-show="floatingLabel"
+        :id="id"
+        class="q-field__input"
+        :value="value"
+        v-bind="moneyFormat"
+        @input="emitValue"
+      />
     </template>
   </q-field>
 </template>
 
 <script>
-import {Money} from 'v-money'
+import { Money } from 'v-money';
 
 export default {
   name: 'InputCurrency',
   components: {
-    Money
+    Money,
   },
   props: {
-    value: Number,
+    value: {
+      type: Number,
+      required: true,
+    },
     disabled: Boolean,
-    placeholder: String,
+    placeholder: {
+      type: String,
+      default: null,
+    },
     type: {
       type: String,
-      default: "text"
+      default: 'text',
     },
     moneyFormat: {
-      decimal: '.',
-      thousands: ',',
-      prefix: '$ ',
-      suffix: ' #',
-      precision: 2,
-      masked: true
-    }
+      type: Object,
+      default: () => ({
+        decimal: '.',
+        thousands: ',',
+        prefix: '$ ',
+        suffix: ' #',
+        precision: 2,
+        masked: true,
+      }),
+    },
   },
   data() {
     return {
-      inputValue: this.value
-    }
-  },
-  watch: {
-    inputValue(value) {
-      this.$emit('input',Number(value))
-    }
+      inputValue: this.value,
+    };
   },
   computed: {
     currency() {
-      return this.$store.getters.settings.currency
-    }
-  }
-}
+      return this.$store.getters.settings.currency;
+    },
+  },
+  watch: {
+    inputValue(value) {
+      this.$emit('input', Number(value));
+    },
+  },
+};
 </script>
 
 <style lang="scss">

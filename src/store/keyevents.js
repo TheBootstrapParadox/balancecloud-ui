@@ -1,25 +1,25 @@
 const store = {
   state: {
-    items: []
+    items: [],
   },
   mutations: {
     ADD_KEY_EVENT(state, keyEvent) {
-      state.items.unshift(keyEvent)
-      state.items = state.items.slice(0,5)
-    }
+      state.items.unshift(keyEvent);
+      state.items = state.items.slice(0, 5);
+    },
   },
   actions: {
-    addKeyEvent({commit}, keyEvent) {
+    addKeyEvent({ commit }, keyEvent) {
       if (['control', 'meta', 'shift', 'alt'].includes(keyEvent.key)) {
-        return
+        return;
       }
-      commit('ADD_KEY_EVENT',keyEvent)
-    }
+      commit('ADD_KEY_EVENT', keyEvent);
+    },
   },
   getters: {
     keyEvents: (state) => state.items,
-    latestKey: (state) => state.items[0]
+    latestKey: (state) => state.items[0],
   },
-}
+};
 
-export default store
+export default store;

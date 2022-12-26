@@ -13,23 +13,26 @@ export default {
   props: {
     value: Boolean,
     disabled: Boolean,
-    placeholder: String,
+    placeholder: {
+      type: String,
+      default: null,
+    },
   },
   data() {
     return {
       inputValue: this.value,
-    }
+    };
   },
   computed: {},
   watch: {
     inputValue(value) {
-      this.$emit('input',value)
-    }
+      this.$emit('input', value);
+    },
   },
   created() {},
   mounted() {},
   methods: {},
-}
+};
 </script>
 
 <style lang="scss">

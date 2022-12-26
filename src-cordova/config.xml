@@ -17,7 +17,7 @@
     <platform name="android">
         <allow-intent href="market:*" />
         <allow-navigation href="https://balancecloud/*" />
-        <preference name="android-minSdkVersion" value="28" />
+        <preference name="android-minSdkVersion" value="30" />
         <preference name="android-targetSdkVersion" value="32" />
         <preference name="Scheme" value="https" />
         <preference name="AndroidXEnabled" value="true" />
@@ -52,7 +52,7 @@
         <preference name="Allow3DTouchLinkPreview" value="false" />
         <preference name="Suppresses3DTouchGesture" value="true" />
         <preference name="SuppressesLongPressGesture" value="true" />
-        <preference name="deployment-target" value="12.0" />
+        <preference name="deployment-target" value="14.0" />
         <preference name="target-device" value="universal" />
         <preference name="SwiftVersion" value="5.3" />
         <config-file parent="GADApplicationIdentifier" target="*-Info.plist">

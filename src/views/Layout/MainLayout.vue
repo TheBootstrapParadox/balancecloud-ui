@@ -26,7 +26,8 @@
           {{ title }}
         </q-toolbar-title>
 
-        <q-btn v-for="(button,idx) in toolbar.actions" :key="idx"
+        <q-btn
+v-for="(button,idx) in toolbar.actions" :key="idx"
           flat dense round :icon="button.icon" class="q-mr-sm"
           @click="button.clickHandler"
         />
@@ -60,7 +61,8 @@
 
         <!-- <q-space /> -->
 
-        <q-btn v-for="(button,idx) in toolbar.actions" :key="idx"
+        <q-btn
+v-for="(button,idx) in toolbar.actions" :key="idx"
           flat dense round :icon="button.icon" class="q-mr-sm"
           @click="button.clickHandler"
         />
@@ -76,7 +78,7 @@
       :breakpoint="700"
       :content-class="$q.dark.isActive?'':'bg-grey-1'"
     >
-      <navigation />
+      <main-navigation />
     </q-drawer>
 
     <q-page-container>
@@ -87,69 +89,74 @@
 </template>
 
 <script>
-  import { mapState, mapGetters } from 'vuex'
-  
-  export default {
-    name: 'MainLayout',
-    components: {
-      Navigation: () => import('src/views/Layout/Navigation'),
-    },
-    data() {
-      return {
-        isNavOpen: false,
-      }
-    },
-    computed: {
-      ...mapState([ 'toolbar' ]),
-      title() {
-        return `${process.env.DEV ? 'DEV:' : ''}${this.toolbar.title}`
-      },
-      backArrowIcon() {
-        return `arrow_back` + (this.$q.platform.is.ios ? '_ios' : '')
-      },
-      navWidth() {
-        const w = this.$q.screen.width
-        const computedWidth = (this.$q.screen.width > this.$q.screen.sizes.md / 2) ? (w * 0.3) : (w * 0.8)
-        return Math.round(Math.round(computedWidth))
-      }
-    },
-    watch: {
-      '$q.screen.width'(w) {
-        if (w >= this.$q.screen.sizes.md) this.isNavOpen  = true
-      },
-      '$store.getters.latestKey'(key) {
-        // console.log(key)
-      },
-    },
-    created() {
-      if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen  = true
-      window.addEventListener('keyup', this.doEmitKeyEvent)
-    },
-    beforeDestroy() {
-      window.removeEventListener('keyup', this.doEmitKeyEvent)
-    },
-    methods: {
-      doToggleNav() {
-        const newNavOpenState = this.$q.screen.gt.sm ? true : !this.isNavOpen
-        this.isNavOpen = newNavOpenState
-      },
+import { mapState } from 'vuex';
 
-      doEmitKeyEvent($event) {
-        const { isTrusted, ctrlKey, metaKey, shiftKey, target } = $event
-        const key = $event.key.toLowerCase()
-        this.$store.dispatch('addKeyEvent', {
-          isTrusted,
-          key,
-          ctrlKey,
-          metaKey,
-          shiftKey,
-          target
-        })
-      },
+export default {
+  name: 'MainLayout',
+  components: {
+    MainNavigation: () => import('src/views/Layout/MainNavigation'),
+  },
+  data() {
+    return {
+      isNavOpen: false,
+    };
+  },
+  computed: {
+    ...mapState(['toolbar']),
+    title() {
+      return `${process.env.DEV ? 'DEV:' : ''}${this.toolbar.title}`;
+    },
+    backArrowIcon() {
+      return `arrow_back${this.$q.platform.is.ios ? '_ios' : ''}`;
+    },
+    navWidth() {
+      const w = this.$q.screen.width;
+      const computedWidth = (this.$q.screen.width > this.$q.screen.sizes.md / 2)
+        ? (w * 0.3)
+        : (w * 0.8);
+      return Math.round(Math.round(computedWidth));
+    },
+  },
+  watch: {
+    '$q.screen.width': function (w) {
+      if (w >= this.$q.screen.sizes.md) this.isNavOpen = true;
+    },
+    // eslint-disable-next-line no-unused-vars
+    '$store.getters.latestKey': function (key) {
+      // console.debug(key)
+    },
+  },
+  created() {
+    if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen = true;
+    window.addEventListener('keyup', this.doEmitKeyEvent);
+  },
+  beforeDestroy() {
+    window.removeEventListener('keyup', this.doEmitKeyEvent);
+  },
+  methods: {
+    doToggleNav() {
+      const newNavOpenState = this.$q.screen.gt.sm ? true : !this.isNavOpen;
+      this.isNavOpen = newNavOpenState;
+    },
 
-      doGoBack() {
-        this.$router.go(-1)
-      }
-    }
-  }
+    doEmitKeyEvent($event) {
+      const {
+        isTrusted, ctrlKey, metaKey, shiftKey, target,
+      } = $event;
+      const key = $event.key.toLowerCase();
+      this.$store.dispatch('addKeyEvent', {
+        isTrusted,
+        key,
+        ctrlKey,
+        metaKey,
+        shiftKey,
+        target,
+      });
+    },
+
+    doGoBack() {
+      this.$router.go(-1);
+    },
+  },
+};
 </script>

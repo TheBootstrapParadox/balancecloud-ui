@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/no-v-html -->
 <template>
   <div class="page__content whats-new">
     <q-list separator bordered>
@@ -27,21 +28,20 @@
   </div>
 </template>
 <script>
-import MarkdownIt from "markdown-it";
-import api from 'src/api'
-import moment from 'moment'
+import MarkdownIt from 'markdown-it';
+import api from 'src/api';
 
 export default {
-  name: "WhatsNew",
+  name: 'WhatsNew',
   data() {
     return {
       showClient: true,
-      newStuff: []
+      newStuff: [],
     };
   },
   computed: {
     label() {
-      return `Show ${this.showClient ? 'App' : 'Server'} Updates`
+      return `Show ${this.showClient ? 'App' : 'Server'} Updates`;
     },
     filteredUpdates() {
       return this.newStuff.filter(({ versionType }) => (
@@ -59,16 +59,16 @@ You can adding the app to your home screen for easy access!
 `;
     },
     md() {
-      return new MarkdownIt;
-    }
+      return new MarkdownIt();
+    },
   },
-  async mounted(){
-    const response = await api.get('/new')
-    console.log(response)
-    this.newStuff = response.data
+  async mounted() {
+    const response = await api.get('/new');
+    console.debug(response);
+    this.newStuff = response.data;
   },
-  methods:{}
-}
+  methods: {},
+};
 </script>
 <style lang="scss">
 .whats-new {

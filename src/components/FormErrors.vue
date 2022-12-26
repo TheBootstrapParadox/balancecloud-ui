@@ -14,14 +14,17 @@ export default {
   name: 'FormErrors',
   components: {},
   props: {
-    errors: Array
+    errors: {
+      type: Array,
+      default: () => [],
+    },
   },
   computed: {},
   watch: {},
   created() {},
   mounted() {},
   methods: {},
-}
+};
 </script>
 
 <style lang="scss">

@@ -1,7 +1,8 @@
 // Configuration for your app
 // https://v1.quasar.dev/quasar-cli/quasar-conf-js
 /* eslint-env node */
-const ESLintPlugin = require('eslint-webpack-plugin')
+/* eslint-disable no-unused-vars */
+const ESLintPlugin = require('eslint-webpack-plugin');
 
 module.exports = function (ctx) {
 
@@ -10,27 +11,27 @@ module.exports = function (ctx) {
   //    Allowed options, "dev", "staging", "prod"
   //    If not specified, will use ctx.dev or ctx.prod
 
-  const isDev = process.env.API == 'dev' || ctx.dev
-  const isStaging = process.env.API == 'staging'
-  const isProd = process.env.API == 'prod' || ctx.prod
+  const isDev = process.env.API == 'dev' || ctx.dev;
+  const isStaging = process.env.API == 'staging';
+  const isProd = process.env.API == 'prod' || ctx.prod;
 
   const environment =
     process.env.API == 'staging' ? 'staging'
-    : process.env.API == 'prod' ? 'prod'
-    : (process.env.API == 'dev') || ctx.dev ? 'dev'
-    : 'prod'
+      : process.env.API == 'prod' ? 'prod'
+        : (process.env.API == 'dev') || ctx.dev ? 'dev'
+          : 'prod';
 
 
   const API_HOST =
     environment == 'staging' ? 'https://staging.balancecloud.app'
-    : environment == 'prod' ? 'https://balancecloud.app'
-    : 'https://balance.test'
+      : environment == 'prod' ? 'https://balancecloud.app'
+        : 'https://balance.test';
 
   const CLIENT_SECRET =
     environment == 'dev' ? 'XXSJXO7qhyW9hTAKQl5J8CfiDNWruzHtJyX4SVkU'
-    : '2bKBd5mgvKsotLPR6HVuKmW9RGbwgr4TfIAeqH64'
+      : '2bKBd5mgvKsotLPR6HVuKmW9RGbwgr4TfIAeqH64';
 
-  const adPlatform = process.env.ADS == 'test' ? 'dev' : ctx.targetName
+  const adPlatform = process.env.ADS == 'test' ? 'dev' : ctx.targetName;
   
   // Android main is ca-app-pub-7932351103067524~3227434610
   // iOS main is ca-app-pub-7932351103067524~3035862923
@@ -47,22 +48,22 @@ module.exports = function (ctx) {
         reward: "ca-app-pub-3940256099942544/1712485313"
       },
     } :
-    adPlatform === 'android' ? {
-      android: {
-        banner: 'ca-app-pub-7932351103067524/3394616260',
-        interstitial: 'ca-app-pub-7932351103067524/5829207917',
-        reward: 'ca-app-pub-7932351103067524/4470866542'
-      }
-    } :
-    adPlatform === 'ios' ? {
-      ios: {
-        banner: 'ca-app-pub-7932351103067524/7176936847',
-        interstitial: 'ca-app-pub-7932351103067524/9983897731',
-        reward: 'ca-app-pub-7932351103067524/4731571053'
-      }
-    } : {}
+      adPlatform === 'android' ? {
+        android: {
+          banner: 'ca-app-pub-7932351103067524/3394616260',
+          interstitial: 'ca-app-pub-7932351103067524/5829207917',
+          reward: 'ca-app-pub-7932351103067524/4470866542'
+        }
+      } :
+        adPlatform === 'ios' ? {
+          ios: {
+            banner: 'ca-app-pub-7932351103067524/7176936847',
+            interstitial: 'ca-app-pub-7932351103067524/9983897731',
+            reward: 'ca-app-pub-7932351103067524/4731571053'
+          }
+        } : {};
 
-  const ADSENSE_CLIENT_ID = 'ca-pub-0429292532295045'
+  const ADSENSE_CLIENT_ID = 'ca-pub-0429292532295045';
 
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",
@@ -72,11 +73,11 @@ module.exports = function (ctx) {
     storageBucket: "balance-your-checkbook.appspot.com",
     messagingSenderId: "650692486659",
     appId: "1:650692486659:web:98aa60a31ba09d59371036"
-  }
+  };
   
-  console.log(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`)
-  console.log(`AdMob Ids:`, ADMOB_IDS)
-  console.log(`Firebase Config:`,FIREBASE_CONFIG)
+  console.log(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`);
+  console.log(`AdMob Ids:`, ADMOB_IDS);
+  console.log(`Firebase Config:`,FIREBASE_CONFIG);
   
   return {
     supportTS: false,
@@ -115,7 +116,7 @@ module.exports = function (ctx) {
       // "chain" is a webpack-chain object https://github.com/neutrinojs/webpack-chain
       chainWebpack (chain) {
         chain.plugin('eslint-webpack-plugin')
-          .use(ESLintPlugin, [{ extensions: [ 'js', 'vue' ] }])
+          .use(ESLintPlugin, [{ extensions: [ 'js', 'vue' ] }]);
       },
     },
 
@@ -170,7 +171,6 @@ module.exports = function (ctx) {
         background_color: '#ffffff',
         theme_color: '#0a7f01',
         start_url: 'https://app.balancecloud.app',
-        display: 'standalone',
         prefer_related_applications: false,
         icons: [
           {
@@ -250,5 +250,5 @@ module.exports = function (ctx) {
         // chainWebpack also available besides this extendWebpack
       }
     }
-  }
-}
+  };
+};

@@ -3,6 +3,6 @@ const store = {
   mutations: {},
   actions: {},
   getters: {},
-}
+};
 
-export default store
+export default store;

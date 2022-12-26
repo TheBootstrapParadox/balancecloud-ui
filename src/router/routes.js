@@ -1,35 +1,35 @@
-import MainLayout from 'src/views/Layout/MainLayout'
-import Accounts from 'src/views/Accounts'
-import AccountDetails from 'src/views/Account'
-import AccountTransactions from 'src/views/Account_Transactions'
-import ContactUs from 'src/views/ContactUs'
-import WhatsNew from 'src/views/WhatsNew'
-import PageContactUs from 'src/views/PageContactUs'
-import SignIn from 'src/views/SignIn'
-import SignUp from 'src/views/SignUp'
-import Settings from 'src/views/Settings'
-import TransactionDetails from 'src/views/Transaction'
-import TransactionTotals from 'src/views/TransactionTotals'
+import MainLayout from 'src/views/Layout/MainLayout';
+import AccountsList from 'src/views/AccountsList';
+import AccountDetails from 'src/views/AccountDetails';
+import AccountTransactions from 'src/views/Account_Transactions';
+import ContactUs from 'src/views/ContactUs';
+import WhatsNew from 'src/views/WhatsNew';
+import PageContactUs from 'src/views/PageContactUs';
+import SignIn from 'src/views/SignIn';
+import SignUp from 'src/views/SignUp';
+import SettingsView from 'src/views/SettingsView';
+import SingleTransaction from 'src/views/SingleTransaction';
+import TransactionTotals from 'src/views/TransactionTotals';
 
 const routes = [
   {
     path: '/',
     component: {
       render() {
-        return document.createElement('span')
+        return document.createElement('span');
       },
       created() {
-        this.$router.push(this.$store.getters.isAuthenticated ? '/app/accounts' : '/signin')
-      }
-    }
+        this.$router.push(this.$store.getters.isAuthenticated ? '/app/accounts' : '/signin');
+      },
+    },
   },
   {
     path: '/signin',
-    component: SignIn
+    component: SignIn,
   },
   {
     path: '/signup',
-    component: SignUp
+    component: SignUp,
   },
   {
     path: '/contact',
@@ -37,7 +37,7 @@ const routes = [
       requiresAuth: false,
       backButton: false,
     },
-    component: PageContactUs
+    component: PageContactUs,
   },
   {
     path: '/app',
@@ -49,9 +49,9 @@ const routes = [
         name: 'Whats New',
         meta: {
           requresAuth: false,
-          backButton: false
+          backButton: false,
         },
-        component: WhatsNew
+        component: WhatsNew,
       },
       {
         path: 'accounts',
@@ -60,7 +60,7 @@ const routes = [
           requiresAuth: true,
           backButton: false,
         },
-        component: Accounts
+        component: AccountsList,
       },
       {
         path: 'accounts/detail/:accountId?',
@@ -69,7 +69,7 @@ const routes = [
           requiresAuth: true,
           backButton: true,
         },
-        component: AccountDetails
+        component: AccountDetails,
       },
       {
         path: 'accounts/:accountId?',
@@ -78,7 +78,7 @@ const routes = [
           requiresAuth: true,
           backButton: false,
         },
-        component: AccountTransactions
+        component: AccountTransactions,
       },
       {
         path: 'accounts/:accountId/transactions/:transactionId?',
@@ -87,7 +87,7 @@ const routes = [
           requiresAuth: true,
           backButton: true,
         },
-        component: TransactionDetails
+        component: SingleTransaction,
       },
       {
         path: 'accounts/:accountId/totals',
@@ -105,7 +105,7 @@ const routes = [
           requiresAuth: true,
           backButton: true,
         },
-        component: Settings
+        component: SettingsView,
       },
       {
         path: 'contact',
@@ -114,13 +114,13 @@ const routes = [
           backButton: true,
         },
         component: ContactUs,
-      }
-    ]
+      },
+    ],
   },
   {
     path: '*',
-    component: () => import('src/views/Error404.vue')
-  }
-]
+    component: () => import('src/views/Error_ViewNotFound.vue'),
+  },
+];
 
-export default routes
+export default routes;
