@@ -189,14 +189,14 @@ export default {
         this.$router.replace('/accounts');
         this.registering = false;
       } catch (error) {
-        console.error(error);
-        if (error.status === 400) {
-          const { data } = error;
+        const { response } = error;
+        if (response.status === 400) {
+          const { data } = response;
           if (data.errors) {
             this.errors = data.errors;
             this.$messages.warn(data.message);
           } else {
-            this.$messages.warn(error.message);
+            this.$messages.warn(response.message);
           }
         }
         this.registering = false;

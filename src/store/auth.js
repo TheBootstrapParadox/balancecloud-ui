@@ -40,12 +40,13 @@ const store = {
         await context.dispatch('getAccounts', true);
         return data.accessToken;
       } catch (e) {
-        if (e.status) {
-          // console.warn(`HTTP Error ${e.status} ${e.statusText}`)
-          if (e.data && (e.data.error === 'invalid_grant' || e.data.code === 10)) {
+        const { response } = e;
+        if (response.status) {
+          console.warn(`HTTP Error ${response.status} ${response.statusText}`);
+          if (response.data && (response.data.error === 'invalid_grant' || response.data.code === 10)) {
             throw new Error('Your username and/or password is incorrect.');
-          } else if (e.data && e.data.message) {
-            throw new Error(e.data.message);
+          } else if (response.data && response.data.message) {
+            throw new Error(response.data.message);
           } else {
             throw new Error('An unexpected error has occurred.');
           }

@@ -16,7 +16,7 @@ const Router = new VueRouter(
   },
 );
 
-Router.beforeResolve((to, next) => {
+Router.beforeResolve((to, prev, next) => {
   Store.dispatch('setToolbarTitle', to.name || 'BalanceCloud');
   Store.dispatch('setToolbarBackButtonVisibility', !!to.matched.some((record) => record.meta.backButton));
   Store.dispatch('setFabVisibility', !!to.matched.some((record) => record.meta.fab));
