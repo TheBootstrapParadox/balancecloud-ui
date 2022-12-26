@@ -172,6 +172,7 @@ export default {
         }
         this.signingIn = false;
       } catch (error) {
+        console.log(error, error.message, JSON.stringify(error.message), error.name, error.data);
         if (typeof error !== 'string') {
           switch (error.name) {
             case 'TypeError':

@@ -5,8 +5,7 @@ import Router from 'src/router';
 
 const service = axios.create({
   baseURL: `${process.env.API_HOST}${process.env.API_URL}`,
-  timeout: 20000,
-  // timeout: 40, // for testing only - do not push this to production!
+  timeout: 30000,
 });
 
 service.interceptors.request.use((config) => {
@@ -19,6 +18,7 @@ service.interceptors.request.use((config) => {
   config.headers['Content-Type'] = 'application/json';
   return config;
 }, (error) => {
+  console.error(error);
   LoadingBar.stop();
   Promise.reject(error);
 });
@@ -46,7 +46,7 @@ service.interceptors.response.use((response) => {
       store.dispatch('logout');
     }
   } else {
-    throw new Error(error.response);
+    throw error;
   }
 });
 
