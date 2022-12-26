@@ -69,11 +69,8 @@ const store = {
 
     disableAds({ getters, commit }) {
       console.debug(`Ad-free until ${getters.rewardExpiry}`);
-      commit('SET_ADMOB_BANNER_CREATED', false);
       commit('SET_ADMOB_BANNER_DISPLAYING', false);
-      commit('SET_ADMOB_INTERSTITIAL_CREATED', false);
       commit('SET_ADMOB_INTERSTITIAL_DISPLAYING', false);
-      commit('SET_ADMOB_REWARD_CREATED', false);
       commit('SET_ADMOB_REWARD_DISPLAYING', false);
     },
 

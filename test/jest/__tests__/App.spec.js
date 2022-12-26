@@ -16,6 +16,7 @@ const components = Object.keys(All).reduce((object, key) => {
 }, {});
 
 describe('Mount Quasar', () => {
+
   const localVue = createLocalVue();
   localVue.use(Vuex);
   localVue.use(Quasar, { components }); // , lang: langEn
