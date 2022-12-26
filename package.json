@@ -38,7 +38,7 @@
     "vue-currency-input": "^1.22.6",
     "vue-emotion": "^0.4.29",
     "vue-router": "^3.6.5",
-    "vuex": "^2.5.0"
+    "vuex": "^3.6.2"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.13.14",

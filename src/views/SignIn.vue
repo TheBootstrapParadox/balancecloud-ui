@@ -172,7 +172,6 @@ export default {
         }
         this.signingIn = false;
       } catch (error) {
-        console.log(error, error.message, JSON.stringify(error.message), error.name, error.data);
         if (typeof error !== 'string') {
           switch (error.name) {
             case 'TypeError':
@@ -180,7 +179,8 @@ export default {
               console.error(error);
               if (process.env.NODE_ENV === 'development') {
                 this.$messages.warn(
-                  `An unexpected error has occurred. Please try again.<br>Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`,
+                  `An unexpected error has occurred. Please try again.
+                  Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`,
                 );
               } else {
                 this.$messages.warn(

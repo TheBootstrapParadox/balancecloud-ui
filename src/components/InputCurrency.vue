@@ -50,8 +50,6 @@ export default {
       default: () => ({
         decimal: '.',
         thousands: ',',
-        prefix: '$ ',
-        suffix: ' #',
         precision: 2,
         masked: true,
       }),
@@ -69,7 +67,7 @@ export default {
   },
   watch: {
     inputValue(value) {
-      this.$emit('input', Number(value));
+      this.$emit('input', Number(value.replace(/[^\d.]/g, '')));
     },
   },
 };
