@@ -16,9 +16,9 @@
     />
 
     <current-balance
-      v-else
+      v-else-if="account"
       ref="currentBalance"
-      :account.sync="account"
+      :account="account"
     />
 
     <!-- Skeleton -->

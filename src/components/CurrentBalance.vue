@@ -61,7 +61,7 @@ export default {
       let amountClass = 'black';
       if (this.account) {
         const negativeIsRed = this.account?.accountType.name !== 'Credit';
-        const isBalanceNegative = this.s.account?.balance.futureAmount < 0;
+        const isBalanceNegative = this.account?.balance.futureAmount < 0;
         if (negativeIsRed && isBalanceNegative) {
           amountClass = 'red';
         }

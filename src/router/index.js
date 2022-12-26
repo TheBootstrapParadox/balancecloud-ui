@@ -1,10 +1,8 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 
-import Store from 'src/store';
+import store from 'src/store';
 import routes from './routes';
-
-// import api from "src/api"
 
 Vue.use(VueRouter);
 
@@ -17,11 +15,12 @@ const Router = new VueRouter(
 );
 
 Router.beforeResolve((to, prev, next) => {
-  Store.dispatch('setToolbarTitle', to.name || 'BalanceCloud');
-  Store.dispatch('setToolbarBackButtonVisibility', !!to.matched.some((record) => record.meta.backButton));
-  Store.dispatch('setFabVisibility', !!to.matched.some((record) => record.meta.fab));
+  const { dispatch, getters } = store;
+  dispatch('setToolbarTitle', to.name || 'BalanceCloud');
+  dispatch('setToolbarBackButtonVisibility', !!to.matched.some((record) => record.meta.backButton));
+  dispatch('setFabVisibility', !!to.matched.some((record) => record.meta.fab));
   if (to.matched.some((record) => record.meta.requiresAuth)) {
-    if (!Store.getters.isAuthenticated) {
+    if (!getters.isAuthenticated) {
       next({
         path: '/signin',
         query: { redirect: to.fullPath },
@@ -30,7 +29,7 @@ Router.beforeResolve((to, prev, next) => {
       next();
     }
   } else if (to.matched.some((record) => record.meta.requiresNoAuth)) {
-    if (Store.getters.isAuthenticated) {
+    if (getters.isAuthenticated) {
       next({ path: '/app/accounts' });
     } else {
       next();
