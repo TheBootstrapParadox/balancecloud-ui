@@ -84,7 +84,7 @@
         <q-item>
           <q-item-section>
             <input-text
-              v-if="transaction"
+              v-if="transaction && transaction.notes"
               ref="transactionNotes"
               v-model="transaction.notes.note"
               filled
@@ -139,7 +139,7 @@
 
 <script>
 import api from 'src/api';
-import moment from 'moment';
+import { DateTime } from 'luxon';
 
 export default {
   name: 'SingleTransaction',
@@ -168,7 +168,7 @@ export default {
       if (!this.transaction) {
         return false;
       }
-      return this.transaction.transactionDate > moment().format('YYYY-MM-DDTHH:mm:ss');
+      return this.transaction.transactionDate > DateTime.now().toString();
     },
     vCurrencyOptions() {
       return {
@@ -254,14 +254,19 @@ export default {
           const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`);
           this.doingNetworkActivity = false;
           this.transaction = response.data;
-          this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss');
+          this.transaction.transactionDate = DateTime
+            .fromSQL(this.transaction.transactionDate, { zone: 'UTC' })
+            .toLocal()
+            .toFormat("yyyy-MM-dd'T'HH:mm:ss");
         } else {
           this.transaction = {
             id: 0,
             accountId: this.$route.params.accountId,
             name: null,
             type: 'withdrawal',
-            transactionDate: moment.utc(new Date()).local().format('YYYY-MM-DDTHH:mm:ss'),
+            transactionDate: DateTime
+              .now()
+              .toFormat("yyyy-MM-dd'T'HH:mm:ss"),
             amount: 0.00,
             cleared: false,
           };
@@ -273,6 +278,7 @@ export default {
           };
         }
       } catch (error) {
+        console.error(error);
         this.doingNetworkActivity = false;
         this.$messages.apiError(error);
       }
@@ -378,11 +384,12 @@ export default {
         transaction.name = transaction.type;
       }
       transaction.name = transaction.name.trim();
-      transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss');
+      transaction.transactionDate = DateTime.fromISO(transaction.transactionDate)
+        .toUTC().toFormat("yyyy-MM-dd'T'HH:mm:ss");
       transaction.amount = Number(String(transaction.amount).replace(/[^.\d]*/g, ''));
 
       // Validate notes:
-      if (!transaction.notes.note) {
+      if (!transaction.notes?.note) {
         delete transaction.notes;
       }
       try {

@@ -6,7 +6,7 @@
     @left="doClearTransaction"
     @right="doDeleteTransaction"
   >
-    <template v-if="!futureTransaction" #left>
+    <template v-if="!isFutureTransaction" #left>
       <q-icon :name="transaction.cleared ? 'block' : 'done'" />
     </template>
     <template #right>
@@ -14,7 +14,7 @@
     </template>
 
     <q-item
-      :class="['transaction',currentOrFuture,cleared]"
+      :class="['transaction',currentOrFuture,claredOrNot]"
       class="q-py-md"
     >
       <q-item-section>
@@ -35,7 +35,7 @@
 </template>
 
 <script>
-import moment from 'moment';
+import { DateTime } from 'luxon';
 
 export default {
   name: 'TransactionListItem',
@@ -43,13 +43,15 @@ export default {
     transaction: { type: Object, required: true },
   },
   computed: {
-    futureTransaction() {
-      return moment.utc(this.transaction.transactionDate) > moment.utc();
+    isFutureTransaction() {
+      return DateTime
+        .fromJSDate(this.transaction.transactionDate)
+        > DateTime.now();
     },
     currentOrFuture() {
-      return this.futureTransaction ? 'future' : 'current';
+      return this.isFutureTransaction ? 'future' : 'current';
     },
-    cleared() {
+    claredOrNot() {
       return this.transaction.cleared ? 'cleared' : null;
     },
   },
