@@ -82,6 +82,7 @@
                   <p>
                     For example:
                   </p>
+                  <!-- eslint-disable max-len -->
                   <blockquote :style="instructionsStyle">
                     My transactions won't clear<br />
                     To reproduce:<br />
@@ -91,7 +92,7 @@
                     Expected: When I'm returned to my Transactions list, the transaction disappears<br />
                     Actual: It's still there. It doesn't even say "cleared".
                   </blockquote>
-
+                  <!-- eslint-enable max-len -->
                 </div>
               </q-item>
             </q-list>
@@ -109,20 +110,18 @@
 </template>
 
 <script>
-import api from "src/api"
-import InputSelect from "src/components/InputSelect"
-import InputText from "src/components/InputText"
-// import Loader from "src/components/Loader"
+import api from 'src/api';
+import InputSelect from 'src/components/InputSelect';
+import InputText from 'src/components/InputText';
 
 export default {
   name: 'ContactUs',
   components: {
     InputSelect,
     InputText,
-    // Loader,
   },
   props: {
-    noLayout: Boolean
+    noLayout: Boolean,
   },
   data() {
     return {
@@ -133,88 +132,91 @@ export default {
         subject: null,
         message: null,
         meta: null,
-      }
-    }
+      },
+    };
   },
   computed: {
     hasNoLayout() {
-      return this.noLayout
+      return this.noLayout;
     },
     instructionsStyle() {
-      return `font-family:"Courier New", Courier, monospace;`
+      return 'font-family: "Courier New", Courier, monospace;';
     },
     messageSubjects() {
       return [
         'General Feedback',
         'Feature Request',
         'Bug Report',
-      ]
+      ];
     },
     showBugInstructions() {
-      return this.contactForm.subject && this.contactForm.subject.includes("Bug")
+      return this.contactForm.subject && this.contactForm.subject.includes('Bug');
     },
   },
   created() {
-    this.addMetadata()
-    this.addUser()
+    this.addMetadata();
+    this.addUser();
   },
   mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
         icon: 'done',
-        dataButtonType:'toolbar-save-button',
-        clickHandler: this.doSendForm
+        dataButtonType: 'toolbar-save-button',
+        clickHandler: this.doSendForm,
       },
-      end: true
-    })
+      end: true,
+    });
   },
   beforeDestroy() {
-    this.$store.dispatch('removeToolbarActionButton', 'Add')
+    this.$store.dispatch('removeToolbarActionButton', 'Add');
   },
   methods: {
     async addMetadata() {
       if (this.$q.platform.is.cordova) {
-        const versionNumber = await cordova.getAppVersion.getVersionNumber()
-        const versionCode = await cordova.getAppVersion.getVersionCode()
-        const packageName = await cordova.getAppVersion.getPackageName()
-        const app = { packageName, version: { versionNumber, versionCode } }
-        this.contactForm.meta = { app, device }
+        const versionNumber = await cordova.getAppVersion.getVersionNumber();
+        const versionCode = await cordova.getAppVersion.getVersionCode();
+        const packageName = await cordova.getAppVersion.getPackageName();
+        const app = { packageName, version: { versionNumber, versionCode } };
+        this.contactForm.meta = { app, device };
       }
     },
     addUser() {
       try {
-        this.contactForm.name = this.$store.getters.currentUser.name
-        this.contactForm.email = this.$store.getters.currentUser.emai
-      } catch(e) {
+        this.contactForm.name = this.$store.getters.currentUser.name;
+        this.contactForm.email = this.$store.getters.currentUser.emai;
+      } catch (e) {
         //
       }
     },
     validateForm() {
-      return this.contactForm.name && this.contactForm.email && this.contactForm.subject && this.contactForm.message
+      return this.contactForm.name
+        && this.contactForm.email
+        && this.contactForm.subject
+        && this.contactForm.message;
     },
     doSendForm() {
       if (!this.validateForm()) {
-        this.$messages.warn("Please fill out all fields.")
+        this.$messages.warn('Please fill out all fields.');
       } else if (!this.sending) {
-        this.sending = true
+        this.sending = true;
         api.post('contact-us', this.contactForm)
-        .then(() => {
-          this.$messages.show("Message sent successfully.")
-          this.$router.go(-1)
-        })
-        .catch((e) => {
-          console.error(e)
-          this.$messages.apiError(e)
-          this.sending = false
-        })
-        .then(() => {
-          this.sending = false
-        })
+          .then(() => {
+            this.$messages.show('Message sent successfully.');
+            this.$router.go(-1);
+          })
+          .catch((e) => {
+            console.error(e);
+            this.$messages.apiError(e);
+            this.sending = false;
+          })
+          .then(() => {
+            this.sending = false;
+          });
       }
     },
   },
-}
+};
 </script>
 
 <style lang="scss">

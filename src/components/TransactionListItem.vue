@@ -6,10 +6,10 @@
     @left="doClearTransaction"
     @right="doDeleteTransaction"
   >
-    <template v-slot:left v-if="!futureTransaction">
+    <template v-if="!futureTransaction" #left>
       <q-icon :name="transaction.cleared ? 'block' : 'done'" />
     </template>
-    <template v-slot:right>
+    <template #right>
       <q-icon :name="'delete'" />
     </template>
 
@@ -35,36 +35,36 @@
 </template>
 
 <script>
-import moment from 'moment'
+import moment from 'moment';
 
 export default {
   name: 'TransactionListItem',
   props: {
-    transaction: Object
+    transaction: { type: Object, required: true },
   },
   computed: {
     futureTransaction() {
-      return moment.utc(this.transaction.transactionDate) > moment.utc()
+      return moment.utc(this.transaction.transactionDate) > moment.utc();
     },
     currentOrFuture() {
-      return this.futureTransaction ? 'future' : 'current'
+      return this.futureTransaction ? 'future' : 'current';
     },
     cleared() {
-      return this.transaction.cleared ? 'cleared' : null
-    }
+      return this.transaction.cleared ? 'cleared' : null;
+    },
   },
   methods: {
-    doClearTransaction({reset}) {
-      reset()
-      this.$emit('transaction-cleared', this.transaction.id)
+    doClearTransaction({ reset }) {
+      reset();
+      this.$emit('transaction-cleared', this.transaction.id);
     },
 
-    doDeleteTransaction({reset}) {
-      reset()
-      this.$emit('transaction-deleted', this.transaction.id)
-    }
-  }
-}
+    doDeleteTransaction({ reset }) {
+      reset();
+      this.$emit('transaction-deleted', this.transaction.id);
+    },
+  },
+};
 </script>
 
 <style lang="scss">
@@ -73,7 +73,7 @@ export default {
   --transaction-list-item-current: #ffffff;
   --transaction-list-item-future: #d3d3d3;
   --transaction-list-item-cleared-current: #0a7f01;
-  --transaction-list-item-cleared-future: #6fa96a; 
+  --transaction-list-item-cleared-future: #6fa96a;
 */
   &.future {
     background-color: var(--transaction-list-item-future);

@@ -9,8 +9,8 @@
               <input-select
                 v-if="transaction"
                 ref="transactionName"
-                use-input
                 v-model="transaction.name"
+                use-input
                 spellcheck="true"
                 type="text"
                 class="form-item"
@@ -30,8 +30,8 @@
           <q-item-section>
             <input-currency
               v-if="transaction"
-              v-model="transaction.amount"
               ref="transactionAmount"
+              v-model="transaction.amount"
               type="text"
               pattern="[a-z]*"
               inputmode="decimal"
@@ -45,8 +45,8 @@
           <q-item-section>
               <q-input
                 v-if="transaction"
-                v-model="transaction.transactionDate"
                 ref="transactionDate"
+                v-model="transaction.transactionDate"
                 class="form-item"
                 type="datetime-local"
                 :input-id="`input-date`"
@@ -84,12 +84,12 @@
         <q-item>
           <q-item-section>
             <input-text
+              v-if="transaction"
+              ref="transactionNotes"
+              v-model="transaction.notes.note"
               filled
               clickable
               ripple
-              v-if="transaction"
-              v-model="transaction.notes.note"
-              ref="transactionNotes"
               :input-id="`input-notes`"
               placeholder="Notes"
               type="textarea"
@@ -126,8 +126,8 @@
       </div>
     </template>
     <q-btn
-      flat
       v-if="existingTransaction"
+      flat
       color="negative"
       class="full-width q-mt-lg"
       icon="delete"
@@ -138,15 +138,15 @@
 </template>
 
 <script>
-import api from 'src/api'
-import moment from 'moment'
+import api from 'src/api';
+import moment from 'moment';
 
 export default {
-  name: 'Transaction',
+  name: 'SingleTransaction',
   components: {
-    InputText: () => import ('src/components/InputText'),
-    InputCurrency: () => import ('src/components/InputCurrency'),
-    InputSelect: () => import ('src/components/InputSelect'),
+    InputText: () => import('src/components/InputText'),
+    InputCurrency: () => import('src/components/InputCurrency'),
+    InputSelect: () => import('src/components/InputSelect'),
   },
   props: {},
   data() {
@@ -154,257 +154,260 @@ export default {
       transaction: null,
       transactionTypeDeposit: false,
       doingNetworkActivity: false,
-      transactionNamesList: []
-    }
+      transactionNamesList: [],
+    };
   },
   computed: {
     account() {
-      return this.$store.getters.account(this.$route.params.accountId)
+      return this.$store.getters.account(this.$route.params.accountId);
     },
     autocapitalizeSetting() {
-      return this.$q.platform.is.android ? 'words' : 'on'
+      return this.$q.platform.is.android ? 'words' : 'on';
     },
     isClearDisabled() {
       if (!this.transaction) {
-        return false
-      } else {
-        return this.transaction.transactionDate > moment().format("YYYY-MM-DDTHH:mm:ss")
+        return false;
       }
+      return this.transaction.transactionDate > moment().format('YYYY-MM-DDTHH:mm:ss');
     },
-    vCurrencyOptions(){
+    vCurrencyOptions() {
       return {
         locale: 'en-US',
         currency: {
-          prefix: window.currencySymbol
+          prefix: window.currencySymbol,
         },
         autoDecimalMode: true,
         distractionFree: false,
         allowNegative: false,
-      }
+      };
     },
     existingTransaction() {
-      return Boolean(this.transaction?.id)
+      return Boolean(this.transaction?.id);
     },
     shouldAutofocus() {
-      return !this.existingTransaction && this.transactionNamesList.length > 0
-    }
+      return !this.existingTransaction && this.transactionNamesList.length > 0;
+    },
   },
   watch: {
     '$store.getters.latestKey': {
       handler(keyEvent) {
-        this.doKeyAction(keyEvent)
-      }
+        this.doKeyAction(keyEvent);
+      },
     },
 
     isClearDisabled(v) {
       if (v && this.transaction?.cleared) {
-        this.transaction.cleared = false
+        this.transaction.cleared = false;
       }
     },
 
     transactionTypeDeposit(v) {
       if ('type' in this.transaction) {
-        this.transaction.type = v ? 'deposit' : 'withdrawal'
+        this.transaction.type = v ? 'deposit' : 'withdrawal';
       }
     },
 
-    'transaction.type'(v) {
-      this.transactionTypeDeposit = v == 'deposit'
-    }
+    'transaction.type': {
+      handler(v) {
+        this.transactionTypeDeposit = (v === 'deposit');
+      },
+    },
   },
   mounted() {
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
         icon: 'done',
-        dataButtonType:'toolbar-save-button',
-        clickHandler: this.doSaveTransaction
+        dataButtonType: 'toolbar-save-button',
+        clickHandler: this.doSaveTransaction,
       },
-      end: true
-    })
-    this.fetchTransactionNames()
-    this.getTransaction()
+      end: true,
+    });
+    this.fetchTransactionNames();
+    this.getTransaction();
   },
   destroyed() {
-    this.$store.dispatch('removeToolbarActionButton', 'Add')
+    this.$store.dispatch('removeToolbarActionButton', 'Add');
   },
   methods: {
     async fetchTransactionNames(search = null) {
       try {
-        const data = JSON.parse(JSON.stringify(this.$store.getters.transactionNames))
+        const data = JSON.parse(JSON.stringify(this.$store.getters.transactionNames));
         if (search) {
-          this.transactionNamesList = data.filter( i => i.name.toLowerCase().includes(search)).splice(0,10)
+          this.transactionNamesList = data
+            .filter((i) => i.name.toLowerCase().includes(search))
+            .splice(0, 10);
         } else {
-          this.transactionNamesList = data.splice(0,100)
-          this._cleanTransactionNamesList = JSON.parse(JSON.stringify(this.transactionNamesList))
+          this.transactionNamesList = data.splice(0, 100);
+          this._cleanTransactionNamesList = JSON.parse(JSON.stringify(this.transactionNamesList));
         }
       } catch (error) {
-        console.error(error)
-        this.$messages.apiError(error)
+        console.error(error);
+        this.$messages.apiError(error);
       }
     },
 
     async getTransaction() {
       try {
         if (this.$route.params.transactionId) {
-          this.doingNetworkActivity = true
-          const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
-          this.doingNetworkActivity = false
-          this.transaction = response.data
-          this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
+          this.doingNetworkActivity = true;
+          const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`);
+          this.doingNetworkActivity = false;
+          this.transaction = response.data;
+          this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss');
         } else {
           this.transaction = {
             id: 0,
             accountId: this.$route.params.accountId,
             name: null,
             type: 'withdrawal',
-            transactionDate: moment.utc(new Date).local().format('YYYY-MM-DDTHH:mm:ss'),
+            transactionDate: moment.utc(new Date()).local().format('YYYY-MM-DDTHH:mm:ss'),
             amount: 0.00,
             cleared: false,
-          }
-          this.focusTransactionNameField()
+          };
+          this.focusTransactionNameField();
         }
         if (!this.transaction.notes) {
           this.transaction.notes = {
-            note: ''
-          }
+            note: '',
+          };
         }
       } catch (error) {
-        this.doingNetworkActivity = false
-        this.$messages.apiError(error)
+        this.doingNetworkActivity = false;
+        this.$messages.apiError(error);
       }
     },
 
     focusTransactionNameField() {
       setTimeout(() => {
-        this.$refs.transactionName.$el.querySelector('input').focus()
-      },0);
+        this.$refs.transactionName.$el.querySelector('input').focus();
+      }, 0);
     },
 
-    doDeleteTransaction(){
-      this.doingNetworkActivity = true
-      this.$messages.confirm("This cannot be undone.")
-      .then((confirmDelete) => {
-        if (confirmDelete) {
-          api.delete(`/transactions/${this.transaction.id}`)
-          .then((response) => {
-            this.$store.dispatch('getAccounts', true)
-            this.$router.go(-1)
-            this.doingNetworkActivity = false
-          })
-          .catch((error) => {
-            this.$messages.apiError(error)
-            this.doingNetworkActivity = false
-          })
-        } else {
-          this.doingNetworkActivity = false
-        }
-      })
+    doDeleteTransaction() {
+      this.doingNetworkActivity = true;
+      this.$messages.confirm('This cannot be undone.')
+        .then((confirmDelete) => {
+          if (confirmDelete) {
+            api.delete(`/transactions/${this.transaction.id}`)
+              .then(() => {
+                this.$store.dispatch('getAccounts', true);
+                this.$router.go(-1);
+                this.doingNetworkActivity = false;
+              })
+              .catch((error) => {
+                this.$messages.apiError(error);
+                this.doingNetworkActivity = false;
+              });
+          } else {
+            this.doingNetworkActivity = false;
+          }
+        });
     },
 
     doKeyAction($keyEvent) {
-      const { target, shiftKey, ctrlKey, altKey, key } = $keyEvent
-      const isInput = ['INPUT','TEXTAREA'].includes(target.tagName)
+      const {
+        target, shiftKey, ctrlKey, altKey, key,
+      } = $keyEvent;
+      const isInput = ['INPUT', 'TEXTAREA'].includes(target.tagName);
 
       if (!isInput && shiftKey) {
         switch (key) {
           case 'c':
-            this.transaction.cleared = !this.transaction.cleared
+            this.transaction.cleared = !this.transaction.cleared;
             break;
           case 'd':
-            this.transactionTypeDeposit = !this.transactionTypeDeposit
+            this.transactionTypeDeposit = !this.transactionTypeDeposit;
+            break;
+          default:
             break;
         }
       } else if (!isInput && (ctrlKey || altKey)) {
         switch (key) {
           case 't':
-            this.$refs.transactionName.$el.querySelector('[input-id="input-name"]').focus()
+            this.$refs.transactionName.$el.querySelector('[input-id="input-name"]').focus();
             break;
           case 'a':
-            this.$refs.transactionAmount.$el.querySelector('.v-money').focus()
+            this.$refs.transactionAmount.$el.querySelector('.v-money').focus();
             break;
           case 'd':
-            this.$refs.transactionDate.$el.querySelector('[input-id="input-date"]').focus()
+            this.$refs.transactionDate.$el.querySelector('[input-id="input-date"]').focus();
             break;
           case 'n':
-            this.$refs.transactionNotes.$el.querySelector('[input-id="input-notes"]').focus()
+            this.$refs.transactionNotes.$el.querySelector('[input-id="input-notes"]').focus();
+            break;
+          default:
             break;
         }
       } else if (key === 'escape') {
-        this.$router.go(-1)
+        this.$router.go(-1);
       } else if (key === 'enter' && shiftKey) {
-        this.doSaveTransaction()
+        this.doSaveTransaction();
       }
     },
 
     doAddValue({ val, done }) {
-      done(val, 'add-unique')
+      done(val, 'add-unique');
     },
 
     async doFilterTransactionNames({ val, update, abort }) {
       if (!val.length) {
         update(() => {
-          this.transactionNamesList = this._cleanTransactionNamesList
-        })
-        return
+          this.transactionNamesList = this._cleanTransactionNamesList;
+        });
+        return;
       }
       if (val.length < 3) {
-        abort()
-        return
+        abort();
+        return;
       }
 
-      const needle = val.toLowerCase()
-      await this.fetchTransactionNames(needle)
-      update()
+      const needle = val.toLowerCase();
+      await this.fetchTransactionNames(needle);
+      update();
     },
 
     async doSaveTransaction() {
       if (this.doingNetworkActivity) {
-        return
+        return;
       }
-      this.doingNetworkActivity = true
-      var response
-      const transaction = Object.assign({}, this.transaction)
+      this.doingNetworkActivity = true;
+      let response;
+      const transaction = { ...this.transaction };
       if (!transaction.name) {
-        transaction.name = transaction.type
+        transaction.name = transaction.type;
       }
-      transaction.name = transaction.name.trim()
-      transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss')
-      transaction.amount = Number(String(transaction.amount).replace(/[^\.\d]*/g,''))
+      transaction.name = transaction.name.trim();
+      transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss');
+      transaction.amount = Number(String(transaction.amount).replace(/[^.\d]*/g, ''));
 
       // Validate notes:
       if (!transaction.notes.note) {
-        delete transaction.notes
+        delete transaction.notes;
       }
       try {
         if (this.transaction.id) {
-          response = await api.put(`/transactions/${this.transaction.id}`, transaction)
+          response = await api.put(`/transactions/${this.transaction.id}`, transaction);
         } else {
-          response = await api.post(`/transactions`, transaction)
+          response = await api.post('/transactions', transaction);
         }
-        if (response.status >=200 && response.status < 299) {
-          this.$store.dispatch('getAccounts', true)
-          this.$store.dispatch('fetchTransactionNames')
-          this.$router.go(-1)
-          this.doingNetworkActivity = false
+        if (response.status >= 200 && response.status < 299) {
+          this.$store.dispatch('getAccounts', true);
+          this.$store.dispatch('fetchTransactionNames');
+          this.$router.go(-1);
+          this.doingNetworkActivity = false;
         }
-      } catch(error) {
-        this.$messages.apiError(error)
-        this.doingNetworkActivity = false
+      } catch (error) {
+        this.$messages.apiError(error);
+        this.doingNetworkActivity = false;
       }
-    }
+    },
   },
-}
+};
 </script>
 
 <style lang="scss">
   .transactions {
-    .loader {
-      margin:auto;
-      min-height:100%;
-      text-align:center;
-    }
-
     .form-item {
       width: 100%;
     }

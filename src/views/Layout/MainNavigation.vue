@@ -35,85 +35,80 @@
 
 <script>
 export default {
-  name: 'Navigation',
+  name: 'MainNavigation',
   components: {
-    NavigationLink: () => import('src/components/NavigationLink')
+    NavigationLink: () => import('src/components/NavigationLink'),
   },
   props: {},
   data() {
     return {
       user: null,
-    }
+    };
   },
   computed: {
     accounts() {
-      const accounts = this.$store.getters.accounts
-      let accountList = accounts.map(account => {
-        return {
-          title: account.name,
-          link: `/app/accounts/${account.id}`,
-          icon: this.getIcon(account.accountType.name)
-        }
-      })
-      return accountList
+      const { accounts } = this.$store.getters;
+      const accountList = accounts.map((account) => ({
+        title: account.name,
+        link: `/app/accounts/${account.id}`,
+        icon: this.getIcon(account.accountType.name),
+      }));
+      return accountList;
     },
 
     routes() {
       return [
         {
-          title: "Accounts",
-          icon: "account_balance",
-          link: "/app/accounts",
+          title: 'Accounts',
+          icon: 'account_balance',
+          link: '/app/accounts',
           children: this.accounts,
-          isExpanded: false
+          isExpanded: false,
         },
-//*
+        //*
         {
           title: "What's New?",
-          icon: "rss_feed",
-          link: "/app/whats-new"
+          icon: 'rss_feed',
+          link: '/app/whats-new',
         },
-// */
+        // */
         {
-          title: "Contact Us",
-          icon: "comment",
-          link: "/app/contact"
+          title: 'Contact Us',
+          icon: 'comment',
+          link: '/app/contact',
         },
         {
-          title: "Settings",
-          icon: "settings",
-          link: "/app/settings"
+          title: 'Settings',
+          icon: 'settings',
+          link: '/app/settings',
         },
-      ]
-    }
+      ];
+    },
   },
   watch: {
     '$store.getters.currentUser': {
       deep: true,
-      immediate:true,
+      immediate: true,
       handler(v) {
-        this.user = v
-      }
-    }
+        this.user = v;
+      },
+    },
   },
   methods: {
     getIcon(param) {
       switch (param) {
         case 'Savings':
-          return 'savings'
-          break
+          return 'savings';
         case 'Checking':
-          return 'payments'
-          break
+          return 'payments';
         case 'Credit':
-          return 'payment'
-          break
+          return 'payment';
         default:
-          return 'bento'
+          return 'bento';
       }
-    }
-  }
-}
+    },
+  },
+};
 </script>
 
 <style lang="scss">

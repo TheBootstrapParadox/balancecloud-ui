@@ -1,14 +1,14 @@
 <template>
   <q-page class="accounts">
 
-    <q-list bordered separator dense v-if="ready && accountsList.length">
+    <q-list v-if="ready && accountsList.length" bordered separator dense>
       <q-item
         v-for="account in accountsList"
-        style="height: 80px"
         :key="account.id"
+        v-ripple
+        style="height: 80px"
         :class="[account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
         clickable
-        v-ripple
         @click="doOpenAccount(account)"
       >
         <q-item-section avatar @click.prevent.stop="doOpenAccountSettings(account)">
@@ -22,11 +22,11 @@
             <span v-if="account.accountType">
               {{ account.accountType.name }}<br />
             </span>
-            Available Balance: 
+            Available Balance:
             <span :class="shouldBeRed(account, account.balance.amount) ? 'red' : 'black'">
               {{ account.balance.amount | toCurrency }}
             </span>
-            <template v-if="shouldShowFuture(account.balance)"> 
+            <template v-if="shouldShowFuture(account.balance)">
               <br />
               Future Balance:
               <span :class="shouldBeRed(account, account.balance.futureAmount) ? 'red' : 'black'">
@@ -45,7 +45,7 @@
         Why don't you begin by creating an account?
       </div>
     </q-card>
-    <q-list separator dense v-else>
+    <q-list v-else separator dense>
       <q-item v-for="item in [0,1,2,3]" :key="item">
         <q-item-section avatar>
           <q-icon name="settings" />
@@ -64,7 +64,7 @@
           </q-item-label>
         </q-item-section>
       </q-item>
-    </q-list> 
+    </q-list>
 
 <!--
     <q-carousel
@@ -111,81 +111,80 @@
         @click="doCreateAccount"
       />
     </q-page-sticky>
-    
+
   </q-page>
 </template>
 
 <script>
 export default {
-  name: 'Accounts',
+  name: 'BcAccounts',
   data() {
     return {
       ready: false,
       fabVisible: true,
       accountsList: [],
-      currentSlide: null
-    }
+      currentSlide: null,
+    };
   },
   watch: {
     '$store.getters.keyEvents': {
       deep: true,
       handler(keyEvent) {
-        this.doKeyAction(keyEvent[0])
-      }
-    }
+        this.doKeyAction(keyEvent[0]);
+      },
+    },
   },
   mounted() {
     this.$nextTick(() => {
-      this.$store.dispatch('calculateAppHeaderHeight')
-    })
+      this.$store.dispatch('calculateAppHeaderHeight');
+    });
     this.getAccounts()
-    .then(() => {
-      this.$nextTick(() => {
-        this.ready = true
-      })
-    })
+      .then(() => {
+        this.$nextTick(() => {
+          this.ready = true;
+        });
+      });
   },
   methods: {
     async getAccounts() {
-      const accounts = await this.$store.dispatch('getAccounts')
-      this.accountsList = accounts
-      this.currentSlide = accounts[0].id
+      const accounts = await this.$store.dispatch('getAccounts');
+      this.accountsList = accounts;
+      this.currentSlide = accounts[0].id;
     },
 
     shouldShowFuture(balance) {
-      return balance.amount != balance.futureAmount
+      return balance.amount !== balance.futureAmount;
     },
 
     shouldBeRed(account, amount) {
-      if (account.accountType.name == 'Credit') {
-        return false
-      } else {
-        return amount < 0
+      if (account.accountType.name === 'Credit') {
+        return false;
       }
+      return amount < 0;
     },
 
-    doCreateAccount(account) {
-      this.$router.push(`/app/accounts/detail/`)
+    doCreateAccount() {
+      this.$router.push('/app/accounts/detail/');
     },
 
     doOpenAccountSettings(account) {
-      this.$router.push(`/app/accounts/detail/${account.id}`)
+      this.$router.push(`/app/accounts/detail/${account.id}`);
     },
 
-    doOpenAccount(account){
-      this.$router.push(`/app/accounts/${account.id}`)
+    doOpenAccount(account) {
+      this.$router.push(`/app/accounts/${account.id}`);
     },
 
-    doKeyAction({key,code,shiftKey,altKey,ctrlKey,metaKey}) {
+    doKeyAction({ key, shiftKey }) {
       switch (key.toLowerCase()) {
         case 'n':
-          if (shiftKey)
-            this.doCreateAccount()
+          if (shiftKey) this.doCreateAccount();
           break;
+        default: break;
       }
-    }
+    },
   },
-}
+};
 </script>
 
 <style lang="scss">

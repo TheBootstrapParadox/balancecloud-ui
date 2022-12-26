@@ -1,7 +1,8 @@
 <template>
-  <q-item v-if="!children"
-    clickable
+  <q-item
+v-if="!children"
     v-ripple
+    clickable
     :to="link"
   >
     <q-item-section
@@ -18,8 +19,9 @@
       </q-item-label>
     </q-item-section>
   </q-item>
-  
-  <q-expansion-item v-else
+
+  <q-expansion-item
+v-else
     default-opened
     :to="link"
     :icon="icon"
@@ -28,9 +30,9 @@
   >
     <q-list dense>
       <navigation-link
-        v-for="(link,idx) in children"
+        v-for="(linkItem,idx) in children"
         :key="idx"
-        v-bind="link"
+        v-bind="linkItem"
       />
     </q-list>
   </q-expansion-item>
@@ -40,38 +42,38 @@
 export default {
   name: 'NavigationLink',
   components: {
-    NavigationLink: () => import('src/components/NavigationLink')
-  },
-  computed: {
-    console() {
-      return console
-    }
+    NavigationLink: () => import('src/components/NavigationLink'),
   },
   props: {
     title: {
       type: String,
-      required: true
+      required: true,
     },
 
     caption: {
       type: String,
-      default: ''
+      default: '',
     },
 
     link: {
       type: String,
-      default: '#'
+      default: '#',
     },
 
     icon: {
       type: String,
-      default: ''
+      default: '',
     },
 
     children: {
       type: Array,
-      default: null
-    }
-  }
-}
+      default: null,
+    },
+  },
+  computed: {
+    console() {
+      return console;
+    },
+  },
+};
 </script>

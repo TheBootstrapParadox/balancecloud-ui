@@ -7,10 +7,10 @@ export default {
   methods:
   {
     stylePage(offset, height) {
-      this.pageHeight = height - offset
+      this.pageHeight = height - offset;
       return {
-        height: `${this.pageHeight}px`
-      }
+        height: `${this.pageHeight}px`,
+      };
     },
-  }
-}
+  },
+};
