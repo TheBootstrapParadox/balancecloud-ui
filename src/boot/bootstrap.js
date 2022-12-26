@@ -1,6 +1,8 @@
 import Vue from 'vue';
-import moment from 'moment';
+import { DateTime } from 'luxon';
 import Messages from 'src/utils/messages';
+
+window.DateTime = DateTime;
 
 Vue.use(Messages);
 
@@ -19,6 +21,14 @@ Vue.filter('toCurrency', (value) => {
 });
 
 Vue.filter('toLocaleDate', (value) => new Date(value).toLocaleDateString());
-Vue.filter('toMonth', (value, isFull = false) => moment(value).format(`${isFull ? 'MMMM' : 'MMM'}`));
 Vue.filter('initials', (value) => value?.split(' ').map((v) => v.substr(0, 1).toUpperCase()).join(''));
-Vue.filter('date', (value) => moment.utc(value).local().format('L LT'));
+Vue.filter('toMonth', (value, isFull = false) => {
+  const date = DateTime.fromJSDate(typeof value === 'string' ? new Date(value) : value);
+  return date.toFormat(`${isFull ? 'MMMM' : 'MMM'}`);
+});
+Vue.filter('date', (value) => {
+  const date = typeof value === 'string'
+    ? DateTime.fromSQL(value, { zone: 'utc' }).toLocal()
+    : DateTime.fromJSDate(value, { zone: 'utc' });
+  return date.toFormat('f');
+});

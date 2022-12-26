@@ -128,7 +128,7 @@
 <script>
 import api from 'src/api';
 import Storage from 'src/utils/storage';
-import moment from 'moment';
+import { DateTime } from 'luxon';
 import stylePage from 'src/utils/stylepage';
 
 import { dom } from 'quasar';
@@ -312,12 +312,12 @@ export default {
       if (this.filters) {
         if (this.filters.showCleared != null) queryFilter.showCleared = this.filters.showCleared;
         if (this.filters.daysBack && !this.filters.minDate) {
-          queryFilter.minDate = moment
+          queryFilter.minDate = DateTime
             .utc()
-            .subtract(this.filters.daysBack, 'days')
+            .minus({ days: this.filters.daysBack })
             .toISOString();
         }
-        if (!this.filters.showFuture) queryFilter.maxDate = moment.utc().toISOString();
+        if (!this.filters.showFuture) queryFilter.maxDate = DateTime.utc().toISOString();
         if (this.filters.name) queryFilter.name = this.filters.name;
         if (this.skip > 0) {
           queryFilter.skip = this.skip * this.take;

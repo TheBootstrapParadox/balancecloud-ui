@@ -96,7 +96,7 @@
 
 <script>
 import api from 'src/api';
-import moment from 'moment';
+import { DateTime } from 'luxon';
 
 export default {
   name: 'TransactionTotals',
@@ -147,13 +147,14 @@ export default {
       if (!type) {
         throw new Error('MissingParameterError: type must be declared');
       }
+      const now = DateTime.utc();
       /* eslint-disable no-param-reassign */
-      if (year == null) year = moment.utc().format('YYYY');
-      if (month == null) month = String(moment.utc().format('MM')).padStart(2, '0');
+      if (year == null) year = now.year;
+      if (month == null) month = String(now.month).padStart(2, '0');
       /* eslint-enable no-param-reassign */
       const maxDay = new Date(year, month, 0).getDate();
-      if (type === 'start') return moment.utc().format(`${year}-${month}-01`);
-      return moment.utc().format(`${year}-${month}-${maxDay}`);
+      if (type === 'start') return `${year}-${month}-01`;
+      return `${year}-${month}-${maxDay}`;
     },
     getTotals(isDelayed = false) {
       if (isDelayed) {
@@ -165,7 +166,9 @@ export default {
       this.debouncedGetTotals();
     },
     debouncedGetTotals() {
-      api.get(`/accounts/${this.accountId}/transaction-totals?min_date=${this.minDate}&max_date=${this.maxDate}`)
+      const minDate = DateTime.fromISO(`${this.minDate}T00:00:00`).toUTC().toString();
+      const maxDate = DateTime.fromISO(`${this.maxDate}T23:59:59`).toUTC().toString();
+      api.get(`/accounts/${this.accountId}/transaction-totals?min_date=${minDate}&max_date=${maxDate}`)
         .then(({ data, headers }) => {
           this.earliestTransaction = headers['x-earliest-transaction'];
           this.latestTransaction = headers['x-latest-transaction'];
@@ -177,8 +180,8 @@ export default {
       return amount < 0 ? 'negative' : 'positive';
     },
     assignDates(year = null, month = null) {
-      this.minDate = this.getMonth('start', year, month);
-      this.maxDate = this.getMonth('end', year, month);
+      this.minDate = `${this.getMonth('start', year, month)}`;
+      this.maxDate = `${this.getMonth('end', year, month)}`;
     },
     doOpenDatePicker() {
       this.isDatePickerVisible = true;
