@@ -1,7 +1,7 @@
 <template>
   <q-input
-    :label="placeholder"
     v-model="inputValue"
+    :label="placeholder"
     v-bind="$attrs"
     :readonly="disabled"
     :type="type"
@@ -12,25 +12,31 @@
 export default {
   name: 'InputText',
   props: {
-    value: String,
+    value: {
+      type: String,
+      default: null,
+    },
     disabled: Boolean,
-    placeholder: String,
+    placeholder: {
+      type: String,
+      default: null,
+    },
     type: {
       type: String,
-      default: "text"
-    }
+      default: 'text',
+    },
   },
   data() {
     return {
       inputValue: this.value,
-    }
+    };
   },
   watch: {
     inputValue(value) {
-      this.$emit('input',value)
-    }
-  }
-}
+      this.$emit('input', value);
+    },
+  },
+};
 </script>
 
 <style lang="scss">

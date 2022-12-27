@@ -5,14 +5,14 @@
         Enter your starting Balance
       </div>
       <q-form
-        @submit.prevent="doSaveAccount"
         class="q-gutter-md"
+        @submit.prevent="doSaveAccount"
       >
         <div class="row">
           <div class="col-8">
             <input-currency
-              v-model="newStartingBalance"
               ref="newStartingBalance"
+              v-model="newStartingBalance"
               type="text"
               pattern="[a-z]*"
               inputmode="decimal"
@@ -22,7 +22,7 @@
             />
           </div>
           <div class="col-4">
-            <q-btn @click="doSaveAccount" type="submit" color="primary" class="full-width">
+            <q-btn type="submit" color="primary" class="full-width" @click="doSaveAccount">
               Save
             </q-btn>
           </div>
@@ -33,51 +33,54 @@
 </template>
 
 <script>
-import api from 'src/api'
+import api from 'src/api';
 
 export default {
-  name: "StartingBalnace",
+  name: 'StartingBalnace',
   components: {
-    InputCurrency: () => import ('src/components/InputCurrency'),
+    InputCurrency: () => import('src/components/InputCurrency'),
   },
   props: {
-    account: Object,
+    account: {
+      type: Object,
+      required: true,
+    },
   },
   data() {
     return {
-      newStartingBalance: 0
-    }
+      newStartingBalance: 0,
+    };
   },
   computed: {
     currencySymbol() {
-      return window.currencySymbol
+      return window.currencySymbol;
     },
-    vCurrencyOptions(){
+    vCurrencyOptions() {
       return {
         locale: 'en-US',
         currency: {
-          prefix: window.currencySymbol
+          prefix: window.currencySymbol,
         },
         autoDecimalMode: true,
         distractionFree: false,
         allowNegative: false,
-      }
+      };
     },
   },
   methods: {
     async doSaveAccount() {
       try {
-        let account = Object.assign({},this.$props.account)
-        account.startingBalance = Number(this.newStartingBalance)
-        await api.put(`/accounts/${account.id}`, account)
-        this.$emit('starting-balance-updated')
+        const account = { ...this.$props.account };
+        account.startingBalance = Number(this.newStartingBalance);
+        await api.put(`/accounts/${account.id}`, account);
+        this.$emit('starting-balance-updated');
         this.newStartingBalance = null;
-      } catch(error) {
-        console.error(error)
+      } catch (error) {
+        console.error(error);
         //
       }
-    }
+    },
   },
-}
+};
 
 </script>

@@ -1,28 +1,34 @@
 <template>
   <q-layout>
-    <q-bar v-if="$q.platform.is.electron" class="q-electron-drag bg-white color-primary">
-      <q-btn flat icon="close" @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()" />
+    <q-bar
+      v-if="$q.platform.is.electron"
+      class="q-electron-drag bg-white color-primary"
+    >
+      <q-btn
+        flat
+        icon="close"
+        @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
+      />
     </q-bar>
     <q-page-container>
       <q-page padding class="login">
         <div class="row">
           <div class="col-1" />
-          <div class="col-10"
+          <div
+            class="col-10"
             vertical-align="center"
-            style="text-align: center;"
+            style="text-align: center"
           >
-            <div style="margin-bottom: 10px; margin-top:40px;">
+            <div style="margin-bottom: 10px; margin-top: 40px">
               <h2 class="q-my-md">BalanceCloud</h2>
             </div>
-            <div style="margin-bottom: 10px;">
-              Sign in to your account
-            </div>
+            <div style="margin-bottom: 10px">Sign in to your account</div>
             <form novalidate @submit="doLogin">
               <div class="row">
                 <div class="col">
                   <q-input
-                    dense
                     v-model="form.username"
+                    dense
                     class="form-control"
                     type="text"
                     autocomplete="username"
@@ -45,7 +51,7 @@
               </div>
               <div class="row">
                 <div class="col">
-                  <input type="submit" style="display: none;" />
+                  <input type="submit" style="display: none" />
                   <q-btn
                     ripple
                     color="primary"
@@ -60,7 +66,8 @@
               </div>
               <div class="row">
                 <div class="col">
-                  <q-btn v-if="showForgotPasswordControl"
+                  <q-btn
+                    v-if="showForgotPasswordControl"
                     flat
                     ripple
                     color="secondary"
@@ -73,7 +80,13 @@
               </div>
               <div class="row">
                 <div class="col">
-                  <div style="margin-top:1rem;margin-bottom:1rem;font-size:0.75rem;">
+                  <div
+                    style="
+                      margin-top: 1rem;
+                      margin-bottom: 1rem;
+                      font-size: 0.75rem;
+                    "
+                  >
                     Not signed up yet?
                   </div>
                   <q-btn
@@ -93,11 +106,9 @@
         </div>
         <div class="row balance-footer">
           <div class="col">
-            <div style="font-size:0.875rem; text-align: center;">
+            <div style="font-size: 0.875rem; text-align: center">
               Need help?<br />
-              <router-link to="contact">
-                Tap here to contact us
-              </router-link>
+              <router-link to="contact"> Tap here to contact us </router-link>
             </div>
           </div>
         </div>
@@ -110,7 +121,7 @@
 export default {
   name: 'SignIn',
   components: {
-    InputPassword: ()=>import('src/components/InputPassword')
+    InputPassword: () => import('src/components/InputPassword'),
   },
   props: {},
   data() {
@@ -120,17 +131,17 @@ export default {
         username: null,
         password: null,
       },
-    }
+    };
   },
   computed: {
     showForgotPasswordControl() {
-      return false
-    }
+      return false;
+    },
   },
   watch: {},
   created() {
     if (this.$store.getters.isAuthenticated) {
-      this.$router.replace('/app/accounts')
+      this.$router.replace('/app/accounts');
     }
   },
   mounted() {},
@@ -138,69 +149,71 @@ export default {
     async doSendPasswordReset() {
       //
     },
-    async doLogin($evt){
+    async doLogin($evt) {
       if ($evt) {
         try {
-          $evt.preventDefault()
-          $evt.stopPropagation()
-        } catch(e) {
+          $evt.preventDefault();
+          $evt.stopPropagation();
+        } catch (e) {
           // console.warn(e)
         }
       }
-      this.signingIn = true
+      this.signingIn = true;
       try {
-        const response = await this.$store.dispatch('getOauthToken',this.form)
-        const settings = await this.$store.dispatch('fetchSettings', true)
-        if (settings.defaultAccount && settings.defaultAccount !== "") {
+        await this.$store.dispatch('getOauthToken', this.form);
+        const settings = await this.$store.dispatch('fetchSettings', true);
+        if (settings.defaultAccount && settings.defaultAccount !== '') {
           // go to default account
-          await this.$store.dispatch('getAccounts')
-          this.$router.replace(`/app/accounts/${settings.defaultAccount}`)
+          await this.$store.dispatch('getAccounts');
+          this.$router.replace(`/app/accounts/${settings.defaultAccount}`);
         } else {
           // go to home
-          this.$router.replace('/app/accounts')
+          this.$router.replace('/app/accounts');
         }
-        this.signingIn = false
-      } catch(error) {
-        if (typeof error != 'string') {
+        this.signingIn = false;
+      } catch (error) {
+        if (typeof error !== 'string') {
           switch (error.name) {
             case 'TypeError':
             default:
-              console.error(error)
-              if (process.env.NODE_ENV == 'development') {
-                this.$messages.warn(`An unexpected error has occurred. Please try again.<br>Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`)
+              console.error(error);
+              if (process.env.NODE_ENV === 'development') {
+                this.$messages.warn(
+                  `An unexpected error has occurred. Please try again.
+                  Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`,
+                );
               } else {
-                this.$messages.warn(`An unexpected error has occurred. Please try again.`)
+                this.$messages.warn(
+                  'An unexpected error has occurred. Please try again.',
+                );
               }
           }
         } else {
-          this.$messages.warn(error)
+          this.$messages.warn(error);
         }
-        this.signingIn = false
+        this.signingIn = false;
       }
     },
   },
-}
+};
 </script>
 
 <style lang="scss">
-  .login {
-
-    .form-control {
-      margin-bottom:0.5rem;
-    }
-
-    &.page--material {
-
-      .form-control {
-        margin-bottom:1rem;
-      }
-    }
-
-    .balance-footer {
-      width: 100%;
-      position: absolute;
-      bottom: 2rem;
-    }
-
+.login {
+  .form-control {
+    margin-bottom: 0.5rem;
   }
+
+  &.page--material {
+    .form-control {
+      margin-bottom: 1rem;
+    }
+  }
+
+  .balance-footer {
+    width: 100%;
+    position: absolute;
+    bottom: 2rem;
+  }
+}
 </style>

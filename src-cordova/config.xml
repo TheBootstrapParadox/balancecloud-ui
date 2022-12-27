@@ -1,12 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="2021062401" id="app.balancecloud" ios-CFBundleVersion="2021.0624.01" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="2022072901" id="app.balancecloud" ios-CFBundleVersion="2022.0729.01" version="2.4.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name short="BalanceCloud">BalanceCloud</name>
     <description>The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.</description>
     <author email="info@bspdx.com" href="https://bspdx.com">
         BSPDX
     </author>
     <content src="index.html" />
-    <plugin name="cordova-plugin-whitelist" spec="1" />
     <access origin="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
@@ -18,18 +17,17 @@
     <platform name="android">
         <allow-intent href="market:*" />
         <allow-navigation href="https://balancecloud/*" />
-        <preference name="android-minSdkVersion" value="26" />
-        <preference name="android-targetSdkVersion" value="30" />
-        <preference name="android-maxSdkVersion" value="30" />
+        <preference name="android-minSdkVersion" value="30" />
+        <preference name="android-targetSdkVersion" value="32" />
         <preference name="Scheme" value="https" />
         <preference name="AndroidXEnabled" value="true" />
         <resource-file src="resources/google-services.json" target="app/google-services.json" />
         <config-file parent="/manifest/application" target="AndroidManifest.xml">
-            <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-0429292532295045~3614871837" />
+            <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7932351103067524~3227434610" />
         </config-file>
-        <config-file file="AndroidManifest.xml" target="/manifest/supports-screens">
-            <supports-screens android:anyDensity="true" android:largeScreens="true" android:normalScreens="true" android:resizeable="true" android:smallScreens="true" android:xlargeScreens="false" />
-        </config-file>
+        <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application/activity[@android:name='MainActivity']">
+            <activity android:exported="true" />
+        </edit-config>
         <icon density="ldpi" src="res/android/ldpi.png" />
         <icon density="mdpi" src="res/android/mdpi.png" />
         <icon density="hdpi" src="res/android/hdpi.png" />
@@ -54,21 +52,19 @@
         <preference name="Allow3DTouchLinkPreview" value="false" />
         <preference name="Suppresses3DTouchGesture" value="true" />
         <preference name="SuppressesLongPressGesture" value="true" />
-        <preference name="deployment-target" value="11.0" />
+        <preference name="deployment-target" value="14.0" />
         <preference name="target-device" value="universal" />
         <preference name="SwiftVersion" value="5.3" />
-        <config-file target="*-Info.plist">
-            <dict>
-                <key>GADApplicationIdentifier</key>
-                <string>ca-app-pub-3940256099942544~6279142744</string>
-                <key>SKAdNetworkItems</key>
-                <array>
-                    <dict>
-                        <key>SKAdNetworkIdentifier</key>
-                        <string>cstr6suwn9.skadnetwork</string>
-                    </dict>
-                </array>
-            </dict>
+        <config-file parent="GADApplicationIdentifier" target="*-Info.plist">
+            <string>ca-app-pub-7932351103067524~3035862923</string>
+        </config-file>
+        <config-file parent="SKAdNetworkItems" target="*-Info.plist">
+            <array>
+                <dict>
+                    <key>SKAdNetworkIdentifier</key>
+                    <string>cstr6suwn9.skadnetwork</string>
+                </dict>
+            </array>
         </config-file>
         <resource-file src="resources/GoogleService-Info.plist" target="GoogleService-Info.plist" />
         <allow-intent href="itms:*" />

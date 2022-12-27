@@ -9,7 +9,7 @@
       :dense="dense"
       :placeholder="placeholder"
     >
-      <template v-slot:append>
+      <template #append>
         <q-icon
           :name="isInputShown ? 'visibility' : 'visibility_off'"
           class="cursor-pointer"
@@ -23,43 +23,46 @@
 export default {
   name: 'InputPassword',
   props: {
-    value: String,
+    value: {
+      type: String,
+      default: null,
+    },
     autocomplete: {
       type: String,
-      default: 'off'
+      default: 'off',
     },
     autocorrect: {
       type: String,
-      default: 'off'
+      default: 'off',
     },
     autocapitalize: {
       type: String,
-      default: 'off'
+      default: 'off',
     },
     placeholder: {
       type: String,
-      default: 'Enter password'
+      default: 'Enter password',
     },
     dense: {
       type: Boolean,
-      default: false
-    }
+      default: false,
+    },
   },
   data() {
     return {
       isInputShown: false,
-      inputValue: this.value
-    }
+      inputValue: this.value,
+    };
   },
   computed: {
     type() {
-      return this.isInputShown ? 'text' : 'password'
-    }
+      return this.isInputShown ? 'text' : 'password';
+    },
   },
   watch: {
     inputValue(val) {
-      this.$emit('input',val)
-    }
-  }
-}
+      this.$emit('input', val);
+    },
+  },
+};
 </script>

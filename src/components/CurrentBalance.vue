@@ -5,17 +5,21 @@
         <div class="row">
           <div class="col">
             Current Balance:
-            <span :class="amountClass">{{ account.balance.amount | toCurrency }}</span>
+            <span :class="amountClass">{{
+              account.balance.amount | toCurrency
+            }}</span>
           </div>
           <template v-if="allowFuture">
             <div class="col">
               Total Balance:
               <template v-if="account && account.balance">
-                <span :class="futureAmountClass">{{ account.balance.futureAmount | toCurrency }}</span>
-                </template>
-                <template v-else>
-                  <q-skeleton type="rect" />
-                </template>
+                <span :class="futureAmountClass">{{
+                  account.balance.futureAmount | toCurrency
+                }}</span>
+              </template>
+              <template v-else>
+                <q-skeleton type="rect" />
+              </template>
             </div>
           </template>
         </div>
@@ -31,46 +35,50 @@
 export default {
   name: 'CurrentBalance',
   props: {
-    account: Object
-  },
-  computed: {
-    amountClass() {
-      let amountClass = 'black'
-      if (this.account) {
-        const negativeIsRed = this.account?.accountType.name != 'Credit'
-        if (this.account.balance.amount < 0) {
-          amountClass = 'red'
-        }
-      }
-      return amountClass
+    account: {
+      type: Object,
+      required: true,
     },
-    futureAmountClass() {
-      let amountClass = 'black'
-      if (this.account) {
-        const negativeIsRed = this.account?.accountType.name != 'Credit'
-        if (this.account?.balance.futureAmount < 0) {
-          amountClass = 'red'
-        }
-      }
-      return amountClass
-    },
-    showFuture() {
-      return true
-      return this.$store.getters.setting('showFuture')
-    },
-    futureBalance() {
-      return this.account?.balance.amount != this.account?.balance.futureAmount
-    },
-    allowFuture() {
-      return this.showFuture && this.futureBalance
-    }
   },
   data() {
     return {
-      displayFuture: false
-    }
-  }
-}
+      displayFuture: false,
+    };
+  },
+  computed: {
+    amountClass() {
+      let amountClass = 'black';
+      if (this.account) {
+        const negativeIsRed = this.account?.accountType.name !== 'Credit';
+        const isBalanceNegative = this.account.balance.amount < 0;
+        if (isBalanceNegative && negativeIsRed) {
+          amountClass = 'red';
+        }
+      }
+      return amountClass;
+    },
+    futureAmountClass() {
+      let amountClass = 'black';
+      if (this.account) {
+        const negativeIsRed = this.account?.accountType.name !== 'Credit';
+        const isBalanceNegative = this.account?.balance.futureAmount < 0;
+        if (negativeIsRed && isBalanceNegative) {
+          amountClass = 'red';
+        }
+      }
+      return amountClass;
+    },
+    showFuture() {
+      return this.$store.getters.setting('showFuture');
+    },
+    futureBalance() {
+      return this.account?.balance.amount !== this.account?.balance.futureAmount;
+    },
+    allowFuture() {
+      return this.showFuture && this.futureBalance;
+    },
+  },
+};
 </script>
 
 <style lang="scss">
@@ -80,10 +88,10 @@ export default {
   z-index: 5;
 
   .black {
-    color: #000;
+    color: var(--balance-positive);
   }
   .red {
-    color: #f00;
+    color: var(--balance-negative);
   }
   .flexy {
     display: flex;
@@ -95,12 +103,9 @@ export default {
       transform: rotateZ(0deg) translate3d(0, 0, 0);
 
       &.future {
-        transform:rotateZ(90deg) translate3d(0.25rem, 0.25rem, 0.25rem);
+        transform: rotateZ(90deg) translate3d(0.25rem, 0.25rem, 0.25rem);
       }
     }
   }
-}
-.electron .current-balance {
-  top: 32px;
 }
 </style>
