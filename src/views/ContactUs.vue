@@ -25,6 +25,7 @@
                     placeholder="Name"
                     :autocapitalize="'words'"
                     :autocomplete="'name'"
+                    :disabled="isNameDisabled"
                     spellcheck="true"
                     class="form-item"
                     :input-id="`input-name`"
@@ -39,6 +40,7 @@
                     type="email"
                     placeholder="E-mail"
                     :autocomplete="'email'"
+                    :disabled="isEmailDisabled"
                     class="form-item"
                     :input-id="`input-email`"
                   />
@@ -152,6 +154,12 @@ export default {
     showBugInstructions() {
       return this.contactForm.subject && this.contactForm.subject.includes('Bug');
     },
+    isNameDisabled() {
+      return !!this.$store.getters.currentUser?.name;
+    },
+    isEmailDisabled() {
+      return !!this.$store.getters.currentUser?.email;
+    },
   },
   created() {
     this.addMetadata();
@@ -183,8 +191,9 @@ export default {
     },
     addUser() {
       try {
-        this.contactForm.name = this.$store.getters.currentUser.name;
-        this.contactForm.email = this.$store.getters.currentUser.emai;
+        const { name, email } = this.$store.getters.currentUser;
+        this.contactForm.name = name;
+        this.contactForm.email = email;
       } catch (e) {
         //
       }
