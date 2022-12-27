@@ -4,15 +4,16 @@
 /* eslint-disable no-unused-vars */
 const ESLintPlugin = require('eslint-webpack-plugin');
 
-function getEnvironmentName() {
+function getEnvironmentName(dev) {
   switch (process.env.API) {
     case 'dev':
       return 'dev';
     case 'staging':
       return 'staging';
     case 'prod':
-    default:
       return 'prod';
+    default:
+      return dev ? 'dev' : 'prod';
   }
 }
 
@@ -74,7 +75,7 @@ module.exports = function quasarSetup(ctx) {
   const isStaging = process.env.API === 'staging';
   const isProd = process.env.API === 'prod' || ctx.prod;
 
-  const environment = ctx.dev ? 'dev' : getEnvironmentName();
+  const environment = getEnvironmentName(ctx.dev);
 
   const API_HOST = getApiHost();
 
