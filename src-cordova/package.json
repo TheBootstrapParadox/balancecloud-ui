@@ -14,7 +14,7 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "admob-plus-cordova": "^1.25.0",
-    "cordova-android": "^10.1.2",
+    "cordova-android": "^11.0.0",
     "cordova-ios": "^6.2.0",
     "cordova-plugin-app-version": "^0.1.12",
     "cordova-plugin-device": "^2.0.3",
