@@ -1,79 +1,92 @@
-import { Dialog, Notify } from 'quasar'
+import { Dialog, Notify } from 'quasar';
 
-const apiError = ({data, status, statusText}) => {
-  const timeout = 5000
-  var message
+const apiError = ({ data, status, statusText }) => {
+  const timeout = 5000;
+  let message;
   if (status < 400) {
-    message = "For some reason, there is no error"
-  } else if (process.env.NODE_ENV == 'development') {
-    message = data.message
+    message = 'For some reason, there is no error';
+  } else if (process.env.NODE_ENV === 'development') {
+    message = data.message;
   } else {
-    message = `An error has occurred during the request: ${statusText}`
+    message = `An error has occurred during the request: ${statusText}`;
   }
 
-  Notify.create({ message, timeout, color: 'negative' })
-}
-
-const warn = (message) => {
-  show(message, 'warning')
-}
-
-const error = (message) => {
-  show(message, 'negative')
-}
+  Notify.create({ message, timeout, color: 'negative' });
+};
 
 const show = (message, type = 'info') => {
-  const timeout = 5000
-  Notify.create({ message, timeout, color: type })
-}
+  const timeout = 5000;
+  Notify.create({ message, timeout, color: type });
+};
+
+const warn = (message) => {
+  show(message, 'warning');
+};
+
+const error = (message) => {
+  show(message, 'negative');
+};
 
 const alert = (message) => {
-  return new Promise((resolve,reject) => {
+  let title = 'BalanceCloud';
+  if (typeof message === 'object') {
+    title = title || message.title;
+    // eslint-disable-next-line no-param-reassign
+    message = message.message;
+  }
+  return new Promise((resolve, reject) => {
     Dialog.create({
-      title: "BalanceCloud",
+      title,
       message,
     })
-    .onOk(() => {
-      resolve()
-    })
-    .onCancel(() => {
-      reject()
-    })
-    .onDismiss(() => {
+      .onOk(() => {
+        resolve();
+      })
+      .onCancel(() => {
+        reject();
+      })
+      .onDismiss(() => {
       //
-    })
-  })
-}
+      });
+  });
+};
 
 const confirm = (message) => {
-  return new Promise((resolve,reject) => {
+  let title = 'BalanceCloud';
+  if (typeof message === 'object') {
+    title = title || message.title;
+    // eslint-disable-next-line no-param-reassign
+    message = message.message;
+  }
+  return new Promise((resolve) => {
     Dialog.create({
-      title: "BalanceCloud",
+      title,
       message,
       cancel: true,
-      persistent: true
+      persistent: true,
     })
-    .onOk(() => {
-      resolve(true)
-    })
-    .onCancel(() => {
-      resolve(false)
-    })
-    .onDismiss(() => {
-      // 
-    })
-  })
-}
+      .onOk(() => {
+        resolve(true);
+      })
+      .onCancel(() => {
+        resolve(false);
+      })
+      .onDismiss(() => {
+      //
+      });
+  });
+};
 
-const install = function (Vue, options) {
+const install = function (Vue) {
+  // eslint-disable-next-line no-param-reassign
   Vue.prototype.$messages = {
     apiError,
     alert,
     confirm,
     show,
     warn,
-    error
-  }
-}
+    error,
+  };
+};
 
-export default install
+export default install;

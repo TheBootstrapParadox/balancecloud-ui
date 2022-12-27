@@ -1,42 +1,56 @@
+<!-- eslint-disable vue/no-v-html -->
 <template>
   <div class="page__content whats-new">
-    <q-list>
-      <q-list-header>
-        What's new?
-      </q-list-header>
-      <q-item v-for="item in newStuff" :key="`${item.version}_${item.version_type}`">
+    <q-list separator bordered>
+      <q-item>
+        <q-toggle
+          v-model="showClient"
+          checked-icon="check"
+          :label="label"
+          unchecked-icon="clear"
+        />
+      </q-item>
+      <q-item v-for="item in filteredUpdates" :key="`${item.version}_${item.version_type}`">
         <div style="display: block;">
-          <h2>Version {{ item.version }}</h2>
-          <span v-html="md.render(item.updates)" />
+          <div class="text-body2 text-bold">Version {{ item.version }}</div>
+          <div class="q-pl-md" v-html="md.render(item.updates)" />
         </div>
       </q-item>
       <q-item v-if="!$store.getters.isCordova">
-        <span v-html="md.render(didYouKnow)" />
+        <div v-html="md.render(didYouKnow)" />
       </q-item>
       <q-item>
         <div class="center">
-          Feedback? <a href="mailto:info@bspdx.com?subject=BalanceCloud">Email us</a>!
+          Feedback? <a href="#/app/contact">Email us</a>!
         </div>
       </q-item>
     </q-list>
   </div>
 </template>
 <script>
-import MarkdownIt from "markdown-it";
-import api from 'src/api'
-import moment from 'moment'
+import MarkdownIt from 'markdown-it';
+import api from 'src/api';
 
 export default {
-  name: "WhatsNew",
+  name: 'WhatsNew',
   data() {
     return {
-      newStuff: ""
+      showClient: true,
+      newStuff: [],
     };
   },
   computed: {
+    label() {
+      return `Show ${this.showClient ? 'App' : 'Server'} Updates`;
+    },
+    filteredUpdates() {
+      return this.newStuff.filter(({ versionType }) => (
+        [(this.showClient ? 'client' : 'server'), 'both'].includes(versionType)
+      ));
+    },
     didYouKnow() {
       return `
-### Did you know?
+#### Did you know?
 
 You can adding the app to your home screen for easy access!
 
@@ -45,16 +59,16 @@ You can adding the app to your home screen for easy access!
 `;
     },
     md() {
-      return new MarkdownIt;
-    }
+      return new MarkdownIt();
+    },
   },
-  async mounted(){
-    const response = await api.get('/new')
-    console.log(response)
-    this.newStuff = response.data
+  async mounted() {
+    const response = await api.get('/new');
+    console.debug(response);
+    this.newStuff = response.data;
   },
-  methods:{}
-}
+  methods: {},
+};
 </script>
 <style lang="scss">
 .whats-new {
@@ -64,7 +78,7 @@ You can adding the app to your home screen for easy access!
 
   a {
     display:inline-block;
-    padding:0 1rem;
+    padding:0 0.5rem;
   }
 }
 </style>

@@ -1,54 +1,118 @@
 // Configuration for your app
 // https://v1.quasar.dev/quasar-cli/quasar-conf-js
 /* eslint-env node */
-const ESLintPlugin = require('eslint-webpack-plugin')
+/* eslint-disable no-unused-vars */
+const ESLintPlugin = require('eslint-webpack-plugin');
 
-module.exports = function (ctx) {
+function getEnvironmentName() {
+  switch (process.env.API) {
+    case 'dev':
+      return 'dev';
+    case 'staging':
+      return 'staging';
+    case 'prod':
+    default:
+      return 'prod';
+  }
+}
 
+function getApiHost() {
+  const env = getEnvironmentName();
+  switch (env) {
+    case 'staging':
+      return 'https://staging.balancecloud.app';
+    case 'prod':
+      return 'https://balancecloud.app';
+    default:
+      return 'https://balance.test';
+  }
+}
+
+function getAdmobIdsForPlatform(adPlatform) {
+  switch (adPlatform) {
+    case 'dev':
+      return {
+        android: {
+          banner: 'ca-app-pub-3940256099942544/6300978111',
+          interstitial: 'ca-app-pub-3940256099942544/1033173712',
+          reward: 'ca-app-pub-3940256099942544/5224354917',
+        },
+        ios: {
+          banner: 'ca-app-pub-3940256099942544/2934735716',
+          interstitial: 'ca-app-pub-3940256099942544/4411468910',
+          reward: 'ca-app-pub-3940256099942544/1712485313',
+        },
+      };
+    case 'android':
+      return {
+        android: {
+          banner: 'ca-app-pub-7932351103067524/3394616260',
+          interstitial: 'ca-app-pub-7932351103067524/5829207917',
+          reward: 'ca-app-pub-7932351103067524/4470866542',
+        },
+      };
+    case 'ios':
+      return {
+        ios: {
+          banner: 'ca-app-pub-7932351103067524/7176936847',
+          interstitial: 'ca-app-pub-7932351103067524/9983897731',
+          reward: 'ca-app-pub-7932351103067524/4731571053',
+        },
+      };
+    default:
+      return {};
+  }
+}
+
+module.exports = function quasarSetup(ctx) {
   // Custom BalanceCloud settings:
   //  process.env.API
   //    Allowed options, "dev", "staging", "prod"
   //    If not specified, will use ctx.dev or ctx.prod
 
-  const isDev = process.env.API == 'dev' || ctx.dev
-  const isStaging = process.env.API == 'staging'
-  const isProd = process.env.API == 'prod' || ctx.prod
+  const isDev = process.env.API === 'dev' || ctx.dev;
+  const isStaging = process.env.API === 'staging';
+  const isProd = process.env.API === 'prod' || ctx.prod;
 
-  const environment =
-    process.env.API == 'staging' ? 'staging'
-    : process.env.API == 'prod' ? 'prod'
-    : (process.env.API == 'dev') || ctx.dev ? 'dev'
-    : 'prod'
+  const environment = ctx.dev ? 'dev' : getEnvironmentName();
 
-  const API_HOST =
-    environment == 'staging' ? 'https://staging.balancecloud.app'
-    : environment == 'prod' ? 'https://balancecloud.app'
-    : 'https://balance.test'
+  const API_HOST = getApiHost();
 
-  const CLIENT_SECRET =
-    environment == 'dev' ? 'XXSJXO7qhyW9hTAKQl5J8CfiDNWruzHtJyX4SVkU'
-    : '2bKBd5mgvKsotLPR6HVuKmW9RGbwgr4TfIAeqH64'
+  const CLIENT_SECRET = environment === 'dev' ? 'XXSJXO7qhyW9hTAKQl5J8CfiDNWruzHtJyX4SVkU'
+    : '2bKBd5mgvKsotLPR6HVuKmW9RGbwgr4TfIAeqH64';
 
-  console.log(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`)
-  
+  const adPlatform = process.env.ADS === 'test' ? 'dev' : ctx.targetName;
+
+  // Android main is ca-app-pub-7932351103067524~3227434610
+  // iOS main is ca-app-pub-7932351103067524~3035862923
+  const ADMOB_IDS = getAdmobIdsForPlatform(adPlatform);
+
+  const ADSENSE_CLIENT_ID = 'ca-pub-0429292532295045';
+
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ',
+    authDomain: 'balance-your-checkbook.firebaseapp.com',
+    databaseURL: 'https://balance-your-checkbook.firebaseio.com',
+    projectId: 'balance-your-checkbook',
+    storageBucket: 'balance-your-checkbook.appspot.com',
+    messagingSenderId: '650692486659',
+    appId: '1:650692486659:web:98aa60a31ba09d59371036',
+  };
+
+  console.debug(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`);
+  console.debug('AdMob Ids:', ADMOB_IDS);
+  console.debug('Firebase Config:', FIREBASE_CONFIG);
+
   return {
-    // https://v1.quasar.dev/quasar-cli/supporting-ts
     supportTS: false,
-
     // https://v1.quasar.dev/quasar-cli/prefetch-feature
     // preFetch: true,
-
-    // https://v1.quasar.dev/quasar-cli/boot-files
     boot: [
       'bootstrap',
     ],
-
-    // https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-css
     css: [
-      'app.scss'
+      'app.scss',
     ],
-
-    // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
       // 'ionicons-v4',
       // 'mdi-v5',
@@ -56,12 +120,9 @@ module.exports = function (ctx) {
       // 'eva-icons',
       // 'themify',
       // 'line-awesome',
-      // 'roboto-font-latin-ext', // this or either 'roboto-font', NEVER both!
       'roboto-font',
       'material-icons',
     ],
-
-    // Full list of options: https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-build
     build: {
       vueRouterMode: 'hash',
 
@@ -70,36 +131,16 @@ module.exports = function (ctx) {
         API_URL: '/api/v1',
         CLIENT_SECRET,
         CLIENT_ID: 1,
-          // Android main is ca-app-pub-0429292532295045~3614871837
-          // iOS main is ca-app-pub-0429292532295045~6279142744
-          ADMOB_IDS: {
-          android: {
-            banner: 'ca-app-pub-0429292532295045/4496902183',
-            interstitial: 'ca-app-pub-0429292532295045/5618412169',
-            reward: 'ca-app-pub-0429292532295045/4508510473'
-          },
-          ios: {
-            banner: 'ca-app-pub-0429292532295045/1594804037',
-            interstitial: 'ca-app-pub-0429292532295045/7779926676',
-            reward: 'ca-app-pub-0429292532295045/3673160709'
-          }
-        },
-        FIREBASE_CONFIG: {
-          apiKey: "AIzaSyDuyj6yp6Tq5ng50P1VApogO_ZCNKC-yxQ",
-          authDomain: "balance-your-checkbook.firebaseapp.com",
-          databaseURL: "https://balance-your-checkbook.firebaseio.com",
-          projectId: "balance-your-checkbook",
-          storageBucket: "balance-your-checkbook.appspot.com",
-          messagingSenderId: "650692486659",
-          appId: "1:650692486659:web:98aa60a31ba09d59371036"
-        }
+        ADMOB_IDS,
+        ADSENSE_CLIENT_ID,
+        FIREBASE_CONFIG,
       },
 
       // https://v1.quasar.dev/quasar-cli/handling-webpack
       // "chain" is a webpack-chain object https://github.com/neutrinojs/webpack-chain
-      chainWebpack (chain) {
+      chainWebpack(chain) {
         chain.plugin('eslint-webpack-plugin')
-          .use(ESLintPlugin, [{ extensions: [ 'js', 'vue' ] }])
+          .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }]);
       },
     },
 
@@ -107,7 +148,7 @@ module.exports = function (ctx) {
     devServer: {
       https: false,
       port: 8080,
-      open: false // opens browser window automatically
+      open: false, // opens browser window automatically
     },
 
     // https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-framework
@@ -118,17 +159,18 @@ module.exports = function (ctx) {
         loadingBar: {
           color: 'primary',
           position: 'bottom',
-          size: '5px'
-        }
+          size: '5px',
+        },
       },
       importStrategy: 'auto',
       plugins: [
+        'Dark',
         'Dialog',
         'Notify',
         'LoadingBar',
         'LocalStorage',
         'SessionStorage',
-      ]
+      ],
     },
 
     // animations: 'all', // --- includes all animations
@@ -137,7 +179,7 @@ module.exports = function (ctx) {
 
     // https://v1.quasar.dev/quasar-cli/developing-ssr/configuring-ssr
     ssr: {
-      pwa: false
+      pwa: false,
     },
 
     // https://v1.quasar.dev/quasar-cli/developing-pwa/configuring-pwa
@@ -145,41 +187,43 @@ module.exports = function (ctx) {
       workboxPluginMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
       workboxOptions: {}, // only for GenerateSW
       manifest: {
-        name: `BalanceCloud: Balance Your Checkbook`,
-        short_name: `BalanceCloud`,
-        description: `The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.`,
+        name: 'BalanceCloud: Balance Your Checkbook',
+        short_name: 'BalanceCloud',
+        description: 'The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#ffffff',
-        theme_color: '#027be3',
+        theme_color: '#0a7f01',
+        start_url: 'https://app.balancecloud.app',
+        prefer_related_applications: false,
         icons: [
           {
             src: 'icons/icon-128x128.png',
             sizes: '128x128',
-            type: 'image/png'
+            type: 'image/png',
           },
           {
             src: 'icons/icon-192x192.png',
             sizes: '192x192',
-            type: 'image/png'
+            type: 'image/png',
           },
           {
             src: 'icons/icon-256x256.png',
             sizes: '256x256',
-            type: 'image/png'
+            type: 'image/png',
           },
           {
             src: 'icons/icon-384x384.png',
             sizes: '384x384',
-            type: 'image/png'
+            type: 'image/png',
           },
           {
             src: 'icons/icon-512x512.png',
             sizes: '512x512',
-            type: 'image/png'
-          }
-        ]
-      }
+            type: 'image/png',
+          },
+        ],
+      },
     },
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/developing-cordova-apps/configuring-cordova
@@ -187,17 +231,16 @@ module.exports = function (ctx) {
       // noIosLegacyBuildFlag: true, // uncomment only if you know what you are doing
       iosStatusBarPadding: true,
       backButton: true,
-      backButtonExit: [
+      backButtonExit: '*', /* [
         '/',
         '/signin',
         '/app/accounts'
-      ],
-      version: '2.1.0',
+      ] */
     },
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/developing-capacitor-apps/configuring-capacitor
     capacitor: {
-      hideSplashscreen: true
+      hideSplashscreen: true,
     },
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/developing-electron-apps/configuring-electron
@@ -220,16 +263,16 @@ module.exports = function (ctx) {
       builder: {
         // https://www.electron.build/configuration/configuration
 
-        appId: 'balance-cloud'
+        appId: 'balance-cloud',
       },
 
       // More info: https://v1.quasar.dev/quasar-cli/developing-electron-apps/node-integration
       nodeIntegration: true,
 
-      extendWebpack (/* cfg */) {
+      extendWebpack(/* cfg */) {
         // do something with Electron main process Webpack cfg
         // chainWebpack also available besides this extendWebpack
-      }
-    }
-  }
-}
+      },
+    },
+  };
+};

@@ -1,45 +1,42 @@
-import Vue from 'vue'
-import VueRouter from 'vue-router'
+import Vue from 'vue';
+import VueRouter from 'vue-router';
 
-import { Platform } from 'quasar'
+import store from 'src/store';
+import routes from './routes';
 
-import routes from './routes'
-import Store from 'src/store'
-
-Vue.use(VueRouter)
+Vue.use(VueRouter);
 
 const Router = new VueRouter(
   {
     routes,
     mode: process.env.VUE_ROUTER_MODE,
-    base: process.env.VUE_ROUTER_BASE
-  }
-)
+    base: process.env.VUE_ROUTER_BASE,
+  },
+);
 
-Router.beforeResolve((to, from, next) => {
-  if (Platform.is.cordova) Store.dispatch('showInterstitialIfAtFive')
-  Store.dispatch('setToolbarTitle', to.name || 'BalanceCloud')
-  Store.dispatch('setToolbarBackButtonVisibility',!!to.matched.some(record => record.meta.backButton))
-  Store.dispatch('setFabVisibility',!!to.matched.some(record => record.meta.fab))
-  if(to.matched.some(record => record.meta.requiresAuth)) {
-    if(!Store.getters.isAuthenticated) {
+Router.beforeResolve((to, prev, next) => {
+  const { dispatch, getters } = store;
+  dispatch('setToolbarTitle', to.name || 'BalanceCloud');
+  dispatch('setToolbarBackButtonVisibility', !!to.matched.some((record) => record.meta.backButton));
+  dispatch('setFabVisibility', !!to.matched.some((record) => record.meta.fab));
+  if (to.matched.some((record) => record.meta.requiresAuth)) {
+    if (!getters.isAuthenticated) {
       next({
         path: '/signin',
-        query: { redirect: to.fullPath }
-      })
+        query: { redirect: to.fullPath },
+      });
     } else {
-      next()
+      next();
     }
-  } else if(to.matched.some(record => record.meta.requiresNoAuth)) {
-    if(Store.getters.isAuthenticated) {
-      next({ path: '/app' })
+  } else if (to.matched.some((record) => record.meta.requiresNoAuth)) {
+    if (getters.isAuthenticated) {
+      next({ path: '/app/accounts' });
     } else {
-      next()
+      next();
     }
   } else {
-    next()
+    next();
   }
-})
+});
 
-
-export default Router
+export default Router;

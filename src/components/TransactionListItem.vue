@@ -6,15 +6,15 @@
     @left="doClearTransaction"
     @right="doDeleteTransaction"
   >
-    <template v-slot:left v-if="!futureTransaction">
+    <template v-if="!isFutureTransaction" #left>
       <q-icon :name="transaction.cleared ? 'block' : 'done'" />
     </template>
-    <template v-slot:right>
+    <template #right>
       <q-icon :name="'delete'" />
     </template>
 
     <q-item
-      :class="['transaction',currentOrFuture,cleared]"
+      :class="['transaction',currentOrFuture,claredOrNot]"
       class="q-py-md"
     >
       <q-item-section>
@@ -35,59 +35,62 @@
 </template>
 
 <script>
-import moment from 'moment'
+import { DateTime } from 'luxon';
 
 export default {
   name: 'TransactionListItem',
   props: {
-    transaction: Object
+    transaction: { type: Object, required: true },
   },
   computed: {
-    futureTransaction() {
-      return moment.utc(this.transaction.transactionDate) > moment.utc()
+    isFutureTransaction() {
+      return DateTime
+        .fromJSDate(this.transaction.transactionDate)
+        > DateTime.now();
     },
     currentOrFuture() {
-      return this.futureTransaction ? 'future' : 'current'
+      return this.isFutureTransaction ? 'future' : 'current';
     },
-    cleared() {
-      return this.transaction.cleared ? 'cleared' : null
-    }
+    claredOrNot() {
+      return this.transaction.cleared ? 'cleared' : null;
+    },
   },
   methods: {
-    doClearTransaction({reset}) {
-      reset()
-      this.$emit('transaction-cleared', this.transaction.id)
+    doClearTransaction({ reset }) {
+      reset();
+      this.$emit('transaction-cleared', this.transaction.id);
     },
 
-    doDeleteTransaction({reset}) {
-      reset()
-      this.$emit('transaction-deleted', this.transaction.id)
-    }
-  }
-}
+    doDeleteTransaction({ reset }) {
+      reset();
+      this.$emit('transaction-deleted', this.transaction.id);
+    },
+  },
+};
 </script>
 
 <style lang="scss">
 .transaction {
-
-  $future: transparentize(#ddd, 0.5);
-  $current: #fff;
-  $cleared: transparentize($primary, 0.75);
-
+/*-moz-animation:
+  --transaction-list-item-current: #ffffff;
+  --transaction-list-item-future: #d3d3d3;
+  --transaction-list-item-cleared-current: #0a7f01;
+  --transaction-list-item-cleared-future: #6fa96a;
+*/
   &.future {
-    background-color: $future;
+    background-color: var(--transaction-list-item-future);
   }
 
   &.future.cleared {
-    background-color:mix($future, $cleared);
+    background-color: var(--transaction-list-item-cleared-future);
   }
 
   &.current {
-    background-color: $current;
+    background-color: var(--transaction-list-item-current);
   }
 
   &.current.cleared {
-    background-color:mix( $current, $cleared);
+    background-color: var(--transaction-list-item-cleared-current);
   }
 
 }

@@ -5,31 +5,34 @@ module.exports = {
   root: true,
 
   parserOptions: {
-    parser: 'babel-eslint',
-    ecmaVersion: 2018, // Allows for the parsing of modern ECMAScript features
+    parser: '@babel/eslint-parser',
     sourceType: 'module' // Allows for the use of imports
   },
 
   env: {
-    browser: true
+    browser: true,
+    es2020: true,
+    // 'vue/setup-compiler-macros': true
   },
 
   // Rules order is important, please avoid shuffling them
   extends: [
     // Base ESLint recommended rules
-    // 'eslint:recommended',
-
+    'eslint:recommended',
 
     // Uncomment any of the lines below to choose desired strictness,
     // but leave only one uncommented!
     // See https://eslint.vuejs.org/rules/#available-rules
     'plugin:vue/essential', // Priority A: Essential (Error Prevention)
-    // 'plugin:vue/strongly-recommended', // Priority B: Strongly Recommended (Improving Readability)
-    // 'plugin:vue/recommended', // Priority C: Recommended (Minimizing Arbitrary Choices and Cognitive Overhead)
+    'plugin:vue/strongly-recommended', // Priority B: Strongly Recommended (Improving Readability)
+    'plugin:vue/recommended', // Priority C: Recommended (Minimizing Arbitrary Choices and Cognitive Overhead)
 
     // https://github.com/prettier/eslint-config-prettier#installation
     // usage with Prettier, provided by 'eslint-config-prettier'.
-    'prettier'
+    'prettier',
+
+    // AirBNB style guide, just so I can mess everything up again!
+    'airbnb-base'
   ],
 
   plugins: [
@@ -43,20 +46,41 @@ module.exports = {
   ],
 
   globals: {
+    StatusBar: 'readonly',
+    __statics: 'readonly',
     ga: 'readonly', // Google Analytics
     cordova: 'readonly',
-    __statics: 'readonly',
     process: 'readonly',
-    Capacitor: 'readonly',
-    chrome: 'readonly'
+    chrome: 'readonly',
+    admob: 'readonly',
+    device: 'readonly',
+    currencySymbol: 'writeable'
   },
 
-  // add your custom rules here
   rules: {
-    'prefer-promise-reject-errors': 'off',
-
-
     // allow debugger during development only
-    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off'
+    'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+    'prefer-promise-reject-errors': 'off',
+    // add your custom rules here
+    'semi': ['warn', 'always'],
+    'indent': ['warn', 2, {
+      'SwitchCase': 1
+    }],
+    'no-plusplus': 'off',
+    'import/no-unresolved': 'off',
+    'no-console': [
+      'warn',
+      {
+        allow: [
+          'warn',
+          'error',
+          'debug'
+        ]
+      }
+    ],
+    'no-underscore-dangle': 'off',
+    'func-names': ['warn', 'as-needed'],
+    'no-param-reassign': 'off',
+    'default-case': 'off',
   }
 }

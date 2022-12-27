@@ -1,11 +1,45 @@
 // app global css in SCSS form
 
+:root {
+  --balance-positive: #000000;
+  --balance-negative: #ff0000;
+  --link: #0a7f01;
+  --text: #000000;
+  --transaction-list-item-current: #ffffff;
+  --transaction-list-item-future: #d3d3d3;
+  --transaction-list-item-cleared-current: #0a7f01;
+  --transaction-list-item-cleared-future: #6fa96a; 
+}
+.body--dark {
+  --balance-positive: #f0f0f0;
+  --balance-negative: #f33;
+  --link: #85Bf80;
+  --text: #f0f0f0;
+  --transaction-list-item-current: #101010;
+  --transaction-list-item-future: #363636;
+  --transaction-list-item-cleared-current: #2E432C;
+  --transaction-list-item-cleared-future: #205b1c; 
+}
+
+
 a {
-  color: $primary;
+  color: var(--link);
 }
 
 h2 {
   font-weight: 700;
   font-size: 2.5rem;
   line-height: 2.5rem;
+}
+
+.q--dark {
+  color: var(--text);
+}
+.q-item--dark {
+  color: var(--text);
+
+  .q-item__label--caption {
+    color: var(--text);
+    filter: brightness(0.5);
+  }
 }
