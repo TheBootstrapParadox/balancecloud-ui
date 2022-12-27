@@ -23,7 +23,7 @@ Vue.filter('toCurrency', (value) => {
 Vue.filter('toLocaleDate', (value) => new Date(value).toLocaleDateString());
 Vue.filter('initials', (value) => value?.split(' ').map((v) => v.substr(0, 1).toUpperCase()).join(''));
 Vue.filter('toMonth', (value, isFull = false) => {
-  const date = DateTime.fromJSDate(typeof value === 'string' ? new Date(value) : value);
+  const date = DateTime.fromJSDate(typeof value === 'string' ? new Date(value) : value).toUTC();
   return date.toFormat(`${isFull ? 'MMMM' : 'MMM'}`);
 });
 Vue.filter('date', (value) => {
