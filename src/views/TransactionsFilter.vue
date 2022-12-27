@@ -1,0 +1,135 @@
+<template>
+  <q-slide-transition appear>
+    <q-card
+      bordered
+      class="tf shadow-1"
+      @deviceBackButton="$emit('cancel', true)"
+    >
+      <q-card-section>
+        <q-list dense>
+          <q-item>
+            <q-item-section>
+              <input-text
+                ref="transactionName"
+                v-model="data.name"
+                spellcheck="true"
+                type="text"
+                :input-id="`input-name`"
+                :autocapitalize="false"
+                :autofocus="false"
+                placeholder="Transaction Name"
+              />
+            </q-item-section>
+          </q-item>
+          <q-item>
+            <q-item-section>
+              Days Back: {{ daysBack }}
+            </q-item-section>
+            <q-item-section>
+              <q-slider
+                v-model="data.daysBack"
+                :min="daysBackMin"
+                :max="daysBackMax"
+                :step="30"
+              />
+            </q-item-section>
+          </q-item>
+          <q-item>
+            <q-item-section>
+              <q-item-label>
+                Show Cleared Transactions
+              </q-item-label>
+            </q-item-section>
+            <q-item-section avatar>
+              <q-toggle v-model="data.showCleared" />
+            </q-item-section>
+          </q-item>
+          <q-item>
+            <q-item-section>
+              <q-item-label>
+                Show Future Transactions
+              </q-item-label>
+            </q-item-section>
+            <q-item-section avatar>
+              <q-toggle v-model="data.showFuture" />
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-card-section>
+      <q-card-actions align="right">
+        <q-btn
+          flat
+          round
+          color="info"
+          @click="$emit('cancel')" 
+        >
+          Cancel
+        </q-btn>
+        <q-btn
+          flat
+          round
+          color="primary"
+          @click="$emit('filter-changed', data)" 
+        >
+          Save
+        </q-btn>
+      </q-card-actions>
+    </q-card>
+  </q-slide-transition>
+</template>
+
+<script>
+import InputText from 'src/components/InputText'
+
+export default {
+  name: 'TransactionsFilter',
+  components: {
+    InputText
+  },
+  props: {
+    visible: Boolean,
+    filters: Object
+  },
+  data() {
+    return {
+      daysBackMin: 0,
+      daysBackMax: 180,
+      data: {...this.filters}
+    }
+  },
+  watch: {
+    'data.daysBack': {
+      handler (val) {
+        this.data.daysBack = Number(val)
+      }
+    }
+  },
+  computed: {
+    daysBack: {
+      get() {
+        switch (this.data.daysBack) {
+          case this.daysBackMin:
+          // case this.daysBackMax:
+            return 'No limit'
+            break
+          default:
+            return this.data.daysBack
+        }
+      }
+    }
+  }
+}
+</script>
+
+<style lang="scss">
+.tf {
+  position: sticky;
+  top: 50px;
+  z-index: 10;
+  width: 100%;  
+}
+.electron .tf {
+  top: 32px;
+}
+
+</style>
