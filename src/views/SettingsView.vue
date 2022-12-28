@@ -31,39 +31,37 @@
             </q-item-section>
           </template>
         </q-item>
-        <template v-if="isDev">
-          <q-item v-if="isCordova">
-            <q-item-section>
-              <div class="row" vertical-align="center">
-                <div class="col" width="100%">
-                  {{
-                    $q.platform.is.android
-                      ? "Android Advertising ID"
-                      : "Apple IDFA"
-                  }}
-                </div>
+        <q-item v-if="isDev && isCordova">
+          <q-item-section>
+            <div class="row" vertical-align="center">
+              <div class="col" width="100%">
+                {{
+                  $q.platform.is.android
+                    ? "Android Advertising ID"
+                    : "Apple IDFA"
+                }}
               </div>
-              <div v-if="isCordova" class="row" vertical-align="center">
-                <div class="col" width="100%">
-                  <template v-if="advertisingId">
-                    {{ advertisingId }}
-                  </template>
-                  <template v-else-if="$q.platform.is.android">
-                    You may have ads personalization disabled,so BalanceCloud will be unable to get your advertising ID.
-                  </template>
-                  <template v-else>
-                    You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
-                  </template>
-                </div>
+            </div>
+            <div class="row" vertical-align="center">
+              <div class="col" width="100%">
+                <template v-if="advertisingId">
+                  {{ advertisingId }}
+                </template>
+                <template v-else-if="$q.platform.is.android">
+                  You may have ads personalization disabled,so BalanceCloud will be unable to get your advertising ID.
+                </template>
+                <template v-else>
+                  You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
+                </template>
               </div>
-            </q-item-section>
-          </q-item>
-          <q-item v-else>
-            <q-item-section>
-              We are in development mode, but Cordova is not active in this platform.
-            </q-item-section>
-          </q-item>
-        </template>
+            </div>
+          </q-item-section>
+        </q-item>
+        <q-item v-else>
+          <q-item-section>
+            We are in development mode, but Cordova is not active in this platform.
+          </q-item-section>
+        </q-item>
         <q-item v-if="appVersionNumber">
           <q-item-section>
             <q-item-label>
@@ -121,7 +119,7 @@ import stylePage from 'src/utils/stylepage';
 import { mapGetters } from 'vuex';
 
 export default {
-  name: 'BcSettings',
+  name: 'SettingsView',
   components: {
     InputSelect: () => import('src/components/InputSelect'),
     InputSwitch: () => import('src/components/InputSwitch'),
@@ -308,13 +306,18 @@ export default {
     async fetchAdvertisingId() {
       if (this.isCordova) {
         console.debug('Fetching IDFA or Android Advertising information');
-        const data = await this.$store.dispatch('getIdfaOrAaid');
-        console.debug(data);
-        if (!data.trackingLimited) {
-          this.advertisingId = data.idfa || data.aaid;
-          console.debug(this.advertisingId);
-        } else {
-          this.advertisingId = null;
+        try {
+          const data = await this.$store.dispatch('getIdfaOrAaid');
+          console.debug(data);
+          if (!data.trackingLimited) {
+            this.advertisingId = data.idfa || data.aaid;
+            console.debug(this.advertisingId);
+          } else {
+            this.advertisingId = null;
+          }
+        } catch (e) {
+          // eslint-disable-next-line no-alert
+          alert(e);
         }
       }
     },

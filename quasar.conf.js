@@ -17,8 +17,8 @@ function getEnvironmentName(dev) {
   }
 }
 
-function getApiHost() {
-  const env = getEnvironmentName();
+function getApiHost(dev) {
+  const env = getEnvironmentName(dev);
   switch (env) {
     case 'staging':
       return 'https://staging.balancecloud.app';
@@ -77,12 +77,15 @@ module.exports = function quasarSetup(ctx) {
 
   const environment = getEnvironmentName(ctx.dev);
 
-  const API_HOST = getApiHost();
+  const API_HOST = getApiHost(ctx.dev);
 
-  const CLIENT_SECRET = environment === 'dev' ? 'XXSJXO7qhyW9hTAKQl5J8CfiDNWruzHtJyX4SVkU'
+  const CLIENT_SECRET = environment === 'dev'
+    ? 'XXSJXO7qhyW9hTAKQl5J8CfiDNWruzHtJyX4SVkU'
     : '2bKBd5mgvKsotLPR6HVuKmW9RGbwgr4TfIAeqH64';
 
-  const adPlatform = process.env.ADS === 'test' ? 'dev' : ctx.targetName;
+  const adPlatform = process.env.ADS === 'test'
+    ? 'dev'
+    : ctx.targetName;
 
   // Android main is ca-app-pub-7932351103067524~3227434610
   // iOS main is ca-app-pub-7932351103067524~3035862923
