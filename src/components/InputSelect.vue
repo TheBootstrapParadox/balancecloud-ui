@@ -55,11 +55,11 @@ export default {
     },
     optionValue: {
       type: String,
-      default: null,
+      default: undefined,
     },
     optionLabel: {
       type: String,
-      default: null,
+      default: undefined,
     },
   },
   data() {

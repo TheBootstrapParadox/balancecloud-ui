@@ -22,7 +22,6 @@ const store = {
   actions: {
     calculateAppHeaderHeight({ commit }) {
       const height = document.querySelector('.q-header').offsetHeight;
-      console.debug(height);
       commit('SET_APP_HEADER_HEIGHT', height);
     },
     initialize({ commit, dispatch }) {

@@ -14,7 +14,7 @@
     </template>
 
     <q-item
-      :class="['transaction',currentOrFuture,claredOrNot]"
+      :class="['transaction',currentOrFuture,clearedOrNot]"
       class="q-py-md"
     >
       <q-item-section>
@@ -35,7 +35,7 @@
 </template>
 
 <script>
-import { DateTime } from 'luxon';
+import { isInFuture } from 'src/utils/isfuture';
 
 export default {
   name: 'TransactionListItem',
@@ -44,14 +44,12 @@ export default {
   },
   computed: {
     isFutureTransaction() {
-      return DateTime
-        .fromJSDate(this.transaction.transactionDate)
-        > DateTime.now();
+      return isInFuture(this.transaction.transactionDate);
     },
     currentOrFuture() {
       return this.isFutureTransaction ? 'future' : 'current';
     },
-    claredOrNot() {
+    clearedOrNot() {
       return this.transaction.cleared ? 'cleared' : null;
     },
   },

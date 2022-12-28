@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 61.2 (89653) - https://sketch.com -->
+    <title>BalanceCloud Icon-192h</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <text id="text-1" font-family="Chalkduster" font-size="800" font-weight="normal" letter-spacing="2.25352113">
+            <tspan x="243.469925" y="784">$</tspan>
+        </text>
+        <filter x="-0.3%" y="-0.8%" width="100.5%" height="101.9%" filterUnits="objectBoundingBox" id="filter-2">
+            <feOffset dx="0" dy="1" in="SourceAlpha" result="shadowOffsetOuter1"></feOffset>
+            <feGaussianBlur stdDeviation="3" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur>
+            <feColorMatrix values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0  0 0 0 0.5 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix>
+        </filter>
+    </defs>
+    <g id="BalanceCloud-Icon" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <text id="Cloud-(text)" stroke="#979797" stroke-width="0.5" fill="#EAEAEA" transform="translate(511.500000, 524.000000) rotate(2.000000) translate(-511.500000, -524.000000) " font-family="FontAwesome" font-size="912" font-weight="normal" letter-spacing="2.56901408">
+            <tspan x="21.6440644" y="850"></tspan>
+        </text>
+        <g id="$">
+            <use stroke="#25601C" fill="#22981A" fill-opacity="1" stroke-width="0.25" stroke-opacity="1" filter="url(#filter-2)" xlink:href="#text-1"></use>
+            <use fill="#22981A" fill-rule="evenodd" xlink:href="#text-1"></use>
+            <use stroke="#25601C" stroke-width="0.25" xlink:href="#text-1"></use>
+        </g>
+    </g>
+</svg>

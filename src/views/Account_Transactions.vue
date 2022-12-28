@@ -315,9 +315,9 @@ export default {
           queryFilter.minDate = DateTime
             .utc()
             .minus({ days: this.filters.daysBack })
-            .toISOString();
+            .toString();
         }
-        if (!this.filters.showFuture) queryFilter.maxDate = DateTime.utc().toISOString();
+        if (!this.filters.showFuture) queryFilter.maxDate = DateTime.utc().toString();
         if (this.filters.name) queryFilter.name = this.filters.name;
         if (this.skip > 0) {
           queryFilter.skip = this.skip * this.take;
