@@ -37,12 +37,12 @@
 export default {
   name: 'MainNavigation',
   components: {
-    NavigationLink: () => import('src/components/NavigationLink'),
+    NavigationLink: () => import('src/components/NavigationLink')
   },
   props: {},
   data() {
     return {
-      user: null,
+      user: null
     };
   },
   computed: {
@@ -51,7 +51,7 @@ export default {
       const accountList = accounts.map((account) => ({
         title: account.name,
         link: `/app/accounts/${account.id}`,
-        icon: this.getIcon(account.accountType.name),
+        icon: this.getIcon(account.accountType.name)
       }));
       return accountList;
     },
@@ -63,27 +63,27 @@ export default {
           icon: 'account_balance',
           link: '/app/accounts',
           children: this.accounts,
-          isExpanded: false,
+          isExpanded: false
         },
         //*
         {
           title: "What's New?",
           icon: 'rss_feed',
-          link: '/app/whats-new',
+          link: '/app/whats-new'
         },
         // */
         {
           title: 'Contact Us',
           icon: 'comment',
-          link: '/app/contact',
+          link: '/app/contact'
         },
         {
           title: 'Settings',
           icon: 'settings',
-          link: '/app/settings',
-        },
+          link: '/app/settings'
+        }
       ];
-    },
+    }
   },
   watch: {
     '$store.getters.currentUser': {
@@ -91,8 +91,8 @@ export default {
       immediate: true,
       handler(v) {
         this.user = v;
-      },
-    },
+      }
+    }
   },
   methods: {
     getIcon(param) {
@@ -106,8 +106,8 @@ export default {
         default:
           return 'bento';
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

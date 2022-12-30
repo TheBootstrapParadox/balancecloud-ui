@@ -20,7 +20,7 @@
 export default {
   name: 'PageContactUs',
   components: {
-    ContactUs: () => import('src/views/ContactUs'),
-  },
+    ContactUs: () => import('src/views/ContactUs')
+  }
 };
 </script>

@@ -146,7 +146,7 @@ export default {
   components: {
     InputText: () => import('src/components/InputText'),
     InputCurrency: () => import('src/components/InputCurrency'),
-    InputSelect: () => import('src/components/InputSelect'),
+    InputSelect: () => import('src/components/InputSelect')
   },
   props: {},
   data() {
@@ -154,7 +154,7 @@ export default {
       transaction: null,
       transactionTypeDeposit: false,
       doingNetworkActivity: false,
-      transactionNamesList: [],
+      transactionNamesList: []
     };
   },
   computed: {
@@ -174,11 +174,11 @@ export default {
       return {
         locale: 'en-US',
         currency: {
-          prefix: window.currencySymbol,
+          prefix: window.currencySymbol
         },
         autoDecimalMode: true,
         distractionFree: false,
-        allowNegative: false,
+        allowNegative: false
       };
     },
     existingTransaction() {
@@ -186,13 +186,13 @@ export default {
     },
     shouldAutofocus() {
       return !this.existingTransaction && this.transactionNamesList.length > 0;
-    },
+    }
   },
   watch: {
     '$store.getters.latestKey': {
       handler(keyEvent) {
         this.doKeyAction(keyEvent);
-      },
+      }
     },
 
     isClearDisabled(v) {
@@ -210,8 +210,8 @@ export default {
     'transaction.type': {
       handler(v) {
         this.transactionTypeDeposit = (v === 'deposit');
-      },
-    },
+      }
+    }
   },
   mounted() {
     this.$store.dispatch('addToolbarActionButton', {
@@ -219,9 +219,9 @@ export default {
         name: 'Add',
         icon: 'done',
         dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSaveTransaction,
+        clickHandler: this.doSaveTransaction
       },
-      end: true,
+      end: true
     });
     this.fetchTransactionNames();
     this.getTransaction();
@@ -268,13 +268,13 @@ export default {
               .now()
               .toFormat("yyyy-MM-dd'T'HH:mm:ss"),
             amount: 0.00,
-            cleared: false,
+            cleared: false
           };
           this.focusTransactionNameField();
         }
         if (!this.transaction.notes) {
           this.transaction.notes = {
-            note: '',
+            note: ''
           };
         }
       } catch (error) {
@@ -313,7 +313,7 @@ export default {
 
     doKeyAction($keyEvent) {
       const {
-        target, shiftKey, ctrlKey, altKey, key,
+        target, shiftKey, ctrlKey, altKey, key
       } = $keyEvent;
       const isInput = ['INPUT', 'TEXTAREA'].includes(target.tagName);
 
@@ -408,8 +408,8 @@ export default {
         this.$messages.apiError(error);
         this.doingNetworkActivity = false;
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

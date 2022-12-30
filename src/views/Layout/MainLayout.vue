@@ -94,11 +94,11 @@ import { mapState } from 'vuex';
 export default {
   name: 'MainLayout',
   components: {
-    MainNavigation: () => import('src/views/Layout/MainNavigation'),
+    MainNavigation: () => import('src/views/Layout/MainNavigation')
   },
   data() {
     return {
-      isNavOpen: false,
+      isNavOpen: false
     };
   },
   computed: {
@@ -118,13 +118,13 @@ export default {
     },
     isBigEnoughToShowNav() {
       return this.$q.screen.width >= 700;
-    },
+    }
   },
   watch: {
     // eslint-disable-next-line no-unused-vars
     '$store.getters.latestKey': function (key) {
       // console.debug(key)
-    },
+    }
   },
   created() {
     // if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen = true;
@@ -141,7 +141,7 @@ export default {
 
     doEmitKeyEvent($event) {
       const {
-        isTrusted, ctrlKey, metaKey, shiftKey, target,
+        isTrusted, ctrlKey, metaKey, shiftKey, target
       } = $event;
       const key = $event.key.toLowerCase();
       this.$store.dispatch('addKeyEvent', {
@@ -150,13 +150,13 @@ export default {
         ctrlKey,
         metaKey,
         shiftKey,
-        target,
+        target
       });
     },
 
     doGoBack() {
       this.$router.go(-1);
-    },
-  },
+    }
+  }
 };
 </script>

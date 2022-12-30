@@ -37,6 +37,6 @@
 
 <script>
 export default {
-  name: 'ErrorViewNotFound',
+  name: 'ErrorViewNotFound'
 };
 </script>

@@ -2,8 +2,8 @@
   <q-page class="account" padding>
     <q-form
       v-if="ready"
-      @submit.prevent="doSaveAccount"
       class="q-gutter-md"
+      @submit.prevent="doSaveAccount"
     >
       <input-text
         v-model="account.name"
@@ -47,8 +47,8 @@
       </div>
     </template>
     <q-btn
-      flat
       v-if="existingAccount"
+      flat
       color="negative"
       class="full-width q-mt-lg"
       icon="delete"
@@ -60,7 +60,7 @@
 </template>
 
 <script>
-import api from 'src/api'
+import api from 'src/api';
 
 export default {
   name: 'Account',
@@ -72,22 +72,22 @@ export default {
     return {
       ready: false,
       account: {},
-      accountTypes: [],
-    }
+      accountTypes: []
+    };
   },
   computed: {
     autocapitalizeSetting() {
       return this.$q.platform.is.android ? 'words' : 'on';
     },
     existingAccount() {
-      return Boolean(this.account?.id)
+      return Boolean(this.account?.id);
     }
   },
   created() {
     // Show Banner
     if (this.$q.platform.is.cordova) {
-      console.log('showing ad mob banner')
-      this.$store.dispatch('showBanner')
+      console.log('showing ad mob banner');
+      this.$store.dispatch('showBanner');
     }
   },
   async mounted() {
@@ -95,90 +95,90 @@ export default {
       button: {
         name: 'Add',
         icon: 'done',
-        dataButtonType:'toolbar-save-button',
+        dataButtonType: 'toolbar-save-button',
         clickHandler: this.doSaveAccount
       },
       end: true
-    })
+    });
 
-    await this.getAccountDetails()
-    this.getAccountTypes()
-    this.ready = true
+    await this.getAccountDetails();
+    this.getAccountTypes();
+    this.ready = true;
   },
   beforeDestroy() {
     // Hide Banner
     if (this.$store.getters.isCordova) {
-      this.$store.dispatch('hideBanner')
+      this.$store.dispatch('hideBanner');
     }
   },
   destroyed() {
-    this.$store.dispatch('removeToolbarActionButton', 'Add')
+    this.$store.dispatch('removeToolbarActionButton', 'Add');
   },
   methods: {
     async getAccountDetails() {
       if (this.$route.params.accountId) {
-        const response = await api.get(`/accounts/${this.$route.params.accountId}`)
-        this.account = response.data
+        const response = await api.get(`/accounts/${this.$route.params.accountId}`);
+        this.account = response.data;
       } else {
         this.account = {
           id: 0,
           name: null,
-          accountTypeId: 1,
-        }
+          accountTypeId: 1
+        };
       }
     },
 
     async getAccountTypes() {
-      this.accountTypes = (await api.get('/accounttypes')).data
+      this.accountTypes = (await api.get('/accounttypes')).data;
     },
 
-    doDeleteAccount(){
-      this.doingNetworkActivity = true
-      this.$messages.confirm("This cannot be undone.")
-      .then((confirmDelete) => {
-        if (confirmDelete) {
-          api.delete(`/accounts/${this.account.id}`)
-          .then((response) => {
-            this.$nextTick(() => {
-              this.$store.dispatch('getAccounts', true)
-              this.$router.go(-1)
-              this.doingNetworkActivity = false
-            })
-          })
-          .catch((error) => {
-            this.$messages.apiError(error)
-            this.doingNetworkActivity = false
-          })
-        } else {
-          this.doingNetworkActivity = false
-        }
-      })
+    doDeleteAccount() {
+      this.doingNetworkActivity = true;
+      this.$messages.confirm('This cannot be undone.')
+        .then((confirmDelete) => {
+          if (confirmDelete) {
+            api.delete(`/accounts/${this.account.id}`)
+              .then((response) => {
+                this.$nextTick(() => {
+                  this.$store.dispatch('getAccounts', true);
+                  this.$router.go(-1);
+                  this.doingNetworkActivity = false;
+                });
+              })
+              .catch((error) => {
+                this.$messages.apiError(error);
+                this.doingNetworkActivity = false;
+              });
+          } else {
+            this.doingNetworkActivity = false;
+          }
+        });
     },
 
     async doSaveAccount($evt) {
       if ($evt && 'preventDefault' in $evt) {
-        $evt.preventDefault()
+        $evt.preventDefault();
       }
-      var response
-      const account = Object.assign({}, this.account)
+      let response;
+      const account = { ...this.account };
 
       try {
         if (this.account.id) {
-          response = await api.put(`/accounts/${this.account.id}`, account)
+          response = await api.put(`/accounts/${this.account.id}`, account);
         } else {
-          response = await api.post(`/accounts`, account)
+          response = await api.post('/accounts', account);
         }
-        if (response.status >=200 && response.status < 299) {
-          await this.$store.dispatch('getAccounts', true)
-          this.$router.go(-1)
+        if (response.status >= 200 && response.status < 299) {
+          await this.$store.dispatch('getAccounts', true);
+          this.$router.go(-1);
         }
       } catch (e) {
-        console.error(e)
-        this.$messages.apiError(e)
+        console.error(e);
+        this.$messages.apiError(e);
       }
     }
   }
-}
+};
 </script>
 
 <style lang="scss">

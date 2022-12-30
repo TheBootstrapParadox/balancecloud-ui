@@ -141,7 +141,7 @@ export default {
     StartingBalance: () => import('src/components/StartingBalance'),
     CurrentBalance: () => import('src/components/CurrentBalance'),
     TransactionListItem: () => import('src/components/TransactionListItem'),
-    TransactionsFilter: () => import('src/components/TransactionsFilter'),
+    TransactionsFilter: () => import('src/components/TransactionsFilter')
   },
   mixins: [stylePage],
   data() {
@@ -155,13 +155,13 @@ export default {
         name: null,
         showCleared: false,
         showFuture: true,
-        daysBack: 0,
+        daysBack: 0
       },
       take: 25,
       skip: 0,
       filterVisible: false,
       state: null,
-      bannerTimer: new Date(),
+      bannerTimer: new Date()
     };
   },
   computed: {
@@ -191,18 +191,18 @@ export default {
         console.error(e);
         return [];
       }
-    },
+    }
   },
   watch: {
     '$route.params.accountId': {
       handler(accountId) {
         this.accountId = accountId;
-      },
+      }
     },
     '$store.getters.latestKey': {
       handler(keyEvent) {
         this.doKeyAction(keyEvent);
-      },
+      }
     },
     $route(to, from) {
       if (from.name === to.name) {
@@ -211,7 +211,7 @@ export default {
     },
     filters(filters) {
       Storage.setJSON('accountTransactionsFilters', filters);
-    },
+    }
   },
   created() {
     // Show Banner
@@ -227,18 +227,18 @@ export default {
         name: 'TransactionsTotals',
         icon: 'timeline',
         dataButtonType: 'toolbar-timeline-button',
-        clickHandler: this.doOpenTimeline,
+        clickHandler: this.doOpenTimeline
       },
-      end: true,
+      end: true
     });
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'TransactionsFilter',
         icon: 'filter_alt',
         dataButtonType: 'toolbar-filter-button',
-        clickHandler: this.doToggleFilterTransactions,
+        clickHandler: this.doToggleFilterTransactions
       },
-      end: true,
+      end: true
     });
 
     try {
@@ -280,11 +280,11 @@ export default {
       // Add these up front in case the account's already been fetched this session
       // TODO: Fix duplication of work
       this.account = this.$store.getters.accounts.find(
-        (a) => a.id === this.$route.params.accountId,
+        (a) => a.id === this.$route.params.accountId
       );
       if (this.account) {
         this.transactionsList = this.$store.getters.transactions(
-          this.account.id,
+          this.account.id
         );
       }
 
@@ -293,7 +293,7 @@ export default {
         this.$store.dispatch('setToolbarTitle', this.account.name);
         if (resetSkip) this.skip = 0;
         this.transactionsList = this.$store.getters.transactions(
-          this.account.id,
+          this.account.id
         );
         await this.getAccountBalance();
         await this.getTransactions();
@@ -331,7 +331,7 @@ export default {
       try {
         await this.$store.dispatch('getAccounts', force);
         this.account = this.$store.getters.accounts.find(
-          (a) => a.id === this.$route.params.accountId,
+          (a) => a.id === this.$route.params.accountId
         );
         if (!this.account) {
           this.$router.go(-1);
@@ -350,7 +350,7 @@ export default {
     async getAccountBalance() {
       const balanceData = await this.$store.dispatch(
         'getAccountBalance',
-        this.accountId,
+        this.accountId
       );
       this.account.balance = balanceData;
     },
@@ -364,8 +364,8 @@ export default {
         'getAccountTransactions',
         {
           accountId: this.account.id,
-          params: queryFilter,
-        },
+          params: queryFilter
+        }
       );
       this.transactionsList = accountTransactions;
       if (doLoad) {
@@ -388,11 +388,11 @@ export default {
         'getAccountTransactions',
         {
           accountId: this.account.id,
-          params: queryFilter,
-        },
+          params: queryFilter
+        }
       );
       this.transactionsList.transactions.push(
-        ...accountTransactions.transactions,
+        ...accountTransactions.transactions
       );
       done(accountTransactions.count < this.take);
     },
@@ -411,7 +411,7 @@ export default {
 
     doKeyAction(evt) {
       const {
-        key, shiftKey, metaKey, altKey,
+        key, shiftKey, metaKey, altKey
       } = evt;
       if (!this.filterVisible) {
         if (shiftKey) {
@@ -448,11 +448,11 @@ export default {
     doOpenTransaction(id) {
       if (id) {
         this.$router.push(
-          `/app/accounts/${this.$route.params.accountId}/transactions/${id}`,
+          `/app/accounts/${this.$route.params.accountId}/transactions/${id}`
         );
       } else {
         this.$router.push(
-          `/app/accounts/${this.$route.params.accountId}/transactions/`,
+          `/app/accounts/${this.$route.params.accountId}/transactions/`
         );
       }
     },
@@ -464,20 +464,20 @@ export default {
           .transactions
           .find(
             // eslint-disable-next-line no-shadow
-            (transaction) => transaction.id === id,
+            (transaction) => transaction.id === id
           );
         transaction.cleared = !transaction.cleared;
         await api.put(
           `/transactions/${transaction.id}`,
-          transaction,
+          transaction
         );
         if (!this.filters.showCleared) {
           this.transactionsList.transactions.splice(
             this.transactionsList.transactions.findIndex(
               // eslint-disable-next-line no-shadow
-              (transaction) => transaction.id === id,
+              (transaction) => transaction.id === id
             ),
-            1,
+            1
           );
         }
         this.doRefreshAccount();
@@ -489,15 +489,15 @@ export default {
     async doDeleteTransaction(id) {
       try {
         const transaction = this.transactionsList.transactions.filter(
-          (singleTransaction) => singleTransaction.id === id,
+          (singleTransaction) => singleTransaction.id === id
         )[0];
         transaction.cleared = !transaction.cleared;
         await api.delete(`/transactions/${transaction.id}`);
         this.transactionsList.transactions.splice(
           this.transactionsList.transactions.findIndex(
-            (singleTransaction) => singleTransaction.id === id,
+            (singleTransaction) => singleTransaction.id === id
           ),
-          1,
+          1
         );
         this.doRefreshAccount();
       } catch (e) {
@@ -507,7 +507,7 @@ export default {
 
     doOpenTimeline() {
       this.$router.push(
-        `/app/accounts/${this.$route.params.accountId}/totals`,
+        `/app/accounts/${this.$route.params.accountId}/totals`
       );
     },
 
@@ -543,8 +543,8 @@ export default {
     doCancelTransactionFilter(cancelled) {
       if (cancelled) this.filters = this._filters;
       this.filterVisible = false;
-    },
-  },
+    }
+  }
 };
 </script>
 

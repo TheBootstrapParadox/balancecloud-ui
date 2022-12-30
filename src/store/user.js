@@ -9,7 +9,7 @@ const store = {
   state: {
     user: null,
     saveState: null,
-    saveProps: [],
+    saveProps: []
   },
   mutations: {
     SET_USER_DATA(state, user) {
@@ -26,7 +26,7 @@ const store = {
     },
     CLEAR_SAVE_PROPS(state) {
       state.saveProps = [];
-    },
+    }
   },
   actions: {
     fetchStoredUser({ dispatch, commit }) {
@@ -102,11 +102,11 @@ const store = {
             });
         }
       }, saveDelayMs);
-    },
+    }
   },
   getters: {
-    currentUser: (state) => state.user,
-  },
+    currentUser: (state) => state.user
+  }
 };
 
 export default store;

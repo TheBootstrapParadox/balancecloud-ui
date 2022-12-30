@@ -42,32 +42,30 @@ export default {
   props: {},
   data() {
     return {
-      user: null,
-    }
+      user: null
+    };
   },
   computed: {
     accounts() {
-      const accounts = this.$store.getters.accounts
-      let accountList = accounts.map(account => {
-        return {
-          title: account.name,
-          link: `/app/accounts/${account.id}`,
-          icon: this.getIcon(account.accountType.name)
-        }
-      })
-      return accountList
+      const { accounts } = this.$store.getters;
+      const accountList = accounts.map((account) => ({
+        title: account.name,
+        link: `/app/accounts/${account.id}`,
+        icon: this.getIcon(account.accountType.name)
+      }));
+      return accountList;
     },
 
     routes() {
       return [
         {
-          title: "Accounts",
-          icon: "account_balance",
-          link: "/app/accounts",
+          title: 'Accounts',
+          icon: 'account_balance',
+          link: '/app/accounts',
           children: this.accounts,
           isExpanded: false
         },
-/*
+        /*
         {
           title: "What's New?",
           icon: "fa-rss",
@@ -76,24 +74,24 @@ export default {
         },
 // */
         {
-          title: "Contact Us",
-          icon: "comment",
-          link: "/app/contact"
+          title: 'Contact Us',
+          icon: 'comment',
+          link: '/app/contact'
         },
         {
-          title: "Settings",
-          icon: "settings",
-          link: "/app/settings"
-        },
-      ]
+          title: 'Settings',
+          icon: 'settings',
+          link: '/app/settings'
+        }
+      ];
     }
   },
   watch: {
     '$store.getters.currentUser': {
       deep: true,
-      immediate:true,
+      immediate: true,
       handler(v) {
-        this.user = v
+        this.user = v;
       }
     }
   },
@@ -101,20 +99,20 @@ export default {
     getIcon(param) {
       switch (param) {
         case 'Savings':
-          return 'savings'
-          break
+          return 'savings';
+          break;
         case 'Checking':
-          return 'payments'
-          break
+          return 'payments';
+          break;
         case 'Credit':
-          return 'payment'
-          break
+          return 'payment';
+          break;
         default:
-          return 'bento'
+          return 'bento';
       }
     }
   }
-}
+};
 </script>
 
 <style lang="scss">

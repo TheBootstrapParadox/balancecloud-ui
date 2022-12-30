@@ -20,24 +20,24 @@ const routes = [
       },
       created() {
         this.$router.push(this.$store.getters.isAuthenticated ? '/app/accounts' : '/signin');
-      },
-    },
+      }
+    }
   },
   {
     path: '/signin',
-    component: SignIn,
+    component: SignIn
   },
   {
     path: '/signup',
-    component: SignUp,
+    component: SignUp
   },
   {
     path: '/contact',
     meta: {
       requiresAuth: false,
-      backButton: false,
+      backButton: false
     },
-    component: PageContactUs,
+    component: PageContactUs
   },
   {
     path: '/app',
@@ -49,78 +49,78 @@ const routes = [
         name: 'Whats New',
         meta: {
           requresAuth: false,
-          backButton: false,
+          backButton: false
         },
-        component: WhatsNew,
+        component: WhatsNew
       },
       {
         path: 'accounts',
         name: 'Accounts',
         meta: {
           requiresAuth: true,
-          backButton: false,
+          backButton: false
         },
-        component: AccountsList,
+        component: AccountsList
       },
       {
         path: 'accounts/detail/:accountId?',
         name: 'Account Details',
         meta: {
           requiresAuth: true,
-          backButton: true,
+          backButton: true
         },
-        component: AccountDetails,
+        component: AccountDetails
       },
       {
         path: 'accounts/:accountId?',
         name: 'Transactions',
         meta: {
           requiresAuth: true,
-          backButton: false,
+          backButton: false
         },
-        component: AccountTransactions,
+        component: AccountTransactions
       },
       {
         path: 'accounts/:accountId/transactions/:transactionId?',
         name: 'Transaction Details',
         meta: {
           requiresAuth: true,
-          backButton: true,
+          backButton: true
         },
-        component: SingleTransaction,
+        component: SingleTransaction
       },
       {
         path: 'accounts/:accountId/totals',
         name: 'Transaction Totals',
         meta: {
           requiresAuth: true,
-          backButton: true,
+          backButton: true
         },
-        component: TransactionTotals,
+        component: TransactionTotals
       },
       {
         path: 'settings',
         name: 'Settings',
         meta: {
           requiresAuth: true,
-          backButton: true,
+          backButton: true
         },
-        component: SettingsView,
+        component: SettingsView
       },
       {
         path: 'contact',
         name: 'Contact Us',
         meta: {
-          backButton: true,
+          backButton: true
         },
-        component: ContactUs,
-      },
-    ],
+        component: ContactUs
+      }
+    ]
   },
   {
     path: '*',
-    component: () => import('src/views/Error_ViewNotFound.vue'),
-  },
+    component: () => import('src/views/Error_ViewNotFound.vue')
+  }
 ];
 
 export default routes;

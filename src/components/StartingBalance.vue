@@ -38,17 +38,17 @@ import api from 'src/api';
 export default {
   name: 'StartingBalnace',
   components: {
-    InputCurrency: () => import('src/components/InputCurrency'),
+    InputCurrency: () => import('src/components/InputCurrency')
   },
   props: {
     account: {
       type: Object,
-      required: true,
-    },
+      required: true
+    }
   },
   data() {
     return {
-      newStartingBalance: 0,
+      newStartingBalance: 0
     };
   },
   computed: {
@@ -59,13 +59,13 @@ export default {
       return {
         locale: 'en-US',
         currency: {
-          prefix: window.currencySymbol,
+          prefix: window.currencySymbol
         },
         autoDecimalMode: true,
         distractionFree: false,
-        allowNegative: false,
+        allowNegative: false
       };
-    },
+    }
   },
   methods: {
     async doSaveAccount() {
@@ -79,8 +79,8 @@ export default {
         console.error(error);
         //
       }
-    },
-  },
+    }
+  }
 };
 
 </script>

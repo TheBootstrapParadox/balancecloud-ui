@@ -20,7 +20,7 @@ const store = {
     title: 'BalanceCloud',
     actions: [],
     isBackButtonVisible: false,
-    isFabVisible: false,
+    isFabVisible: false
   },
 
   mutations: {
@@ -46,7 +46,7 @@ const store = {
 
     PREPEND_ACTION(state, button) {
       state.actions.unshift(button);
-    },
+    }
   },
 
   actions: {
@@ -85,7 +85,7 @@ const store = {
         if (!validateActionButton(button)) {
           const buttonName = button && 'name' in button ? button.name : 'undefined';
           reject(
-            new Error(`Action Button [${buttonName}] is invalid. All Actions must contain 'name', 'icon', 'clickHandler'`),
+            new Error(`Action Button [${buttonName}] is invalid. All Actions must contain 'name', 'icon', 'clickHandler'`)
           );
         }
         const isTablet = Platform.is.ipad || Screen.gt.sm;
@@ -125,15 +125,15 @@ const store = {
         const buttonsFunctions = buttonsArray.map((button) => dispatch('addToolbarActionButton', { button, end: true }));
         Promise.all(buttonsFunctions).then(resolve).catch(reject);
       });
-    },
+    }
   },
 
   getters: {
     title: (state) => state.title,
     actions: (state) => state.actions,
     isBackButtonVisible: (state) => state.isBackButtonVisible,
-    isFabVisible: (state) => state.isFabVisible,
-  },
+    isFabVisible: (state) => state.isFabVisible
+  }
 };
 
 export default store;

@@ -2,12 +2,12 @@ import { Platform } from 'quasar';
 
 const store = {
   state: {
-    permission: 0,
+    permission: 0
   },
   mutations: {
     SET_PERMISSION(state, permission) {
       state.permission = permission;
-    },
+    }
   },
   actions: {
     async getIdfaOrAaid() {
@@ -51,7 +51,7 @@ const store = {
             }
           });
       });
-    },
+    }
   },
   getters: {
     trackingPermission(state) {
@@ -61,8 +61,8 @@ const store = {
         default:
           return false;
       }
-    },
-  },
+    }
+  }
 };
 
 export default store;

@@ -29,8 +29,8 @@ const store = new Vuex.Store({
     settings,
     transactions,
     toolbar,
-    user,
-  },
+    user
+  }
 });
 
 export default store;

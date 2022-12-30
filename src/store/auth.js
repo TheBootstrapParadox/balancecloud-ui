@@ -4,12 +4,12 @@ import Router from 'src/router/index';
 
 const store = {
   state: {
-    token: null,
+    token: null
   },
   mutations: {
     SET_TOKEN(state, newToken) {
       state.token = newToken;
-    },
+    }
   },
   actions: {
     fetchStoredToken({ commit }) {
@@ -27,7 +27,7 @@ const store = {
           grant_type: 'password',
           username: credentials.username,
           password: credentials.password,
-          scope: '*',
+          scope: '*'
         });
 
         if (!data) {
@@ -91,12 +91,12 @@ const store = {
       Storage.remove('settings');
 
       Router.replace('/signin');
-    },
+    }
   },
   getters: {
     isAuthenticated: (state) => state.token != null,
-    token: (state) => state.token,
-  },
+    token: (state) => state.token
+  }
 };
 
 export default store;

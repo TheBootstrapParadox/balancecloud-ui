@@ -120,10 +120,10 @@ export default {
   name: 'ContactUs',
   components: {
     InputSelect,
-    InputText,
+    InputText
   },
   props: {
-    noLayout: Boolean,
+    noLayout: Boolean
   },
   data() {
     return {
@@ -133,8 +133,8 @@ export default {
         email: null,
         subject: null,
         message: null,
-        meta: null,
-      },
+        meta: null
+      }
     };
   },
   computed: {
@@ -148,7 +148,7 @@ export default {
       return [
         'General Feedback',
         'Feature Request',
-        'Bug Report',
+        'Bug Report'
       ];
     },
     showBugInstructions() {
@@ -159,7 +159,7 @@ export default {
     },
     isEmailDisabled() {
       return !!this.$store.getters.currentUser?.email;
-    },
+    }
   },
   created() {
     this.addMetadata();
@@ -171,9 +171,9 @@ export default {
         name: 'Add',
         icon: 'done',
         dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSendForm,
+        clickHandler: this.doSendForm
       },
-      end: true,
+      end: true
     });
   },
   beforeDestroy() {
@@ -223,8 +223,8 @@ export default {
             this.sending = false;
           });
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

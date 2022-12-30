@@ -149,7 +149,7 @@ export default {
   name: 'SignUp',
   components: {
     InputPassword: () => import('src/components/InputPassword'),
-    Errors: () => import('src/components/FormErrors'),
+    Errors: () => import('src/components/FormErrors')
   },
   props: {},
   data() {
@@ -158,8 +158,8 @@ export default {
       registering: false,
       form: {
         email: null,
-        password: null,
-      },
+        password: null
+      }
     };
   },
   computed: {},
@@ -184,7 +184,7 @@ export default {
         await this.$store.dispatch('getOauthToken', this.form);
 
         this.$messages.show('New User created. You may now log in.', {
-          timeout: 4000,
+          timeout: 4000
         });
         this.$router.replace('/accounts');
         this.registering = false;
@@ -204,8 +204,8 @@ export default {
     },
     doCancel() {
       this.$router.go(-1);
-    },
-  },
+    }
+  }
 };
 </script>
 
