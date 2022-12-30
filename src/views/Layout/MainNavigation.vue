@@ -34,10 +34,12 @@
 </template>
 
 <script>
+import NavigationLink from 'src/components/NavigationLink';
+
 export default {
   name: 'MainNavigation',
   components: {
-    NavigationLink: () => import('src/components/NavigationLink')
+    NavigationLink
   },
   props: {},
   data() {
@@ -69,7 +71,8 @@ export default {
         {
           title: "What's New?",
           icon: 'rss_feed',
-          link: '/app/whats-new'
+          link: '/app/whats-new',
+          badge: this.$q.platform.is.cordova && false
         },
         // */
         {
@@ -83,6 +86,10 @@ export default {
           link: '/app/settings'
         }
       ];
+    },
+
+    latestWhatsNewAppVersion() {
+      return this.$store.getters.latestWhatsNewVersionCheck;
     }
   },
   watch: {
