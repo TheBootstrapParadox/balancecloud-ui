@@ -27,7 +27,7 @@
         </q-toolbar-title>
 
         <q-btn
-v-for="(button,idx) in toolbar.actions" :key="idx"
+          v-for="(button,idx) in toolbar.actions" :key="idx"
           flat dense round :icon="button.icon" class="q-mr-sm"
           @click="button.clickHandler"
         />
@@ -62,7 +62,7 @@ v-for="(button,idx) in toolbar.actions" :key="idx"
         <!-- <q-space /> -->
 
         <q-btn
-v-for="(button,idx) in toolbar.actions" :key="idx"
+          v-for="(button,idx) in toolbar.actions" :key="idx"
           flat dense round :icon="button.icon" class="q-mr-sm"
           @click="button.clickHandler"
         />
@@ -75,7 +75,7 @@ v-for="(button,idx) in toolbar.actions" :key="idx"
       bordered
       show-if-above
       :width="navWidth"
-      :breakpoint="600"
+      :breakpoint="699"
       :content-class="$q.dark.isActive?'':'bg-grey-1'"
     >
       <main-navigation />
@@ -117,20 +117,17 @@ export default {
       return Math.round(Math.round(computedWidth));
     },
     isBigEnoughToShowNav() {
-      return this.$q.screen.width >= 600;
+      return this.$q.screen.width >= 700;
     },
   },
   watch: {
-    '$q.screen.width': function (w) {
-      if (w >= this.$q.screen.sizes.sm) this.isNavOpen = true;
-    },
     // eslint-disable-next-line no-unused-vars
     '$store.getters.latestKey': function (key) {
       // console.debug(key)
     },
   },
   created() {
-    if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen = true;
+    // if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen = true;
     window.addEventListener('keyup', this.doEmitKeyEvent);
   },
   beforeDestroy() {

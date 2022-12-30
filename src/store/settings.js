@@ -4,6 +4,7 @@ import Storage from 'src/utils/storage';
 const store = {
   state: {
     settings: {},
+    whatsNewAppVersion: null,
   },
   mutations: {
     SAVE_SETTING(state, { key, value }) {
@@ -14,6 +15,9 @@ const store = {
       if (key === 'currency') {
         window.currencySymbol = value;
       }
+    },
+    SAVE_APP_VERSION_FROM_WHATS_NEW(state, version) {
+      state.whatsNewAppVersion = version;
     },
   },
   actions: {
@@ -55,11 +59,16 @@ const store = {
       });
       commit('SAVE_SETTING', { key, value });
     },
+
+    saveWhatsNewAppVersion({ commit }, version) {
+      commit('SAVE_APP_VERSION_FROM_WHATS_NEW', version);
+    },
   },
   getters: {
     settings: (state) => state.settings,
     setting: (state) => (index) => state.settings[index],
     defaultAccount: (state) => state.settings.defaultAccount,
+    latestWhatsNewVersionCheck: ({ whatsNewAppVersion }) => whatsNewAppVersion,
   },
 };
 
