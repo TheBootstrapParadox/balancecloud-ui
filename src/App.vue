@@ -98,7 +98,7 @@ export default {
       if (this.$q.screen.gt.xs) {
         window.screen.orientation.unlock();
       } else {
-        this.$messages.show('Locked to portrait.');
+        window.screen.orientation.lock('portrait-primary');
       }
     }
   }

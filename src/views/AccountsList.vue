@@ -117,7 +117,7 @@
 
 <script>
 export default {
-  name: 'BcAccounts',
+  name: 'AccountsList',
   data() {
     return {
       ready: false,
