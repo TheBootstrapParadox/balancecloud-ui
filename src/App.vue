@@ -14,6 +14,9 @@ export default {
       ready: false,
     };
   },
+  watch: {
+    '$q.screen.name': 'doResizeScreen',
+  },
   created() {
     this.$store.dispatch('initialize');
 
@@ -67,11 +70,11 @@ export default {
     prepareCordovaInitialization() {
       console.debug('Preparing Cordova Initialization');
       document.addEventListener('deviceready', () => {
+        this.doResizeScreen();
         console.debug('Device is ready! Doing the things!');
         Storage.set('uuid', device.uuid);
 
         if (this.$q.platform.is.android) StatusBar.backgroundColorByHexString('#0A7F01');
-        if (!this.$q.platform.is.ipad) window.screen.orientation.lock('portrait-primary');
 
         this.ready = true;
       });
@@ -89,6 +92,14 @@ export default {
     setDarkModePreference() {
       const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
       this.$q.dark.set(darkMode);
+    },
+
+    doResizeScreen() {
+      if (this.$q.screen.gt.xs) {
+        window.screen.orientation.unlock();
+      } else {
+        this.$messages.show('Locked to portrait.');
+      }
     },
   },
 };
