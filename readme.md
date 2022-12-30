@@ -2,8 +2,6 @@
 
 The new BalanceCloud client app using Quasar!
 
-Currently Node v14 is required. Node 16 breaks usage of es2020 features.
-
 ## Install the dependencies
 ```bash
 npm install
