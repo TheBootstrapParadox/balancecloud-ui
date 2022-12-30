@@ -85,7 +85,9 @@ You can adding the app to your home screen for easy access!
     const response = await api.get('/new');
     console.debug(response);
     this.newStuff = response.data;
-    this.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
+    if (this.$q.platform.is.cordova) {
+      this.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
+    }
   },
   methods: {}
 };
