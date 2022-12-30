@@ -40,7 +40,7 @@ import { isInFuture } from 'src/utils/isfuture';
 export default {
   name: 'TransactionListItem',
   props: {
-    transaction: { type: Object, required: true },
+    transaction: { type: Object, required: true }
   },
   computed: {
     isFutureTransaction() {
@@ -51,7 +51,7 @@ export default {
     },
     clearedOrNot() {
       return this.transaction.cleared ? 'cleared' : null;
-    },
+    }
   },
   methods: {
     doClearTransaction({ reset }) {
@@ -62,8 +62,8 @@ export default {
     doDeleteTransaction({ reset }) {
       reset();
       this.$emit('transaction-deleted', this.transaction.id);
-    },
-  },
+    }
+  }
 };
 </script>
 

@@ -14,24 +14,24 @@ const store = {
       android: {
         banner: null,
         interstitial: null,
-        reward: null,
+        reward: null
       },
       ios: {
         banner: null,
         interstitial: null,
-        reward: null,
-      },
+        reward: null
+      }
     },
     adObject: {
       banner: null,
       interstitial: null,
-      reward: null,
+      reward: null
     },
 
     bannerDisplaying: false,
     bannerPosition: 0,
     interstitialDisplaying: false,
-    rewardDisplaying: false,
+    rewardDisplaying: false
   },
   mutations: {
     SET_ADMOB_ANDROID_ID(state, android) {
@@ -55,7 +55,7 @@ const store = {
     SET_ADMOB_AD(state, { type, ad }) {
       if (!['banner', 'interstitial', 'reward'].includes(type)) throw new Error("Type must be 'banner', 'interstitial', or 'reward'");
       state.adObject[type] = ad;
-    },
+    }
   },
   actions: {
     initializeAdmob() {
@@ -83,7 +83,7 @@ const store = {
     },
 
     async prepareBanner({
-      getters, state, dispatch, commit,
+      getters, state, dispatch, commit
     }, position = defaultPosition) {
       if (!Platform.is.cordova) return;
       if (!getters.rewardExpired) throw new Error(`Ad-free until ${getters.rewardExpiry}`);
@@ -92,7 +92,7 @@ const store = {
         const platform = Platform.is.android ? 'android' : 'ios';
         const opts = await dispatch('setNpa', {
           adUnitId: state.adMobIds[platform].banner,
-          position,
+          position
         });
         const banner = new admob.BannerAd(opts);
         commit('SET_ADMOB_AD', { type: 'banner', ad: banner });
@@ -102,7 +102,7 @@ const store = {
     },
 
     async prepareInterstitial({
-      getters, state, dispatch, commit,
+      getters, state, dispatch, commit
     }) {
       if (!Platform.is.cordova) return;
       if (!getters.rewardExpired) throw new Error(`Ad-free until ${getters.rewardExpiry}`);
@@ -110,7 +110,7 @@ const store = {
         console.debug('Preparing an Interstitial Ad');
         const platform = Platform.is.android ? 'android' : 'ios';
         const interstitial = new admob.InterstitialAd(await dispatch('setNpa', {
-          adUnitId: state.adMobIds[platform].interstitial,
+          adUnitId: state.adMobIds[platform].interstitial
         }));
         commit('SET_ADMOB_AD', { type: 'interstitial', ad: interstitial });
         await interstitial.load();
@@ -120,7 +120,7 @@ const store = {
     },
 
     async prepareReward({
-      getters, state, dispatch, commit,
+      getters, state, dispatch, commit
     }) {
       if (!Platform.is.cordova) return;
       if (!getters.rewardExpired) throw new Error(`Ad-free until ${getters.rewardExpiry}`);
@@ -131,8 +131,8 @@ const store = {
         adUnitId: state.adMobIds[platform].reward,
         serverSideVerification: {
           customData: JSON.stringify(platform),
-          userId: getters.currentUser.id,
-        },
+          userId: getters.currentUser.id
+        }
       }));
       commit('SET_ADMOB_AD', { type: 'reward', ad: reward });
       return reward.load();
@@ -146,7 +146,7 @@ const store = {
     },
 
     async showBanner({
-      getters, state, dispatch, commit,
+      getters, state, dispatch, commit
     }, position = defaultPosition) {
       if (!Platform.is.cordova) return;
       if (!getters.rewardExpired) throw new Error(`Ad-free until ${getters.rewardExpiry}`);
@@ -155,7 +155,7 @@ const store = {
         const platform = Platform.is.android ? 'android' : 'ios';
         const opts = await dispatch('setNpa', {
           adUnitId: state.adMobIds[platform].banner,
-          position,
+          position
         });
         const banner = new admob.BannerAd(opts);
 
@@ -175,7 +175,7 @@ const store = {
     },
 
     async showInterstitial({
-      getters, state, dispatch, commit,
+      getters, state, dispatch, commit
     }) {
       if (!Platform.is.cordova) return;
       if (!getters.rewardExpired) throw new Error(`Ad-free until ${getters.rewardExpiry}`);
@@ -183,7 +183,7 @@ const store = {
         console.debug('Preparing an Interstitial Ad');
         const platform = Platform.is.android ? 'android' : 'ios';
         const interstitial = new admob.InterstitialAd(await dispatch('setNpa', {
-          adUnitId: state.adMobIds[platform].interstitial,
+          adUnitId: state.adMobIds[platform].interstitial
         }));
         commit('SET_ADMOB_AD', { type: 'interstitial', ad: interstitial });
         await interstitial.load();
@@ -215,17 +215,17 @@ const store = {
     },
 
     goAdFreeFor({ dispatch }, {
-      days, hours, minutes, seconds,
+      days, hours, minutes, seconds
     }) {
       if (days) seconds = days * 86400;
       else if (hours) seconds = hours * 3600;
       else if (minutes) seconds = minutes * 60;
 
       dispatch('setReward', {
-        expiresAt: new Date().valueOf() + seconds,
+        expiresAt: new Date().valueOf() + seconds
       });
-    },
-  },
+    }
+  }
 };
 
 export default store;

@@ -121,7 +121,7 @@
 export default {
   name: 'SignIn',
   components: {
-    InputPassword: () => import('src/components/InputPassword'),
+    InputPassword: () => import('src/components/InputPassword')
   },
   props: {},
   data() {
@@ -129,14 +129,14 @@ export default {
       signingIn: false,
       form: {
         username: null,
-        password: null,
-      },
+        password: null
+      }
     };
   },
   computed: {
     showForgotPasswordControl() {
       return false;
-    },
+    }
   },
   watch: {},
   created() {
@@ -180,11 +180,11 @@ export default {
               if (process.env.NODE_ENV === 'development') {
                 this.$messages.warn(
                   `An unexpected error has occurred. Please try again.
-                  Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`,
+                  Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`
                 );
               } else {
                 this.$messages.warn(
-                  'An unexpected error has occurred. Please try again.',
+                  'An unexpected error has occurred. Please try again.'
                 );
               }
           }
@@ -193,8 +193,8 @@ export default {
         }
         this.signingIn = false;
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

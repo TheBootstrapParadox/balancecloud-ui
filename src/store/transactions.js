@@ -3,13 +3,13 @@ import Storage from 'src/utils/storage';
 
 const store = {
   state: {
-    transactionNames: [],
+    transactionNames: []
   },
   mutations: {
     SAVE_TRANSACTION_NAMES(state, items) {
       Storage.setJSON('transactionNames', items);
       state.transactionNames = items;
-    },
+    }
   },
   actions: {
     initialize({ dispatch }) {
@@ -29,11 +29,11 @@ const store = {
       const { data } = await api.get('/transaction-names');
       commit('SAVE_TRANSACTION_NAMES', data);
       return data;
-    },
+    }
   },
   getters: {
-    transactionNames: (state) => state.transactionNames,
-  },
+    transactionNames: (state) => state.transactionNames
+  }
 };
 
 export default store;

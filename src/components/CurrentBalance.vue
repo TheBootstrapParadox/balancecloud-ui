@@ -37,12 +37,12 @@ export default {
   props: {
     account: {
       type: Object,
-      required: true,
-    },
+      required: true
+    }
   },
   data() {
     return {
-      displayFuture: false,
+      displayFuture: false
     };
   },
   computed: {
@@ -76,8 +76,8 @@ export default {
     },
     allowFuture() {
       return this.showFuture && this.futureBalance;
-    },
-  },
+    }
+  }
 };
 </script>
 

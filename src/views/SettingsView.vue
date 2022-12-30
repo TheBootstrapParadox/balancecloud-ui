@@ -87,7 +87,7 @@
               <q-card-section>
                 <p>
                   Making this app is a lot of work, and buying the developer a coffee would go a long way.
-                  But unless you live in the same time, we can't exactly just meet up for coffee, so you can do the next best thing and watch an ad.
+                  But unless you live in the same time zone, we can't exactly just meet up for coffee, so you can do the next best thing and watch an ad.
                   As a bonus, I'll disable the little ads at the bottom of the screen for a day.
                 </p>
 
@@ -123,7 +123,7 @@ export default {
   components: {
     InputSelect: () => import('src/components/InputSelect'),
     InputSwitch: () => import('src/components/InputSwitch'),
-    InputText: () => import('src/components/InputText'),
+    InputText: () => import('src/components/InputText')
   },
   mixins: [stylePage],
   props: {},
@@ -134,7 +134,7 @@ export default {
       doingLoad: false,
       advertisingId: null,
       appVersionNumber: null,
-      appVersionCode: null,
+      appVersionCode: null
     };
   },
   computed: {
@@ -153,19 +153,19 @@ export default {
         'R$',
         '¥',
         '₱',
-        '€',
+        '€'
       ];
     },
     futureList() {
       return [
         {
           label: 'Yes',
-          value: true,
+          value: true
         },
         {
           label: 'No',
-          value: false,
-        },
+          value: false
+        }
       ];
     },
     accountsList() {
@@ -174,14 +174,14 @@ export default {
       return [
         {
           label: 'none',
-          value: null,
+          value: null
         },
         ...this.$store.getters.accounts.map((account) => ({
           label: account.name,
-          value: account.id,
-        })),
+          value: account.id
+        }))
       ];
-    },
+    }
     // randomAd() {
     //   return this.amazonAds[Math.floor(Math.random() * this.amazonAds.length)];
     // },
@@ -206,9 +206,9 @@ export default {
         name: 'Add',
         icon: 'done',
         dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSaveSettings,
+        clickHandler: this.doSaveSettings
       },
-      end: true,
+      end: true
     });
   },
   beforeDestroy() {
@@ -232,7 +232,7 @@ export default {
           saveDispatch: 'saveUserValue',
           key: 'username',
           value: this.$store.getters.currentUser.username,
-          disabled: true,
+          disabled: true
         },
         {
           title: 'Name',
@@ -243,7 +243,7 @@ export default {
           saveDispatch: 'saveUserValue',
           key: 'name',
           value: this.$store.getters.currentUser.name,
-          disabled: false,
+          disabled: false
         },
         {
           title: 'Email',
@@ -254,7 +254,7 @@ export default {
           saveDispatch: 'saveUserValue',
           key: 'email',
           value: this.$store.getters.currentUser.email,
-          disabled: false,
+          disabled: false
         },
         {
           title: 'Currency',
@@ -264,7 +264,7 @@ export default {
           saveDispatch: 'saveSetting',
           key: 'currency',
           value: window.currencySymbol,
-          options: this.currencySymbolList,
+          options: this.currencySymbolList
         },
         {
           title: 'Default Account',
@@ -274,7 +274,7 @@ export default {
           saveDispatch: 'saveSetting',
           key: 'defaultAccount',
           value: this.$store.getters.settings.defaultAccount || null,
-          options: this.accountsList,
+          options: this.accountsList
         },
         {
           title: 'Show Future Balance',
@@ -283,8 +283,8 @@ export default {
           saveDispatch: 'saveSetting',
           key: 'showFuture',
           value: this.$store.getters.settings.showFuture || false,
-          options: this.futureList,
-        },
+          options: this.futureList
+        }
       ];
     },
     async getAppVersions() {
@@ -348,7 +348,7 @@ export default {
       console.debug('this one was rewarded', params);
       this.isReadyForThanks = false;
       api.postReward({
-        triggered: 'manually',
+        triggered: 'manually'
       }).then(this.doHandlePostRewardResponse);
     },
     doShowVideoAd() {
@@ -363,7 +363,7 @@ export default {
       this.settings.forEach(async (setting) => {
         await this.$store.dispatch(setting.saveDispatch, {
           key: setting.key,
-          value: setting.value,
+          value: setting.value
         });
       });
       this.doingLoad = false;
@@ -380,8 +380,8 @@ export default {
       if (data.reward) {
         this.$store.dispatch('setReward', data.reward);
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

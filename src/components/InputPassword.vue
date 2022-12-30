@@ -25,44 +25,44 @@ export default {
   props: {
     value: {
       type: String,
-      default: null,
+      default: null
     },
     autocomplete: {
       type: String,
-      default: 'off',
+      default: 'off'
     },
     autocorrect: {
       type: String,
-      default: 'off',
+      default: 'off'
     },
     autocapitalize: {
       type: String,
-      default: 'off',
+      default: 'off'
     },
     placeholder: {
       type: String,
-      default: 'Enter password',
+      default: 'Enter password'
     },
     dense: {
       type: Boolean,
-      default: false,
-    },
+      default: false
+    }
   },
   data() {
     return {
       isInputShown: false,
-      inputValue: this.value,
+      inputValue: this.value
     };
   },
   computed: {
     type() {
       return this.isInputShown ? 'text' : 'password';
-    },
+    }
   },
   watch: {
     inputValue(val) {
       this.$emit('input', val);
-    },
-  },
+    }
+  }
 };
 </script>

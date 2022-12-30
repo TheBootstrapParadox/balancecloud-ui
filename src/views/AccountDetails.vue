@@ -73,13 +73,13 @@ export default {
   components: {
     InputCurrency: () => import('src/components/InputCurrency'),
     InputSelect: () => import('src/components/InputSelect'),
-    InputText: () => import('src/components/InputText'),
+    InputText: () => import('src/components/InputText')
   },
   data() {
     return {
       ready: false,
       account: {},
-      accountTypes: [],
+      accountTypes: []
     };
   },
   computed: {
@@ -88,7 +88,7 @@ export default {
     },
     existingAccount() {
       return Boolean(this.account?.id);
-    },
+    }
   },
   created() {
     // Show Banner
@@ -102,9 +102,9 @@ export default {
         name: 'Add',
         icon: 'done',
         dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSaveAccount,
+        clickHandler: this.doSaveAccount
       },
-      end: true,
+      end: true
     });
 
     await this.getAccountDetails();
@@ -129,7 +129,7 @@ export default {
         this.account = {
           id: 0,
           name: null,
-          accountTypeId: 1,
+          accountTypeId: 1
         };
       }
     },
@@ -182,8 +182,8 @@ export default {
         console.error(e);
         this.$messages.apiError(e);
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

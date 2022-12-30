@@ -16,14 +16,14 @@ export default {
   props: {
     errors: {
       type: Array,
-      default: () => [],
-    },
+      default: () => []
+    }
   },
   computed: {},
   watch: {},
   created() {},
   mounted() {},
-  methods: {},
+  methods: {}
 };
 </script>
 

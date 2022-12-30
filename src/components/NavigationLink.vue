@@ -42,38 +42,38 @@ v-else
 export default {
   name: 'NavigationLink',
   components: {
-    NavigationLink: () => import('src/components/NavigationLink'),
+    NavigationLink: () => import('src/components/NavigationLink')
   },
   props: {
     title: {
       type: String,
-      required: true,
+      required: true
     },
 
     caption: {
       type: String,
-      default: '',
+      default: ''
     },
 
     link: {
       type: String,
-      default: '#',
+      default: '#'
     },
 
     icon: {
       type: String,
-      default: '',
+      default: ''
     },
 
     children: {
       type: Array,
-      default: null,
-    },
+      default: null
+    }
   },
   computed: {
     console() {
       return console;
-    },
-  },
+    }
+  }
 };
 </script>

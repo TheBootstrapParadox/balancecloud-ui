@@ -15,23 +15,23 @@ export default {
     disabled: Boolean,
     placeholder: {
       type: String,
-      default: null,
-    },
+      default: null
+    }
   },
   data() {
     return {
-      inputValue: this.value,
+      inputValue: this.value
     };
   },
   computed: {},
   watch: {
     inputValue(value) {
       this.$emit('input', value);
-    },
+    }
   },
   created() {},
   mounted() {},
-  methods: {},
+  methods: {}
 };
 </script>
 

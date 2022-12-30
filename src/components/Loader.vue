@@ -10,10 +10,10 @@
 </template>
 <script>
 export default {
-  name: "Loader",
-  components:{},
-  created(){},
-  mounted(){},
-  methods:{}
-}
+  name: 'Loader',
+  components: {},
+  created() {},
+  mounted() {},
+  methods: {}
+};
 </script>

@@ -11,11 +11,11 @@ export default {
   name: 'App',
   data() {
     return {
-      ready: false,
+      ready: false
     };
   },
   watch: {
-    '$q.screen.name': 'doResizeScreen',
+    '$q.screen.name': 'doResizeScreen'
   },
   created() {
     this.$store.dispatch('initialize');
@@ -100,7 +100,7 @@ export default {
       } else {
         this.$messages.show('Locked to portrait.');
       }
-    },
-  },
+    }
+  }
 };
 </script>

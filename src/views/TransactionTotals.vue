@@ -109,7 +109,7 @@ export default {
       apiDelay: null,
       isDatePickerVisible: false,
       earliestTransaction: null,
-      latestTransaction: null,
+      latestTransaction: null
     };
   },
   computed: {
@@ -127,14 +127,14 @@ export default {
       const [year, month] = this.latestTransaction.split('-');
       const latestMonth = this.getMonth('end', year, month);
       return this.maxDate >= latestMonth;
-    },
+    }
   },
   watch: {
     '$store.getters.latestKey': {
       handler(keyEvent) {
         this.doKeyAction(keyEvent);
-      },
-    },
+      }
+    }
   },
   mounted() {
     this.getTotals();
@@ -215,7 +215,7 @@ export default {
       this.$router.push(`/app/accounts/${this.accountId}?filter=${btoa(filter)}`);
     },
     doKeyAction({
-      ctrlKey, shiftKey, metaKey, key,
+      ctrlKey, shiftKey, metaKey, key
     }) {
       if (ctrlKey || shiftKey || metaKey) {
         return;
@@ -244,8 +244,8 @@ export default {
       } else {
         console.debug('weird');
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

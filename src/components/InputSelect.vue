@@ -39,38 +39,38 @@ export default {
     useInput: Boolean,
     disabled: {
       type: Boolean,
-      default: false,
+      default: false
     },
     placeholder: {
       type: String,
-      default: null,
+      default: null
     },
     value: {
       type: [String, Number],
-      default: null,
+      default: null
     },
     options: {
       type: Array,
-      required: true,
+      required: true
     },
     optionValue: {
       type: String,
-      default: undefined,
+      default: undefined
     },
     optionLabel: {
       type: String,
-      default: undefined,
-    },
+      default: undefined
+    }
   },
   data() {
     return {
-      dataValue: this.value,
+      dataValue: this.value
     };
   },
   watch: {
     dataValue(value) {
       this.$emit('input', this.getValue(value));
-    },
+    }
   },
   methods: {
     getLabel(item) {
@@ -97,8 +97,8 @@ export default {
 
     async doFilterInput(val, update, abort) {
       this.$emit('filter', { val, update, abort });
-    },
-  },
+    }
+  }
 };
 </script>
 

@@ -24,8 +24,8 @@
           <q-item-section>
             <input-currency
               v-if="transaction"
-              v-model="transaction.amount"
               ref="transactionAmount"
+              v-model="transaction.amount"
               type="text"
               pattern="[a-z]*"
               inputmode="decimal"
@@ -76,11 +76,11 @@
         <q-item>
           <q-item-section>
             <input-text
+              v-if="transaction"
+              v-model="transaction.notes.note"
               filled
               clickable
               ripple
-              v-if="transaction"
-              v-model="transaction.notes.note"
               placeholder="Notes"
               type="textarea"
             />
@@ -116,8 +116,8 @@
       </div>
     </template>
     <q-btn
-      flat
       v-if="existingTransaction"
+      flat
       color="negative"
       class="full-width q-mt-lg"
       icon="delete"
@@ -128,14 +128,14 @@
 </template>
 
 <script>
-import api from 'src/api'
-import moment from 'moment'
+import api from 'src/api';
+import moment from 'moment';
 
 export default {
   name: 'Transaction',
   components: {
-    InputText: () => import ('src/components/InputText'),
-    InputCurrency: () => import ('src/components/InputCurrency'),
+    InputText: () => import('src/components/InputText'),
+    InputCurrency: () => import('src/components/InputCurrency')
     // InputSelect: () => import ('src/components/InputSelect'),
   },
   props: {},
@@ -143,8 +143,8 @@ export default {
     return {
       transaction: null,
       transactionTypeDeposit: false,
-      doingNetworkActivity: false,
-    }
+      doingNetworkActivity: false
+    };
   },
   computed: {
     account() {
@@ -153,7 +153,7 @@ export default {
     autocapitalizeSetting() {
       return this.$q.platform.is.android ? 'words' : 'on';
     },
-    vCurrencyOptions(){
+    vCurrencyOptions() {
       return {
         locale: 'en-US',
         currency: {
@@ -161,32 +161,32 @@ export default {
         },
         autoDecimalMode: true,
         distractionFree: false,
-        allowNegative: false,
-      }
+        allowNegative: false
+      };
     },
     existingTransaction() {
-      return Boolean(this.transaction?.id)
+      return Boolean(this.transaction?.id);
     },
     shouldAutofocus() {
-      return !this.existingTransaction
+      return !this.existingTransaction;
     }
   },
   watch: {
     '$store.getters.keyEvents': {
       deep: true,
       handler(keyEvent) {
-        this.doKeyAction(keyEvent[0])
+        this.doKeyAction(keyEvent[0]);
       }
     },
 
     transactionTypeDeposit(v) {
       if ('type' in this.transaction) {
-        this.transaction.type = v ? 'deposit' : 'withdrawal'
+        this.transaction.type = v ? 'deposit' : 'withdrawal';
       }
     },
 
-    'transaction.type'(v) {
-      this.transactionTypeDeposit = v == 'deposit'
+    'transaction.type': function (v) {
+      this.transactionTypeDeposit = v == 'deposit';
     }
   },
   async mounted() {
@@ -194,129 +194,129 @@ export default {
       button: {
         name: 'Add',
         icon: 'done',
-        dataButtonType:'toolbar-save-button',
+        dataButtonType: 'toolbar-save-button',
         clickHandler: this.doSaveTransaction
       },
       end: true
-    })
-    await this.getTransaction()
+    });
+    await this.getTransaction();
   },
   destroyed() {
-    this.$store.dispatch('removeToolbarActionButton', 'Add')
+    this.$store.dispatch('removeToolbarActionButton', 'Add');
   },
   methods: {
     async getTransaction() {
       try {
         if (this.$route.params.transactionId) {
-          this.doingNetworkActivity = true
-          const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`)
-          this.doingNetworkActivity = false
-          this.transaction = response.data
-          this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss')
+          this.doingNetworkActivity = true;
+          const response = await api.get(`/transactions/${this.$route.params.transactionId}?with=notes`);
+          this.doingNetworkActivity = false;
+          this.transaction = response.data;
+          this.transaction.transactionDate = moment.utc(this.transaction.transactionDate).local().format('YYYY-MM-DDTHH:mm:ss');
         } else {
           this.transaction = {
             id: 0,
             accountId: this.$route.params.accountId,
             name: null,
             type: 'withdrawal',
-            transactionDate: moment.utc(new Date).local().format('YYYY-MM-DDTHH:mm:ss'),
+            transactionDate: moment.utc(new Date()).local().format('YYYY-MM-DDTHH:mm:ss'),
             amount: 0.00,
-            cleared: false,
-          }
-          this.focusTransactionNameField()
+            cleared: false
+          };
+          this.focusTransactionNameField();
         }
         if (!this.transaction.notes) {
           this.transaction.notes = {
             note: ''
-          }
+          };
         }
       } catch (error) {
-        this.doingNetworkActivity = false
-        this.$messages.apiError(error)
+        this.doingNetworkActivity = false;
+        this.$messages.apiError(error);
       }
     },
 
     focusTransactionNameField() {
       setTimeout(() => {
-        this.$refs.transactionName.$el.querySelector('input').focus()
-      },0);
+        this.$refs.transactionName.$el.querySelector('input').focus();
+      }, 0);
     },
 
-    doDeleteTransaction(){
-      this.doingNetworkActivity = true
-      this.$messages.confirm("This cannot be undone.")
-      .then((confirmDelete) => {
-        if (confirmDelete) {
-          api.delete(`/transactions/${this.transaction.id}`)
-          .then((response) => {
-            this.$store.dispatch('getAccounts', true)
-            this.$router.go(-1)
-            this.doingNetworkActivity = false
-          })
-          .catch((error) => {
-            this.$messages.apiError(error)
-            this.doingNetworkActivity = false
-          })
-        } else {
-          this.doingNetworkActivity = false
-        }
-      })
+    doDeleteTransaction() {
+      this.doingNetworkActivity = true;
+      this.$messages.confirm('This cannot be undone.')
+        .then((confirmDelete) => {
+          if (confirmDelete) {
+            api.delete(`/transactions/${this.transaction.id}`)
+              .then((response) => {
+                this.$store.dispatch('getAccounts', true);
+                this.$router.go(-1);
+                this.doingNetworkActivity = false;
+              })
+              .catch((error) => {
+                this.$messages.apiError(error);
+                this.doingNetworkActivity = false;
+              });
+          } else {
+            this.doingNetworkActivity = false;
+          }
+        });
     },
 
     doKeyAction($keyEvent) {
-      const target = $keyEvent.target
-      const shiftKey = $keyEvent.shiftKey
-      const key = $keyEvent.key
+      const { target } = $keyEvent;
+      const { shiftKey } = $keyEvent;
+      const { key } = $keyEvent;
       if (target.tagName !== 'INPUT' && shiftKey) {
         switch (key.toLowerCase()) {
           case 'c':
-            this.transaction.cleared = !this.transaction.cleared
+            this.transaction.cleared = !this.transaction.cleared;
             break;
           case 'd':
-            this.transactionTypeDeposit = !this.transactionTypeDeposit
+            this.transactionTypeDeposit = !this.transactionTypeDeposit;
             break;
         }
       } else if (shiftKey && key == 'Enter') {
-        this.doSaveTransaction($keyEvent)
+        this.doSaveTransaction($keyEvent);
       }
     },
 
     async doSaveTransaction(evt) {
       if (this.doingNetworkActivity) {
-        return
+        return;
       }
-      this.doingNetworkActivity = true
-      var response
-      const transaction = Object.assign({}, this.transaction)
+      this.doingNetworkActivity = true;
+      let response;
+      const transaction = { ...this.transaction };
       if (!transaction.name) {
-        transaction.name = transaction.type
+        transaction.name = transaction.type;
       }
-      transaction.name = transaction.name.trim()
-      transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss')
-      transaction.amount = Number(String(transaction.amount).replace(/[^\.\d]*/g,''))
+      transaction.name = transaction.name.trim();
+      transaction.transactionDate = moment(transaction.transactionDate).utc().format('YYYY-MM-DDTHH:mm:ss');
+      transaction.amount = Number(String(transaction.amount).replace(/[^\.\d]*/g, ''));
 
       // Validate notes:
       if (!transaction.notes.note) {
-        delete transaction.notes
+        delete transaction.notes;
       }
       try {
         if (this.transaction.id) {
-          response = await api.put(`/transactions/${this.transaction.id}`, transaction)
+          response = await api.put(`/transactions/${this.transaction.id}`, transaction);
         } else {
-          response = await api.post(`/transactions`, transaction)
+          response = await api.post('/transactions', transaction);
         }
-        if (response.status >=200 && response.status < 299) {
-          this.$store.dispatch('getAccounts', true)
-          this.$router.go(-1)
-          this.doingNetworkActivity = false
+        if (response.status >= 200 && response.status < 299) {
+          this.$store.dispatch('getAccounts', true);
+          this.$router.go(-1);
+          this.doingNetworkActivity = false;
         }
-      } catch(error) {
-        this.$messages.apiError(error)
-        this.doingNetworkActivity = false
+      } catch (error) {
+        this.$messages.apiError(error);
+        this.doingNetworkActivity = false;
       }
     }
-  },
-}
+  }
+};
 </script>
 
 <style lang="scss">

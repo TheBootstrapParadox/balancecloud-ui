@@ -10,8 +10,8 @@ const Router = new VueRouter(
   {
     routes,
     mode: process.env.VUE_ROUTER_MODE,
-    base: process.env.VUE_ROUTER_BASE,
-  },
+    base: process.env.VUE_ROUTER_BASE
+  }
 );
 
 Router.beforeResolve((to, prev, next) => {
@@ -23,7 +23,7 @@ Router.beforeResolve((to, prev, next) => {
     if (!getters.isAuthenticated) {
       next({
         path: '/signin',
-        query: { redirect: to.fullPath },
+        query: { redirect: to.fullPath }
       });
     } else {
       next();

@@ -14,28 +14,28 @@ export default {
   props: {
     value: {
       type: String,
-      default: null,
+      default: null
     },
     disabled: Boolean,
     placeholder: {
       type: String,
-      default: null,
+      default: null
     },
     type: {
       type: String,
-      default: 'text',
-    },
+      default: 'text'
+    }
   },
   data() {
     return {
-      inputValue: this.value,
+      inputValue: this.value
     };
   },
   watch: {
     inputValue(value) {
       this.$emit('input', value);
-    },
-  },
+    }
+  }
 };
 </script>
 

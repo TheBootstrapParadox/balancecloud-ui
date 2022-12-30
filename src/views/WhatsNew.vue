@@ -51,7 +51,7 @@ export default {
     return {
       showClient: true,
       newStuff: [],
-      appVersionNumber: null,
+      appVersionNumber: null
     };
   },
   computed: {
@@ -79,7 +79,7 @@ You can adding the app to your home screen for easy access!
     },
     md() {
       return new MarkdownIt();
-    },
+    }
   },
   async mounted() {
     const response = await api.get('/new');
@@ -87,7 +87,7 @@ You can adding the app to your home screen for easy access!
     this.newStuff = response.data;
     this.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
   },
-  methods: {},
+  methods: {}
 };
 </script>
 <style lang="scss">

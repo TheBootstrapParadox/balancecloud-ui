@@ -123,7 +123,7 @@ export default {
       ready: false,
       fabVisible: true,
       accountsList: [],
-      currentSlide: null,
+      currentSlide: null
     };
   },
   watch: {
@@ -131,8 +131,8 @@ export default {
       deep: true,
       handler(keyEvent) {
         this.doKeyAction(keyEvent[0]);
-      },
-    },
+      }
+    }
   },
   mounted() {
     this.$nextTick(() => {
@@ -182,8 +182,8 @@ export default {
           break;
         default: break;
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

@@ -4,7 +4,7 @@ import Storage from 'src/utils/storage';
 const store = {
   state: {
     settings: {},
-    whatsNewAppVersion: null,
+    whatsNewAppVersion: null
   },
   mutations: {
     SAVE_SETTING(state, { key, value }) {
@@ -18,7 +18,7 @@ const store = {
     },
     SAVE_APP_VERSION_FROM_WHATS_NEW(state, version) {
       state.whatsNewAppVersion = version;
-    },
+    }
   },
   actions: {
     async fetchSettings({ commit }, force) {
@@ -44,7 +44,7 @@ const store = {
           }
           const setting = {
             key: v,
-            value: datavalue,
+            value: datavalue
           };
           commit('SAVE_SETTING', setting);
         }
@@ -55,21 +55,21 @@ const store = {
 
     async saveSetting({ commit }, { key, value }) {
       await api.post(`/settings/${key}`, {
-        value,
+        value
       });
       commit('SAVE_SETTING', { key, value });
     },
 
     saveWhatsNewAppVersion({ commit }, version) {
       commit('SAVE_APP_VERSION_FROM_WHATS_NEW', version);
-    },
+    }
   },
   getters: {
     settings: (state) => state.settings,
     setting: (state) => (index) => state.settings[index],
     defaultAccount: (state) => state.settings.defaultAccount,
-    latestWhatsNewVersionCheck: ({ whatsNewAppVersion }) => whatsNewAppVersion,
-  },
+    latestWhatsNewVersionCheck: ({ whatsNewAppVersion }) => whatsNewAppVersion
+  }
 };
 
 export default store;
