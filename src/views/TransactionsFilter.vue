@@ -88,7 +88,10 @@ export default {
   },
   props: {
     visible: Boolean,
-    filters: Object
+    filters: {
+      type: Object,
+      default: undefined
+    }
   },
   data() {
     return {
@@ -104,7 +107,6 @@ export default {
           case this.daysBackMin:
           // case this.daysBackMax:
             return 'No limit';
-            break;
           default:
             return this.data.daysBack;
         }
