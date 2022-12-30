@@ -14,7 +14,7 @@
           @click="doGoBack"
         />
         <q-btn
-          v-if="!$q.screen.gt.sm"
+          v-if="!isBigEnoughToShowNav"
           flat
           dense
           round
@@ -44,7 +44,7 @@ v-for="(button,idx) in toolbar.actions" :key="idx"
           @click="doGoBack"
         />
         <q-btn
-          v-if="!$q.screen.gt.sm"
+          v-if="!isBigEnoughToShowNav"
           flat
           dense
           round
@@ -75,7 +75,7 @@ v-for="(button,idx) in toolbar.actions" :key="idx"
       bordered
       show-if-above
       :width="navWidth"
-      :breakpoint="700"
+      :breakpoint="600"
       :content-class="$q.dark.isActive?'':'bg-grey-1'"
     >
       <main-navigation />
@@ -116,10 +116,13 @@ export default {
         : (w * 0.8);
       return Math.round(Math.round(computedWidth));
     },
+    isBigEnoughToShowNav() {
+      return this.$q.screen.width >= 600;
+    },
   },
   watch: {
     '$q.screen.width': function (w) {
-      if (w >= this.$q.screen.sizes.md) this.isNavOpen = true;
+      if (w >= this.$q.screen.sizes.sm) this.isNavOpen = true;
     },
     // eslint-disable-next-line no-unused-vars
     '$store.getters.latestKey': function (key) {
@@ -135,7 +138,7 @@ export default {
   },
   methods: {
     doToggleNav() {
-      const newNavOpenState = this.$q.screen.gt.sm ? true : !this.isNavOpen;
+      const newNavOpenState = this.isBigEnoughToShowNav ? true : !this.isNavOpen;
       this.isNavOpen = newNavOpenState;
     },
 
