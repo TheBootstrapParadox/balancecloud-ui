@@ -35,7 +35,7 @@
           <q-item-section>
             <div class="row" vertical-align="center">
               <div class="col" width="100%">
-                {{
+                DEV: {{
                   $q.platform.is.android
                     ? "Android Advertising ID"
                     : "Apple IDFA"
@@ -100,10 +100,35 @@
                 <q-btn
                   modifier="primary"
                   class="form-control"
+                  label="View Ad for Ad-Free Week"
                   @click="doShowVideoAd"
-                >
-                  View Ad for Ad-Free Week
-                </q-btn>
+                />
+              </q-card-actions>
+            </q-card>
+          </q-item-section>
+        </q-item>
+        <q-item v-if="isDev || isCordova">
+          <q-item-section>
+            <q-card>
+              <q-card-section>
+                <span class="text-h4">Delete your account?</span>
+              </q-card-section>
+
+              <q-card-section>
+                <p>
+                  Time to part ways? That's fine. Not everyone loves BalanceCloud.
+                  Deleting your account will remove all data,
+                  and you will no longer be able to sync your balance across devices.
+                </p>
+              </q-card-section>
+              <q-card-actions>
+                <q-btn
+                modifier="danger"
+                class="form-control"
+                icon="delete"
+                label="Delete my account"
+                @click="doDeleteAccount"
+              />
               </q-card-actions>
             </q-card>
           </q-item-section>
@@ -287,6 +312,7 @@ export default {
         }
       ];
     },
+
     async getAppVersions() {
       if (this.isCordova) {
         this.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
@@ -295,6 +321,7 @@ export default {
         this.appVersionNumber = 'Web';
       }
     },
+
     async fetchSettings() {
       try {
         await this.$store.dispatch('fetchSettings', true);
@@ -303,6 +330,7 @@ export default {
         console.error(error);
       }
     },
+
     async fetchAdvertisingId() {
       if (this.isCordova) {
         console.debug('Fetching IDFA or Android Advertising information');
@@ -321,6 +349,17 @@ export default {
         }
       }
     },
+
+    async getMeta() {
+      if (!this.$q.platform.is.cordova) {
+        return { web: true };
+      }
+      const versionNumber = await cordova.getAppVersion.getVersionNumber();
+      const versionCode = await cordova.getAppVersion.getVersionCode();
+      const packageName = await cordova.getAppVersion.getPackageName();
+      const app = { packageName, version: { versionNumber, versionCode } };
+      return { app, device };
+    },
     prepareVideoAd() {
       if (this.isCordova && this.$store.getters.rewardExpired) {
         console.debug('preparing a reward');
@@ -330,20 +369,25 @@ export default {
           });
       }
     },
+
     doMarkAdLoaded() {
       this.isReadyForThanks = true;
     },
+
     doMarkAdFailed() {
       this.isReadyForThanks = false;
     },
+
     doMarkAdClosed() {
       console.debug('this one was closed');
       this.prepareVideoAd();
     },
+
     doMarkAdCompleted() {
       console.debug('this one was completed');
       this.prepareVideoAd();
     },
+
     doMarkAdRewarded(params) {
       console.debug('this one was rewarded', params);
       this.isReadyForThanks = false;
@@ -351,13 +395,16 @@ export default {
         triggered: 'manually'
       }).then(this.doHandlePostRewardResponse);
     },
+
     doShowVideoAd() {
       this.$store.dispatch('showReward');
     },
+
     doUpdateSetting(setting, value) {
       // eslint-disable-next-line no-param-reassign
       setting.value = value;
     },
+
     async doSaveSettings() {
       this.doingLoad = true;
       this.settings.forEach(async (setting) => {
@@ -369,6 +416,7 @@ export default {
       this.doingLoad = false;
       this.$messages.show('Settings saved.');
     },
+
     doHandlePostRewardResponse(response) {
       const { data } = response;
       if (data.title && data.message) {
@@ -380,6 +428,54 @@ export default {
       if (data.reward) {
         this.$store.dispatch('setReward', data.reward);
       }
+    },
+
+    doDeleteAccount() {
+      this.$messages
+        .confirm('Deleting your account cannot be undone.Are you sure you want to?')
+        .then(this.doConfirmDelete);
+    },
+
+    async doConfirmDelete(shouldDelete) {
+      const {
+        id,
+        username,
+        name,
+        email
+      } = this.currentUser;
+      const contactForm = {
+        name,
+        email: email || 'info@bspdx.com',
+        subject: shouldDelete
+          ? `[${username}] Delete my account`
+          : `[${username}] Attempted to delete account`,
+        message: shouldDelete
+          ? `Please delete my account.\nUsername:${username}\nid: ${id}.`
+          : 'User changed their mind after hitting the delete button',
+        meta: await this.getMeta()
+      };
+
+      api.post('contact-us', contactForm)
+        .then(() => {
+          if (!shouldDelete) return;
+          this.doShowDeleteConfirmationMessage(!!email);
+        })
+        .catch((e) => {
+          console.error(e);
+          this.$messages.apiError(e);
+        });
+    },
+
+    doShowDeleteConfirmationMessage(showEmailSentence) {
+      let message = 'Your request for account deletion has been sent and should be complete within 24 hours.';
+      if (showEmailSentence) {
+        message += ' You will receive email confirmation once your account has been removed.';
+      }
+      message += ' Do you want to pop over to the Contact Page and tell us why?';
+      this.$messages.confirm(message)
+        .then((result) => {
+          if (result) this.$router.push('/app/contact');
+        });
     }
   }
 };
