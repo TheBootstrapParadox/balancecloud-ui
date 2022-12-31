@@ -57,7 +57,7 @@
             </div>
           </q-item-section>
         </q-item>
-        <q-item v-else>
+        <q-item v-else-if="!isCordova">
           <q-item-section>
             We are in development mode, but Cordova is not active in this platform.
           </q-item-section>

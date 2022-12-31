@@ -36,29 +36,29 @@ function getAdmobIdsForPlatform(adPlatform) {
         android: {
           banner: 'ca-app-pub-3940256099942544/6300978111',
           interstitial: 'ca-app-pub-3940256099942544/1033173712',
-          reward: 'ca-app-pub-3940256099942544/5224354917',
+          reward: 'ca-app-pub-3940256099942544/5224354917'
         },
         ios: {
           banner: 'ca-app-pub-3940256099942544/2934735716',
           interstitial: 'ca-app-pub-3940256099942544/4411468910',
-          reward: 'ca-app-pub-3940256099942544/1712485313',
-        },
+          reward: 'ca-app-pub-3940256099942544/1712485313'
+        }
       };
     case 'android':
       return {
         android: {
           banner: 'ca-app-pub-7932351103067524/3394616260',
           interstitial: 'ca-app-pub-7932351103067524/5829207917',
-          reward: 'ca-app-pub-7932351103067524/4470866542',
-        },
+          reward: 'ca-app-pub-7932351103067524/4470866542'
+        }
       };
     case 'ios':
       return {
         ios: {
           banner: 'ca-app-pub-7932351103067524/7176936847',
           interstitial: 'ca-app-pub-7932351103067524/9983897731',
-          reward: 'ca-app-pub-7932351103067524/4731571053',
-        },
+          reward: 'ca-app-pub-7932351103067524/4731571053'
+        }
       };
     default:
       return {};
@@ -100,7 +100,7 @@ module.exports = function quasarSetup(ctx) {
     projectId: 'balance-your-checkbook',
     storageBucket: 'balance-your-checkbook.appspot.com',
     messagingSenderId: '650692486659',
-    appId: '1:650692486659:web:98aa60a31ba09d59371036',
+    appId: '1:650692486659:web:98aa60a31ba09d59371036'
   };
 
   console.debug(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`);
@@ -112,10 +112,10 @@ module.exports = function quasarSetup(ctx) {
     // https://v1.quasar.dev/quasar-cli/prefetch-feature
     // preFetch: true,
     boot: [
-      'bootstrap',
+      'bootstrap'
     ],
     css: [
-      'app.scss',
+      'app.scss'
     ],
     extras: [
       // 'ionicons-v4',
@@ -125,7 +125,7 @@ module.exports = function quasarSetup(ctx) {
       // 'themify',
       // 'line-awesome',
       'roboto-font',
-      'material-icons',
+      'material-icons'
     ],
     build: {
       vueRouterMode: 'hash',
@@ -137,7 +137,7 @@ module.exports = function quasarSetup(ctx) {
         CLIENT_ID: 1,
         ADMOB_IDS,
         ADSENSE_CLIENT_ID,
-        FIREBASE_CONFIG,
+        FIREBASE_CONFIG
       },
 
       // https://v1.quasar.dev/quasar-cli/handling-webpack
@@ -145,14 +145,14 @@ module.exports = function quasarSetup(ctx) {
       chainWebpack(chain) {
         chain.plugin('eslint-webpack-plugin')
           .use(ESLintPlugin, [{ extensions: ['js', 'vue'] }]);
-      },
+      }
     },
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-devServer
     devServer: {
       https: false,
       port: 8080,
-      open: false, // opens browser window automatically
+      open: false // opens browser window automatically
     },
 
     // https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-framework
@@ -163,8 +163,8 @@ module.exports = function quasarSetup(ctx) {
         loadingBar: {
           color: 'primary',
           position: 'bottom',
-          size: '5px',
-        },
+          size: '5px'
+        }
       },
       importStrategy: 'auto',
       plugins: [
@@ -173,8 +173,8 @@ module.exports = function quasarSetup(ctx) {
         'Notify',
         'LoadingBar',
         'LocalStorage',
-        'SessionStorage',
-      ],
+        'SessionStorage'
+      ]
     },
 
     // animations: 'all', // --- includes all animations
@@ -183,7 +183,7 @@ module.exports = function quasarSetup(ctx) {
 
     // https://v1.quasar.dev/quasar-cli/developing-ssr/configuring-ssr
     ssr: {
-      pwa: false,
+      pwa: false
     },
 
     // https://v1.quasar.dev/quasar-cli/developing-pwa/configuring-pwa
@@ -204,30 +204,30 @@ module.exports = function quasarSetup(ctx) {
           {
             src: 'icons/icon-128x128.png',
             sizes: '128x128',
-            type: 'image/png',
+            type: 'image/png'
           },
           {
             src: 'icons/icon-192x192.png',
             sizes: '192x192',
-            type: 'image/png',
+            type: 'image/png'
           },
           {
             src: 'icons/icon-256x256.png',
             sizes: '256x256',
-            type: 'image/png',
+            type: 'image/png'
           },
           {
             src: 'icons/icon-384x384.png',
             sizes: '384x384',
-            type: 'image/png',
+            type: 'image/png'
           },
           {
             src: 'icons/icon-512x512.png',
             sizes: '512x512',
-            type: 'image/png',
-          },
-        ],
-      },
+            type: 'image/png'
+          }
+        ]
+      }
     },
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/developing-cordova-apps/configuring-cordova
@@ -235,7 +235,7 @@ module.exports = function quasarSetup(ctx) {
       // noIosLegacyBuildFlag: true, // uncomment only if you know what you are doing
       iosStatusBarPadding: true,
       backButton: true,
-      backButtonExit: '*', /* [
+      backButtonExit: '*' /* [
         '/',
         '/signin',
         '/app/accounts'
@@ -244,7 +244,7 @@ module.exports = function quasarSetup(ctx) {
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/developing-capacitor-apps/configuring-capacitor
     capacitor: {
-      hideSplashscreen: true,
+      hideSplashscreen: true
     },
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/developing-electron-apps/configuring-electron
@@ -267,7 +267,7 @@ module.exports = function quasarSetup(ctx) {
       builder: {
         // https://www.electron.build/configuration/configuration
 
-        appId: 'balance-cloud',
+        appId: 'balance-cloud'
       },
 
       // More info: https://v1.quasar.dev/quasar-cli/developing-electron-apps/node-integration
@@ -276,7 +276,7 @@ module.exports = function quasarSetup(ctx) {
       extendWebpack(/* cfg */) {
         // do something with Electron main process Webpack cfg
         // chainWebpack also available besides this extendWebpack
-      },
-    },
+      }
+    }
   };
 };
