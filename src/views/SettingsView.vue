@@ -444,8 +444,8 @@ export default {
         email
       } = this.currentUser;
       const contactForm = {
-        name,
-        email: email || 'info@bspdx.com',
+        name: name ?? username,
+        email: email ?? 'info@bspdx.com',
         subject: shouldDelete
           ? `[${username}] Delete my account`
           : `[${username}] Attempted to delete account`,

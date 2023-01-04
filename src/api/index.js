@@ -105,7 +105,9 @@ const api = {
     return service.get(`accounts/${accountId}/transactions${queryString}`);
   },
 
-  postReward: async (payload) => service.post('rewards', { payload })
+  postReward: async (payload) => service.post('rewards', { payload }),
+
+  deleteMe: async () => service.delete('/me')
 };
 
 export default api;
