@@ -455,7 +455,7 @@ export default {
         meta: await this.getMeta()
       };
 
-      api.post('contact-us', contactForm)
+      api.deleteMe()
         .then(() => {
           if (!shouldDelete) return;
           this.doShowDeleteConfirmationMessage(!!email);
@@ -467,7 +467,7 @@ export default {
     },
 
     doShowDeleteConfirmationMessage(showEmailSentence) {
-      let message = 'Your request for account deletion has been sent and should be complete within 24 hours.';
+      let message = 'Your account deletion has been sent and should be complete within 24 hours.';
       if (showEmailSentence) {
         message += ' You will receive email confirmation once your account has been removed.';
       }
@@ -475,6 +475,7 @@ export default {
       this.$messages.confirm(message)
         .then((result) => {
           if (result) this.$router.push('/app/contact');
+          else this.$router.replace('/');
         });
     }
   }
