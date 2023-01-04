@@ -25,9 +25,9 @@ const store = {
       commit('SET_APP_HEADER_HEIGHT', height);
     },
     initialize({ commit, dispatch }) {
-      dispatch('fetchReward');
       dispatch('fetchStoredToken');
       dispatch('fetchStoredUser');
+      dispatch('fetchReward');
       commit('SET_CORDOVA', Platform.is.cordova);
     },
 
