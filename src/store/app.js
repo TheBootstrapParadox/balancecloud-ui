@@ -24,10 +24,11 @@ const store = {
       const height = document.querySelector('.q-header').offsetHeight;
       commit('SET_APP_HEADER_HEIGHT', height);
     },
-    initialize({ commit, dispatch }) {
+
+    async initialize({ commit, dispatch }) {
       dispatch('fetchStoredToken');
       dispatch('fetchStoredUser');
-      dispatch('fetchReward');
+      await dispatch('fetchReward');
       commit('SET_CORDOVA', Platform.is.cordova);
     },
 
