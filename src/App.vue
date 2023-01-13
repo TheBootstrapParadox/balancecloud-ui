@@ -1,5 +1,65 @@
 <template>
   <router-view v-if="ready" id="q-app" />
+  <q-layout v-else view="hHh lpR fFf">
+    <q-page-container>
+      <q-page>
+        <q-header>
+          <q-toolbar>
+            <q-toolbar-title>
+              BalanceCloud
+            </q-toolbar-title>
+          </q-toolbar>
+        </q-header>
+
+        <div class="q-pa-md">
+          <q-item style="max-width: 300px">
+            <q-item-section avatar>
+              <q-skeleton type="QAvatar" />
+            </q-item-section>
+
+            <q-item-section>
+              <q-item-label>
+                <q-skeleton type="text" />
+              </q-item-label>
+              <q-item-label caption>
+                <q-skeleton type="text" width="65%" />
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+
+          <q-item style="max-width: 300px">
+            <q-item-section avatar>
+              <q-skeleton type="QAvatar" />
+            </q-item-section>
+
+            <q-item-section>
+              <q-item-label>
+                <q-skeleton type="text" />
+              </q-item-label>
+              <q-item-label caption>
+                <q-skeleton type="text" width="90%" />
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+
+          <q-item style="max-width: 300px">
+            <q-item-section avatar>
+              <q-skeleton type="QAvatar" />
+            </q-item-section>
+
+            <q-item-section>
+              <q-item-label>
+                <q-skeleton type="text" width="35%" />
+              </q-item-label>
+              <q-item-label caption>
+                <q-skeleton type="text" />
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+        </div>
+      </q-page>
+    </q-page-container>
+  </q-layout>
 </template>
 
 <script>
@@ -18,21 +78,20 @@ export default {
     '$q.screen.name': 'doResizeScreen'
   },
   created() {
-    this.$store.dispatch('initialize');
-
-    // Cordova vs non-cordova:
-    if (this.$q.platform.is.cordova) {
-      this.prepareCordovaInitialization();
-    } else {
-      this.prepareWebInitialization();
-    }
+    this.$store.dispatch('initialize')
+      .then(() => {
+        // Cordova vs non-cordova:
+        if (this.$q.platform.is.cordova) {
+          this.prepareCordovaInitialization();
+        } else {
+          this.prepareWebInitialization();
+        }
+      });
 
     this.setDarkModePreference();
   },
   mounted() {
-    window.Quasar = this.$q;
-    // Admob
-    /* (!process.env.DEV) && */ this.prepareAdMobInitialization();
+    // window.Quasar = this.$q;
   },
   methods: {
     loadAdSense() {
@@ -76,6 +135,9 @@ export default {
 
         if (this.$q.platform.is.android) StatusBar.backgroundColorByHexString('#0A7F01');
 
+        // Admob
+        /* (!process.env.DEV) && */ this.prepareAdMobInitialization();
+
         this.ready = true;
       });
     },
@@ -85,7 +147,7 @@ export default {
       //   const firebaseConfig = process.env.FIREBASE_CONFIG
       //   firebase.initializeApp(firebaseConfig)
       // }
-      // this.loadAdSense()
+      this.loadAdSense();
       this.ready = true;
     },
 

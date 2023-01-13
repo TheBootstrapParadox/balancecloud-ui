@@ -31,6 +31,11 @@
             </q-item-section>
           </template>
         </q-item>
+        <q-item v-if="(isDev || isCordova) && !rewardExpired">
+          <q-item-section>
+            Ad-Free until: {{ rewardExpiry | toLocaleDate }}
+          </q-item-section>
+        </q-item>
         <q-item v-if="isDev && isCordova">
           <q-item-section>
             <div class="row" vertical-align="center">
@@ -163,7 +168,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['currentUser']),
+    ...mapGetters(['currentUser', 'rewardExpiry', 'rewardExpired']),
     isDev() {
       return process.env.NODE_ENV === 'development';
     },
@@ -361,7 +366,7 @@ export default {
       return { app, device };
     },
     prepareVideoAd() {
-      if (this.isCordova && this.$store.getters.rewardExpired) {
+      if (this.isCordova && this.rewardExpired) {
         console.debug('preparing a reward');
         this.$store.dispatch('prepareReward', { autoShow: false, force: true })
           .catch((error) => {
@@ -438,22 +443,22 @@ export default {
 
     async doConfirmDelete(shouldDelete) {
       const {
-        id,
-        username,
-        name,
+        // id,
+        // username,
+        // name,
         email
       } = this.currentUser;
-      const contactForm = {
-        name: name ?? username,
-        email: email ?? 'info@bspdx.com',
-        subject: shouldDelete
-          ? `[${username}] Delete my account`
-          : `[${username}] Attempted to delete account`,
-        message: shouldDelete
-          ? `Please delete my account.\nUsername:${username}\nid: ${id}.`
-          : 'User changed their mind after hitting the delete button',
-        meta: await this.getMeta()
-      };
+      // const contactForm = {
+      //   name: name ?? username,
+      //   email: email ?? 'info@bspdx.com',
+      //   subject: shouldDelete
+      //     ? `[${username}] Delete my account`
+      //     : `[${username}] Attempted to delete account`,
+      //   message: shouldDelete
+      //     ? `Please delete my account.\nUsername:${username}\nid: ${id}.`
+      //     : 'User changed their mind after hitting the delete button',
+      //   meta: await this.getMeta()
+      // };
 
       api.deleteMe()
         .then(() => {
