@@ -80,6 +80,20 @@
               </div>
             </template>
 
+            <!-- Ad link item -->
+            <q-item v-if="shouldShowRewardLink">
+              <q-item-section>
+                <q-btn
+                  align="left"
+                  icon="do_disturb_on"
+                  ripple
+                  dense
+                  class="text-red"
+                  label="Do you hate ads"
+                  @click="doOpenRewardView" />
+              </q-item-section>
+            </q-item>
+
             <!-- Padding element since I insist on using a sticky FAB -->
             <q-item :class="['transaction', 'no-border']" class="q-py-md">
               <q-item-section>
@@ -154,6 +168,10 @@ export default {
     },
     isTablet() {
       return this.$q.platform.is.ipad || this.$q.screen.gt.sm;
+    },
+    shouldShowRewardLink() {
+      return this.$store.getters.rewardExpired
+      && (this.$q.platform.is.cordova || process.env.NODE_ENV === 'development');
     },
     currentBalanceHeight() {
       console.debug('currentBalanceRef', this.$refs.currentBalance);
@@ -407,6 +425,10 @@ export default {
           default: break;
         }
       }
+    },
+
+    doOpenRewardView() {
+      this.$router.push('/app/reward');
     },
 
     doOpenTransaction(id) {

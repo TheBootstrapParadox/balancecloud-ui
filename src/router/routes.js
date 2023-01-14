@@ -5,6 +5,7 @@ import AccountTransactions from 'src/views/Account_Transactions';
 import ContactUs from 'src/views/ContactUs';
 import WhatsNew from 'src/views/WhatsNew';
 import PageContactUs from 'src/views/PageContactUs';
+import RewardAd from 'src/views/RewardAd';
 import SignIn from 'src/views/SignIn';
 import SignUp from 'src/views/SignUp';
 import SettingsView from 'src/views/SettingsView';
@@ -16,7 +17,7 @@ const routes = [
     path: '/',
     component: {
       render() {
-        return document.createElement('span');
+        return document.createElement('section');
       },
       created() {
         this.$router.push(this.$store.getters.isAuthenticated ? '/app/accounts' : '/signin');
@@ -106,6 +107,13 @@ const routes = [
           backButton: true
         },
         component: SettingsView
+      },
+      {
+        path: 'reward',
+        meta: {
+          backButton: true
+        },
+        component: RewardAd
       },
       {
         path: 'contact',
