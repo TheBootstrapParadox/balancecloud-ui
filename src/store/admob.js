@@ -4,7 +4,7 @@ import Storage from 'src/utils/storage';
 import { Platform } from 'quasar';
 
 const defaultPosition = 'bottom';
-const interstitialThreshold = 15;
+const interstitialThreshold = 10;
 // eslint-disable-next-line no-unused-vars
 const unsupportedPlatformErrorMessage = 'This platform is not ad-supported';
 
@@ -201,6 +201,9 @@ const store = {
         Storage.set('interstitialCount', interstitialCount);
         if (interstitialCount % interstitialThreshold === 0) {
           return dispatch('showInterstitial');
+        }
+        if (interstitialCount % interstitialThreshold === interstitialThreshold - 1) {
+          return dispatch('prepareInterstitial');
         }
       } catch (e) {
         console.error(e);
