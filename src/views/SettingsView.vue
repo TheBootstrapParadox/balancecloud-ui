@@ -1,4 +1,3 @@
-<!-- eslint-disable max-len -->
 <template>
   <q-page class="settings" :style-fn="stylePage">
     <q-scroll-area :style="`height:${pageHeight}px;`">
@@ -31,42 +30,6 @@
             </q-item-section>
           </template>
         </q-item>
-        <q-item v-if="(isDev || isCordova) && !rewardExpired">
-          <q-item-section>
-            Ad-Free until: {{ rewardExpiry | toLocaleDate }}
-          </q-item-section>
-        </q-item>
-        <q-item v-if="isDev && isCordova">
-          <q-item-section>
-            <div class="row" vertical-align="center">
-              <div class="col" width="100%">
-                DEV: {{
-                  $q.platform.is.android
-                    ? "Android Advertising ID"
-                    : "Apple IDFA"
-                }}
-              </div>
-            </div>
-            <div class="row" vertical-align="center">
-              <div class="col" width="100%">
-                <template v-if="advertisingId">
-                  {{ advertisingId }}
-                </template>
-                <template v-else-if="$q.platform.is.android">
-                  You may have ads personalization disabled,so BalanceCloud will be unable to get your advertising ID.
-                </template>
-                <template v-else>
-                  You may have "Limit ad tracking" enabled, so BalanceCloud will be unable to get your IDFA.
-                </template>
-              </div>
-            </div>
-          </q-item-section>
-        </q-item>
-        <q-item v-else-if="!isCordova">
-          <q-item-section>
-            We are in development mode, but Cordova is not active in this platform.
-          </q-item-section>
-        </q-item>
         <q-item v-if="appVersionNumber">
           <q-item-section>
             <q-item-label>
@@ -82,41 +45,12 @@
             </q-item-label>
           </q-item-section>
         </q-item>
-        <q-item v-if="isCordova && isReadyForThanks">
-          <q-item-section>
-            <q-card>
-              <q-card-section>
-                <span class="text-h4">Show thanks?</span>
-              </q-card-section>
 
-              <q-card-section>
-                <p>
-                  Making this app is a lot of work, and buying the developer a coffee would go a long way.
-                  But unless you live in the same time zone, we can't exactly just meet up for coffee, so you can do the next best thing and watch an ad.
-                  As a bonus, I'll disable the little ads at the bottom of the screen for a day.
-                </p>
-
-                <!-- <p>
-                  Once the developer of the reward video plugin provides the requisite server-side verification, you will be
-                  able to watch a special video ad to turn off Ads for a day. For now, pressing the button just send anonymous thanks my way.
-                </p> -->
-              </q-card-section>
-              <q-card-actions>
-                <q-btn
-                  modifier="primary"
-                  class="form-control"
-                  label="View Ad for Ad-Free Week"
-                  @click="doShowVideoAd"
-                />
-              </q-card-actions>
-            </q-card>
-          </q-item-section>
-        </q-item>
         <q-item v-if="isDev || isCordova">
           <q-item-section>
             <q-card>
               <q-card-section>
-                <span class="text-h4">Delete your account?</span>
+                <span class="text-h5">Delete your account?</span>
               </q-card-section>
 
               <q-card-section>
@@ -132,7 +66,7 @@
                 class="form-control"
                 icon="delete"
                 label="Delete my account"
-                @click="doDeleteAccount"
+                @click="doAskToDeleteAccount"
               />
               </q-card-actions>
             </q-card>
@@ -161,13 +95,12 @@ export default {
       isReadyForThanks: false,
       settings: [],
       doingLoad: false,
-      advertisingId: null,
       appVersionNumber: null,
       appVersionCode: null
     };
   },
   computed: {
-    ...mapGetters(['currentUser', 'rewardExpiry', 'rewardExpired']),
+    ...mapGetters(['currentUser']),
     isDev() {
       return process.env.NODE_ENV === 'development';
     },
@@ -242,7 +175,7 @@ export default {
     document.removeEventListener('admob.rewarded.impression', this.doMarkAdCompleted);
     document.removeEventListener('admob.rewarded.reward', this.doMarkAdRewarded);
 
-    this.$store.dispatch('removeToolbarActionButton', 'Add');
+    this.$store.dispatch('removeToolbarActionButton', 'Save');
   },
   methods: {
     buildSettingsView() {
@@ -331,25 +264,6 @@ export default {
       }
     },
 
-    async fetchAdvertisingId() {
-      if (this.isCordova) {
-        console.debug('Fetching IDFA or Android Advertising information');
-        try {
-          const data = await this.$store.dispatch('getIdfaOrAaid');
-          console.debug(data);
-          if (!data.trackingLimited) {
-            this.advertisingId = data.idfa || data.aaid;
-            console.debug(this.advertisingId);
-          } else {
-            this.advertisingId = null;
-          }
-        } catch (e) {
-          // eslint-disable-next-line no-alert
-          alert(e);
-        }
-      }
-    },
-
     async getMeta() {
       if (!this.$q.platform.is.cordova) {
         return { web: true };
@@ -359,45 +273,6 @@ export default {
       const packageName = await cordova.getAppVersion.getPackageName();
       const app = { packageName, version: { versionNumber, versionCode } };
       return { app, device };
-    },
-    prepareVideoAd() {
-      if (this.isCordova && this.rewardExpired) {
-        console.debug('preparing a reward');
-        this.$store.dispatch('prepareReward', { autoShow: false, force: true })
-          .catch((error) => {
-            console.error(error);
-          });
-      }
-    },
-
-    doMarkAdLoaded() {
-      this.isReadyForThanks = true;
-    },
-
-    doMarkAdFailed() {
-      this.isReadyForThanks = false;
-    },
-
-    doMarkAdClosed() {
-      console.debug('this one was closed');
-      this.prepareVideoAd();
-    },
-
-    doMarkAdCompleted() {
-      console.debug('this one was completed');
-      this.prepareVideoAd();
-    },
-
-    doMarkAdRewarded(params) {
-      console.debug('this one was rewarded', params);
-      this.isReadyForThanks = false;
-      api.postReward({
-        triggered: 'manually'
-      }).then(this.doHandlePostRewardResponse);
-    },
-
-    doShowVideoAd() {
-      this.$store.dispatch('showReward');
     },
 
     doUpdateSetting(setting, value) {
@@ -417,20 +292,7 @@ export default {
       this.$messages.show('Settings saved.');
     },
 
-    doHandlePostRewardResponse(response) {
-      const { data } = response;
-      if (data.title && data.message) {
-        this.$messages.alert(data)
-          .then(() => {
-            this.$store.dispatch('fetchSettings');
-          });
-      }
-      if (data.reward) {
-        this.$store.dispatch('setReward', data.reward);
-      }
-    },
-
-    doDeleteAccount() {
+    doAskToDeleteAccount() {
       this.$messages
         .confirm('Deleting your account cannot be undone.Are you sure you want to?')
         .then(this.doConfirmDelete);
