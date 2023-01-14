@@ -186,8 +186,18 @@ export default {
         const versionCode = await cordova.getAppVersion.getVersionCode();
         const packageName = await cordova.getAppVersion.getPackageName();
         const app = { packageName, version: { versionNumber, versionCode } };
-        this.contactForm.meta = { app, device };
+        this.contactForm.meta = { app };
+        return;
       }
+      this.contactForm.meta = {
+        app: {
+          packageName: 'BalanceCloud',
+          version: {
+            versionNumber: process.env.VERSION,
+            versionCode: 'PWA-Web'
+          }
+        }
+      };
     },
     addUser() {
       try {

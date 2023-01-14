@@ -3,6 +3,7 @@
 /* eslint-env node */
 /* eslint-disable no-unused-vars */
 const ESLintPlugin = require('eslint-webpack-plugin');
+const { version } = require('./package.json');
 
 function getEnvironmentName(dev) {
   switch (process.env.API) {
@@ -131,6 +132,7 @@ module.exports = function quasarSetup(ctx) {
       vueRouterMode: 'hash',
 
       env: {
+        VERSION: version,
         API_HOST,
         API_URL: '/api/v1',
         CLIENT_SECRET,
