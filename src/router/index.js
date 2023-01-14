@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
+import { Platform } from 'quasar';
 
 import store from 'src/store';
 import routes from './routes';
@@ -16,6 +17,7 @@ const Router = new VueRouter(
 
 Router.beforeResolve((to, prev, next) => {
   const { dispatch, getters } = store;
+  if (Platform.is.cordova) store.dispatch('showInterstitialIfAtThreshold');
   dispatch('setToolbarTitle', to.name || 'BalanceCloud');
   dispatch('setToolbarBackButtonVisibility', !!to.matched.some((record) => record.meta.backButton));
   dispatch('setFabVisibility', !!to.matched.some((record) => record.meta.fab));
