@@ -160,8 +160,7 @@ export default {
       take: 25,
       skip: 0,
       filterVisible: false,
-      state: null,
-      bannerTimer: new Date()
+      state: null
     };
   },
   computed: {
@@ -214,9 +213,6 @@ export default {
     }
   },
   created() {
-    // Show Banner
-    this.showBanner(true);
-
     this.loadFilters();
     this.refreshPage();
   },
@@ -250,26 +246,10 @@ export default {
     }
   },
   beforeDestroy() {
-    // Hide Banner
-    if (this.$store.getters.isCordova) {
-      try {
-        this.$store.dispatch('hideBanner');
-      } catch (error) {
-        console.error(error);
-      }
-    }
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsTotals');
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter');
   },
   methods: {
-    showBanner(force = false) {
-      if (force || this.bannerTimer + (1000 * 60) < new Date()) {
-        if (this.$q.platform.is.cordova) {
-          this.$store.dispatch('showBanner');
-        }
-        this.bannerTimer = new Date();
-      }
-    },
     calculateTake() {
       const viewHeight = height(this.$el);
       const transactionHeight = 70;
@@ -404,7 +384,6 @@ export default {
     },
 
     doRefreshAccount() {
-      this.showBanner();
       this.getAccountBalance();
       // this.refreshPage(false)
     },

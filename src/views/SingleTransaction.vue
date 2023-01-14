@@ -214,6 +214,7 @@ export default {
     }
   },
   mounted() {
+    this.showBanner(true);
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
@@ -226,10 +227,29 @@ export default {
     this.fetchTransactionNames();
     this.getTransaction();
   },
+  beforeDestroy() {
+    // Hide Banner
+    if (this.$store.getters.isCordova) {
+      try {
+        this.$store.dispatch('hideBanner');
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'Add');
   },
   methods: {
+    showBanner(force = false) {
+      if (force || this.bannerTimer + (1000 * 60) < new Date()) {
+        if (this.$q.platform.is.cordova) {
+          this.$store.dispatch('showBanner');
+        }
+        this.bannerTimer = new Date();
+      }
+    },
+
     async fetchTransactionNames(search = null) {
       try {
         const data = JSON.parse(JSON.stringify(this.$store.getters.transactionNames));
