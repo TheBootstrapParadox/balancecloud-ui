@@ -21,24 +21,7 @@
       :account="account"
     />
 
-    <!-- Skeleton -->
-    <q-list v-if="!ready" bordered separator>
-      <q-item
-        v-for="idx in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"
-        :key="idx"
-        class="q-py-md"
-      >
-        <q-item-section>
-          <q-item-label :lines="1" class="text-body1">
-            <q-skeleton type="text" />
-          </q-item-label>
-          <q-item-label caption>
-            <q-skeleton type="text" />
-          </q-item-label>
-        </q-item-section>
-      </q-item>
-    </q-list>
-    <!--/Skeleton -->
+    <skeleton-list v-if="!ready" :length="15" />
 
     <q-scroll-area
       ref="scrollArea"
@@ -59,6 +42,7 @@
 
         <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list bordered separator>
+            <!-- Filter info -->
             <q-item v-if="filters.name" class="transaction-filter-name-header">
               <q-item-section>
                 <q-item-label :lines="1" class="text-body1">
@@ -79,6 +63,8 @@
                 </q-item-label>
               </q-item-section>
             </q-item>
+
+            <!-- Transactions list -->
             <transaction-list-item
               v-for="(transaction, idx) in transactions"
               :key="`${transaction.id}_${idx}`"
@@ -97,8 +83,7 @@
             <!-- Padding element since I insist on using a sticky FAB -->
             <q-item :class="['transaction', 'no-border']" class="q-py-md">
               <q-item-section>
-                <q-item-label :lines="1" class="text-body1"> </q-item-label>
-                <q-item-label caption> </q-item-label>
+                <q-item-label :lines="4" class="text-body" />
               </q-item-section>
 
               <q-item-section side>
@@ -126,18 +111,18 @@
 </template>
 
 <script>
+import { dom } from 'quasar';
+import { DateTime } from 'luxon';
 import api from 'src/api';
 import Storage from 'src/utils/storage';
-import { DateTime } from 'luxon';
 import stylePage from 'src/utils/stylepage';
-
-import { dom } from 'quasar';
 
 const { height } = dom;
 
 export default {
   name: 'AccountTransactions',
   components: {
+    SkeletonList: () => import('src/components/SkeletonList'),
     StartingBalance: () => import('src/components/StartingBalance'),
     CurrentBalance: () => import('src/components/CurrentBalance'),
     TransactionListItem: () => import('src/components/TransactionListItem'),
@@ -167,7 +152,7 @@ export default {
     ready() {
       return !!this.account;
     },
-    tablet() {
+    isTablet() {
       return this.$q.platform.is.ipad || this.$q.screen.gt.sm;
     },
     currentBalanceHeight() {

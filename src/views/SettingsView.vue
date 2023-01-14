@@ -74,7 +74,7 @@
             </q-item-label>
           </q-item-section>
           <q-item-section>
-            <q-item-label>
+            <q-item-label class="text-right">
               {{ appVersionNumber }}
               <template v-if="appVersionCode">
                 ({{ appVersionCode }})
@@ -156,7 +156,6 @@ export default {
     InputText: () => import('src/components/InputText')
   },
   mixins: [stylePage],
-  props: {},
   data() {
     return {
       isReadyForThanks: false,
@@ -212,9 +211,6 @@ export default {
         }))
       ];
     }
-    // randomAd() {
-    //   return this.amazonAds[Math.floor(Math.random() * this.amazonAds.length)];
-    // },
   },
   created() {
     this.buildSettingsView();
@@ -227,13 +223,11 @@ export default {
     document.addEventListener('admob.rewarded.reward', this.doMarkAdRewarded);
 
     this.fetchSettings();
-    this.fetchAdvertisingId();
-    this.prepareVideoAd();
     this.getAppVersions();
 
     this.$store.dispatch('addToolbarActionButton', {
       button: {
-        name: 'Add',
+        name: 'Save',
         icon: 'done',
         dataButtonType: 'toolbar-save-button',
         clickHandler: this.doSaveSettings
@@ -323,7 +317,8 @@ export default {
         this.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
         this.appVersionCode = await cordova.getAppVersion.getVersionCode();
       } else {
-        this.appVersionNumber = 'Web';
+        this.appVersionNumber = process.env.VERSION;
+        this.appVersionCode = 'PWA-Web';
       }
     },
 
