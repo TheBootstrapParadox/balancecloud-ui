@@ -37,7 +37,7 @@ const alert = (message) => {
   return new Promise((resolve, reject) => {
     Dialog.create({
       title,
-      message,
+      message
     })
       .onOk(() => {
         resolve();
@@ -63,7 +63,7 @@ const confirm = (message) => {
       title,
       message,
       cancel: true,
-      persistent: true,
+      persistent: true
     })
       .onOk(() => {
         resolve(true);
@@ -85,7 +85,7 @@ const install = function (Vue) {
     confirm,
     show,
     warn,
-    error,
+    error
   };
 };
 

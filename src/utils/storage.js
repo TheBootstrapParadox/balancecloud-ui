@@ -28,5 +28,5 @@ export default {
   },
   remove(prop) {
     return LocalStorage.remove(prop);
-  },
+  }
 };

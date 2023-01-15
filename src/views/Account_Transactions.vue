@@ -21,24 +21,7 @@
       :account="account"
     />
 
-    <!-- Skeleton -->
-    <q-list v-if="!ready" bordered separator>
-      <q-item
-        v-for="idx in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"
-        :key="idx"
-        class="q-py-md"
-      >
-        <q-item-section>
-          <q-item-label :lines="1" class="text-body1">
-            <q-skeleton type="text" />
-          </q-item-label>
-          <q-item-label caption>
-            <q-skeleton type="text" />
-          </q-item-label>
-        </q-item-section>
-      </q-item>
-    </q-list>
-    <!--/Skeleton -->
+    <skeleton-list v-if="!ready" :length="15" />
 
     <q-scroll-area
       ref="scrollArea"
@@ -59,6 +42,7 @@
 
         <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list bordered separator>
+            <!-- Filter info -->
             <q-item v-if="filters.name" class="transaction-filter-name-header">
               <q-item-section>
                 <q-item-label :lines="1" class="text-body1">
@@ -79,6 +63,8 @@
                 </q-item-label>
               </q-item-section>
             </q-item>
+
+            <!-- Transactions list -->
             <transaction-list-item
               v-for="(transaction, idx) in transactions"
               :key="`${transaction.id}_${idx}`"
@@ -94,11 +80,24 @@
               </div>
             </template>
 
+            <!-- Ad link item -->
+            <q-item v-if="shouldShowRewardLink">
+              <q-item-section>
+                <q-btn
+                  align="left"
+                  icon="do_disturb_on"
+                  ripple
+                  dense
+                  class="text-red"
+                  label="Do you hate ads"
+                  @click="doOpenRewardView" />
+              </q-item-section>
+            </q-item>
+
             <!-- Padding element since I insist on using a sticky FAB -->
             <q-item :class="['transaction', 'no-border']" class="q-py-md">
               <q-item-section>
-                <q-item-label :lines="1" class="text-body1"> </q-item-label>
-                <q-item-label caption> </q-item-label>
+                <q-item-label :lines="4" class="text-body" />
               </q-item-section>
 
               <q-item-section side>
@@ -126,22 +125,22 @@
 </template>
 
 <script>
+import { dom } from 'quasar';
+import { DateTime } from 'luxon';
 import api from 'src/api';
 import Storage from 'src/utils/storage';
-import { DateTime } from 'luxon';
 import stylePage from 'src/utils/stylepage';
-
-import { dom } from 'quasar';
 
 const { height } = dom;
 
 export default {
   name: 'AccountTransactions',
   components: {
+    SkeletonList: () => import('src/components/SkeletonList'),
     StartingBalance: () => import('src/components/StartingBalance'),
     CurrentBalance: () => import('src/components/CurrentBalance'),
     TransactionListItem: () => import('src/components/TransactionListItem'),
-    TransactionsFilter: () => import('src/components/TransactionsFilter'),
+    TransactionsFilter: () => import('src/components/TransactionsFilter')
   },
   mixins: [stylePage],
   data() {
@@ -155,21 +154,24 @@ export default {
         name: null,
         showCleared: false,
         showFuture: true,
-        daysBack: 0,
+        daysBack: 0
       },
       take: 25,
       skip: 0,
       filterVisible: false,
-      state: null,
-      bannerTimer: new Date(),
+      state: null
     };
   },
   computed: {
     ready() {
       return !!this.account;
     },
-    tablet() {
+    isTablet() {
       return this.$q.platform.is.ipad || this.$q.screen.gt.sm;
+    },
+    shouldShowRewardLink() {
+      return this.$store.getters.rewardExpired
+      && (this.$q.platform.is.cordova || process.env.NODE_ENV === 'development');
     },
     currentBalanceHeight() {
       console.debug('currentBalanceRef', this.$refs.currentBalance);
@@ -191,18 +193,18 @@ export default {
         console.error(e);
         return [];
       }
-    },
+    }
   },
   watch: {
     '$route.params.accountId': {
       handler(accountId) {
         this.accountId = accountId;
-      },
+      }
     },
     '$store.getters.latestKey': {
       handler(keyEvent) {
         this.doKeyAction(keyEvent);
-      },
+      }
     },
     $route(to, from) {
       if (from.name === to.name) {
@@ -211,12 +213,9 @@ export default {
     },
     filters(filters) {
       Storage.setJSON('accountTransactionsFilters', filters);
-    },
+    }
   },
   created() {
-    // Show Banner
-    this.showBanner(true);
-
     this.loadFilters();
     this.refreshPage();
   },
@@ -227,18 +226,18 @@ export default {
         name: 'TransactionsTotals',
         icon: 'timeline',
         dataButtonType: 'toolbar-timeline-button',
-        clickHandler: this.doOpenTimeline,
+        clickHandler: this.doOpenTimeline
       },
-      end: true,
+      end: true
     });
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'TransactionsFilter',
         icon: 'filter_alt',
         dataButtonType: 'toolbar-filter-button',
-        clickHandler: this.doToggleFilterTransactions,
+        clickHandler: this.doToggleFilterTransactions
       },
-      end: true,
+      end: true
     });
 
     try {
@@ -250,26 +249,10 @@ export default {
     }
   },
   beforeDestroy() {
-    // Hide Banner
-    if (this.$store.getters.isCordova) {
-      try {
-        this.$store.dispatch('hideBanner');
-      } catch (error) {
-        console.error(error);
-      }
-    }
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsTotals');
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter');
   },
   methods: {
-    showBanner(force = false) {
-      if (force || this.bannerTimer + (1000 * 60) < new Date()) {
-        if (this.$q.platform.is.cordova) {
-          this.$store.dispatch('showBanner');
-        }
-        this.bannerTimer = new Date();
-      }
-    },
     calculateTake() {
       const viewHeight = height(this.$el);
       const transactionHeight = 70;
@@ -280,11 +263,11 @@ export default {
       // Add these up front in case the account's already been fetched this session
       // TODO: Fix duplication of work
       this.account = this.$store.getters.accounts.find(
-        (a) => a.id === this.$route.params.accountId,
+        (a) => a.id === this.$route.params.accountId
       );
       if (this.account) {
         this.transactionsList = this.$store.getters.transactions(
-          this.account.id,
+          this.account.id
         );
       }
 
@@ -293,7 +276,7 @@ export default {
         this.$store.dispatch('setToolbarTitle', this.account.name);
         if (resetSkip) this.skip = 0;
         this.transactionsList = this.$store.getters.transactions(
-          this.account.id,
+          this.account.id
         );
         await this.getAccountBalance();
         await this.getTransactions();
@@ -315,9 +298,9 @@ export default {
           queryFilter.minDate = DateTime
             .utc()
             .minus({ days: this.filters.daysBack })
-            .toISOString();
+            .toString();
         }
-        if (!this.filters.showFuture) queryFilter.maxDate = DateTime.utc().toISOString();
+        if (!this.filters.showFuture) queryFilter.maxDate = DateTime.utc().toString();
         if (this.filters.name) queryFilter.name = this.filters.name;
         if (this.skip > 0) {
           queryFilter.skip = this.skip * this.take;
@@ -331,7 +314,7 @@ export default {
       try {
         await this.$store.dispatch('getAccounts', force);
         this.account = this.$store.getters.accounts.find(
-          (a) => a.id === this.$route.params.accountId,
+          (a) => a.id === this.$route.params.accountId
         );
         if (!this.account) {
           this.$router.go(-1);
@@ -350,7 +333,7 @@ export default {
     async getAccountBalance() {
       const balanceData = await this.$store.dispatch(
         'getAccountBalance',
-        this.accountId,
+        this.accountId
       );
       this.account.balance = balanceData;
     },
@@ -364,8 +347,8 @@ export default {
         'getAccountTransactions',
         {
           accountId: this.account.id,
-          params: queryFilter,
-        },
+          params: queryFilter
+        }
       );
       this.transactionsList = accountTransactions;
       if (doLoad) {
@@ -388,11 +371,11 @@ export default {
         'getAccountTransactions',
         {
           accountId: this.account.id,
-          params: queryFilter,
-        },
+          params: queryFilter
+        }
       );
       this.transactionsList.transactions.push(
-        ...accountTransactions.transactions,
+        ...accountTransactions.transactions
       );
       done(accountTransactions.count < this.take);
     },
@@ -404,14 +387,13 @@ export default {
     },
 
     doRefreshAccount() {
-      this.showBanner();
       this.getAccountBalance();
       // this.refreshPage(false)
     },
 
     doKeyAction(evt) {
       const {
-        key, shiftKey, metaKey, altKey,
+        key, shiftKey, metaKey, altKey
       } = evt;
       if (!this.filterVisible) {
         if (shiftKey) {
@@ -445,14 +427,18 @@ export default {
       }
     },
 
+    doOpenRewardView() {
+      this.$router.push('/app/reward');
+    },
+
     doOpenTransaction(id) {
       if (id) {
         this.$router.push(
-          `/app/accounts/${this.$route.params.accountId}/transactions/${id}`,
+          `/app/accounts/${this.$route.params.accountId}/transactions/${id}`
         );
       } else {
         this.$router.push(
-          `/app/accounts/${this.$route.params.accountId}/transactions/`,
+          `/app/accounts/${this.$route.params.accountId}/transactions/`
         );
       }
     },
@@ -464,20 +450,20 @@ export default {
           .transactions
           .find(
             // eslint-disable-next-line no-shadow
-            (transaction) => transaction.id === id,
+            (transaction) => transaction.id === id
           );
         transaction.cleared = !transaction.cleared;
         await api.put(
           `/transactions/${transaction.id}`,
-          transaction,
+          transaction
         );
         if (!this.filters.showCleared) {
           this.transactionsList.transactions.splice(
             this.transactionsList.transactions.findIndex(
               // eslint-disable-next-line no-shadow
-              (transaction) => transaction.id === id,
+              (transaction) => transaction.id === id
             ),
-            1,
+            1
           );
         }
         this.doRefreshAccount();
@@ -489,15 +475,15 @@ export default {
     async doDeleteTransaction(id) {
       try {
         const transaction = this.transactionsList.transactions.filter(
-          (singleTransaction) => singleTransaction.id === id,
+          (singleTransaction) => singleTransaction.id === id
         )[0];
         transaction.cleared = !transaction.cleared;
         await api.delete(`/transactions/${transaction.id}`);
         this.transactionsList.transactions.splice(
           this.transactionsList.transactions.findIndex(
-            (singleTransaction) => singleTransaction.id === id,
+            (singleTransaction) => singleTransaction.id === id
           ),
-          1,
+          1
         );
         this.doRefreshAccount();
       } catch (e) {
@@ -507,7 +493,7 @@ export default {
 
     doOpenTimeline() {
       this.$router.push(
-        `/app/accounts/${this.$route.params.accountId}/totals`,
+        `/app/accounts/${this.$route.params.accountId}/totals`
       );
     },
 
@@ -543,8 +529,8 @@ export default {
     doCancelTransactionFilter(cancelled) {
       if (cancelled) this.filters = this._filters;
       this.filterVisible = false;
-    },
-  },
+    }
+  }
 };
 </script>
 

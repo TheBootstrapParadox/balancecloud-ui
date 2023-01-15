@@ -2,7 +2,7 @@ const store = {
   state: {},
   mutations: {},
   actions: {},
-  getters: {},
+  getters: {}
 };
 
 export default store;

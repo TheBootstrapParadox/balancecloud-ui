@@ -1,7 +1,7 @@
 export default {
   data: () => (
     {
-      pageHeight: 0,
+      pageHeight: 0
     }
   ),
   methods:
@@ -9,8 +9,8 @@ export default {
     stylePage(offset, height) {
       this.pageHeight = height - offset;
       return {
-        height: `${this.pageHeight}px`,
+        height: `${this.pageHeight}px`
       };
-    },
-  },
+    }
+  }
 };

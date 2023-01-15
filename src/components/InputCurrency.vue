@@ -29,21 +29,21 @@ import { Money } from 'v-money';
 export default {
   name: 'InputCurrency',
   components: {
-    Money,
+    Money
   },
   props: {
     value: {
       type: Number,
-      required: true,
+      required: true
     },
     disabled: Boolean,
     placeholder: {
       type: String,
-      default: null,
+      default: null
     },
     type: {
       type: String,
-      default: 'text',
+      default: 'text'
     },
     moneyFormat: {
       type: Object,
@@ -51,25 +51,25 @@ export default {
         decimal: '.',
         thousands: ',',
         precision: 2,
-        masked: true,
-      }),
-    },
+        masked: true
+      })
+    }
   },
   data() {
     return {
-      inputValue: this.value,
+      inputValue: this.value
     };
   },
   computed: {
     currency() {
       return this.$store.getters.settings.currency;
-    },
+    }
   },
   watch: {
     inputValue(value) {
       this.$emit('input', Number(value.replace(/[^\d.]/g, '')));
-    },
-  },
+    }
+  }
 };
 </script>
 

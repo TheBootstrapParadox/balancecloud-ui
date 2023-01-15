@@ -5,7 +5,7 @@ import Router from 'src/router';
 
 const service = axios.create({
   baseURL: `${process.env.API_HOST}${process.env.API_URL}`,
-  timeout: 30000,
+  timeout: 30000
 });
 
 service.interceptors.request.use((config) => {
@@ -32,13 +32,13 @@ service.interceptors.response.use((response) => {
   if (error.message.startsWith('timeout')) {
     Dialog.create({
       message: 'An unexpected network error has occurred.',
-      title: 'Uh oh!',
+      title: 'Uh oh!'
     });
     throw new Error('An unexpected network error has occurred.');
   } else if (error.response.status === 503) {
     Dialog.create({
       message: 'The BalanceCloud server is unavailable right now.',
-      title: 'Uh oh!',
+      title: 'Uh oh!'
     });
     throw new Error('Uh oh. The BalanceCloud server is unavailable right now.');
   } else if (error.response.status === 401) {
@@ -67,7 +67,7 @@ const parseQueryString = (params) => {
         const param = prepareParam(params[prop]);
         queryArray.push({
           name: prop,
-          value: param.join(','),
+          value: param.join(',')
         });
       }
     }
@@ -96,7 +96,7 @@ const api = {
     const response = await service.get(`accounts/${accountId}?with=balance`);
     const { data } = response;
     return {
-      data: data.balance,
+      data: data.balance
     };
   },
 
@@ -106,6 +106,8 @@ const api = {
   },
 
   postReward: async (payload) => service.post('rewards', { payload }),
+
+  deleteMe: async () => service.delete('/me')
 };
 
 export default api;

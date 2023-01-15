@@ -85,20 +85,20 @@ import InputText from 'src/components/InputText';
 export default {
   name: 'TransactionsFilter',
   components: {
-    InputText,
+    InputText
   },
   props: {
     visible: Boolean,
     filters: {
       type: Object,
-      required: true,
-    },
+      required: true
+    }
   },
   data() {
     return {
       daysBackMin: 0,
       daysBackMax: 180,
-      data: { ...this.filters },
+      data: { ...this.filters }
     };
   },
   computed: {
@@ -111,16 +111,16 @@ export default {
           default:
             return this.data.daysBack;
         }
-      },
-    },
+      }
+    }
   },
   watch: {
     'data.daysBack': {
       handler(val) {
         this.data.daysBack = Number(val);
-      },
-    },
-  },
+      }
+    }
+  }
 };
 </script>
 

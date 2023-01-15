@@ -82,5 +82,7 @@ module.exports = {
     'func-names': ['warn', 'as-needed'],
     'no-param-reassign': 'off',
     'default-case': 'off',
+    'comma-dangle': ['error', 'never'],
+    'eol-last': 'off'
   }
 }
