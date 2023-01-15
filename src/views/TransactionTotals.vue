@@ -1,5 +1,5 @@
 <template>
-  <q-page class="transaction-totals">
+  <q-page class="transaction-totals" :style-fn="stylePage">
     <q-card class="dates">
       <q-card-section>
         <div class="row">
@@ -11,11 +11,9 @@
               @click="doGoPrevMonth"
             />
           </div>
-          <div
-            class="col-10 self-center text-center"
-          >
+          <div class="col-10 self-center text-center">
             Transaction Totals for
-            {{ minDate | toMonth }} {{ minDate.substr(0,4) }}
+            {{ minDate | toMonth }} {{ minDate.substr(0, 4) }}
             <!-- {{ minDate | toLocaleDate }}
             to
             {{ maxDate | toLocaleDate }} -->
@@ -27,8 +25,12 @@
                 default-view="Months"
                 years-in-month-view
                 mask="YYYY-MM-DD"
-                :navigation-min-year-month="getQuasarDateYearMonth(earliestTransaction)"
-                :navigation-max-year-month="getQuasarDateYearMonth(latestTransaction)"
+                :navigation-min-year-month="
+                  getQuasarDateYearMonth(earliestTransaction)
+                "
+                :navigation-max-year-month="
+                  getQuasarDateYearMonth(latestTransaction)
+                "
                 :default-year-month="getQuasarDateYearMonth(minDate)"
                 :landscape="$q.screen.gt.xs"
                 @input="handleDateInput"
@@ -65,29 +67,35 @@
     </q-list>
     <!--/Skeleton -->
 
-    <q-list v-if="totalsData.length" bordered separator>
-      <q-item
-        v-for="item in totalsData"
-        :key="item.name"
-        class="q-py-md"
-      >
-        <q-item-section @click="doOpenTransactionFilters(item)">
-          <q-item-label :lines="1" class="text-body1">
-            {{ item.name }}
-          </q-item-label>
-        </q-item-section>
-        <q-item-section side @click="doOpenTransactionFilters(item)">
-          <span :class="getItemClass(item.amount)">{{ Math.abs(item.amount) | toCurrency }}</span>
-        </q-item-section>
-      </q-item>
-    </q-list>
+    <q-scroll-area
+      v-if="totalsData.length"
+      ref="scrollArea"
+      :style="`height: ${pageHeight - 64}px`"
+    >
+      <q-list bordered separator>
+        <q-item v-for="item in totalsData" :key="item.name" class="q-py-md">
+          <q-item-section @click="doOpenTransactionFilters(item)">
+            <q-item-label :lines="1" class="text-body1">
+              {{ item.name }}
+            </q-item-label>
+          </q-item-section>
+          <q-item-section side @click="doOpenTransactionFilters(item)">
+            <span :class="getItemClass(item.amount)">{{
+              Math.abs(item.amount) | toCurrency
+            }}</span>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-scroll-area>
 
     <q-card v-else>
       <q-card-section>
-        <h2> Whoops </h2>
+        <h2>Whoops</h2>
         <p>
           Looks like there is no data for
-          <strong> {{ minDate | toMonth(true) }} {{ minDate.substr(0,4) }}. </strong>
+          <strong>
+            {{ minDate | toMonth(true) }} {{ minDate.substr(0, 4) }}.
+          </strong>
         </p>
       </q-card-section>
     </q-card>
@@ -97,9 +105,11 @@
 <script>
 import api from 'src/api';
 import { DateTime } from 'luxon';
+import stylePage from 'src/utils/stylepage';
 
 export default {
   name: 'TransactionTotals',
+  mixins: [stylePage],
   data() {
     return {
       ready: false,
@@ -109,7 +119,7 @@ export default {
       apiDelay: null,
       isDatePickerVisible: false,
       earliestTransaction: null,
-      latestTransaction: null,
+      latestTransaction: null
     };
   },
   computed: {
@@ -127,14 +137,14 @@ export default {
       const [year, month] = this.latestTransaction.split('-');
       const latestMonth = this.getMonth('end', year, month);
       return this.maxDate >= latestMonth;
-    },
+    }
   },
   watch: {
     '$store.getters.latestKey': {
       handler(keyEvent) {
         this.doKeyAction(keyEvent);
-      },
-    },
+      }
+    }
   },
   mounted() {
     this.getTotals();
@@ -166,9 +176,16 @@ export default {
       this.debouncedGetTotals();
     },
     debouncedGetTotals() {
-      const minDate = DateTime.fromISO(`${this.minDate}T00:00:00`).toUTC().toString();
-      const maxDate = DateTime.fromISO(`${this.maxDate}T23:59:59`).toUTC().toString();
-      api.get(`/accounts/${this.accountId}/transaction-totals?min_date=${minDate}&max_date=${maxDate}`)
+      const minDate = DateTime.fromISO(`${this.minDate}T00:00:00`)
+        .toUTC()
+        .toString();
+      const maxDate = DateTime.fromISO(`${this.maxDate}T23:59:59`)
+        .toUTC()
+        .toString();
+      api
+        .get(
+          `/accounts/${this.accountId}/transaction-totals?min_date=${minDate}&max_date=${maxDate}`
+        )
         .then(({ data, headers }) => {
           this.earliestTransaction = headers['x-earliest-transaction'];
           this.latestTransaction = headers['x-latest-transaction'];
@@ -212,10 +229,12 @@ export default {
       const { name } = item;
       const { minDate, maxDate } = this;
       const filter = JSON.stringify({ name, minDate, maxDate });
-      this.$router.push(`/app/accounts/${this.accountId}?filter=${btoa(filter)}`);
+      this.$router.push(
+        `/app/accounts/${this.accountId}?filter=${btoa(filter)}`
+      );
     },
     doKeyAction({
-      ctrlKey, shiftKey, metaKey, key,
+      ctrlKey, shiftKey, metaKey, key
     }) {
       if (ctrlKey || shiftKey || metaKey) {
         return;
@@ -244,8 +263,8 @@ export default {
       } else {
         console.debug('weird');
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

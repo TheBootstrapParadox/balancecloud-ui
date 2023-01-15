@@ -117,13 +117,13 @@
 
 <script>
 export default {
-  name: 'BcAccounts',
+  name: 'AccountsList',
   data() {
     return {
       ready: false,
       fabVisible: true,
       accountsList: [],
-      currentSlide: null,
+      currentSlide: null
     };
   },
   watch: {
@@ -131,10 +131,11 @@ export default {
       deep: true,
       handler(keyEvent) {
         this.doKeyAction(keyEvent[0]);
-      },
-    },
+      }
+    }
   },
   mounted() {
+    if (window.history.length > 3) this.showBanner(true);
     this.$nextTick(() => {
       this.$store.dispatch('calculateAppHeaderHeight');
     });
@@ -145,7 +146,26 @@ export default {
         });
       });
   },
+  beforeDestroy() {
+    // Hide Banner
+    if (this.$store.getters.isCordova) {
+      try {
+        this.$store.dispatch('hideBanner');
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  },
   methods: {
+    showBanner(force = false) {
+      if (force || this.bannerTimer + (1000 * 60) < new Date()) {
+        if (this.$q.platform.is.cordova) {
+          this.$store.dispatch('showBanner');
+        }
+        this.bannerTimer = new Date();
+      }
+    },
+
     async getAccounts() {
       const accounts = await this.$store.dispatch('getAccounts');
       this.accountsList = accounts;
@@ -182,8 +202,8 @@ export default {
           break;
         default: break;
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

@@ -19,6 +19,20 @@
       <q-item v-if="!$store.getters.isCordova">
         <div v-html="md.render(didYouKnow)" />
       </q-item>
+      <q-item v-else-if="showClient && appVersionNumber">
+        <div class="center">
+          <span>
+            Your app version is {{ appVersionNumber }}.
+          </span>
+          <span v-if="appVersionNumber !== latestClientVersion">
+            Please check the {{
+              $q.platform.is.android
+                ? 'Google Play Store'
+                : 'App Store'
+            }} to see if the latest version is available.
+          </span>
+        </div>
+      </q-item>
       <q-item>
         <div class="center">
           Feedback? <a href="#/app/contact">Email us</a>!
@@ -37,11 +51,16 @@ export default {
     return {
       showClient: true,
       newStuff: [],
+      appVersionNumber: null
     };
   },
   computed: {
     label() {
-      return `Show ${this.showClient ? 'App' : 'Server'} Updates`;
+      return `Showing ${this.showClient ? 'App' : 'Server'} Updates`;
+    },
+    latestClientVersion() {
+      return this.newStuff
+        .filter(({ versionType }) => versionType === 'client')[0].version;
     },
     filteredUpdates() {
       return this.newStuff.filter(({ versionType }) => (
@@ -60,14 +79,17 @@ You can adding the app to your home screen for easy access!
     },
     md() {
       return new MarkdownIt();
-    },
+    }
   },
   async mounted() {
     const response = await api.get('/new');
     console.debug(response);
     this.newStuff = response.data;
+    if (this.$q.platform.is.cordova) {
+      this.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
+    }
   },
-  methods: {},
+  methods: {}
 };
 </script>
 <style lang="scss">

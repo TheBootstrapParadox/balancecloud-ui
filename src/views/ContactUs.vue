@@ -120,10 +120,10 @@ export default {
   name: 'ContactUs',
   components: {
     InputSelect,
-    InputText,
+    InputText
   },
   props: {
-    noLayout: Boolean,
+    noLayout: Boolean
   },
   data() {
     return {
@@ -133,8 +133,8 @@ export default {
         email: null,
         subject: null,
         message: null,
-        meta: null,
-      },
+        meta: null
+      }
     };
   },
   computed: {
@@ -148,7 +148,7 @@ export default {
       return [
         'General Feedback',
         'Feature Request',
-        'Bug Report',
+        'Bug Report'
       ];
     },
     showBugInstructions() {
@@ -159,7 +159,7 @@ export default {
     },
     isEmailDisabled() {
       return !!this.$store.getters.currentUser?.email;
-    },
+    }
   },
   created() {
     this.addMetadata();
@@ -171,9 +171,9 @@ export default {
         name: 'Add',
         icon: 'done',
         dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSendForm,
+        clickHandler: this.doSendForm
       },
-      end: true,
+      end: true
     });
   },
   beforeDestroy() {
@@ -186,8 +186,19 @@ export default {
         const versionCode = await cordova.getAppVersion.getVersionCode();
         const packageName = await cordova.getAppVersion.getPackageName();
         const app = { packageName, version: { versionNumber, versionCode } };
+        const { device } = window; // Cordova binds 'device' to the window object
         this.contactForm.meta = { app, device };
+        return;
       }
+      this.contactForm.meta = {
+        app: {
+          packageName: 'BalanceCloud',
+          version: {
+            versionNumber: process.env.VERSION,
+            versionCode: 'PWA-Web'
+          }
+        }
+      };
     },
     addUser() {
       try {
@@ -223,8 +234,8 @@ export default {
             this.sending = false;
           });
       }
-    },
-  },
+    }
+  }
 };
 </script>
 

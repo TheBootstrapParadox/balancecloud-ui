@@ -4,12 +4,12 @@ import Router from 'src/router/index';
 
 const store = {
   state: {
-    token: null,
+    token: null
   },
   mutations: {
     SET_TOKEN(state, newToken) {
       state.token = newToken;
-    },
+    }
   },
   actions: {
     fetchStoredToken({ commit }) {
@@ -19,7 +19,7 @@ const store = {
       }
     },
 
-    async getOauthToken(context, credentials) {
+    async getOauthToken({ commit, dispatch }, credentials) {
       try {
         const { data } = await api.post(`${process.env.API_HOST}/oauth/token`, {
           client_id: process.env.CLIENT_ID,
@@ -27,7 +27,7 @@ const store = {
           grant_type: 'password',
           username: credentials.username,
           password: credentials.password,
-          scope: '*',
+          scope: '*'
         });
 
         if (!data) {
@@ -35,9 +35,10 @@ const store = {
         }
 
         Storage.set('accessToken', data.accessToken);
-        context.commit('SET_TOKEN', data.accessToken);
-        await context.dispatch('getCurrentUser');
-        await context.dispatch('getAccounts', true);
+        commit('SET_TOKEN', data.accessToken);
+        await dispatch('getCurrentUser');
+        await dispatch('getAccounts', true);
+        dispatch('fetchTransactionNames');
         return data.accessToken;
       } catch (e) {
         const { response } = e;
@@ -56,15 +57,15 @@ const store = {
       }
     },
 
-    async authenticate(context, accessToken) {
+    async authenticate({ commit, dispatch }, accessToken) {
       try {
         const { data } = await api.post('/authenticate', { token: accessToken });
         if (!data) {
           throw new Error('An unexpected error occurred during authentication.');
         }
         Storage.set('accessToken', data.accessToken);
-        context.commit('SET_TOKEN', data.accessToken);
-        context.dispatch('getCurrentUser');
+        commit('SET_TOKEN', data.accessToken);
+        dispatch('getCurrentUser');
         return data.accessToken;
       } catch (e) {
         if (e.response) {
@@ -91,12 +92,12 @@ const store = {
       Storage.remove('settings');
 
       Router.replace('/signin');
-    },
+    }
   },
   getters: {
     isAuthenticated: (state) => state.token != null,
-    token: (state) => state.token,
-  },
+    token: (state) => state.token
+  }
 };
 
 export default store;

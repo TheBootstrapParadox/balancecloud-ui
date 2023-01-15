@@ -1,5 +1,20 @@
 <template>
   <router-view v-if="ready" id="q-app" />
+  <q-layout v-else view="hHh lpR fFf">
+    <q-page-container>
+      <q-page>
+        <q-header>
+          <q-toolbar>
+            <q-toolbar-title>
+              BalanceCloud
+            </q-toolbar-title>
+          </q-toolbar>
+        </q-header>
+
+        <skeleton-list />
+      </q-page>
+    </q-page-container>
+  </q-layout>
 </template>
 
 <script>
@@ -9,27 +24,32 @@ import Storage from 'src/utils/storage';
 
 export default {
   name: 'App',
+  components: {
+    SkeletonList: () => import('src/components/SkeletonList')
+  },
   data() {
     return {
-      ready: false,
+      ready: false
     };
   },
+  watch: {
+    '$q.screen.name': 'doResizeScreen'
+  },
   created() {
-    this.$store.dispatch('initialize');
-
-    // Cordova vs non-cordova:
-    if (this.$q.platform.is.cordova) {
-      this.prepareCordovaInitialization();
-    } else {
-      this.prepareWebInitialization();
-    }
+    this.$store.dispatch('initialize')
+      .then(() => {
+        // Cordova vs non-cordova:
+        if (this.$q.platform.is.cordova) {
+          this.prepareCordovaInitialization();
+        } else {
+          this.prepareWebInitialization();
+        }
+      });
 
     this.setDarkModePreference();
   },
   mounted() {
-    window.Quasar = this.$q;
-    // Admob
-    /* (!process.env.DEV) && */ this.prepareAdMobInitialization();
+    // window.Quasar = this.$q;
   },
   methods: {
     loadAdSense() {
@@ -67,11 +87,14 @@ export default {
     prepareCordovaInitialization() {
       console.debug('Preparing Cordova Initialization');
       document.addEventListener('deviceready', () => {
+        this.doResizeScreen();
         console.debug('Device is ready! Doing the things!');
         Storage.set('uuid', device.uuid);
 
         if (this.$q.platform.is.android) StatusBar.backgroundColorByHexString('#0A7F01');
-        if (!this.$q.platform.is.ipad) window.screen.orientation.lock('portrait-primary');
+
+        // Admob
+        /* (!process.env.DEV) && */ this.prepareAdMobInitialization();
 
         this.ready = true;
       });
@@ -82,7 +105,7 @@ export default {
       //   const firebaseConfig = process.env.FIREBASE_CONFIG
       //   firebase.initializeApp(firebaseConfig)
       // }
-      // this.loadAdSense()
+      this.loadAdSense();
       this.ready = true;
     },
 
@@ -90,6 +113,14 @@ export default {
       const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
       this.$q.dark.set(darkMode);
     },
-  },
+
+    doResizeScreen() {
+      if (this.$q.screen.gt.xs) {
+        window.screen.orientation.unlock();
+      } else {
+        window.screen.orientation.lock('portrait-primary');
+      }
+    }
+  }
 };
 </script>

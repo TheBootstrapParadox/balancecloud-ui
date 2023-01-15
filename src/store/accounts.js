@@ -4,7 +4,7 @@ const store = {
   state: {
     lastUpdate: new Date('1970-01-01'),
     accounts: [],
-    transactions: [],
+    transactions: []
   },
   mutations: {
     SET_ACCOUNTS(state, list) {
@@ -37,7 +37,7 @@ const store = {
 
     LAST_ACCOUNT_UPDATE(state) {
       state.lastUpdate = new Date();
-    },
+    }
   },
   actions: {
     async getAccounts({ commit, state }, forceUpdate) {
@@ -45,14 +45,14 @@ const store = {
         const response = await api.getAccounts({
           with: [
             'balance',
-            'accountType',
-          ],
+            'accountType'
+          ]
         });
         const accounts = response.data;
         accounts.forEach((account) => {
           if (!account.balance) {
             account.balance = {
-              amount: 0,
+              amount: 0
             };
           }
         });
@@ -76,14 +76,14 @@ const store = {
       commit('SAVE_TRANSACTIONS', { accountId, transactions });
       commit('LAST_ACCOUNT_UPDATE');
       return { accountId, transactions, count };
-    },
+    }
   },
   getters: {
     accounts: (state) => state.accounts,
     account: (state) => (accountId) => state.accounts.find((i) => i.id === accountId),
     transactions: (state) => (accountId) => state.transactions
-      .find((i) => i.accountId === accountId),
-  },
+      .find((i) => i.accountId === accountId)
+  }
 };
 
 export default store;

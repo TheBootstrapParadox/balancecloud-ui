@@ -1,6 +1,6 @@
 <template>
   <q-item
-v-if="!children"
+    v-if="!children"
     v-ripple
     clickable
     :to="link"
@@ -13,7 +13,10 @@ v-if="!children"
     </q-item-section>
 
     <q-item-section>
-      <q-item-label :lines="1">{{ title }}</q-item-label>
+      <q-item-label :lines="1">
+        {{ title }}
+        <q-badge v-if="badge" color="red" rounded style="left: 10px; right: 100%" />
+      </q-item-label>
       <q-item-label v-if="caption" caption>
         {{ caption }}
       </q-item-label>
@@ -21,7 +24,7 @@ v-if="!children"
   </q-item>
 
   <q-expansion-item
-v-else
+    v-else
     default-opened
     :to="link"
     :icon="icon"
@@ -42,38 +45,42 @@ v-else
 export default {
   name: 'NavigationLink',
   components: {
-    NavigationLink: () => import('src/components/NavigationLink'),
+    NavigationLink: () => import('src/components/NavigationLink')
   },
   props: {
     title: {
       type: String,
-      required: true,
+      required: true
     },
 
     caption: {
       type: String,
-      default: '',
+      default: ''
     },
 
     link: {
       type: String,
-      default: '#',
+      default: '#'
     },
 
     icon: {
       type: String,
-      default: '',
+      default: ''
     },
 
     children: {
       type: Array,
-      default: null,
+      default: null
     },
+    badge: {
+      type: Boolean,
+      default: false
+    }
   },
   computed: {
     console() {
       return console;
-    },
-  },
+    }
+  }
 };
 </script>

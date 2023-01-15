@@ -146,7 +146,7 @@ export default {
   components: {
     InputText: () => import('src/components/InputText'),
     InputCurrency: () => import('src/components/InputCurrency'),
-    InputSelect: () => import('src/components/InputSelect'),
+    InputSelect: () => import('src/components/InputSelect')
   },
   props: {},
   data() {
@@ -154,7 +154,7 @@ export default {
       transaction: null,
       transactionTypeDeposit: false,
       doingNetworkActivity: false,
-      transactionNamesList: [],
+      transactionNamesList: []
     };
   },
   computed: {
@@ -174,11 +174,11 @@ export default {
       return {
         locale: 'en-US',
         currency: {
-          prefix: window.currencySymbol,
+          prefix: window.currencySymbol
         },
         autoDecimalMode: true,
         distractionFree: false,
-        allowNegative: false,
+        allowNegative: false
       };
     },
     existingTransaction() {
@@ -186,13 +186,13 @@ export default {
     },
     shouldAutofocus() {
       return !this.existingTransaction && this.transactionNamesList.length > 0;
-    },
+    }
   },
   watch: {
     '$store.getters.latestKey': {
       handler(keyEvent) {
         this.doKeyAction(keyEvent);
-      },
+      }
     },
 
     isClearDisabled(v) {
@@ -210,26 +210,46 @@ export default {
     'transaction.type': {
       handler(v) {
         this.transactionTypeDeposit = (v === 'deposit');
-      },
-    },
+      }
+    }
   },
   mounted() {
+    this.showBanner(true);
     this.$store.dispatch('addToolbarActionButton', {
       button: {
         name: 'Add',
         icon: 'done',
         dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSaveTransaction,
+        clickHandler: this.doSaveTransaction
       },
-      end: true,
+      end: true
     });
     this.fetchTransactionNames();
     this.getTransaction();
+  },
+  beforeDestroy() {
+    // Hide Banner
+    if (this.$store.getters.isCordova) {
+      try {
+        this.$store.dispatch('hideBanner');
+      } catch (error) {
+        console.error(error);
+      }
+    }
   },
   destroyed() {
     this.$store.dispatch('removeToolbarActionButton', 'Add');
   },
   methods: {
+    showBanner(force = false) {
+      if (force || this.bannerTimer + (1000 * 60) < new Date()) {
+        if (this.$q.platform.is.cordova) {
+          this.$store.dispatch('showBanner');
+        }
+        this.bannerTimer = new Date();
+      }
+    },
+
     async fetchTransactionNames(search = null) {
       try {
         const data = JSON.parse(JSON.stringify(this.$store.getters.transactionNames));
@@ -268,13 +288,13 @@ export default {
               .now()
               .toFormat("yyyy-MM-dd'T'HH:mm:ss"),
             amount: 0.00,
-            cleared: false,
+            cleared: false
           };
           this.focusTransactionNameField();
         }
         if (!this.transaction.notes) {
           this.transaction.notes = {
-            note: '',
+            note: ''
           };
         }
       } catch (error) {
@@ -313,7 +333,7 @@ export default {
 
     doKeyAction($keyEvent) {
       const {
-        target, shiftKey, ctrlKey, altKey, key,
+        target, shiftKey, ctrlKey, altKey, key
       } = $keyEvent;
       const isInput = ['INPUT', 'TEXTAREA'].includes(target.tagName);
 
@@ -408,8 +428,8 @@ export default {
         this.$messages.apiError(error);
         this.doingNetworkActivity = false;
       }
-    },
-  },
+    }
+  }
 };
 </script>
 
