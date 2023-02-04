@@ -2,44 +2,60 @@ import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import Router from 'src/router/index';
 
+// TODO: Move this configuration
+const COUNTDOWN_TIMEOUT = 30;
+const COUNTDOWN_REFRESH = 120;
+
 const store = {
   state: {
-    token: null
+    accessToken: null,
+    refreshToken: null,
+    expiresIn: null
   },
   mutations: {
-    SET_TOKEN(state, newToken) {
-      state.token = newToken;
+    SET_ACCESS_TOKEN(state, accesstoken) {
+      state.accessToken = accesstoken;
+    },
+    SET_REFRESH_TOKEN(state, refreshToken) {
+      state.refreshToken = refreshToken;
+    },
+    SET_ACCESS_TOKEN_EXPIRY(state, expiry) {
+      state.expiresIn = expiry;
     }
   },
   actions: {
     fetchStoredToken({ commit }) {
-      const token = Storage.get('accessToken');
-      if (token) {
-        commit('SET_TOKEN', token);
+      const refreshToken = Storage.get('refreshToken');
+      if (refreshToken) {
+        commit('SET_REFRESH_TOKEN', refreshToken);
       }
     },
 
-    async getOauthToken({ commit, dispatch }, credentials) {
+    countDownTokenExpiry({ dispatch, commit, state }) {
+      setTimeout(() => {
+        commit('SET_ACCESS_TOKEN_EXPIRY', state.expiresIn - COUNTDOWN_TIMEOUT);
+        if (state.expiresIn < COUNTDOWN_REFRESH) {
+          dispatch('refreshOauthToken');
+        } else {
+          dispatch('countDownTokenExpiry');
+        }
+      }, (COUNTDOWN_TIMEOUT * 1000));
+    },
+
+    async getOauthToken({ dispatch }, credentials) {
       try {
+        const { username, password } = credentials;
         const { data } = await api.post(`${process.env.API_HOST}/oauth/token`, {
           client_id: process.env.CLIENT_ID,
           client_secret: process.env.CLIENT_SECRET,
           grant_type: 'password',
-          username: credentials.username,
-          password: credentials.password,
-          scope: '*'
+          scope: '*',
+          username,
+          password
         });
 
-        if (!data) {
-          throw new Error('An unexpected error occurred after sign-in.');
-        }
-
-        Storage.set('accessToken', data.accessToken);
-        commit('SET_TOKEN', data.accessToken);
-        await dispatch('getCurrentUser');
-        await dispatch('getAccounts', true);
-        dispatch('fetchTransactionNames');
-        return data.accessToken;
+        dispatch('setAuthTokens', data);
+        await dispatch('getSelf');
       } catch (e) {
         const { response } = e;
         if (response.status) {
@@ -57,6 +73,56 @@ const store = {
       }
     },
 
+    // TODO: This is a WET version of the above
+    async refreshOauthToken({ dispatch, getters }) {
+      try {
+        const { refreshToken } = getters;
+        const { data } = await api.post(`${process.env.API_HOST}/oauth/token`, {
+          grant_type: 'refresh_token',
+          refresh_token: refreshToken,
+          client_id: process.env.CLIENT_ID,
+          client_secret: process.env.CLIENT_SECRET,
+          scope: '*'
+        });
+
+        dispatch('setAuthTokens', data);
+      } catch (e) {
+        const { response } = e;
+        if (response.status) {
+          console.warn(`HTTP Error ${response.status} ${response.statusText}`);
+          if (response.data && (response.data.error === 'invalid_grant' || response.data.code === 10)) {
+            throw new Error('Your username and/or password is incorrect.');
+          } else if (response.data && response.data.message) {
+            throw new Error(response.data.message);
+          } else {
+            throw new Error('An unexpected error has occurred.');
+          }
+        } else {
+          throw e;
+        }
+      }
+    },
+
+    setAuthTokens({ commit, dispatch }, data) {
+      if (!data) {
+        throw new Error('An unexpected error occurred after sign-in.');
+      }
+
+      Storage.set('accessToken', data.accessToken);
+      Storage.set('refreshToken', data.refreshToken);
+      commit('SET_ACCESS_TOKEN', data.accessToken);
+      commit('SET_REFRESH_TOKEN', data.refreshToken);
+      commit('SET_ACCESS_TOKEN_EXPIRY', data.expiresIn);
+
+      dispatch('countDownTokenExpiry');
+    },
+
+    async getSelf({ dispatch }) {
+      await dispatch('getCurrentUser');
+      await dispatch('getAccounts', true);
+      dispatch('fetchTransactionNames');
+    },
+
     async authenticate({ commit, dispatch }, accessToken) {
       try {
         const { data } = await api.post('/authenticate', { token: accessToken });
@@ -64,7 +130,7 @@ const store = {
           throw new Error('An unexpected error occurred during authentication.');
         }
         Storage.set('accessToken', data.accessToken);
-        commit('SET_TOKEN', data.accessToken);
+        commit('SET_ACCESS_TOKEN', data.accessToken);
         dispatch('getCurrentUser');
         return data.accessToken;
       } catch (e) {
@@ -83,7 +149,7 @@ const store = {
     },
 
     async logout({ commit }) {
-      commit('SET_TOKEN', null);
+      commit('SET_ACCESS_TOKEN', null);
       commit('SET_USER_DATA', null);
       commit('SET_ACCOUNTS', []);
 
@@ -95,8 +161,9 @@ const store = {
     }
   },
   getters: {
-    isAuthenticated: (state) => state.token != null,
-    token: (state) => state.token
+    isAuthenticated: (state) => state.accessToken != null,
+    token: (state) => state.accessToken,
+    refreshToken: (state) => state.refreshToken
   }
 };
 

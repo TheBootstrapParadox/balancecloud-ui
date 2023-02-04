@@ -29,9 +29,9 @@ const store = {
     }
   },
   actions: {
-    fetchStoredUser({ dispatch, commit }) {
+    fetchStoredUser({ dispatch, commit, getters }) {
       const user = Storage.getJSON('user');
-      if (user) {
+      if (user && getters.isAuthenticated) {
         commit('SET_USER_DATA', user);
         dispatch('getCurrentUser')
           .then(() => {
