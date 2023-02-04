@@ -158,7 +158,6 @@ export default {
         .catch((error) => {
           console.error(error);
         });
-      return;
     }
 
     this.isReady = true;

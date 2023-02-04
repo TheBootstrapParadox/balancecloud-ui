@@ -49,7 +49,7 @@ const store = {
           client_id: process.env.CLIENT_ID,
           client_secret: process.env.CLIENT_SECRET,
           grant_type: 'password',
-          scope: '*',
+          scope: 'api',
           username,
           password
         });
@@ -82,7 +82,7 @@ const store = {
           refresh_token: refreshToken,
           client_id: process.env.CLIENT_ID,
           client_secret: process.env.CLIENT_SECRET,
-          scope: '*'
+          scope: 'api'
         });
 
         dispatch('setAuthTokens', data);
@@ -150,10 +150,12 @@ const store = {
 
     async logout({ commit }) {
       commit('SET_ACCESS_TOKEN', null);
+      commit('SET_REFRESH_TOKEN', null);
       commit('SET_USER_DATA', null);
       commit('SET_ACCOUNTS', []);
 
       Storage.remove('accessToken');
+      Storage.remove('refreshToken');
       Storage.remove('user');
       Storage.remove('settings');
 
