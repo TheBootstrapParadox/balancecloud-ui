@@ -49,7 +49,7 @@ const store = {
           client_id: process.env.CLIENT_ID,
           client_secret: process.env.CLIENT_SECRET,
           grant_type: 'password',
-          scope: 'api',
+          scope: 'me',
           username,
           password
         });
@@ -82,7 +82,7 @@ const store = {
           refresh_token: refreshToken,
           client_id: process.env.CLIENT_ID,
           client_secret: process.env.CLIENT_SECRET,
-          scope: 'api'
+          scope: 'me'
         });
 
         dispatch('setAuthTokens', data);
