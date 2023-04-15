@@ -3,6 +3,7 @@ import AccountsList from 'src/views/AccountsList';
 import AccountDetails from 'src/views/AccountDetails';
 import AccountTransactions from 'src/views/Account_Transactions';
 import ContactUs from 'src/views/ContactUs';
+import ForgotPassword from 'src/views/ForgotPassword';
 import WhatsNew from 'src/views/WhatsNew';
 import PageContactUs from 'src/views/PageContactUs';
 import RewardAd from 'src/views/RewardAd';
@@ -27,6 +28,10 @@ const routes = [
   {
     path: '/signin',
     component: SignIn
+  },
+  {
+    path: '/forgotpassword',
+    component: ForgotPassword
   },
   {
     path: '/signup',
