@@ -25,6 +25,7 @@
                 :is="setting.component"
                 v-bind="setting"
                 :placeholder="setting.title"
+                v-on="setting?.events"
                 @input="doUpdateSetting(setting,$event)"
               />
             </q-item-section>
@@ -46,32 +47,18 @@
           </q-item-section>
         </q-item>
 
-        <q-item v-if="isDev || isCordova">
-          <q-item-section>
-            <q-card>
-              <q-card-section>
-                <span class="text-h5">Delete your account?</span>
-              </q-card-section>
-
-              <q-card-section>
-                <p>
-                  Time to part ways? That's fine. Not everyone loves BalanceCloud.
-                  Deleting your account will remove all data,
-                  and you will no longer be able to sync your balance across devices.
-                </p>
-              </q-card-section>
-              <q-card-actions>
-                <q-btn
-                modifier="danger"
-                class="form-control"
-                icon="delete"
-                label="Delete my account"
-                @click="doAskToDeleteAccount"
-              />
-              </q-card-actions>
-            </q-card>
-          </q-item-section>
+        <q-item>
+          <q-btn
+            v-if="isDev || isCordova"
+            class="form-control"
+            color="red"
+            icon="delete"
+            label="Delete my account"
+            @click="doAskToDeleteAccount"
+            style="width: 100%;"
+          />
         </q-item>
+
       </q-list>
     </q-scroll-area>
   </q-page>
@@ -94,6 +81,7 @@ export default {
     return {
       isReadyForThanks: false,
       settings: [],
+      user: JSON.parse(JSON.stringify(this.$store.getters.currentUser)),
       doingLoad: false,
       appVersionNumber: null,
       appVersionCode: null
@@ -188,7 +176,7 @@ export default {
           type: 'text',
           saveDispatch: 'saveUserValue',
           key: 'username',
-          value: this.$store.getters.currentUser.username,
+          value: this.user.username,
           disabled: true
         },
         {
@@ -199,7 +187,7 @@ export default {
           type: 'text',
           saveDispatch: 'saveUserValue',
           key: 'name',
-          value: this.$store.getters.currentUser.name,
+          value: this.user.name,
           disabled: false
         },
         {
@@ -210,7 +198,7 @@ export default {
           type: 'email',
           saveDispatch: 'saveUserValue',
           key: 'email',
-          value: this.$store.getters.currentUser.email,
+          value: this.user.email,
           disabled: false
         },
         {
@@ -232,6 +220,17 @@ export default {
           key: 'defaultAccount',
           value: this.$store.getters.settings.defaultAccount || null,
           options: this.accountsList
+        },
+        {
+          component: 'QBtn',
+          label: 'Change Password',
+          color: 'primary',
+          type: 'button',
+          saveDispatch: null,
+          disabled: false,
+          events: {
+            click: this.doChangePassword
+          }
         },
         {
           title: 'Show Future Balance',
@@ -280,46 +279,55 @@ export default {
       setting.value = value;
     },
 
+    doChangePassword() {
+      this.$messages.prompt('What is your new password?')
+        .then((password) => {
+          if (password) {
+            api.put(`password/${this.currentUser.id}`, {
+              password
+            }).then(({ data }) => {
+              this.$messages.show(data?.message, 'primary');
+            }).catch((error) => {
+              if (error.status) this.$messages.apiError(error);
+              else this.$messages.error(`${error.name}: ${error.message}`);
+            });
+          }
+        });
+    },
+
     async doSaveSettings() {
       this.doingLoad = true;
       this.settings.forEach(async (setting) => {
-        await this.$store.dispatch(setting.saveDispatch, {
-          key: setting.key,
-          value: setting.value
-        });
+        if (setting.saveDispatch) {
+          await this.$store.dispatch(setting.saveDispatch, {
+            key: setting.key,
+            value: setting.value
+          });
+        }
       });
       this.doingLoad = false;
-      this.$messages.show('Settings saved.');
+      this.$messages.show('Settings saved.', 'primary');
     },
 
     doAskToDeleteAccount() {
       this.$messages
-        .confirm('Deleting your account cannot be undone.Are you sure you want to?')
-        .then(this.doConfirmDelete);
+        .confirm(`
+          Time to part ways? That's fine. Not everyone loves BalanceCloud.
+          Deleting your account will remove all data,
+          and you will no longer be able to sync your balance across devices.
+          Deleting your account cannot be undone.
+          Are you sure you want to?
+        `).then(this.doConfirmDelete);
     },
 
     async doConfirmDelete(shouldDelete) {
       const {
-        // id,
-        // username,
-        // name,
         email
       } = this.currentUser;
-      // const contactForm = {
-      //   name: name ?? username,
-      //   email: email ?? 'info@bspdx.com',
-      //   subject: shouldDelete
-      //     ? `[${username}] Delete my account`
-      //     : `[${username}] Attempted to delete account`,
-      //   message: shouldDelete
-      //     ? `Please delete my account.\nUsername:${username}\nid: ${id}.`
-      //     : 'User changed their mind after hitting the delete button',
-      //   meta: await this.getMeta()
-      // };
 
+      if (!shouldDelete) return;
       api.deleteMe()
         .then(() => {
-          if (!shouldDelete) return;
           this.doShowDeleteConfirmationMessage(!!email);
         })
         .catch((e) => {
