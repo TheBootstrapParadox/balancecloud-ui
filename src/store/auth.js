@@ -5,6 +5,7 @@ import Router from 'src/router/index';
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
 const COUNTDOWN_REFRESH = 120;
+const SCOPE = 'me';
 
 const store = {
   state: {
@@ -24,10 +25,16 @@ const store = {
     }
   },
   actions: {
-    fetchStoredToken({ commit }) {
+    async fetchStoredToken({ commit, dispatch }) {
       const refreshToken = Storage.get('refreshToken');
       if (refreshToken) {
         commit('SET_REFRESH_TOKEN', refreshToken);
+        try {
+          await dispatch('refreshOauthToken');
+        } catch {
+          console.debug('Stored token no longer valid');
+          dispatch('logout');
+        }
       }
     },
 
@@ -49,7 +56,7 @@ const store = {
           client_id: process.env.CLIENT_ID,
           client_secret: process.env.CLIENT_SECRET,
           grant_type: 'password',
-          scope: 'me',
+          scope: SCOPE,
           username,
           password
         });
@@ -60,8 +67,8 @@ const store = {
         const { response } = e;
         if (response.status) {
           console.warn(`HTTP Error ${response.status} ${response.statusText}`);
-          if (response.data && (response.data.error === 'invalid_grant' || response.data.code === 10)) {
-            throw new Error('Your username and/or password is incorrect.');
+          if (response.data?.error === 'invalid_grant' || response.data?.code === 10 || response.data?.status === 401) {
+            throw new RangeError('Your username and/or password is incorrect.');
           } else if (response.data && response.data.message) {
             throw new Error(response.data.message);
           } else {
@@ -82,7 +89,7 @@ const store = {
           refresh_token: refreshToken,
           client_id: process.env.CLIENT_ID,
           client_secret: process.env.CLIENT_SECRET,
-          scope: 'me'
+          scope: SCOPE
         });
 
         dispatch('setAuthTokens', data);
@@ -90,7 +97,7 @@ const store = {
         const { response } = e;
         if (response.status) {
           console.warn(`HTTP Error ${response.status} ${response.statusText}`);
-          if (response.data && (response.data.error === 'invalid_grant' || response.data.code === 10)) {
+          if (response.data?.error === 'invalid_grant' || response.data?.code === 10 || response.data?.status === 401) {
             throw new Error('Your username and/or password is incorrect.');
           } else if (response.data && response.data.message) {
             throw new Error(response.data.message);

@@ -26,7 +26,7 @@ const store = {
     },
 
     async initialize({ commit, dispatch }) {
-      dispatch('fetchStoredToken');
+      await dispatch('fetchStoredToken');
       dispatch('fetchStoredUser');
       await dispatch('fetchReward');
       commit('SET_CORDOVA', Platform.is.cordova);
