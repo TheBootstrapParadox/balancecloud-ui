@@ -25,7 +25,7 @@
 
     <q-scroll-area
       ref="scrollArea"
-      :style="`height: ${pageHeight - 53}px`"
+      :style="`height: ${pageHeight - currentBalanceHeight}px`"
     >
       <q-infinite-scroll
         v-if="
@@ -174,8 +174,9 @@ export default {
       && (this.$q.platform.is.cordova || process.env.NODE_ENV === 'development');
     },
     currentBalanceHeight() {
-      console.debug('currentBalanceRef', this.$refs.currentBalance);
-      return 0;
+      if (!this.account) return 0;
+      if (!this.$refs.currentBalance) return 0;
+      return this.$refs.currentBalance?.$el.offsetHeight;
     },
     headerHeight() {
       // eslint-disable-next-line no-unused-expressions
