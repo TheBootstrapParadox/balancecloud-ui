@@ -27,7 +27,6 @@ const store = {
       interstitial: null,
       reward: null
     },
-
     bannerDisplaying: false,
     bannerPosition: 0,
     interstitialDisplaying: false,

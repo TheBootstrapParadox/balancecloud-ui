@@ -70,9 +70,32 @@ const confirm = (message) => {
       })
       .onCancel(() => {
         resolve(false);
-      })
-      .onDismiss(() => {
-      //
+      });
+  });
+};
+
+const prompt = (message) => {
+  let title = 'BalanceCloud';
+  if (typeof message === 'object') {
+    title = title || message.title;
+    // eslint-disable-next-line no-param-reassign
+    message = message.message;
+  }
+  return new Promise((resolve) => {
+    Dialog.create({
+      title,
+      message,
+      cancel: true,
+      persistent: true,
+      prompt: {
+        model: '',
+        type: 'password'
+      }
+    })
+      .onOk((data) => {
+        resolve(data);
+      }).onCancel(() => {
+        resolve(null);
       });
   });
 };
@@ -83,6 +106,7 @@ const install = function (Vue) {
     apiError,
     alert,
     confirm,
+    prompt,
     show,
     warn,
     error

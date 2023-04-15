@@ -1,145 +1,165 @@
 <template>
   <q-layout>
-    <q-bar
-      v-if="$q.platform.is.electron"
-      class="q-electron-drag bg-white color-primary"
-    >
-      <q-btn
-        flat
-        icon="close"
-        @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
-      />
-    </q-bar>
-    <q-page-container>
-      <q-page padding class="sign-up">
-        <div class="row" style="height: 50%">
-          <div class="col-1" />
-          <div class="col-10" style="text-align: center">
-            <div style="margin-bottom: 10px; margin-top: 40px">
-              <h2 class="q-my-md">BalanceCloud</h2>
-            </div>
-            <div style="margin-bottom: 10px">Sign Up</div>
-            <form novalidate @submit="doRegister">
-              <div class="row" :loading="registering">
-                <div class="col">
-                  <q-input
-                    v-model="form.username"
-                    name="username"
-                    dense
-                    required
-                    autocomplete="username"
-                    class="form-control"
-                    type="text"
-                    autocorrect="off"
-                    autocapitalize="off"
-                    spellcheck="false"
-                    placeholder="Username (used to sign in)"
-                  />
-                  <errors
-                    v-if="errors.username"
-                    class="error"
-                    :errors="errors.username"
-                  />
-                  <input-password
-                    v-model="form.password"
-                    name="password"
-                    dense
-                    class="form-control"
-                    required
-                    autocomplete="new-password"
-                    type="password"
-                    placeholder="Password"
-                    @keyup.enter="doRegister"
-                  />
-                  <errors
-                    v-if="errors.password"
-                    class="error"
-                    :errors="errors.password"
-                  />
-                </div>
-              </div>
-              <div class="row">
-                <div class="col">
-                  <p class="fine-print">
-                    <!--
-                      By registering for this early bird app,
-                      you agree to basic privacy information.
-                    -->
-                  </p>
-                  <input type="submit" style="display: none" />
-                  <q-btn
-                    color="primary"
-                    class="form-control full-width"
-                    @click="doRegister"
-                  >
-                    Sign up
-                  </q-btn>
-                  <q-btn
-                    flat
-                    color="primary"
-                    class="form-control full-width"
-                    @click="doCancel"
-                  >
-                    Cancel
-                  </q-btn>
-                </div>
-              </div>
-              <div class="row">
-                <div class="col">
-                  <p>
-                    <strong>Optional Information</strong>
-                  </p>
+    <q-header>
+      <q-bar
+        v-if="$q.platform.is.electron"
+        class="q-electron-drag bg-white color-primary"
+      >
+        <q-btn
+          flat
+          icon="close"
+          @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
+        />
+      </q-bar>
+      <q-toolbar v-else class="no-header">
+        <q-btn
+          flat
+          dense
+          round
+          aria-label="Back"
+          :icon="backArrowIcon"
+          @click="doGoBack"
+        />
 
-                  <p class="fine-print">
-                    The following fields are optional. Filling them in does
-                    allow BalanceCloud to contact you if the need arises, but
-                    your personal information is kept private.
-                  </p>
-                  <q-input
-                    v-model="form.name"
-                    name="name"
-                    autocomplete="first-name"
-                    class="form-control"
-                    type="text"
-                    autocorrect="yes"
-                    autocapitalize="word"
-                    spellcheck="false"
-                    placeholder="Your name (optional)"
-                  />
-                  <errors
-                    v-if="errors.name"
-                    class="error"
-                    :errors="errors.name"
-                  />
-                  <q-input
-                    v-model="form.email"
-                    name="email"
-                    required
-                    autocomplete="email"
-                    class="form-control"
-                    type="email"
-                    placeholder="Email (optional)"
-                  />
-                  <errors
-                    v-if="errors.email"
-                    class="error"
-                    :errors="errors.email"
-                  />
-                </div>
+      </q-toolbar>
+    </q-header>
+    <q-page-container>
+      <transition
+        appear
+        enter-active-class="animated slideInUp"
+        leave-active-class="animated slideOutDown"
+      >
+        <q-page padding class="sign-up">
+          <div class="row" style="height: 50%">
+            <div class="col-1" />
+            <div class="col-10" style="text-align: center">
+              <div style="margin-bottom: 1rem; margin-top: 2rem">
+                <h2 class="q-my-md">BalanceCloud</h2>
               </div>
-            </form>
+              <div style="margin-bottom: 1rem">Sign Up</div>
+              <form novalidate @submit="doRegister">
+                <div class="row" :loading="registering">
+                  <div class="col">
+                    <q-input
+                      v-model="form.username"
+                      name="username"
+                      dense
+                      required
+                      autocomplete="username"
+                      class="form-control"
+                      type="text"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      placeholder="Username (used to sign in)"
+                    />
+                    <errors
+                      v-if="errors.username"
+                      class="error"
+                      :errors="errors.username"
+                    />
+                    <input-password
+                      v-model="form.password"
+                      name="password"
+                      dense
+                      class="form-control"
+                      required
+                      autocomplete="new-password"
+                      type="password"
+                      placeholder="Password"
+                      @keyup.enter="doRegister"
+                    />
+                    <errors
+                      v-if="errors.password"
+                      class="error"
+                      :errors="errors.password"
+                    />
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p class="fine-print">
+                      <!--
+                        By registering for this early bird app,
+                        you agree to basic privacy information.
+                      -->
+                    </p>
+                    <input type="submit" style="display: none" />
+                    <q-btn
+                      color="primary"
+                      class="form-control full-width"
+                      @click="doRegister"
+                    >
+                      Sign up
+                    </q-btn>
+                    <q-btn
+                      flat
+                      color="primary"
+                      class="form-control full-width"
+                      @click="doCancel"
+                    >
+                      Cancel
+                    </q-btn>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <p>
+                      <strong>Optional Information</strong>
+                    </p>
+
+                    <p class="fine-print">
+                      The following fields are optional. Filling them in does
+                      allow BalanceCloud to contact you if the need arises (for
+                      example, if you forgot your password), and all of your
+                      personal information is kept private.
+                    </p>
+                    <q-input
+                      v-model="form.name"
+                      name="name"
+                      autocomplete="first-name"
+                      class="form-control"
+                      type="text"
+                      autocorrect="yes"
+                      autocapitalize="word"
+                      spellcheck="false"
+                      placeholder="Your name (optional)"
+                    />
+                    <errors
+                      v-if="errors.name"
+                      class="error"
+                      :errors="errors.name"
+                    />
+                    <q-input
+                      v-model="form.email"
+                      name="email"
+                      required
+                      autocomplete="email"
+                      class="form-control"
+                      type="email"
+                      placeholder="Email (optional)"
+                    />
+                    <errors
+                      v-if="errors.email"
+                      class="error"
+                      :errors="errors.email"
+                    />
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="col-1" />
           </div>
-          <div class="col-1" />
-        </div>
-        <div class="row balance-footer">
-          <div class="col">
-            <div style="font-size: 0.875rem; text-align: center">
-              Need help?<br />
-              <router-link to="contact"> Tap here to contact us </router-link>
+          <div class="row balance-footer">
+            <div class="col">
+              <div style="font-size: 0.875rem; text-align: center">
+                Need help?<br />
+                <router-link to="contact"> Tap here to contact us </router-link>
+              </div>
             </div>
           </div>
-        </div>
-      </q-page>
+        </q-page>
+      </transition>
     </q-page-container>
   </q-layout>
 </template>
@@ -162,14 +182,16 @@ export default {
       }
     };
   },
-  computed: {},
-  watch: {},
+  computed: {
+    backArrowIcon() {
+      return `arrow_back${this.$q.platform.is.ios ? '_ios' : ''}`;
+    }
+  },
   created() {
     if (this.$store.getters.isAuthenticated) {
       this.$router.replace('/accounts');
     }
   },
-  mounted() {},
   methods: {
     async doRegister($evt) {
       try {
@@ -204,7 +226,11 @@ export default {
     },
     doCancel() {
       this.$router.go(-1);
+    },
+    doGoBack() {
+      this.$router.go(-1);
     }
+
   }
 };
 </script>
