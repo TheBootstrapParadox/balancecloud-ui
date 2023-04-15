@@ -54,8 +54,8 @@
             color="red"
             icon="delete"
             label="Delete my account"
-            @click="doAskToDeleteAccount"
             style="width: 100%;"
+            @click="doAskToDeleteAccount"
           />
         </q-item>
 
