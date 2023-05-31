@@ -50,6 +50,13 @@ export default {
   },
   mounted() {
     // window.Quasar = this.$q;
+    const { pause, resume } = process.env.DEVICE_APP_EVENTS;
+    if (pause) {
+      document.addEventListener(pause, this.doPauseRefresh);
+    }
+    if (resume) {
+      document.addEventListener(resume, this.doResumeRefresh);
+    }
   },
   methods: {
     loadAdSense() {
@@ -120,6 +127,16 @@ export default {
       } else {
         window.screen.orientation.lock('portrait-primary');
       }
+    },
+
+    doPauseRefresh() {
+      console.debug('pausing');
+      this.$store.dispatch('pauseCountdownExpiry');
+    },
+
+    doResumeRefresh() {
+      console.debug('resuming');
+      this.$store.dispatch('fetchStoredToken');
     }
   }
 };

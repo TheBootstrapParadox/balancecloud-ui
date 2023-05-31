@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="2023041502" id="app.balancecloud" ios-CFBundleVersion="2023.0415.02" version="2.5.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="2023050501" id="app.balancecloud" ios-CFBundleVersion="2023.0505.01" version="2.5.1" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name short="BalanceCloud">BalanceCloud</name>
     <description>The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.</description>
     <author email="info@bspdx.com" href="https://bspdx.com">
@@ -14,6 +14,7 @@
     <allow-intent href="mailto:*" />
     <allow-intent href="geo:*" />
     <allow-navigation href="about:*" />
+    <engine name="android" spec="^11.0.0" />
     <preference name="Hostname" value="balancecloud" />
     <preference name="Orientation" value="default" />
     <preference name="SplashMaintainAspectRatio" value="true" />
@@ -22,9 +23,11 @@
         <allow-navigation href="https://balancecloud/*" />
         <preference name="android-minSdkVersion" value="30" />
         <preference name="android-targetSdkVersion" value="32" />
-        <preference name="Scheme" value="https" />
         <preference name="AndroidXEnabled" value="true" />
         <preference name="AndroidWindowSplashScreenAnimatedIcon" value="resources/android/splash/balancecloud.xml" />
+        <preference name="KeepRunning" value="false" />
+        <preference name="Scheme" value="https" />
+        <preference name="OverrideUserAgent" value="android.balancecloud.app" />
         <resource-file src="resources/google-services.json" target="app/google-services.json" />
         <config-file parent="/manifest/application" target="AndroidManifest.xml">
             <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7932351103067524~3227434610" />
@@ -46,12 +49,14 @@
         <icon background="resources/android/icon/xxxhdpi-background.png" density="xxxhdpi" foreground="resources/android/icon/xxxhdpi-foreground.png" />
     </platform>
     <platform name="ios">
-        <preference name="WKWebViewOnly" value="true" />
+        <preference name="deployment-target" value="16.0" />
+        <preference name="target-device" value="universal" />
         <preference name="Allow3DTouchLinkPreview" value="false" />
+        <preference name="StatusBarOverlaysWebView" value="false" />
+        <preference name="StatusBarBackgroundColor" value="#0A7F01" />
         <preference name="Suppresses3DTouchGesture" value="true" />
         <preference name="SuppressesLongPressGesture" value="true" />
-        <preference name="deployment-target" value="14.0" />
-        <preference name="target-device" value="universal" />
+        <preference name="OverrideUserAgent" value="ios.balancecloud.app" />
         <preference name="SwiftVersion" value="5.3" />
         <config-file parent="GADApplicationIdentifier" target="*-Info.plist">
             <string>ca-app-pub-7932351103067524~3035862923</string>

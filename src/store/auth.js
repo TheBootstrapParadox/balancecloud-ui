@@ -9,6 +9,7 @@ const SCOPE = 'me';
 
 const store = {
   state: {
+    timeoutCountdown: null,
     accessToken: null,
     refreshToken: null,
     expiresIn: null
@@ -39,7 +40,7 @@ const store = {
     },
 
     countDownTokenExpiry({ dispatch, commit, state }) {
-      setTimeout(() => {
+      const timeoutCountdown = setTimeout(() => {
         commit('SET_ACCESS_TOKEN_EXPIRY', state.expiresIn - COUNTDOWN_TIMEOUT);
         if (state.expiresIn < COUNTDOWN_REFRESH) {
           dispatch('refreshOauthToken');
@@ -47,6 +48,12 @@ const store = {
           dispatch('countDownTokenExpiry');
         }
       }, (COUNTDOWN_TIMEOUT * 1000));
+      commit('SET_TIMEOUT_COUNTDOWN', timeoutCountdown);
+    },
+
+    pauseCountdownExpiry({ state, commit }) {
+      clearTimeout(state.timeoutCountdown);
+      commit('SET_TIMEOUT_COUNTDOWN', null);
     },
 
     async getOauthToken({ dispatch }, credentials) {
