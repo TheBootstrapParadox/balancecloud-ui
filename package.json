@@ -1,6 +1,6 @@
 {
   "name": "balance-cloud",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.",
   "productName": "BalanceCloud",
   "author": "Jason Vertucio <jayv@bspdx.com>",
@@ -27,7 +27,7 @@
     "test:unit:ui": "majestic"
   },
   "dependencies": {
-    "@quasar/extras": "^1.15.8",
+    "@quasar/extras": "^1.16.4",
     "axios": "^0.21.1",
     "core-js": "^3.6.5",
     "emotion": "^11.0.0",
@@ -36,7 +36,7 @@
     "firebaseui": "^4.8.0",
     "luxon": "^3.1.1",
     "markdown-it": "^12.0.6",
-    "quasar": "^1.22.3",
+    "quasar": "^1.22.10",
     "register-service-worker": "^1.7.2",
     "v-money": "^0.8.1",
     "vue": "^2.7.14",

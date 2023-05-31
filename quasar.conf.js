@@ -66,6 +66,26 @@ function getAdmobIdsForPlatform(adPlatform) {
   }
 }
 
+function getDeviceAppEvents(platform) {
+  switch (platform) {
+    case 'ios':
+      return {
+        pause: 'resign',
+        resume: 'active'
+      };
+    case 'android':
+      return {
+        pause: 'pause',
+        resume: 'resume'
+      };
+    default:
+      return {
+        pause: null,
+        resume: null
+      };
+  }
+}
+
 module.exports = function quasarSetup(ctx) {
   // Custom BalanceCloud settings:
   //  process.env.API
@@ -104,9 +124,9 @@ module.exports = function quasarSetup(ctx) {
     appId: '1:650692486659:web:98aa60a31ba09d59371036'
   };
 
+  const DEVICE_APP_EVENTS = getDeviceAppEvents(ctx.targetName);
+
   console.debug(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`);
-  console.debug('AdMob Ids:', ADMOB_IDS);
-  console.debug('Firebase Config:', FIREBASE_CONFIG);
 
   return {
     supportTS: false,
@@ -137,6 +157,7 @@ module.exports = function quasarSetup(ctx) {
         API_URL: '/api/v1',
         CLIENT_SECRET,
         CLIENT_ID: 1,
+        DEVICE_APP_EVENTS,
         ADMOB_IDS,
         ADSENSE_CLIENT_ID,
         FIREBASE_CONFIG
