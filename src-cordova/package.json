@@ -14,7 +14,7 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "cordova-android": "^11.0.0",
-    "cordova-ios": "^6.2.0",
+    "cordova-ios": "^6.3.0",
     "cordova-plugin-app-version": "^0.1.12",
     "cordova-plugin-device": "^2.0.3",
     "cordova-plugin-extension": "^1.5.4",
@@ -31,7 +31,6 @@
   "cordova": {
     "plugins": {
       "cordova-plugin-screen-orientation": {},
-      "cordova-plugin-ionic-webview": {},
       "cordova-plugin-inappbrowser": {},
       "cordova-plugin-statusbar": {},
       "cordova-plugin-device": {},
@@ -46,14 +45,16 @@
       "cordova-plugin-splashscreen": {},
       "cordova-plugin-idfa": {
         "ANDROID_PLAY_ADID_VERSION": "17.0.+"
-      }
+      },
+      "cordova-plugin-ionic-webview": {}
     },
     "platforms": [
-      "ios",
-      "android"
+      "android",
+      "ios"
     ]
   },
   "dependencies": {
-    "admob-plus-cordova": "1.28.0"
+    "admob-plus-cordova": "1.28.0",
+    "cordova-android": "^11.0.0"
   }
 }
