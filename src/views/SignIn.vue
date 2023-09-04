@@ -1,34 +1,131 @@
+<script setup lang="ts">
+import {
+  ref, reactive, computed, inject
+} from 'vue';
+import { useStore } from 'vuex';
+import { useRouter } from 'vue-router';
+
+import type { Messages } from 'src/utils/messages';
+
+const $router = useRouter();
+const $store = useStore();
+const $messages = inject<Messages>('messages');
+
+const isReady = ref(false);
+const isSigningIn = ref(false);
+const form = reactive<{ username: string, password: string }>({
+  username: '',
+  password: ''
+});
+const showForgotPasswordControl = computed(() => true);
+
+const initialize = () => {
+  if ($store.getters.isAuthenticated) {
+    $router.replace('/app/accounts');
+    return;
+  }
+  if ($store.getters.refreshToken) {
+    console.debug($store.getters.refreshToken);
+    $store.dispatch('refreshOauthToken')
+      .then(() => $store.dispatch('getSelf'))
+      .then(() => $router.replace('/app/accounts'))
+      .catch((error) => {
+        console.error(error);
+      });
+  }
+
+  isReady.value = true;
+};
+
+const doSendPasswordReset = async () => {
+  $router.push('/forgotpassword');
+};
+
+const doRedirect = async () => {
+  const settings = await $store.dispatch('fetchSettings', true);
+  if (settings.defaultAccount && settings.defaultAccount !== '') {
+    // go to default account
+    await $store.dispatch('getAccounts');
+    $router.replace(`/app/accounts/${settings.defaultAccount}`);
+  } else {
+    // go to home
+    $router.replace('/app/accounts');
+  }
+};
+
+const doLogin = async ($evt: Event) => {
+  if ($evt) {
+    try {
+      $evt.preventDefault();
+      $evt.stopPropagation();
+    } catch (e) {
+      // console.warn(e)
+    }
+  }
+  isSigningIn.value = true;
+  try {
+    await $store.dispatch('getOauthToken', form);
+    doRedirect();
+    isSigningIn.value = false;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    if (typeof error !== 'string') {
+      switch (error.name) {
+        case 'RangeError':
+          $messages.warn(error.message);
+          break;
+        case 'TypeError':
+        default:
+          console.error(error);
+          if (process.env.NODE_ENV === 'development') {
+            $messages.error(
+              `An unexpected error has occurred. Please try again.
+                  Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`
+            );
+          } else {
+            $messages.error(
+              'An unexpected error has occurred. Please try again.'
+            );
+          }
+      }
+    } else {
+      $messages.warn(error);
+    }
+    isSigningIn.value = false;
+  }
+};
+
+initialize();
+</script>
+
 <template>
   <q-layout>
     <q-header>
-      <q-bar
-        v-if="$q.platform.is.electron"
-        class="q-electron-drag bg-white color-primary"
-      >
+      <!-- <q-bar
+          v-if="$q.platform.is.electron"
+          class="q-electron-drag
+          bg-white
+          color-primary">
         <q-btn
           flat
           icon="close"
-          @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
-        />
-      </q-bar>
-      <q-toolbar v-else class="no-header">
+          @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()" />
+      </q-bar> -->
+      <q-toolbar class="no-header">
         <q-toolbar-title></q-toolbar-title>
       </q-toolbar>
     </q-header>
     <q-page-container>
       <transition
         appear
-        enter-active-class="animated slideInUp"
+        enter-active-class="animated
+        slideInUp"
         leave-active-class="animated slideOutDown"
       >
         <q-page padding class="login">
           <div class="row">
             <div class="col-1" />
-            <div
-              class="col-10"
-              vertical-align="center"
-              style="text-align: center"
-            >
+            <div class="col-10" vertical-align="center" style="text-align: center">
               <div style="margin-bottom: 1rem; margin-top: 2rem;">
                 <h2 class="q-my-md">BalanceCloud</h2>
               </div>
@@ -46,8 +143,7 @@
                         autocorrect="off"
                         autocapitalize="off"
                         spellcheck="false"
-                        placeholder="Username"
-                      />
+                        placeholder="Username" />
                       <input-password
                         v-model="form.password"
                         dense
@@ -56,8 +152,7 @@
                         autocorrect="off"
                         autocapitalize="off"
                         type="password"
-                        placeholder="Password"
-                      />
+                        placeholder="Password" />
                     </div>
                   </div>
                   <div class="row">
@@ -66,11 +161,11 @@
                       <q-btn
                         ripple
                         color="primary"
-                        class="form-control full-width"
+                        class="form-control
+                        full-width"
                         type="submit"
                         :disabled="isSigningIn"
-                        @click="doLogin"
-                      >
+                        @click="doLogin">
                         Sign in
                       </q-btn>
                     </div>
@@ -83,17 +178,14 @@
                         ripple
                         color="primary"
                         class="form-control"
-                        @click="doSendPasswordReset"
-                      >
+                        @click="doSendPasswordReset">
                         Forgot password?
                       </q-btn>
                     </div>
                   </div>
                   <div class="row">
                     <div class="col">
-                      <div
-                        style="margin-top: 1rem; margin-bottom: 1rem; font-size: 0.75rem;"
-                      >
+                      <div style="margin-top: 1rem; margin-bottom: 1rem; font-size: 0.75rem;">
                         Not signed up yet?
                       </div>
                       <q-btn
@@ -101,8 +193,7 @@
                         ripple
                         color="primary"
                         class="form-control"
-                        @click="$router.push('signup')"
-                      >
+                        @click="$router.push('signup')">
                         Sign up now for free
                       </q-btn>
                     </div>
@@ -110,11 +201,7 @@
                 </form>
               </section>
               <section v-else>
-                <q-linear-progress
-                  indeterminate
-                  size="md"
-                  color="primary"
-                />
+                <q-linear-progress indeterminate size="md" color="primary" />
               </section>
             </div>
             <div class="col-1" />
@@ -132,106 +219,6 @@
     </q-page-container>
   </q-layout>
 </template>
-
-<script>
-export default {
-  name: 'SignIn',
-  components: {
-    InputPassword: () => import('src/components/InputPassword')
-  },
-  props: {},
-  data() {
-    return {
-      isReady: false,
-      isSigningIn: false,
-      form: {
-        username: null,
-        password: null
-      }
-    };
-  },
-  computed: {
-    showForgotPasswordControl() {
-      return true;
-    }
-  },
-  watch: {},
-  created() {
-    if (this.$store.getters.isAuthenticated) {
-      this.$router.replace('/app/accounts');
-      return;
-    }
-    if (this.$store.getters.refreshToken) {
-      console.debug(this.$store.getters.refreshToken);
-      this.$store.dispatch('refreshOauthToken')
-        .then(() => this.$store.dispatch('getSelf'))
-        .then(() => this.$router.replace('/app/accounts'))
-        .catch((error) => {
-          console.error(error);
-        });
-    }
-
-    this.isReady = true;
-  },
-  methods: {
-    async doSendPasswordReset() {
-      this.$router.push('/forgotpassword');
-    },
-    async doLogin($evt) {
-      if ($evt) {
-        try {
-          $evt.preventDefault();
-          $evt.stopPropagation();
-        } catch (e) {
-          // console.warn(e)
-        }
-      }
-      this.isSigningIn = true;
-      try {
-        await this.$store.dispatch('getOauthToken', this.form);
-        this.doRedirect();
-        this.isSigningIn = false;
-      } catch (error) {
-        if (typeof error !== 'string') {
-          switch (error.name) {
-            case 'RangeError':
-              this.$messages.warn(error.message);
-              break;
-            case 'TypeError':
-            default:
-              console.error(error);
-              if (process.env.NODE_ENV === 'development') {
-                this.$messages.error(
-                  `An unexpected error has occurred. Please try again.
-                  Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`
-                );
-              } else {
-                this.$messages.error(
-                  'An unexpected error has occurred. Please try again.'
-                );
-              }
-          }
-        } else {
-          this.$messages.warn(error);
-        }
-        this.isSigningIn = false;
-      }
-    },
-
-    async doRedirect() {
-      const settings = await this.$store.dispatch('fetchSettings', true);
-      if (settings.defaultAccount && settings.defaultAccount !== '') {
-        // go to default account
-        await this.$store.dispatch('getAccounts');
-        this.$router.replace(`/app/accounts/${settings.defaultAccount}`);
-      } else {
-        // go to home
-        this.$router.replace('/app/accounts');
-      }
-    }
-  }
-};
-</script>
 
 <style lang="scss">
 .login {

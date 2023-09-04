@@ -1,3 +1,4 @@
+// import type { Ref } from 'vue';
 import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 
@@ -10,11 +11,6 @@ const store = {
     SAVE_SETTING(state, { key, value }) {
       state.settings[key] = value;
       Storage.setJSON('settings', state.settings);
-
-      // Handler for Currency Symbol
-      if (key === 'currency') {
-        window.currencySymbol = value;
-      }
     },
     SAVE_APP_VERSION_FROM_WHATS_NEW(state, version) {
       state.whatsNewAppVersion = version;

@@ -1,11 +1,12 @@
 import { Platform } from 'quasar';
+import Storage from 'src/utils/storage';
 
 const store = {
-  state: {
+  state: () => ({
     isCordova: null,
     isFabVisible: false,
     appHeaderHeight: 0
-  },
+  }),
   mutations: {
     SET_CORDOVA(state, isCordova) {
       state.isCordova = isCordova;
@@ -26,6 +27,7 @@ const store = {
     },
 
     async initialize({ commit, dispatch }) {
+      commit('SET_ACCESS_TOKEN', Storage.get('accessToken'));
       await dispatch('fetchStoredToken');
       dispatch('fetchStoredUser');
       await dispatch('fetchReward');

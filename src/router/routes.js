@@ -1,29 +1,24 @@
-import MainLayout from 'src/views/Layout/MainLayout';
-import AccountsList from 'src/views/AccountsList';
-import AccountDetails from 'src/views/AccountDetails';
-import AccountTransactions from 'src/views/Account_Transactions';
-import ContactUs from 'src/views/ContactUs';
-import ForgotPassword from 'src/views/ForgotPassword';
-import WhatsNew from 'src/views/WhatsNew';
-import PageContactUs from 'src/views/PageContactUs';
-import RewardAd from 'src/views/RewardAd';
-import SignIn from 'src/views/SignIn';
-import SignUp from 'src/views/SignUp';
-import SettingsView from 'src/views/SettingsView';
-import SingleTransaction from 'src/views/SingleTransaction';
-import TransactionTotals from 'src/views/TransactionTotals';
+import ZIndex from 'src/views/ZIndex.vue';
+import MainLayout from 'src/views/Layout/MainLayout.vue';
+import AccountsList from 'src/views/AccountsList.vue';
+import AccountDetails from 'src/views/AccountDetails.vue';
+import AccountTransactions from 'src/views/Account_Transactions.vue';
+import ContactUs from 'src/views/ContactUs.vue';
+import ForgotPassword from 'src/views/ForgotPassword.vue';
+import WhatsNew from 'src/views/WhatsNew.vue';
+import PageContactUs from 'src/views/PageContactUs.vue';
+import RewardAd from 'src/views/RewardAd.vue';
+import SignIn from 'src/views/SignIn.vue';
+import SignUp from 'src/views/SignUp.vue';
+import SettingsView from 'src/views/SettingsView.vue';
+import SingleTransaction from 'src/views/SingleTransaction.vue';
+import TransactionTotals from 'src/views/TransactionTotals.vue';
+import ViewNotFound from 'src/views/Error_ViewNotFound.vue';
 
 const routes = [
   {
     path: '/',
-    component: {
-      render() {
-        return document.createElement('section');
-      },
-      created() {
-        this.$router.push(this.$store.getters.isAuthenticated ? '/app/accounts' : '/signin');
-      }
-    }
+    component: ZIndex
   },
   {
     path: '/signin',
@@ -78,7 +73,7 @@ const routes = [
         component: AccountDetails
       },
       {
-        path: 'accounts/:accountId?',
+        path: 'accounts/:accountId',
         name: 'Transactions',
         meta: {
           requiresAuth: true,
@@ -131,8 +126,8 @@ const routes = [
     ]
   },
   {
-    path: '*',
-    component: () => import('src/views/Error_ViewNotFound.vue')
+    path: '/:pathMatch(.*)*',
+    component: ViewNotFound
   }
 ];
 

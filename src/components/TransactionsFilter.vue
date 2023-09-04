@@ -1,3 +1,49 @@
+<script setup lang="ts">
+import { reactive, computed, watch } from 'vue';
+
+import { FilterData } from 'src/types/filter-data';
+
+interface TransactionsFilterProps {
+  visible?: boolean;
+  filters: FilterData;
+}
+
+interface TransactionFilterState {
+  daysBackMin: number;
+  daysBackMax: number;
+  data: FilterData;
+}
+
+const emit = defineEmits<{
+  'cancel': [],
+  'filter-changed': [data: FilterData]
+}>();
+
+const props = withDefaults(defineProps<TransactionsFilterProps>(), {
+  visible: false
+});
+
+const state = reactive<TransactionFilterState>({
+  daysBackMin: 0,
+  daysBackMax: 180,
+  data: { ...props.filters }
+});
+
+const daysBack = computed(() => {
+  switch (state.data.daysBack) {
+    case state.daysBackMin:
+      return 'No limit';
+    default:
+      return state.data.daysBack;
+  }
+});
+
+watch(() => state.data.daysBack, () => {
+  state.data.daysBack = Number(state.data.daysBack);
+});
+</script>
+
+<!-- eslint-disable vue/v-on-event-hyphenation -->
 <template>
   <q-slide-transition appear>
     <q-card
@@ -11,7 +57,7 @@
             <q-item-section>
               <input-text
                 ref="transactionName"
-                v-model="data.name"
+                v-model="state.data.name"
                 spellcheck="true"
                 type="text"
                 :input-id="`input-name`"
@@ -28,9 +74,9 @@
             </q-item-section>
             <q-item-section>
               <q-slider
-                v-model="data.daysBack"
-                :min="daysBackMin"
-                :max="daysBackMax"
+                v-model="state.data.daysBack"
+                :min="state.daysBackMin"
+                :max="state.daysBackMax"
                 :step="30"
               />
             </q-item-section>
@@ -42,7 +88,7 @@
               </q-item-label>
             </q-item-section>
             <q-item-section avatar>
-              <q-toggle v-model="data.showCleared" />
+              <q-toggle v-model="state.data.showCleared" />
             </q-item-section>
           </q-item>
           <q-item>
@@ -52,7 +98,7 @@
               </q-item-label>
             </q-item-section>
             <q-item-section avatar>
-              <q-toggle v-model="data.showFuture" />
+              <q-toggle v-model="state.data.showFuture" />
             </q-item-section>
           </q-item>
         </q-list>
@@ -62,7 +108,7 @@
           flat
           round
           color="info"
-          @click="$emit('cancel')"
+          @click="emit('cancel')"
         >
           Cancel
         </q-btn>
@@ -70,7 +116,7 @@
           flat
           round
           color="primary"
-          @click="$emit('filter-changed', data)"
+          @click="emit('filter-changed', state.data)"
         >
           Save
         </q-btn>
@@ -78,51 +124,6 @@
     </q-card>
   </q-slide-transition>
 </template>
-
-<script>
-import InputText from 'src/components/InputText';
-
-export default {
-  name: 'TransactionsFilter',
-  components: {
-    InputText
-  },
-  props: {
-    visible: Boolean,
-    filters: {
-      type: Object,
-      required: true
-    }
-  },
-  data() {
-    return {
-      daysBackMin: 0,
-      daysBackMax: 180,
-      data: { ...this.filters }
-    };
-  },
-  computed: {
-    daysBack: {
-      get() {
-        switch (this.data.daysBack) {
-          case this.daysBackMin:
-          // case this.daysBackMax:
-            return 'No limit';
-          default:
-            return this.data.daysBack;
-        }
-      }
-    }
-  },
-  watch: {
-    'data.daysBack': {
-      handler(val) {
-        this.data.daysBack = Number(val);
-      }
-    }
-  }
-};
-</script>
 
 <style lang="scss">
 .tf {

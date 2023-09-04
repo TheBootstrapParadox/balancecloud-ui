@@ -10,29 +10,29 @@
     reverse-fill-mask
   >
     <!-- eslint-disable-next-line vue/no-template-shadow -->
-    <template #control="{ id, floatingLabel, value, emitValue }">
+    <template #control="{ id, floatingLabel }">
       <money
         v-show="floatingLabel"
         :id="id"
+        v-model.number="inputValue"
         class="q-field__input"
-        :value="value"
         v-bind="moneyFormat"
-        @input="emitValue"
       />
     </template>
   </q-field>
 </template>
 
-<script>
-import { Money } from 'v-money';
+<script lang="ts">
+import { Money3Component } from 'v-money3';
+import { defineComponent } from 'vue';
 
-export default {
+export default defineComponent({
   name: 'InputCurrency',
   components: {
-    Money
+    Money: Money3Component
   },
   props: {
-    value: {
+    modelValue: {
       type: Number,
       required: true
     },
@@ -55,9 +55,10 @@ export default {
       })
     }
   },
+  emits: ['update:modelValue', 'negative-pressed'],
   data() {
     return {
-      inputValue: this.value
+      inputValue: this.modelValue
     };
   },
   computed: {
@@ -66,11 +67,17 @@ export default {
     }
   },
   watch: {
+    modelValue(value) {
+      this.inputValue = value;
+    },
     inputValue(value) {
-      this.$emit('input', Number(value.replace(/[^\d.]/g, '')));
+      if (value < 0) {
+        this.$emit('negative-pressed');
+      }
+      this.$emit('update:modelValue', value);
     }
   }
-};
+});
 </script>
 
 <style lang="scss">

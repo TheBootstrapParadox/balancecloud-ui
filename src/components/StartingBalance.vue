@@ -1,3 +1,39 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import api from 'src/api';
+import type { Account } from 'src/types/models';
+
+// TYPE DEFINITIONS
+type StartingBalanceProps = {
+  account: Account
+}
+
+// PROPS / EMITS
+const props = defineProps<StartingBalanceProps>();
+
+const emit = defineEmits<{
+  'starting-balance-updated': []
+}>();
+
+// VM VARIABLES
+const newStartingBalance = ref<number>(0);
+
+// EVENT HANDLERS
+async function doSaveAccount() {
+  try {
+    const account = { ...props.account };
+    account.startingBalance = Number(newStartingBalance.value);
+    await api.put(`/accounts/${account.id}`, account);
+    emit('starting-balance-updated');
+    newStartingBalance.value = null;
+  } catch (error) {
+    console.error(error);
+    //
+  }
+}
+</script>
+
 <template>
   <q-card flat>
     <q-card-section class="q-ma-md">
@@ -31,56 +67,3 @@
     </q-card-section>
   </q-card>
 </template>
-
-<script>
-import api from 'src/api';
-
-export default {
-  name: 'StartingBalnace',
-  components: {
-    InputCurrency: () => import('src/components/InputCurrency')
-  },
-  props: {
-    account: {
-      type: Object,
-      required: true
-    }
-  },
-  data() {
-    return {
-      newStartingBalance: 0
-    };
-  },
-  computed: {
-    currencySymbol() {
-      return window.currencySymbol;
-    },
-    vCurrencyOptions() {
-      return {
-        locale: 'en-US',
-        currency: {
-          prefix: window.currencySymbol
-        },
-        autoDecimalMode: true,
-        distractionFree: false,
-        allowNegative: false
-      };
-    }
-  },
-  methods: {
-    async doSaveAccount() {
-      try {
-        const account = { ...this.$props.account };
-        account.startingBalance = Number(this.newStartingBalance);
-        await api.put(`/accounts/${account.id}`, account);
-        this.$emit('starting-balance-updated');
-        this.newStartingBalance = null;
-      } catch (error) {
-        console.error(error);
-        //
-      }
-    }
-  }
-};
-
-</script>

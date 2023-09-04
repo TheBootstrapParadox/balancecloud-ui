@@ -1,12 +1,134 @@
+<script setup lang="ts">
+import {
+  ref, reactive, computed, onMounted, onBeforeUnmount, nextTick, inject
+} from 'vue';
+
+import api from 'src/api';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
+import { useQuasar } from 'quasar';
+import type { AxiosError } from 'axios';
+
+import type { Account, AccountType } from 'src/types/models';
+import type { Messages } from 'src/utils/messages';
+
+interface IAccountDetailsState {
+  account: Account;
+  accountTypes: AccountType[];
+}
+
+const $router = useRouter();
+const $route = $router.currentRoute.value;
+const $store = useStore();
+const $q = useQuasar();
+const $messages = inject<Messages>('messages');
+const isReady = ref(false);
+const state = reactive<IAccountDetailsState>({
+  account: null,
+  accountTypes: []
+});
+
+const autocapitalizeSetting = computed(() => ($q.platform.is.android ? 'words' : 'on'));
+const existingAccount = computed(() => (Boolean(state.account?.id)));
+
+const getAccountDetails = async () => {
+  if ($route.params.accountId) {
+    const response = await api.get(`/accounts/${$route.params.accountId}`);
+    state.account = response.data;
+  } else {
+    state.account = {
+      id: null,
+      name: null,
+      accountTypeId: 1
+    };
+  }
+};
+
+const getAccountTypes = async () => {
+  state.accountTypes = (await api.get('/accounttypes')).data;
+};
+
+const doDeleteAccount = async () => {
+  const confirmDelete: boolean = await $messages.confirm('This cannot be undone.');
+
+  if (!confirmDelete) {
+    return;
+  }
+  try {
+    await api.delete(`/accounts/${state.account.id}`);
+
+    nextTick(() => {
+      $store.dispatch('getAccounts', true);
+      $router.go(-1);
+    });
+  } catch (error) {
+    $messages.apiError(error as AxiosError);
+  }
+};
+
+const doSaveAccount = async ($evt: Event | undefined) => {
+  if ($evt && 'preventDefault' in $evt) {
+    $evt.preventDefault();
+  }
+  let response;
+  const account = { ...state.account };
+
+  try {
+    if (account.id) {
+      response = await api.put(`/accounts/${account.id}`, account);
+    } else {
+      response = await api.post('/accounts', account);
+    }
+    if (response.status >= 200 && response.status < 299) {
+      await $store.dispatch('getAccounts', true);
+      $router.go(-1);
+    }
+  } catch (e) {
+    console.error(e);
+    $messages.apiError(<AxiosError>e);
+  }
+};
+
+onMounted(async () => {
+  $store.dispatch('addToolbarActionButton', {
+    button: {
+      name: 'Add',
+      icon: 'done',
+      dataButtonType: 'toolbar-save-button',
+      clickHandler: doSaveAccount
+    },
+    end: true
+  });
+
+  await getAccountDetails();
+  getAccountTypes();
+  isReady.value = true;
+});
+
+onBeforeUnmount(() => {
+  // Hide Banner
+  if ($store.getters.isCordova) {
+    $store.dispatch('hideBanner');
+  }
+
+  $store.dispatch('removeToolbarActionButton', 'Add');
+});
+
+// Created
+if ($q.platform.is.cordova) {
+  $store.dispatch('showBanner');
+}
+</script>
+
 <template>
   <q-page class="account" padding>
     <q-form
-      v-if="ready"
+      v-if="isReady"
       class="q-gutter-md"
       @submit.prevent="doSaveAccount"
     >
       <input-text
-        v-model="account.name"
+        v-model="state.account.name"
         type="text"
         :autocapitalize="autocapitalizeSetting"
         spellcheck="true"
@@ -14,15 +136,15 @@
       />
 
       <input-select
-        v-model="account.accountTypeId"
+        v-model="state.account.accountTypeId"
         placeholder="Account Type"
-        :options="accountTypes"
+        :options="state.accountTypes"
         option-value="id"
         option-label="name"
       />
 
       <input-currency
-        v-model="account.startingBalance"
+        v-model="state.account.startingBalance"
         placeholder="Starting Balance"
       />
 
@@ -64,128 +186,6 @@
     </q-form>
   </q-page>
 </template>
-
-<script>
-import api from 'src/api';
-
-export default {
-  name: 'BcAccount',
-  components: {
-    InputCurrency: () => import('src/components/InputCurrency'),
-    InputSelect: () => import('src/components/InputSelect'),
-    InputText: () => import('src/components/InputText')
-  },
-  data() {
-    return {
-      ready: false,
-      account: {},
-      accountTypes: []
-    };
-  },
-  computed: {
-    autocapitalizeSetting() {
-      return this.$q.platform.is.android ? 'words' : 'on';
-    },
-    existingAccount() {
-      return Boolean(this.account?.id);
-    }
-  },
-  created() {
-    // Show Banner
-    if (this.$q.platform.is.cordova) {
-      this.$store.dispatch('showBanner');
-    }
-  },
-  async mounted() {
-    this.$store.dispatch('addToolbarActionButton', {
-      button: {
-        name: 'Add',
-        icon: 'done',
-        dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSaveAccount
-      },
-      end: true
-    });
-
-    await this.getAccountDetails();
-    this.getAccountTypes();
-    this.ready = true;
-  },
-  beforeDestroy() {
-    // Hide Banner
-    if (this.$store.getters.isCordova) {
-      this.$store.dispatch('hideBanner');
-    }
-  },
-  destroyed() {
-    this.$store.dispatch('removeToolbarActionButton', 'Add');
-  },
-  methods: {
-    async getAccountDetails() {
-      if (this.$route.params.accountId) {
-        const response = await api.get(`/accounts/${this.$route.params.accountId}`);
-        this.account = response.data;
-      } else {
-        this.account = {
-          id: 0,
-          name: null,
-          accountTypeId: 1
-        };
-      }
-    },
-
-    async getAccountTypes() {
-      this.accountTypes = (await api.get('/accounttypes')).data;
-    },
-
-    doDeleteAccount() {
-      this.doingNetworkActivity = true;
-      this.$messages.confirm('This cannot be undone.')
-        .then((confirmDelete) => {
-          if (confirmDelete) {
-            api.delete(`/accounts/${this.account.id}`)
-              .then(() => {
-                this.$nextTick(() => {
-                  this.$store.dispatch('getAccounts', true);
-                  this.$router.go(-1);
-                  this.doingNetworkActivity = false;
-                });
-              })
-              .catch((error) => {
-                this.$messages.apiError(error);
-                this.doingNetworkActivity = false;
-              });
-          } else {
-            this.doingNetworkActivity = false;
-          }
-        });
-    },
-
-    async doSaveAccount($evt) {
-      if ($evt && 'preventDefault' in $evt) {
-        $evt.preventDefault();
-      }
-      let response;
-      const account = { ...this.account };
-
-      try {
-        if (this.account.id) {
-          response = await api.put(`/accounts/${this.account.id}`, account);
-        } else {
-          response = await api.post('/accounts', account);
-        }
-        if (response.status >= 200 && response.status < 299) {
-          await this.$store.dispatch('getAccounts', true);
-          this.$router.go(-1);
-        }
-      } catch (e) {
-        console.error(e);
-        this.$messages.apiError(e);
-      }
-    }
-  }
-};
-</script>
 
 <style lang="scss">
   .account {

@@ -1,31 +1,24 @@
+<script setup lang="ts">
+const props = withDefaults(
+  defineProps<{
+    errors: Array<string>
+  }>(),
+  {
+    errors: () => ([])
+  }
+);
+</script>
+
 <template>
   <div class="errors">
     <div
-      v-for="(error,idx) in errors"
+      v-for="(error,idx) in props.errors"
       :key="idx"
     >
       {{ error }}
     </div>
 </div>
 </template>
-
-<script>
-export default {
-  name: 'FormErrors',
-  components: {},
-  props: {
-    errors: {
-      type: Array,
-      default: () => []
-    }
-  },
-  computed: {},
-  watch: {},
-  created() {},
-  mounted() {},
-  methods: {}
-};
-</script>
 
 <style lang="scss">
 .errors {
