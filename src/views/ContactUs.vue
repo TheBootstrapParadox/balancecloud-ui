@@ -1,3 +1,145 @@
+<script setup lang="ts">
+import {
+  ref, reactive, inject, computed, onMounted, onBeforeUnmount
+} from 'vue';
+import { useStore } from 'vuex';
+import type { Messages } from 'src/utils/messages';
+import { useRouter } from 'vue-router';
+import { useQuasar } from 'quasar';
+
+import api from 'src/api';
+
+// TYPE DEFINITIONS
+type ContactForm = {
+    name: string,
+    email: string,
+    subject: string,
+    message: string,
+    meta: Record<string, string | number | object>
+};
+
+// INJECTIONS
+const $store = useStore();
+const $router = useRouter();
+const $q = useQuasar();
+const $messages = inject<Messages>('messages');
+
+// PROPS / EMITS
+withDefaults(
+  defineProps<{
+    noLayout?: boolean;
+    }>(),
+  {
+    noLayout: false
+  }
+);
+
+// VM VARIABLES
+const contactForm = reactive<ContactForm>({
+  name: null,
+  email: null,
+  subject: null,
+  message: null,
+  meta: null
+});
+
+const sending = ref(false);
+
+const instructionsStyle = 'font-family: "Courier New", Courier, monospace;';
+const messageSubjects = [
+  'General Feedback',
+  'Feature Request',
+  'Bug Report'
+];
+const shouldShowBugInstructions = computed(() => contactForm.subject?.includes('Bug'));
+const isNameDisabled = computed(() => !!$store.getters.currentUser?.name);
+const isEmailDisabled = computed(() => !!$store.getters.currentUser?.email);
+
+// EVENT HANDLERS
+function doSendForm() {
+  if (!validateForm()) {
+    $messages.warn('Please fill out all fields.');
+  } else if (!sending.value) {
+    sending.value = true;
+    api.post('contact-us', contactForm)
+      .then(() => {
+        $messages.show('Message sent successfully.', 'success');
+        $router.go(-1);
+      })
+      .catch((e) => {
+        console.error(e);
+        $messages.apiError(e);
+        sending.value = false;
+      })
+      .then(() => {
+        sending.value = false;
+      });
+  }
+}
+
+// OTHER FUNCTIONS
+async function addMetaData(): Promise<void> {
+  if ($q.platform.is.cordova) {
+    const versionNumber = await cordova.getAppVersion.getVersionNumber();
+    const versionCode = await cordova.getAppVersion.getVersionCode();
+    const packageName = await cordova.getAppVersion.getPackageName();
+    const app = { packageName, version: { versionNumber, versionCode } };
+    const { device } = window; // Cordova binds 'device' to the window object
+    contactForm.meta = { app, device };
+    return;
+  }
+  contactForm.meta = {
+    app: {
+      packageName: 'BalanceCloud',
+      version: {
+        versionNumber: process.env.VERSION,
+        versionCode: 'PWA-Web'
+      }
+    }
+  };
+}
+function addUser() {
+  try {
+    const { name, email } = $store.getters.currentUser;
+    contactForm.name = name;
+    contactForm.email = email;
+  } catch (e) {
+    //
+  }
+}
+
+function validateForm(): boolean {
+  return !!contactForm.name
+      && !!contactForm.email
+      && !!contactForm.subject
+      && !!contactForm.message;
+}
+
+// INITIALIZATION / LIFECYCLE HOOKS
+onMounted(() => {
+  $store.dispatch('addToolbarActionButton', {
+    button: {
+      name: 'Add',
+      icon: 'done',
+      dataButtonType: 'toolbar-save-button',
+      clickHandler: doSendForm
+    },
+    end: true
+  });
+});
+
+onBeforeUnmount(() => {
+  $store.dispatch('removeToolbarActionButton', 'Add');
+});
+
+const initialize = () => {
+  addMetaData();
+  addUser();
+};
+
+initialize();
+</script>
+
 <template>
   <q-scroll-area :style="`height:calc(100vh - ${$store.getters.appHeaderHeight}px);`">
     <transition
@@ -68,7 +210,7 @@
                 </q-item-section>
               </q-item>
 
-              <q-item v-if="showBugInstructions">
+              <q-item v-if="shouldShowBugInstructions">
                 <div class="center" style="display:block;">
                   <p>
                     <strong>Reporting a bug</strong>
@@ -110,134 +252,6 @@
     </transition>
   </q-scroll-area>
 </template>
-
-<script>
-import api from 'src/api';
-import InputSelect from 'src/components/InputSelect';
-import InputText from 'src/components/InputText';
-
-export default {
-  name: 'ContactUs',
-  components: {
-    InputSelect,
-    InputText
-  },
-  props: {
-    noLayout: Boolean
-  },
-  data() {
-    return {
-      sending: false,
-      contactForm: {
-        name: null,
-        email: null,
-        subject: null,
-        message: null,
-        meta: null
-      }
-    };
-  },
-  computed: {
-    hasNoLayout() {
-      return this.noLayout;
-    },
-    instructionsStyle() {
-      return 'font-family: "Courier New", Courier, monospace;';
-    },
-    messageSubjects() {
-      return [
-        'General Feedback',
-        'Feature Request',
-        'Bug Report'
-      ];
-    },
-    showBugInstructions() {
-      return this.contactForm.subject && this.contactForm.subject.includes('Bug');
-    },
-    isNameDisabled() {
-      return !!this.$store.getters.currentUser?.name;
-    },
-    isEmailDisabled() {
-      return !!this.$store.getters.currentUser?.email;
-    }
-  },
-  created() {
-    this.addMetadata();
-    this.addUser();
-  },
-  mounted() {
-    this.$store.dispatch('addToolbarActionButton', {
-      button: {
-        name: 'Add',
-        icon: 'done',
-        dataButtonType: 'toolbar-save-button',
-        clickHandler: this.doSendForm
-      },
-      end: true
-    });
-  },
-  beforeDestroy() {
-    this.$store.dispatch('removeToolbarActionButton', 'Add');
-  },
-  methods: {
-    async addMetadata() {
-      if (this.$q.platform.is.cordova) {
-        const versionNumber = await cordova.getAppVersion.getVersionNumber();
-        const versionCode = await cordova.getAppVersion.getVersionCode();
-        const packageName = await cordova.getAppVersion.getPackageName();
-        const app = { packageName, version: { versionNumber, versionCode } };
-        const { device } = window; // Cordova binds 'device' to the window object
-        this.contactForm.meta = { app, device };
-        return;
-      }
-      this.contactForm.meta = {
-        app: {
-          packageName: 'BalanceCloud',
-          version: {
-            versionNumber: process.env.VERSION,
-            versionCode: 'PWA-Web'
-          }
-        }
-      };
-    },
-    addUser() {
-      try {
-        const { name, email } = this.$store.getters.currentUser;
-        this.contactForm.name = name;
-        this.contactForm.email = email;
-      } catch (e) {
-        //
-      }
-    },
-    validateForm() {
-      return this.contactForm.name
-        && this.contactForm.email
-        && this.contactForm.subject
-        && this.contactForm.message;
-    },
-    doSendForm() {
-      if (!this.validateForm()) {
-        this.$messages.warn('Please fill out all fields.');
-      } else if (!this.sending) {
-        this.sending = true;
-        api.post('contact-us', this.contactForm)
-          .then(() => {
-            this.$messages.show('Message sent successfully.');
-            this.$router.go(-1);
-          })
-          .catch((e) => {
-            console.error(e);
-            this.$messages.apiError(e);
-            this.sending = false;
-          })
-          .then(() => {
-            this.sending = false;
-          });
-      }
-    }
-  }
-};
-</script>
 
 <style lang="scss">
 .contact-us {

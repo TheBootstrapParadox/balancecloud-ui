@@ -4,9 +4,9 @@ import Storage from 'src/utils/storage';
 // const interval = (1000 * 60 * 60); // one hour
 
 const store = {
-  state: {
+  state: () => ({
     rewardExpiry: null
-  },
+  }),
   mutations: {
     SET_REWARD_EXPIRY(state, expiry) {
       state.rewardExpiry = new Date(expiry);

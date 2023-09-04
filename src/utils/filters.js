@@ -1,14 +1,9 @@
-import Vue from 'vue';
 import { DateTime } from 'luxon';
-import Messages from 'src/utils/messages';
+import store from 'src/store';
 
 window.DateTime = DateTime;
 
-Vue.use(Messages);
-
-window.currencySymbol = '$';
-
-Vue.filter('toCurrency', (value) => {
+const toCurrency = (value) => {
   if (typeof value !== 'number') {
     return value;
   }
@@ -17,18 +12,35 @@ Vue.filter('toCurrency', (value) => {
     // currency: 'USD',
     minimumFractionDigits: 2
   });
+  const currencySymbol = store.getters.setting('currency');
   return currencySymbol + formatter.format(value);
-});
+};
 
-Vue.filter('toLocaleDate', (value) => new Date(value).toLocaleDateString());
-Vue.filter('initials', (value) => value?.split(' ').map((v) => v.substr(0, 1).toUpperCase()).join(''));
-Vue.filter('toMonth', (value, isFull = false) => {
+const toLocaleDate = (value) => new Date(value).toLocaleDateString();
+const initials = (value) => value?.split(' ').map((v) => v.substr(0, 1).toUpperCase()).join('');
+const toMonth = (value, isFull = false) => {
   const date = DateTime.fromJSDate(typeof value === 'string' ? new Date(value) : value).toUTC();
   return date.toFormat(`${isFull ? 'MMMM' : 'MMM'}`);
-});
-Vue.filter('date', (value) => {
+};
+const toDate = (value) => {
   const date = typeof value === 'string'
     ? DateTime.fromSQL(value, { zone: 'utc' }).toLocal()
     : DateTime.fromJSDate(value, { zone: 'utc' });
   return date.toFormat('f');
-});
+};
+
+export {
+  toCurrency,
+  toLocaleDate,
+  initials,
+  toMonth,
+  toDate
+};
+
+export default {
+  toCurrency,
+  toLocaleDate,
+  initials,
+  toMonth,
+  toDate
+};

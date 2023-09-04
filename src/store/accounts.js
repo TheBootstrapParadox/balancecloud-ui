@@ -1,11 +1,11 @@
 import api from 'src/api/index';
 
 const store = {
-  state: {
+  state: () => ({
     lastUpdate: new Date('1970-01-01'),
     accounts: [],
     transactions: []
-  },
+  }),
   mutations: {
     SET_ACCOUNTS(state, list) {
       state.accounts = list;

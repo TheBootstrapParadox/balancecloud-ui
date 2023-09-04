@@ -165,11 +165,12 @@
 </template>
 
 <script>
+import Errors from 'src/components/FormErrors';
+
 export default {
   name: 'SignUp',
   components: {
-    InputPassword: () => import('src/components/InputPassword'),
-    Errors: () => import('src/components/FormErrors')
+    Errors
   },
   props: {},
   data() {

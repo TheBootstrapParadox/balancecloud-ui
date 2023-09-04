@@ -6,10 +6,10 @@ import { Platform } from 'quasar';
 const defaultPosition = 'bottom';
 const interstitialThreshold = 10;
 // eslint-disable-next-line no-unused-vars
-const unsupportedPlatformErrorMessage = 'This platform is not ad-supported';
+// const unsupportedPlatformErrorMessage = 'This platform is not ad-supported';
 
 const store = {
-  state: {
+  state: () => ({
     adMobIds: {
       android: {
         banner: null,
@@ -31,7 +31,7 @@ const store = {
     bannerPosition: 0,
     interstitialDisplaying: false,
     rewardDisplaying: false
-  },
+  }),
   mutations: {
     SET_ADMOB_ANDROID_ID(state, android) {
       state.adMobIds.android = android;

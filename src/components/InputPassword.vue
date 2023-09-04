@@ -1,12 +1,33 @@
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue';
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+}>();
+
+const props = withDefaults(
+  defineProps<{
+    modelValue: string,
+    placeholder?: string,
+  }>(),
+  {
+    placeholder: 'Enter password'
+  }
+);
+
+const isInputShown = ref(false);
+const inputValue = ref(props.modelValue);
+const type = computed(() => (isInputShown.value ? 'text' : 'password'));
+watch(() => inputValue.value, () => {
+  emit('update:modelValue', inputValue.value);
+});
+</script>
+
 <template>
     <q-input
       v-model="inputValue"
       class="form-control"
-      :autocomplete="autocomplete"
-      :autocorrect="autocorrect"
-      :autocapitalize="autocapitalize"
       :type="type"
-      :dense="dense"
       :placeholder="placeholder"
     >
       <template #append>
@@ -18,51 +39,3 @@
       </template>
     </q-input>
 </template>
-
-<script>
-export default {
-  name: 'InputPassword',
-  props: {
-    value: {
-      type: String,
-      default: null
-    },
-    autocomplete: {
-      type: String,
-      default: 'off'
-    },
-    autocorrect: {
-      type: String,
-      default: 'off'
-    },
-    autocapitalize: {
-      type: String,
-      default: 'off'
-    },
-    placeholder: {
-      type: String,
-      default: 'Enter password'
-    },
-    dense: {
-      type: Boolean,
-      default: false
-    }
-  },
-  data() {
-    return {
-      isInputShown: false,
-      inputValue: this.value
-    };
-  },
-  computed: {
-    type() {
-      return this.isInputShown ? 'text' : 'password';
-    }
-  },
-  watch: {
-    inputValue(val) {
-      this.$emit('input', val);
-    }
-  }
-};
-</script>

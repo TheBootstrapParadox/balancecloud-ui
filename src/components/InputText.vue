@@ -1,43 +1,41 @@
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+
+interface InputTextProps {
+  modelValue: string;
+  placeholder?: string;
+  disabled?: boolean
+}
+
+const props = withDefaults(defineProps<InputTextProps>(), {
+  placeholder: null,
+  disabled: false
+});
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+}>();
+
+const inputValue = ref(props.modelValue);
+const input = ref(null);
+watch(() => inputValue.value, () => {
+  emit('update:modelValue', inputValue.value);
+});
+
+const focus = () => {
+  input.value.focus();
+};
+
+defineExpose({ focus });
+
+</script>
+
 <template>
   <q-input
+    ref="input"
     v-model="inputValue"
     :label="placeholder"
     v-bind="$attrs"
     :readonly="disabled"
-    :type="type"
     />
 </template>
-
-<script>
-export default {
-  name: 'InputText',
-  props: {
-    value: {
-      type: String,
-      default: null
-    },
-    disabled: Boolean,
-    placeholder: {
-      type: String,
-      default: null
-    },
-    type: {
-      type: String,
-      default: 'text'
-    }
-  },
-  data() {
-    return {
-      inputValue: this.value
-    };
-  },
-  watch: {
-    inputValue(value) {
-      this.$emit('input', value);
-    }
-  }
-};
-</script>
-
-<style lang="scss">
-</style>

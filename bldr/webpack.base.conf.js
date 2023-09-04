@@ -1,22 +1,20 @@
-'use strict'
-const path = require('path')
-const utils = require('./utils')
-const config = require('./config')
-const defaults = require('./defaults.conf')
-const vueLoaderConfig = require('./vue-loader.conf')
-const MiniCssExtractPlugin = require('mini-css-extract-plugin')
-const fs = require('fs')
+const path = require('path');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const utils = require('./utils');
+const config = require('./config');
+// const defaults = require('./defaults.conf');
+const vueLoaderConfig = require('./vue-loader.conf');
+
+function resolve(dir) {
+  return path.join(__dirname, '..', dir);
+}
 
 const aliasResolutions = {
-  'vue$': 'vue/dist/vue.esm.js',
+  vue$: 'vue/dist/vue.esm.js',
   // '@shared': resolve('src'),
   // '@platform': resolve(`src/${defaults.PLATFORM}`),
-  '@': resolve('src'),
-}
-
-function resolve (dir) {
-  return path.join(__dirname, '..', dir)
-}
+  '@': resolve('src')
+};
 
 module.exports = {
   context: path.resolve(__dirname, '../'),
@@ -41,7 +39,7 @@ module.exports = {
         use: [
           MiniCssExtractPlugin.loader,
           {
-            loader: 'css-loader',
+            loader: 'css-loader'
           }
         ]
       },
@@ -55,11 +53,11 @@ module.exports = {
           },
           {
             loader: 'postcss-loader',
-            options: { sourceMap: (!process.env.NODE_ENV === 'production')}
+            options: { sourceMap: (!process.env.NODE_ENV === 'production') }
           },
           {
             loader: 'sass-loader',
-            options: { sourceMap: (!process.env.NODE_ENV === 'production')}
+            options: { sourceMap: (!process.env.NODE_ENV === 'production') }
           }
         ]
       },
@@ -118,7 +116,7 @@ module.exports = {
       {
         test: /\.(woff2?|eot|ttf|otf)(\?.*)?$/,
         loader: 'url-loader'
-      },
+      }
       //  This fixes an issue with Font-Awesome icons not loading
       // {
       //   test: /\.(woff|woff2|eot|ttf|svg)(\?.*$|$)/,

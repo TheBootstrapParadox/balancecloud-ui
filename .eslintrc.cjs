@@ -1,31 +1,32 @@
 module.exports = {
-  // https://eslint.org/docs/user-guide/configuring#configuration-cascading-and-hierarchy
-  // This option interrupts the configuration hierarchy at this file
-  // Remove this if you have an higher level ESLint config file (it usually happens into a monorepos)
   root: true,
 
   parserOptions: {
-    parser: '@babel/eslint-parser',
+    parser: '@typescript-eslint/parser',
+    ecmaVersion: 2021, // Allows for the parsing of modern ECMAScript features
     sourceType: 'module' // Allows for the use of imports
   },
 
   env: {
     browser: true,
     es2020: true,
-    // 'vue/setup-compiler-macros': true
+    'vue/setup-compiler-macros': true
   },
 
   // Rules order is important, please avoid shuffling them
   extends: [
     // Base ESLint recommended rules
-    'eslint:recommended',
+    // 'eslint:recommended',
+
+    // TypeScript recommended rules
+    'plugin:@typescript-eslint/recommended',
 
     // Uncomment any of the lines below to choose desired strictness,
     // but leave only one uncommented!
     // See https://eslint.vuejs.org/rules/#available-rules
-    'plugin:vue/essential', // Priority A: Essential (Error Prevention)
-    'plugin:vue/strongly-recommended', // Priority B: Strongly Recommended (Improving Readability)
-    'plugin:vue/recommended', // Priority C: Recommended (Minimizing Arbitrary Choices and Cognitive Overhead)
+    // 'plugin:vue/vue3-essential', // Priority A (Error Prevention)
+    // 'plugin:vue/vue3-strongly-recommended', // Priority B (Improving Readability)
+    'plugin:vue/vue3-recommended', // Priority C (Minimizing Arbitrary Choices and Cognitive Overhead)
 
     // https://github.com/prettier/eslint-config-prettier#installation
     // usage with Prettier, provided by 'eslint-config-prettier'.
@@ -38,7 +39,7 @@ module.exports = {
   plugins: [
     // https://eslint.vuejs.org/user-guide/#why-doesn-t-it-work-on-vue-file
     // required to lint *.vue files
-    'vue',
+    'vue'
 
     // https://github.com/typescript-eslint/typescript-eslint/issues/389#issuecomment-509292674
     // Prettier has not been included as plugin to avoid performance impact
@@ -53,8 +54,7 @@ module.exports = {
     process: 'readonly',
     chrome: 'readonly',
     admob: 'readonly',
-    device: 'readonly',
-    currencySymbol: 'writeable'
+    device: 'readonly'
   },
 
   rules: {
@@ -62,9 +62,9 @@ module.exports = {
     'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
     'prefer-promise-reject-errors': 'off',
     // add your custom rules here
-    'semi': ['warn', 'always'],
-    'indent': ['warn', 2, {
-      'SwitchCase': 1
+    semi: ['warn', 'always'],
+    indent: ['warn', 2, {
+      SwitchCase: 1
     }],
     'no-plusplus': 'off',
     'import/no-unresolved': 'off',
@@ -83,6 +83,15 @@ module.exports = {
     'no-param-reassign': 'off',
     'default-case': 'off',
     'comma-dangle': ['error', 'never'],
-    'eol-last': 'off'
+    'eol-last': 'off',
+    'no-use-before-define': 'off',
+
+    'vue/script-setup-uses-vars': 'warn',
+    '@typescript-eslint/no-unused-vars': 'error',
+    '@typescript-eslint/no-var-requires': 'off',
+    'func-call-spacing': 'off', // Fix for 'defineEmits'
+    'no-spaced-func': 'off',
+    'no-unused-vars': 'warn',
+    'import/no-extraneous-dependencies': 'off'
   }
-}
+};
