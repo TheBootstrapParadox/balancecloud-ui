@@ -51,7 +51,7 @@
 
       <q-item v-if="!rewardExpired">
         <q-item-section>
-          Ad-Free until: {{ rewardExpiry | toLocaleDate }}
+          Ad-Free until: {{ toLocaleDate(rewardExpiry) }}
         </q-item-section>
       </q-item>
 
@@ -103,6 +103,7 @@
 <script>
 import api from 'src/api';
 import { mapGetters } from 'vuex';
+import { toLocaleDate } from 'src/utils/filters';
 
 export default {
   name: 'RewardAd',
@@ -122,23 +123,23 @@ export default {
     }
   },
   mounted() {
-    document.addEventListener('admob.rewarded.load', this.doMarkAdLoaded);
-    document.addEventListener('admob.rewarded.loadfail', this.doMarkAdFailed);
-    document.addEventListener('admob.rewarded.dismiss', this.doMarkAdClosed);
-    document.addEventListener('admob.rewarded.impression', this.doMarkAdCompleted);
-    document.addEventListener('admob.rewarded.reward', this.doMarkAdRewarded);
+    document.addEventListener('admob.ad.load', this.doMarkAdLoaded);
+    document.addEventListener('admob.ad.loadfail', this.doMarkAdFailed);
+    document.addEventListener('admob.ad.dismiss', this.doMarkAdClosed);
+    document.addEventListener('admob.ad.impression', this.doMarkAdCompleted);
+    document.addEventListener('admob.ad.reward', this.doMarkAdRewarded);
     this.fetchAdvertisingId();
     this.prepareVideoAd();
   },
-  beforeDestroy() {
-    document.removeEventListener('admob.rewarded.load', this.doMarkAdLoaded);
-    document.removeEventListener('admob.rewarded.loadfail', this.doMarkAdFailed);
-    document.removeEventListener('admob.rewarded.dismiss', this.doMarkAdClosed);
-    document.removeEventListener('admob.rewarded.impression', this.doMarkAdCompleted);
-    document.removeEventListener('admob.rewarded.reward', this.doMarkAdRewarded);
+  beforeUnmount() {
+    document.removeEventListener('admob.ad.load', this.doMarkAdLoaded);
+    document.removeEventListener('admob.ad.loadfail', this.doMarkAdFailed);
+    document.removeEventListener('admob.ad.dismiss', this.doMarkAdClosed);
+    document.removeEventListener('admob.ad.impression', this.doMarkAdCompleted);
+    document.removeEventListener('admob.ad.reward', this.doMarkAdRewarded);
   },
   methods: {
-
+    toLocaleDate,
     async fetchAdvertisingId() {
       if (this.isCordova) {
         console.debug('Fetching IDFA or Android Advertising information');

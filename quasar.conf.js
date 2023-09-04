@@ -1,8 +1,8 @@
 // Configuration for your app
 // https://v1.quasar.dev/quasar-cli/quasar-conf-js
 /* eslint-env node */
-/* eslint-disable no-unused-vars */
 const ESLintPlugin = require('eslint-webpack-plugin');
+
 const { version } = require('./package.json');
 
 function getEnvironmentName(dev) {
@@ -79,9 +79,10 @@ function getDeviceAppEvents(platform) {
         resume: 'resume'
       };
     default:
+      // For debugging purposes
       return {
-        pause: null,
-        resume: null
+        pause: 'pause',
+        resume: 'resume'
       };
   }
 }
@@ -92,9 +93,9 @@ module.exports = function quasarSetup(ctx) {
   //    Allowed options, "dev", "staging", "prod"
   //    If not specified, will use ctx.dev or ctx.prod
 
-  const isDev = process.env.API === 'dev' || ctx.dev;
-  const isStaging = process.env.API === 'staging';
-  const isProd = process.env.API === 'prod' || ctx.prod;
+  // const isDev = process.env.API === 'dev' || ctx.dev;
+  // const isStaging = process.env.API === 'staging';
+  // const isProd = process.env.API === 'prod' || ctx.prod;
 
   const environment = getEnvironmentName(ctx.dev);
 
@@ -129,11 +130,13 @@ module.exports = function quasarSetup(ctx) {
   console.debug(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`);
 
   return {
-    supportTS: false,
+    supportTS: true,
     // https://v1.quasar.dev/quasar-cli/prefetch-feature
     // preFetch: true,
     boot: [
-      'bootstrap'
+      'bootstrap',
+      'components',
+      'messages'
     ],
     css: [
       'app.scss'
@@ -181,7 +184,7 @@ module.exports = function quasarSetup(ctx) {
     // https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-framework
     framework: {
       iconSet: 'material-icons', // Quasar icon set
-      lang: 'en-us', // Quasar language pack
+      lang: 'en-US', // Quasar language pack
       config: {
         loadingBar: {
           color: 'primary',

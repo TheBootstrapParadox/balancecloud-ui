@@ -3,7 +3,6 @@
     <q-card
       bordered
       class="tf shadow-1"
-      @deviceBackButton="$emit('cancel', true)"
     >
       <q-card-section>
         <q-list dense>
@@ -61,7 +60,7 @@
           flat
           round
           color="info"
-          @click="$emit('cancel')"
+          @click="emit('cancel')"
         >
           Cancel
         </q-btn>
@@ -69,7 +68,7 @@
           flat
           round
           color="primary"
-          @click="$emit('filter-changed', data)"
+          @click="emit('filter-changed', data)"
         >
           Save
         </q-btn>
@@ -78,49 +77,47 @@
   </q-slide-transition>
 </template>
 
-<script>
-import InputText from 'src/components/InputText';
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue';
+import { FilterData } from 'src/types/filter-data';
 
-export default {
-  name: 'TransactionsFilter',
-  components: {
-    InputText
-  },
-  props: {
-    visible: Boolean,
-    filters: {
-      type: Object,
-      default: undefined
-    }
-  },
-  data() {
-    return {
-      daysBackMin: 0,
-      daysBackMax: 180,
-      data: { ...this.filters }
-    };
-  },
-  computed: {
-    daysBack: {
-      get() {
-        switch (this.data.daysBack) {
-          case this.daysBackMin:
-          // case this.daysBackMax:
-            return 'No limit';
-          default:
-            return this.data.daysBack;
-        }
-      }
-    }
-  },
-  watch: {
-    'data.daysBack': {
-      handler(val) {
-        this.data.daysBack = Number(val);
-      }
-    }
+interface TransactionsFilterProps {
+  visible: boolean
+  filters?: FilterData
+}
+
+const props = withDefaults(defineProps<TransactionsFilterProps>(), {
+  visible: false,
+  filters: () => ({
+    name: '',
+    daysBack: 0,
+    showCleared: false,
+    showFuture: false
+  })
+});
+
+const emit = defineEmits<{
+  'cancel': [],
+  'filter-changed': [data: FilterData]
+}>();
+
+const daysBackMin = 0;
+const daysBackMax = 180;
+const data = ref<FilterData>(props.filters);
+
+const daysBack = computed(() => {
+  switch (data.value.daysBack) {
+    case daysBackMin:
+      // case daysBackMax:
+      return 'No limit';
+    default:
+      return data.value.daysBack;
   }
-};
+});
+
+watch(() => data.value.daysBack, () => {
+  data.value.daysBack = Number(data.value.daysBack);
+});
 </script>
 
 <style lang="scss">

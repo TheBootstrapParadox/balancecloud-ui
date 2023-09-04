@@ -1,3 +1,22 @@
+<script setup lang="ts">
+type NavigationLinkProps = {
+    title: string,
+    caption?: string,
+    link?: string,
+    icon?: string,
+    children?: NavigationLinkProps[],
+    badge?: boolean
+  }
+
+withDefaults(defineProps<NavigationLinkProps>(), {
+  caption: '',
+  link: '#',
+  icon: '',
+  children: null,
+  badge: false
+});
+</script>
+
 <template>
   <q-item
     v-if="!children"
@@ -40,47 +59,3 @@
     </q-list>
   </q-expansion-item>
 </template>
-
-<script>
-export default {
-  name: 'NavigationLink',
-  components: {
-    NavigationLink: () => import('src/components/NavigationLink')
-  },
-  props: {
-    title: {
-      type: String,
-      required: true
-    },
-
-    caption: {
-      type: String,
-      default: ''
-    },
-
-    link: {
-      type: String,
-      default: '#'
-    },
-
-    icon: {
-      type: String,
-      default: ''
-    },
-
-    children: {
-      type: Array,
-      default: null
-    },
-    badge: {
-      type: Boolean,
-      default: false
-    }
-  },
-  computed: {
-    console() {
-      return console;
-    }
-  }
-};
-</script>

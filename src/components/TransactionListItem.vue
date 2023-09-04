@@ -1,3 +1,37 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { isInFuture } from 'src/utils/isfuture';
+import { toDate, toCurrency } from 'src/utils/filters';
+
+import type { Transaction } from 'src/types/models';
+
+interface SlideEvent {
+  reset: () => void;
+}
+
+const emit = defineEmits<{
+  (e: 'transaction-clicked', id: string): void
+  (e: 'transaction-cleared', id: string): void
+  (e: 'transaction-deleted', id: string): void
+}>();
+
+const props = defineProps<{ transaction: Transaction }>();
+
+const isFutureTransaction = computed(() => isInFuture(props.transaction.transactionDate));
+const currentOrFuture = computed(() => (isFutureTransaction.value ? 'future' : 'current'));
+const clearedOrNot = computed(() => (props.transaction.cleared ? 'cleared' : null));
+
+const doClearTransaction = (details: SlideEvent) => {
+  details.reset();
+  emit('transaction-cleared', props.transaction.id);
+};
+
+const doDeleteTransaction = (details: SlideEvent) => {
+  details.reset();
+  emit('transaction-deleted', props.transaction.id);
+};
+</script>
+
 <template>
   <q-slide-item
     :left-color="transaction.cleared ? 'warning' : 'green'"
@@ -22,50 +56,17 @@
           {{ transaction.name }}
         </q-item-label>
         <q-item-label caption>
-          {{ transaction.transactionDate | date }}
+          {{ toDate(transaction.transactionDate)  }}
           <!-- <span v-if="transaction.cleared">| cleared</span> -->
         </q-item-label>
       </q-item-section>
 
       <q-item-section side>
-        <span :class="[transaction.type]">{{ transaction.amount | toCurrency }}</span>
+        <span :class="[transaction.type]">{{ toCurrency(transaction.amount) }}</span>
       </q-item-section>
     </q-item>
   </q-slide-item>
 </template>
-
-<script>
-import { isInFuture } from 'src/utils/isfuture';
-
-export default {
-  name: 'TransactionListItem',
-  props: {
-    transaction: { type: Object, required: true }
-  },
-  computed: {
-    isFutureTransaction() {
-      return isInFuture(this.transaction.transactionDate);
-    },
-    currentOrFuture() {
-      return this.isFutureTransaction ? 'future' : 'current';
-    },
-    clearedOrNot() {
-      return this.transaction.cleared ? 'cleared' : null;
-    }
-  },
-  methods: {
-    doClearTransaction({ reset }) {
-      reset();
-      this.$emit('transaction-cleared', this.transaction.id);
-    },
-
-    doDeleteTransaction({ reset }) {
-      reset();
-      this.$emit('transaction-deleted', this.transaction.id);
-    }
-  }
-};
-</script>
 
 <style lang="scss">
 .transaction {

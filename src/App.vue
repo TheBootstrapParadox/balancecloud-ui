@@ -1,5 +1,124 @@
+<script setup>
+import {
+  ref, watch, onMounted, onBeforeUnmount
+} from 'vue';
+import { useStore } from 'vuex';
+import { useQuasar } from 'quasar';
+import Storage from 'src/utils/storage';
+import SkeletonList from './components/SkeletonList.vue';
+
+// import firebase from "firebase/app"
+// import firebaseui from 'firebaseui'
+
+const $q = useQuasar();
+const $store = useStore();
+const isReady = ref(false);
+
+const doResizeScreen = () => {
+  if ($q.screen.gt.xs) {
+    window.screen.orientation.unlock();
+  } else {
+    window.screen.orientation.lock('portrait-primary');
+  }
+};
+
+const doPauseRefresh = () => {
+  console.debug('pausing');
+  $store.dispatch('pauseCountdownExpiry');
+};
+
+const doResumeRefresh = () => {
+  console.debug('resuming');
+  $store.dispatch('fetchStoredToken');
+};
+
+const prepareAdMobInitialization = () => {
+  if ($q.platform.is.cordova) {
+    document.addEventListener('deviceready', async () => {
+      console.warn("DEVICE IS READY SO IT'S TIME TO DO ALL THE THINGS!");
+      const admobid = process.env.ADMOB_IDS;
+      console.debug(await $store.dispatch('readTrackingPermission'));
+      $store.dispatch('setAdMobIds', admobid);
+      console.debug(await $store.dispatch('initializeAdmob'));
+      console.debug(await $store.dispatch('prepareBanner'));
+    });
+  } else {
+    $store.dispatch('disableAds');
+  }
+};
+
+const prepareCordovaInitialization = () => {
+  console.debug('Preparing Cordova Initialization');
+  document.addEventListener('deviceready', () => {
+    doResizeScreen();
+    console.debug('Device is ready! Doing the things!');
+    Storage.set('uuid', device.uuid);
+
+    if ($q.platform.is.android) StatusBar.backgroundColorByHexString('#0A7F01');
+
+    // Admob
+    /* (!process.env.DEV) && */ prepareAdMobInitialization();
+
+    isReady.value = true;
+  });
+};
+
+const prepareWebInitialization = () => {
+  // if (!process.env.DEV) {
+  //   const firebaseConfig = process.env.FIREBASE_CONFIG
+  //   firebase.initializeApp(firebaseConfig)
+  // }
+  // loadAdSense();
+  isReady.value = true;
+};
+
+const setDarkModePreference = () => {
+  const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  $q.dark.set(darkMode);
+};
+
+const initialize = () => {
+  $store.dispatch('initialize')
+    .then(() => {
+      // Cordova vs non-cordova:
+      if ($q.platform.is.cordova) {
+        prepareCordovaInitialization();
+      } else {
+        prepareWebInitialization();
+      }
+    });
+
+  setDarkModePreference();
+};
+
+onMounted(() => {
+  // window.Quasar = $q;
+  const { pause, resume } = process.env.DEVICE_APP_EVENTS;
+  if (pause) {
+    document.addEventListener(pause, doPauseRefresh);
+  }
+  if (resume) {
+    document.addEventListener(resume, doResumeRefresh);
+  }
+
+  initialize();
+});
+
+onBeforeUnmount(() => {
+  const { pause, resume } = process.env.DEVICE_APP_EVENTS;
+  if (pause) {
+    document.removeEventListener(pause, doPauseRefresh);
+  }
+  if (resume) {
+    document.removeEventListener(resume, doResumeRefresh);
+  }
+});
+
+watch(() => $q.screen.name, doResizeScreen);
+</script>
+
 <template>
-  <router-view v-if="ready" id="q-app" />
+  <router-view v-if="isReady" />
   <q-layout v-else view="hHh lpR fFf">
     <q-page-container>
       <q-page>
@@ -16,128 +135,3 @@
     </q-page-container>
   </q-layout>
 </template>
-
-<script>
-import Storage from 'src/utils/storage';
-// import firebase from "firebase/app"
-// import firebaseui from 'firebaseui'
-
-export default {
-  name: 'App',
-  components: {
-    SkeletonList: () => import('src/components/SkeletonList')
-  },
-  data() {
-    return {
-      ready: false
-    };
-  },
-  watch: {
-    '$q.screen.name': 'doResizeScreen'
-  },
-  created() {
-    this.$store.dispatch('initialize')
-      .then(() => {
-        // Cordova vs non-cordova:
-        if (this.$q.platform.is.cordova) {
-          this.prepareCordovaInitialization();
-        } else {
-          this.prepareWebInitialization();
-        }
-      });
-
-    this.setDarkModePreference();
-  },
-  mounted() {
-    // window.Quasar = this.$q;
-    const { pause, resume } = process.env.DEVICE_APP_EVENTS;
-    if (pause) {
-      document.addEventListener(pause, this.doPauseRefresh);
-    }
-    if (resume) {
-      document.addEventListener(resume, this.doResumeRefresh);
-    }
-  },
-  methods: {
-    loadAdSense() {
-      if (this.$q.platform.is.cordova) {
-        return;
-      }
-
-      const dataAdClientElement = document.createElement('script');
-      const scriptElement = document.createElement('script');
-
-      dataAdClientElement.setAttribute('data-ad-client', process.env.ADSENSE_CLIENT_ID);
-      scriptElement.setAttribute('src', 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
-
-      document.body.appendChild(dataAdClientElement);
-      setTimeout(() => {
-        document.body.appendChild(scriptElement);
-      }, 1000);
-    },
-
-    prepareAdMobInitialization() {
-      if (this.$q.platform.is.cordova) {
-        document.addEventListener('deviceready', async () => {
-          console.warn("DEVICE IS READY SO IT'S TIME TO DO ALL THE THINGS!");
-          const admobid = process.env.ADMOB_IDS;
-          console.debug(await this.$store.dispatch('readTrackingPermission'));
-          this.$store.dispatch('setAdMobIds', admobid);
-          console.debug(await this.$store.dispatch('initializeAdmob'));
-          console.debug(await this.$store.dispatch('prepareBanner'));
-        });
-      } else {
-        this.$store.dispatch('disableAds');
-      }
-    },
-
-    prepareCordovaInitialization() {
-      console.debug('Preparing Cordova Initialization');
-      document.addEventListener('deviceready', () => {
-        this.doResizeScreen();
-        console.debug('Device is ready! Doing the things!');
-        Storage.set('uuid', device.uuid);
-
-        if (this.$q.platform.is.android) StatusBar.backgroundColorByHexString('#0A7F01');
-
-        // Admob
-        /* (!process.env.DEV) && */ this.prepareAdMobInitialization();
-
-        this.ready = true;
-      });
-    },
-
-    prepareWebInitialization() {
-      // if (!process.env.DEV) {
-      //   const firebaseConfig = process.env.FIREBASE_CONFIG
-      //   firebase.initializeApp(firebaseConfig)
-      // }
-      this.loadAdSense();
-      this.ready = true;
-    },
-
-    setDarkModePreference() {
-      const darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      this.$q.dark.set(darkMode);
-    },
-
-    doResizeScreen() {
-      if (this.$q.screen.gt.xs) {
-        window.screen.orientation.unlock();
-      } else {
-        window.screen.orientation.lock('portrait-primary');
-      }
-    },
-
-    doPauseRefresh() {
-      console.debug('pausing');
-      this.$store.dispatch('pauseCountdownExpiry');
-    },
-
-    doResumeRefresh() {
-      console.debug('resuming');
-      this.$store.dispatch('fetchStoredToken');
-    }
-  }
-};
-</script>

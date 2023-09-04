@@ -1,6 +1,90 @@
+<script setup lang="ts" type="module">
+import { ref, watch } from 'vue';
+import { useQuasar } from 'quasar';
+
+import type { FilterEventParameters } from 'src/types/interfaces';
+import type { DoneFn, AbortFn } from 'src/types/types';
+
+type OnFilterEvent = (
+  inputValue: string,
+  doneFn: DoneFn,
+  abortFn: AbortFn
+) => void
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+interface InputSelectProps {
+  useInput?: boolean
+  disabled?: boolean
+  placeholder?: string
+  modelValue?: string | number
+  options: any[]
+  optionValue?: ((option: string | any) => any) | string | undefined
+  optionLabel?: ((option: string | any) => any) | string | undefined
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+const $q = useQuasar();
+
+const props = withDefaults(defineProps<InputSelectProps>(), {
+  useInput: false,
+  disabled: false,
+  placeholder: null,
+  modelValue: null,
+  optionLabel: null,
+  optionValue: null
+});
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string | number],
+  'new-value': [value: string | number],
+  'filter': [filterEventParameters: FilterEventParameters]
+}>();
+
+const dataValue = ref<string | number>(props.modelValue);
+const inputField = ref(null);
+
+defineExpose({
+  focus() {
+    if (inputField.value) {
+      inputField.value?.focus();
+      inputField.value?.click();
+    } else {
+      console.debug('sorry, buddy');
+    }
+  }
+});
+
+/*
+const getLabel = (item) => (item && typeof item === 'object' && 'label' in item ? item.label : item)
+const getValue = (item) => (item && typeof item === 'object' && 'value' in item ? item.value : item)
+*/
+
+const doUseInput = () => {
+  if ($q.platform.is.ios) return;
+
+  const { modelValue } = inputField.value;
+  inputField.value.hidePopup();
+  emit('update:modelValue', modelValue);
+  inputField.value.updateInputValue(modelValue ?? '', false);
+};
+
+watch(() => dataValue.value, () => {
+  emit('update:modelValue', dataValue.value);
+});
+
+// const doAddValue = (val, done) => {
+//   this.$emit('new-value', { val, done });
+// };
+
+const doFilterInput: OnFilterEvent = (val: string, update: DoneFn, abort: AbortFn) => {
+  emit('filter', { val, update, abort });
+};
+</script>
+
 <template>
   <q-select
     v-if="!useInput"
+    ref="inputField"
     v-model="dataValue"
     maxlength="1"
     emit-value
@@ -10,11 +94,10 @@
     :option-label="optionLabel"
     :option-value="optionValue"
     :readonly="disabled"
-    v-bind="$attrs"
-  />
+    v-bind="$attrs" />
   <q-select
     v-else
-    ref="qSelect"
+    ref="inputField"
     v-model="dataValue"
     emit-value
     use-input
@@ -27,80 +110,7 @@
     v-bind="$attrs"
     new-value-mode="add"
     @filter="doFilterInput"
-    @keyup.enter="doUseInput"
-  />
+    @keyup.enter="doUseInput" />
 </template>
 
-<script>
-
-export default {
-  name: 'InputSelect',
-  props: {
-    useInput: Boolean,
-    disabled: {
-      type: Boolean,
-      default: false
-    },
-    placeholder: {
-      type: String,
-      default: null
-    },
-    value: {
-      type: [String, Number],
-      default: null
-    },
-    options: {
-      type: Array,
-      required: true
-    },
-    optionValue: {
-      type: String,
-      default: undefined
-    },
-    optionLabel: {
-      type: String,
-      default: undefined
-    }
-  },
-  data() {
-    return {
-      dataValue: this.value
-    };
-  },
-  watch: {
-    dataValue(value) {
-      this.$emit('input', this.getValue(value));
-    }
-  },
-  methods: {
-    getLabel(item) {
-      return item && typeof item === 'object' && 'label' in item ? item.label : item;
-    },
-    getValue(item) {
-      return item && typeof item === 'object' && 'value' in item ? item.value : item;
-    },
-
-    doUseInput() {
-      if (this.$q.platform.is.ios) {
-        return;
-      }
-
-      const { inputValue } = this.$refs.qSelect;
-      this.$refs.qSelect.hidePopup();
-      this.$emit('input', inputValue);
-      this.$refs.qSelect.updateInputValue(inputValue, false);
-    },
-
-    doAddValue(val, done) {
-      this.$emit('new-value', { val, done });
-    },
-
-    async doFilterInput(val, update, abort) {
-      this.$emit('filter', { val, update, abort });
-    }
-  }
-};
-</script>
-
-<style lang="scss">
-</style>
+<style lang="scss"></style>
