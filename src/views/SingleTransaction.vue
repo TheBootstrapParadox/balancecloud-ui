@@ -15,7 +15,7 @@ import { useQuasar } from 'quasar';
 import { DateTime } from 'luxon';
 
 import type { Transaction, TransactionName } from 'src/types/models';
-import type { filterEventParameters } from 'src/components/InputSelect.vue';
+import type { FilterEventParameters } from 'src/types/interfaces';
 import { TransactionType } from 'src/types/models';
 import api from 'src/api';
 import type { Messages } from 'src/utils/messages';
@@ -149,24 +149,16 @@ function doKeyAction(keyEvent: KeyboardEvent) {
   } else if (!isInput && (ctrlKey || altKey)) {
     switch (key) {
       case 't':
-        if (transactionName.value) {
-          transactionName.value.focus();
-        }
+        transactionName.value?.focus();
         break;
       case 'a':
-        if (transactionAmount.value) {
-          transactionAmount.value.focus();
-        }
+        transactionAmount.value?.focus();
         break;
       case 'd':
-        if (transactionDate.value) {
-          transactionDate.value.focus();
-        }
+        transactionDate.value?.focus();
         break;
       case 'n':
-        if (transactionNotes.value) {
-          transactionNotes.value.focus();
-        }
+        transactionNotes.value?.focus();
         break;
       default:
         break;
@@ -184,7 +176,7 @@ function doKeyAction(keyEvent: KeyboardEvent) {
 // }
 
 // function doFilterTransactionNames(val: string, update: UpdateFn, abort: AbortFn): void {
-function doFilterTransactionNames({ val, update, abort }: filterEventParameters): void {
+function doFilterTransactionNames({ val, update, abort }: FilterEventParameters): void {
   if (!val?.length) {
     update(() => {
       state.transactionNamesList = state._cleanTransactionNamesList;
@@ -391,7 +383,7 @@ onBeforeUnmount(() => {
               <q-input
                 v-if="state.transaction"
                 ref="transactionDate"
-                model-value="state.transaction.transactionDate"
+                v-model="state.transaction.transactionDate"
                 class="form-item"
                 type="datetime-local"
                 :input-id="`input-date`"

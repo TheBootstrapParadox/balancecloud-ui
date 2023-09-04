@@ -1,19 +1,15 @@
 <script setup lang="ts" type="module">
 import { ref, watch } from 'vue';
-import { QSelect, useQuasar } from 'quasar';
+import { useQuasar } from 'quasar';
 
-export type DoneFn = (callbackFn: () => void, afterFn?: (referrer: QSelect) => void) => void;
-export type AbortFn = () => void;
+import type { FilterEventParameters } from 'src/types/interfaces';
+import type { DoneFn, AbortFn } from 'src/types/types';
+
 type OnFilterEvent = (
   inputValue: string,
   doneFn: DoneFn,
   abortFn: AbortFn
 ) => void
-export interface filterEventParameters {
-    val: string;
-    update: DoneFn;
-    abort: AbortFn;
-}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 interface InputSelectProps {
@@ -41,7 +37,7 @@ const props = withDefaults(defineProps<InputSelectProps>(), {
 const emit = defineEmits<{
   'update:modelValue': [value: string | number],
   'new-value': [value: string | number],
-  'filter': [filterEventParameters: filterEventParameters]
+  'filter': [filterEventParameters: FilterEventParameters]
 }>();
 
 const dataValue = ref<string | number>(props.modelValue);
