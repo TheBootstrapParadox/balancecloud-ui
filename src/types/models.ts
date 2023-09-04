@@ -35,7 +35,7 @@ export interface Transaction {
   accountId: string;
   recurrengTransactionId?: number;
   type: TransactionType;
-  transactionDate: Date | string;
+  transactionDate: string;
   name?: string;
   transactionNameId?: string;
   amount: number;
