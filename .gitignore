@@ -9,6 +9,8 @@ resources/android
 .quasar
 /dist
 
+resources/
+
 # Cordova related directories and files
 /src-cordova/node_modules
 /src-cordova/platforms
@@ -34,3 +36,13 @@ yarn-error.log*
 *.ntvs*
 *.njsproj
 *.sln
+
+1-2-migration.js
+aab_bundle.sh
+android-debug.sh
+android-release.sh
+android-install-release.sh
+AuthKey*
+electron.sh
+ios.sh
+release.sh

@@ -1,3 +1,28 @@
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+
+interface InputSwitchProps {
+  modelValue: boolean
+  disabled?: boolean
+  placeholder?: string
+}
+
+const props = withDefaults(defineProps<InputSwitchProps>(), {
+  disabled: false,
+  placeholder: null
+});
+
+const inputValue = ref(props.modelValue);
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>();
+
+watch(() => inputValue.value, () => {
+  emit('update:modelValue', inputValue.value);
+});
+</script>
+
 <template>
   <q-toggle
     v-model="inputValue"
@@ -5,35 +30,3 @@
     left-label
   />
 </template>
-
-<script>
-export default {
-  name: 'InputSwitch',
-  components: {},
-  props: {
-    value: Boolean,
-    disabled: Boolean,
-    placeholder: {
-      type: String,
-      default: null
-    }
-  },
-  data() {
-    return {
-      inputValue: this.value
-    };
-  },
-  computed: {},
-  watch: {
-    inputValue(value) {
-      this.$emit('input', value);
-    }
-  },
-  created() {},
-  mounted() {},
-  methods: {}
-};
-</script>
-
-<style lang="scss">
-</style>

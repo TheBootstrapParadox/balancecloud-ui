@@ -1,8 +1,21 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+
+interface SkeletonListDefaults {
+  length?: number;
+}
+
+const props = withDefaults(defineProps<SkeletonListDefaults>(), {
+  length: 5
+});
+const list = computed(() => new Array(props.length));
+</script>
+
 <template>
     <!-- Skeleton -->
     <q-list bordered separator>
     <q-item
-      v-for="idx in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"
+      v-for="idx in list"
       :key="idx"
       class="q-py-md"
     >
@@ -18,17 +31,3 @@
   </q-list>
   <!--/Skeleton -->
 </template>
-
-<script>
-export default {
-  props: {
-    length: {
-      type: Number,
-      default: 5
-    }
-  },
-  computed: {
-    list: () => new Array(this.length)
-  }
-};
-</script>

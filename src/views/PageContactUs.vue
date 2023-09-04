@@ -1,6 +1,10 @@
+<script setup lang="ts">
+import ContactUs from 'src/views/ContactUs.vue';
+</script>
+
 <template>
   <q-layout>
-    <q-bar
+    <!-- <q-bar
       v-if="$q.platform.is.electron"
       class="q-electron-drag bg-white color-primary"
     >
@@ -9,18 +13,9 @@
         icon="close"
         @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
       />
-    </q-bar>
+    </q-bar> -->
     <q-page-container>
       <contact-us :no-layout="true" />
     </q-page-container>
   </q-layout>
 </template>
-
-<script>
-export default {
-  name: 'PageContactUs',
-  components: {
-    ContactUs: () => import('src/views/ContactUs')
-  }
-};
-</script>

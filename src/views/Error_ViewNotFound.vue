@@ -34,9 +34,3 @@
     </transition>
   </div>
 </template>
-
-<script>
-export default {
-  name: 'ErrorViewNotFound'
-};
-</script>

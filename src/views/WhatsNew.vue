@@ -1,3 +1,46 @@
+<script setup lang="ts">
+import {
+  ref, reactive, computed, onMounted
+} from 'vue';
+import MarkdownIt from 'markdown-it';
+import { useQuasar } from 'quasar';
+import api from 'src/api';
+
+type WhatsNew = {
+  version: string,
+  versionType: 'server' | 'client',
+  updates: string
+}
+
+const $q = useQuasar();
+const showClient = ref(true);
+const newStuff = reactive<WhatsNew[]>([]);
+const appVersionNumber = ref('');
+
+const label = computed(() => `Showing ${showClient.value ? 'App' : 'Server'} Updates`);
+const latestClientVersion = computed(() => newStuff
+  .filter(({ versionType }) => versionType === 'client')[0].version);
+const filteredUpdates = computed(() => newStuff.filter(({ versionType }) => (
+  [(showClient.value ? 'client' : 'server'), 'both'].includes(versionType)
+)));
+const didYouKnow = computed(() => (`#### Did you know?
+
+You can adding the app to your home screen for easy access!
+
+* On Android, open the menu and tap "Add to Home Screen"
+* On iOS, tap on the share icon and then tap "Add to Home Screen"
+`));
+const md = computed(() => new MarkdownIt());
+
+onMounted(async () => {
+  const response = await api.get('/new');
+  newStuff.push(...response.data);
+  if ($q.platform.is.cordova) {
+    appVersionNumber.value = await cordova.getAppVersion.getVersionNumber();
+  }
+});
+</script>
+
 <!-- eslint-disable vue/no-v-html -->
 <template>
   <div class="page__content whats-new">
@@ -10,7 +53,7 @@
           unchecked-icon="clear"
         />
       </q-item>
-      <q-item v-for="item in filteredUpdates" :key="`${item.version}_${item.version_type}`">
+      <q-item v-for="item in filteredUpdates" :key="`${item.version}_${item.versionType}`">
         <div style="display: block;">
           <div class="text-body2 text-bold">Version {{ item.version }}</div>
           <div class="q-pl-md" v-html="md.render(item.updates)" />
@@ -41,57 +84,7 @@
     </q-list>
   </div>
 </template>
-<script>
-import MarkdownIt from 'markdown-it';
-import api from 'src/api';
 
-export default {
-  name: 'WhatsNew',
-  data() {
-    return {
-      showClient: true,
-      newStuff: [],
-      appVersionNumber: null
-    };
-  },
-  computed: {
-    label() {
-      return `Showing ${this.showClient ? 'App' : 'Server'} Updates`;
-    },
-    latestClientVersion() {
-      return this.newStuff
-        .filter(({ versionType }) => versionType === 'client')[0].version;
-    },
-    filteredUpdates() {
-      return this.newStuff.filter(({ versionType }) => (
-        [(this.showClient ? 'client' : 'server'), 'both'].includes(versionType)
-      ));
-    },
-    didYouKnow() {
-      return `
-#### Did you know?
-
-You can adding the app to your home screen for easy access!
-
-* On Android, open the menu and tap "Add to Home Screen"
-* On iOS, tap on the share icon and then tap "Add to Home Screen"
-`;
-    },
-    md() {
-      return new MarkdownIt();
-    }
-  },
-  async mounted() {
-    const response = await api.get('/new');
-    console.debug(response);
-    this.newStuff = response.data;
-    if (this.$q.platform.is.cordova) {
-      this.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
-    }
-  },
-  methods: {}
-};
-</script>
 <style lang="scss">
 .whats-new {
   ul {

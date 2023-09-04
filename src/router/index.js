@@ -1,21 +1,17 @@
-import Vue from 'vue';
-import VueRouter from 'vue-router';
+import { createRouter, createWebHashHistory } from 'vue-router';
 import { Platform } from 'quasar';
 
 import store from 'src/store';
-import routes from './routes';
+import routes from 'src/router/routes';
 
-Vue.use(VueRouter);
-
-const Router = new VueRouter(
+const router = createRouter(
   {
     routes,
-    mode: process.env.VUE_ROUTER_MODE,
-    base: process.env.VUE_ROUTER_BASE
+    history: createWebHashHistory(process.env.VUE_ROUTER_BASE)
   }
 );
 
-Router.beforeResolve((to, prev, next) => {
+router.beforeResolve((to, prev, next) => {
   const { dispatch, getters } = store;
   if (Platform.is.cordova) store.dispatch('showInterstitialIfAtThreshold');
   dispatch('setToolbarTitle', to.name || 'BalanceCloud');
@@ -41,4 +37,4 @@ Router.beforeResolve((to, prev, next) => {
   }
 });
 
-export default Router;
+export default router;

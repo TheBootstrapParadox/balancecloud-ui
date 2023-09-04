@@ -1,6 +1,7 @@
 import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import Router from 'src/router/index';
+import parseJwt from 'src/utils/jwt';
 
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
@@ -8,12 +9,12 @@ const COUNTDOWN_REFRESH = 120;
 const SCOPE = 'me';
 
 const store = {
-  state: {
+  state: () => ({
     timeoutCountdown: null,
     accessToken: null,
     refreshToken: null,
     expiresIn: null
-  },
+  }),
   mutations: {
     SET_ACCESS_TOKEN(state, accesstoken) {
       state.accessToken = accesstoken;
@@ -23,10 +24,18 @@ const store = {
     },
     SET_ACCESS_TOKEN_EXPIRY(state, expiry) {
       state.expiresIn = expiry;
+    },
+    SET_TIMEOUT_COUNTDOWN(state, timeoutCountdown) {
+      state.timeoutCountdown = timeoutCountdown;
     }
   },
   actions: {
-    async fetchStoredToken({ commit, dispatch }) {
+    async fetchStoredToken({ commit, dispatch, getters }, force = false) {
+      // See if we need to refresh
+      const token = parseJwt(getters.token);
+      const isExpired = token ? new Date(token.payload.exp * 1000) < new Date() : true;
+      if (!isExpired && !force) return;
+
       const refreshToken = Storage.get('refreshToken');
       if (refreshToken) {
         commit('SET_REFRESH_TOKEN', refreshToken);
@@ -48,12 +57,12 @@ const store = {
           dispatch('countDownTokenExpiry');
         }
       }, (COUNTDOWN_TIMEOUT * 1000));
-      commit('SET_TIMEOUT_COUNTDOWN', timeoutCountdown);
+      commit('SET_TIMEOUT_COUNTDOWN', timeoutCountdown, { root: true });
     },
 
     pauseCountdownExpiry({ state, commit }) {
       clearTimeout(state.timeoutCountdown);
-      commit('SET_TIMEOUT_COUNTDOWN', null);
+      commit('SET_TIMEOUT_COUNTDOWN', null, { root: true });
     },
 
     async getOauthToken({ dispatch }, credentials) {
@@ -157,7 +166,7 @@ const store = {
       }
     },
 
-    async registerUser(context, form) {
+    async registerUser(_context, form) {
       const response = await api.post('/register', form);
       return response.data;
     },

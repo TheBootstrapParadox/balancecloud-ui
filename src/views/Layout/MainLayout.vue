@@ -1,8 +1,74 @@
+<script setup lang="ts">
+import {
+  computed, ref, watch, onBeforeUnmount
+} from 'vue';
+import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
+import { useQuasar } from 'quasar';
+
+import MainNavigation from 'src/views/Layout/MainNavigation.vue';
+
+const $router = useRouter();
+const $store = useStore();
+const $q = useQuasar();
+
+const isNavOpen = ref(false);
+
+const title = computed(
+  () => `${process.env.DEV ? 'DEV:' : ''}${$store.state.toolbar.title}`
+);
+const isBigEnoughToShowNav = computed(() => $q.screen.width >= 700);
+const toolbar = computed(() => $store.state.toolbar);
+const backArrowIcon = computed(
+  () => `arrow_back${$q.platform.is.ios ? '_ios' : ''}`
+);
+const navWidth = computed(() => {
+  const w = $q.screen.width;
+  const computedWidth = $q.screen.width > $q.screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
+  return Math.round(Math.round(computedWidth));
+});
+
+watch(
+  () => $store.getters.latestKey,
+  () => {
+    // console.debug(key)
+  }
+);
+
+const doToggleNav = () => {
+  const newNavOpenState = isBigEnoughToShowNav.value ? true : !isNavOpen.value;
+  isNavOpen.value = newNavOpenState;
+};
+
+const doEmitKeyEvent = ($event: KeyboardEvent) => {
+  const {
+    isTrusted, ctrlKey, metaKey, shiftKey, target
+  } = $event;
+  const key = $event.key.toLowerCase();
+  $store.dispatch('addKeyEvent', {
+    isTrusted,
+    key,
+    ctrlKey,
+    metaKey,
+    shiftKey,
+    target
+  });
+};
+
+const doGoBack = () => {
+  $router.go(-1);
+};
+
+window.addEventListener('keyup', doEmitKeyEvent);
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keyup', doEmitKeyEvent);
+});
+</script>
+
 <template>
   <q-layout view="HHh Lpr fFf">
-    <q-header
-      elevated
-    >
+    <q-header elevated>
       <q-bar v-if="$q.platform.is.electron" class="q-electron-drag">
         <q-btn
           v-if="toolbar.isBackButtonVisible"
@@ -27,8 +93,13 @@
         </q-toolbar-title>
 
         <q-btn
-          v-for="(button,idx) in toolbar.actions" :key="idx"
-          flat dense round :icon="button.icon" class="q-mr-sm"
+          v-for="(button, idx) in toolbar.actions"
+          :key="idx"
+          flat
+          dense
+          round
+          :icon="button.icon"
+          class="q-mr-sm"
           @click="button.clickHandler"
         />
       </q-bar>
@@ -62,11 +133,15 @@
         <!-- <q-space /> -->
 
         <q-btn
-          v-for="(button,idx) in toolbar.actions" :key="idx"
-          flat dense round :icon="button.icon" class="q-mr-sm"
+          v-for="(button, idx) in toolbar.actions"
+          :key="idx"
+          flat
+          dense
+          round
+          :icon="button.icon"
+          class="q-mr-sm"
           @click="button.clickHandler"
         />
-
       </q-toolbar>
     </q-header>
 
@@ -76,7 +151,7 @@
       show-if-above
       :width="navWidth"
       :breakpoint="699"
-      :content-class="$q.dark.isActive?'':'bg-grey-1'"
+      :content-class="$q.dark.isActive ? '' : 'bg-grey-1'"
     >
       <main-navigation />
     </q-drawer>
@@ -84,79 +159,5 @@
     <q-page-container>
       <router-view />
     </q-page-container>
-
   </q-layout>
 </template>
-
-<script>
-import { mapState } from 'vuex';
-
-export default {
-  name: 'MainLayout',
-  components: {
-    MainNavigation: () => import('src/views/Layout/MainNavigation')
-  },
-  data() {
-    return {
-      isNavOpen: false
-    };
-  },
-  computed: {
-    ...mapState(['toolbar']),
-    title() {
-      return `${process.env.DEV ? 'DEV:' : ''}${this.toolbar.title}`;
-    },
-    backArrowIcon() {
-      return `arrow_back${this.$q.platform.is.ios ? '_ios' : ''}`;
-    },
-    navWidth() {
-      const w = this.$q.screen.width;
-      const computedWidth = (this.$q.screen.width > this.$q.screen.sizes.md / 2)
-        ? (w * 0.3)
-        : (w * 0.8);
-      return Math.round(Math.round(computedWidth));
-    },
-    isBigEnoughToShowNav() {
-      return this.$q.screen.width >= 700;
-    }
-  },
-  watch: {
-    // eslint-disable-next-line no-unused-vars
-    '$store.getters.latestKey': function (key) {
-      // console.debug(key)
-    }
-  },
-  created() {
-    // if (this.$q.screen.width >= this.$q.screen.sizes.md) this.isNavOpen = true;
-    window.addEventListener('keyup', this.doEmitKeyEvent);
-  },
-  beforeDestroy() {
-    window.removeEventListener('keyup', this.doEmitKeyEvent);
-  },
-  methods: {
-    doToggleNav() {
-      const newNavOpenState = this.isBigEnoughToShowNav ? true : !this.isNavOpen;
-      this.isNavOpen = newNavOpenState;
-    },
-
-    doEmitKeyEvent($event) {
-      const {
-        isTrusted, ctrlKey, metaKey, shiftKey, target
-      } = $event;
-      const key = $event.key.toLowerCase();
-      this.$store.dispatch('addKeyEvent', {
-        isTrusted,
-        key,
-        ctrlKey,
-        metaKey,
-        shiftKey,
-        target
-      });
-    },
-
-    doGoBack() {
-      this.$router.go(-1);
-    }
-  }
-};
-</script>

@@ -131,16 +131,22 @@ import api from 'src/api';
 import Storage from 'src/utils/storage';
 import stylePage from 'src/utils/stylepage';
 
+import SkeletonList from 'src/components/SkeletonList';
+import StartingBalance from 'src/components/StartingBalance';
+import CurrentBalance from 'src/components/CurrentBalance';
+import TransactionListItem from 'src/components/TransactionListItem';
+import TransactionsFilter from 'src/components/TransactionsFilter';
+
 const { height } = dom;
 
 export default {
   name: 'AccountTransactions',
   components: {
-    SkeletonList: () => import('src/components/SkeletonList'),
-    StartingBalance: () => import('src/components/StartingBalance'),
-    CurrentBalance: () => import('src/components/CurrentBalance'),
-    TransactionListItem: () => import('src/components/TransactionListItem'),
-    TransactionsFilter: () => import('src/components/TransactionsFilter')
+    SkeletonList,
+    StartingBalance,
+    CurrentBalance,
+    TransactionListItem,
+    TransactionsFilter
   },
   mixins: [stylePage],
   data() {
@@ -181,7 +187,6 @@ export default {
     headerHeight() {
       // eslint-disable-next-line no-unused-expressions
       this.counter;
-      console.debug(this.currentBalanceHeight);
       return this.$store.getters.appHeaderHeight;
     },
     transactions() {
@@ -249,7 +254,7 @@ export default {
       //
     }
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsTotals');
     this.$store.dispatch('removeToolbarActionButton', 'TransactionsFilter');
   },
@@ -320,11 +325,10 @@ export default {
         if (!this.account) {
           this.$router.go(-1);
         } else {
-          this.$nextTick(() => {
-            if (this.account.startingBalance == null) {
-              console.warn('no starting balance was recorded!');
-            }
-          });
+          await this.$nextTick();
+          if (this.account?.startingBalance == null || !this.account) {
+            console.warn('no starting balance was recorded!');
+          }
         }
       } catch (error) {
         //
@@ -519,11 +523,13 @@ export default {
       this.filters = filters;
       this.filterVisible = false;
       this.skip = 0;
-      this.$refs.scrollArea.setScrollPosition(0, 120);
+      this.$refs.scrollArea.setScrollPosition('vertical', 120);
       setTimeout(() => {
         this.getTransactions(true);
-        this.$refs.infiniteScroller.resume();
-        this.$refs.infiniteScroller.reset();
+        if (this.$refs.infiniteScroller) {
+          this.$refs.infiniteScroller.resume();
+          this.$refs.infiniteScroller.reset();
+        }
       }, 60);
     },
 
@@ -563,6 +569,10 @@ export default {
   }
   .transaction-date {
     font-size: 0.875rem;
+  }
+
+  .q-list {
+    border-bottom: none;
   }
 }
 </style>

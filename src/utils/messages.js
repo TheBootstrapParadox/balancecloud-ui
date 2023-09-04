@@ -100,9 +100,8 @@ const prompt = (message) => {
   });
 };
 
-const install = function (Vue) {
-  // eslint-disable-next-line no-param-reassign
-  Vue.prototype.$messages = {
+const install = function (app) {
+  const messages = {
     apiError,
     alert,
     confirm,
@@ -111,6 +110,9 @@ const install = function (Vue) {
     warn,
     error
   };
+  // eslint-disable-next-line no-param-reassign
+  app.config.globalProperties.$messages = messages;
+  app.provide('messages', messages);
 };
 
 export default install;
