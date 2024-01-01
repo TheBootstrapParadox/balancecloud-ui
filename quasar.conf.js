@@ -26,7 +26,7 @@ function getApiHost(dev) {
     case 'prod':
       return 'https://balancecloud.app';
     default:
-      return 'https://balance.test';
+      return 'http://localhost:8000';
   }
 }
 
@@ -101,6 +101,8 @@ module.exports = function quasarSetup(ctx) {
 
   const API_HOST = getApiHost(ctx.dev);
 
+  const CLIENT_ID = environment === 'dev' ? 2 : 1;
+
   const CLIENT_SECRET = environment === 'dev'
     ? 'XXSJXO7qhyW9hTAKQl5J8CfiDNWruzHtJyX4SVkU'
     : '2bKBd5mgvKsotLPR6HVuKmW9RGbwgr4TfIAeqH64';
@@ -127,7 +129,7 @@ module.exports = function quasarSetup(ctx) {
 
   const DEVICE_APP_EVENTS = getDeviceAppEvents(ctx.targetName);
 
-  console.debug(`\nAPI Base URL: ${API_HOST}\nClient Secret: ${CLIENT_SECRET}\n`);
+  console.debug(`\nAPI Base URL: ${API_HOST}\nClient: ${CLIENT_ID}:${CLIENT_SECRET}\n`);
 
   return {
     supportTS: true,
@@ -158,8 +160,8 @@ module.exports = function quasarSetup(ctx) {
         VERSION: version,
         API_HOST,
         API_URL: '/api/v1',
+        CLIENT_ID,
         CLIENT_SECRET,
-        CLIENT_ID: 1,
         DEVICE_APP_EVENTS,
         ADMOB_IDS,
         ADSENSE_CLIENT_ID,
