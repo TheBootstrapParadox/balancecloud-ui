@@ -224,7 +224,7 @@ module.exports = function quasarSetup(ctx) {
         description: 'The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.',
         display: 'standalone',
         orientation: 'natural',
-        background_color: '#ffffff',
+        background_color: '#0a7f01',
         theme_color: '#0a7f01',
         start_url: 'https://app.balancecloud.app',
         prefer_related_applications: false,
