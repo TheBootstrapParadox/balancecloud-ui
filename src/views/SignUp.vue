@@ -20,7 +20,6 @@
           :icon="backArrowIcon"
           @click="doGoBack"
         />
-
       </q-toolbar>
     </q-header>
     <q-page-container>
@@ -67,8 +66,18 @@
                       autocomplete="new-password"
                       type="password"
                       placeholder="Password"
+                      :password-visibility="isShowingPassword"
                       @keyup.enter="doRegister"
-                    />
+                      @toggle-password="isShowingPassword = !isShowingPassword"
+                      />
+                      <div v-if="isShowingPassword" class="row">
+                        <div
+                          class="text-left col"
+                          style="margin-bottom: 1rem; opacity: 0.5"
+                        >
+                          {{ form.password }}
+                        </div>
+                      </div>
                     <errors
                       v-if="errors.password"
                       class="error"
@@ -177,6 +186,7 @@ export default {
     return {
       errors: {},
       registering: false,
+      isShowingPassword: false,
       form: {
         email: null,
         password: null
@@ -231,7 +241,6 @@ export default {
     doGoBack() {
       this.$router.go(-1);
     }
-
   }
 };
 </script>
