@@ -1,4 +1,4 @@
-export default function parseJwt(jwt) {
+export default function parseJwt(jwt: string) {
   try {
     const [headers, payload, signature] = jwt.split('.');
     return {
