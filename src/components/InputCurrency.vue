@@ -1,27 +1,3 @@
-<template>
-  <q-field
-    v-model="inputValue"
-    :prefix="currency"
-    mask="###.##"
-    fill-mask="0"
-    :label="placeholder"
-    :readonly="disabled"
-    :type="type"
-    reverse-fill-mask
-  >
-    <!-- eslint-disable-next-line vue/no-template-shadow -->
-    <template #control="{ id, floatingLabel }">
-      <money
-        v-show="floatingLabel"
-        :id="id"
-        v-model.number="inputValue"
-        class="q-field__input"
-        v-bind="moneyFormat"
-      />
-    </template>
-  </q-field>
-</template>
-
 <script lang="ts">
 import { Money3Component } from 'v-money3';
 import { defineComponent } from 'vue';
@@ -79,6 +55,30 @@ export default defineComponent({
   }
 });
 </script>
+
+<template>
+  <q-field
+    v-model="inputValue"
+    :prefix="currency"
+    mask="###.##"
+    fill-mask="0"
+    :label="placeholder"
+    :readonly="disabled"
+    :type="type"
+    reverse-fill-mask
+  >
+    <!-- eslint-disable-next-line vue/no-template-shadow -->
+    <template #control="{ id, floatingLabel }">
+      <money
+        v-show="floatingLabel"
+        :id="id"
+        v-model.number="inputValue"
+        class="q-field__input"
+        v-bind="moneyFormat"
+      />
+    </template>
+  </q-field>
+</template>
 
 <style lang="scss">
 </style>
