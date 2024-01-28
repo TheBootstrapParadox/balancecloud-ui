@@ -65,10 +65,12 @@ const parseQueryString = (params) => {
     for (const prop in params) {
       if (prop in params) {
         const param = prepareParam(params[prop]);
-        queryArray.push({
-          name: prop,
-          value: param.join(',')
-        });
+        if (param.some((item) => item !== null)) {
+          queryArray.push({
+            name: prop,
+            value: param.join(',')
+          });
+        }
       }
     }
     /* eslint-enable no-restricted-syntax */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useStore } from 'vuex';
 
 import type { Account } from 'src/types/models';
@@ -13,6 +13,9 @@ interface AccountProps {
 const store = useStore();
 
 const props = defineProps<AccountProps>();
+
+const root = ref<HTMLElement>(null);
+defineExpose({ root });
 
 const amountClass = computed(() => {
   let ac = 'black';
@@ -46,7 +49,7 @@ const allowFuture = computed(() => showFuture.value && futureBalance.value);
 </script>
 
 <template>
-  <q-card class="current-balance">
+  <q-card ref="$el" class="current-balance">
     <q-card-section>
       <template v-if="account && account.balance">
         <div class="row">
