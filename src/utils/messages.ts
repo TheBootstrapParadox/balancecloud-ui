@@ -1,11 +1,21 @@
-import { AxiosResponse } from 'axios';
+import { AxiosError, AxiosResponse } from 'axios';
 import {
-  Dialog, Notify, QDialog, QDialogOptions
+  Dialog, Notify, QDialogOptions
 } from 'quasar';
 
-export interface IMessage {
+export interface MessageOptions {
   title: string;
   message: string;
+}
+
+export interface Messages {
+  apiError: (error: AxiosError) => void;
+  alert: (message: MessageOptions | string) => Promise<void>;
+  confirm: (message: MessageOptions | string) => Promise<boolean>;
+  prompt: (message: MessageOptions | string) => Promise<string>;
+  show: (message: string, type?: string) => void;
+  warn: (message: MessageOptions | string) => void;
+  error: (error: MessageOptions | string) => void;
 }
 
 const apiError = ({ data, status, statusText }: AxiosResponse) => {
@@ -27,15 +37,15 @@ const show = (message: string, type: string = 'info') => {
   Notify.create({ message, timeout, color: type });
 };
 
-const warn = (message: IMessage | string) => {
+const warn = (message: string) => {
   show(message, 'warning');
 };
 
-const error = (message: IMessage | string) => {
+const error = (message: string) => {
   show(message, 'negative');
 };
 
-const alert = (message: IMessage | string) => {
+const alert = (message: MessageOptions | string) => {
   let title = 'BalanceCloud';
   if (typeof message === 'object') {
     title = title || message.title;
@@ -59,7 +69,7 @@ const alert = (message: IMessage | string) => {
   });
 };
 
-const confirm = (message: IMessage | string) => {
+const confirm = (message: MessageOptions | string) => {
   let title = 'BalanceCloud';
   if (typeof message === 'object') {
     title = title ?? message.title;
@@ -82,7 +92,7 @@ const confirm = (message: IMessage | string) => {
   });
 };
 
-const prompt = (message: IMessage| string) => {
+const prompt = (message: MessageOptions| string) => {
   let title = 'BalanceCloud';
   if (typeof message === 'object') {
     title = title || message.title;

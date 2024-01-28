@@ -14,6 +14,10 @@ import type { Account, User } from 'src/types/models';
 import { Messages } from 'src/utils/messages';
 
 // TYPE DEFINITIONS
+type FutureOption = {
+  label: string,
+  value: boolean
+}
 type SettingOptions = string | {
   label: string,
   value: string | boolean
@@ -74,7 +78,7 @@ const currencySymbolList = [
   '€'
 ];
 
-const futureList = [
+const futureList: FutureOption[] = [
   {
     label: 'Yes',
     value: true
