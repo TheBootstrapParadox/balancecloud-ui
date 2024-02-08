@@ -1,15 +1,17 @@
-/* eslint-disable consistent-return */
+/* eslint-disable consistent-return
 // Refactor for Admobplus
-import Storage from 'src/utils/storage';
+import { Module } from 'vuex';
 import { Platform } from 'quasar';
+import Storage from 'src/utils/storage';
+import { AdmobState } from 'src/store/interfaces';
 
 const defaultPosition = 'bottom';
 const interstitialThreshold = 10;
 // eslint-disable-next-line no-unused-vars
 // const unsupportedPlatformErrorMessage = 'This platform is not ad-supported';
 
-const store = {
-  state: () => ({
+const store: Module<AdmobState, unknown> = {
+  state: (): AdmobState => ({
     adMobIds: {
       android: {
         banner: null,
@@ -81,9 +83,12 @@ const store = {
       return updatedAdOptions;
     },
 
-    async prepareBanner({
-      getters, state, dispatch, commit
-    }, position = defaultPosition) {
+    async prepareBanner(
+      {
+        getters, state, dispatch, commit
+      },
+      position = defaultPosition
+    ) {
       if (!Platform.is.cordova) return;
       if (!getters.rewardExpired) throw new Error(`Ad-free until ${getters.rewardExpiry}`);
       if (!state.adObject.banner) {
@@ -108,9 +113,11 @@ const store = {
       if (!state.adObject.interstitial) {
         console.debug('Preparing an Interstitial Ad');
         const platform = Platform.is.android ? 'android' : 'ios';
-        const interstitial = new admob.InterstitialAd(await dispatch('setNpa', {
-          adUnitId: state.adMobIds[platform].interstitial
-        }));
+        const interstitial = new admob.InterstitialAd(
+          await dispatch('setNpa', {
+            adUnitId: state.adMobIds[platform].interstitial
+          })
+        );
         commit('SET_ADMOB_AD', { type: 'interstitial', ad: interstitial });
         await interstitial.load();
       } else {
@@ -126,13 +133,15 @@ const store = {
       if (state.adObject.reward) return state.adObject.reward.load();
       console.debug('Preparing a Reward Ad');
       const platform = Platform.is.android ? 'android' : 'ios';
-      const reward = new admob.RewardedAd(await dispatch('setNpa', {
-        adUnitId: state.adMobIds[platform].reward,
-        serverSideVerification: {
-          customData: JSON.stringify(platform),
-          userId: getters.currentUser.id
-        }
-      }));
+      const reward = new admob.RewardedAd(
+        await dispatch('setNpa', {
+          adUnitId: state.adMobIds[platform].reward,
+          serverSideVerification: {
+            customData: JSON.stringify(platform),
+            userId: getters.currentUser.id
+          }
+        })
+      );
       commit('SET_ADMOB_AD', { type: 'reward', ad: reward });
       return reward.load();
     },
@@ -144,9 +153,12 @@ const store = {
       commit('SET_ADMOB_ID', { type: unitType, ad: null });
     },
 
-    async showBanner({
-      getters, state, dispatch, commit
-    }, position = defaultPosition) {
+    async showBanner(
+      {
+        getters, state, dispatch, commit
+      },
+      position = defaultPosition
+    ) {
       if (!Platform.is.cordova) return;
       if (!getters.rewardExpired) throw new Error(`Ad-free until ${getters.rewardExpiry}`);
       if (!state.adObject.banner) {
@@ -181,9 +193,11 @@ const store = {
       if (!state.adObject.interstitial) {
         console.debug('Preparing an Interstitial Ad');
         const platform = Platform.is.android ? 'android' : 'ios';
-        const interstitial = new admob.InterstitialAd(await dispatch('setNpa', {
-          adUnitId: state.adMobIds[platform].interstitial
-        }));
+        const interstitial = new admob.InterstitialAd(
+          await dispatch('setNpa', {
+            adUnitId: state.adMobIds[platform].interstitial
+          })
+        );
         commit('SET_ADMOB_AD', { type: 'interstitial', ad: interstitial });
         await interstitial.load();
       }
@@ -201,7 +215,10 @@ const store = {
         if (interstitialCount % interstitialThreshold === 0) {
           return dispatch('showInterstitial');
         }
-        if (interstitialCount % interstitialThreshold === interstitialThreshold - 1) {
+        if (
+          interstitialCount % interstitialThreshold
+          === interstitialThreshold - 1
+        ) {
           return dispatch('prepareInterstitial');
         }
       } catch (e) {
@@ -231,3 +248,5 @@ const store = {
 };
 
 export default store;
+
+*/

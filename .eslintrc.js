@@ -78,6 +78,7 @@ module.exports = {
         ]
       }
     ],
+    'max-len': ['warn', 160],
     'no-underscore-dangle': 'off',
     'func-names': ['warn', 'as-needed'],
     'no-param-reassign': 'off',
