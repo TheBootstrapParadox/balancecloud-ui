@@ -1,0 +1,114 @@
+import api from 'src/api/index';
+import { FilterQueryData } from 'src/types/filter-data';
+import { Account, Transaction, Uuid } from 'src/types/models';
+import { uuid4 } from 'src/utils/random';
+import { ActionContext, Module } from 'vuex';
+import type { AccountState } from './interfaces';
+
+const store: Module<AccountState, unknown> = {
+  state: (): AccountState => ({
+    lastUpdate: new Date('1970-01-01'),
+    accounts: [],
+    transactions: []
+  }),
+  mutations: {
+    SET_ACCOUNTS(state: AccountState, list: Account[]) {
+      state.accounts = list;
+    },
+
+    SAVE_BALANCE(state: AccountState, { id, balance }: Account) {
+      const account = state.accounts.find((a) => a.id === id);
+      if (account) {
+        account.balance = balance;
+      } else {
+        state.accounts.push(account);
+      }
+    },
+
+    SAVE_ACCOUNT(state: AccountState, account: Account) {
+      const updatedAccounts = [
+        ...state.accounts.filter((i) => i.id !== account.id),
+        account
+      ];
+      state.accounts = updatedAccounts;
+    },
+
+    SAVE_TRANSACTIONS(
+      state: AccountState,
+      {
+        accountId,
+        transactions
+      }: { accountId: Uuid; transactions: Transaction[] }
+    ) {
+      let stateTransactions = state.transactions.find(
+        (i) => i.accountId === accountId
+      );
+      if (!stateTransactions) {
+        stateTransactions = { accountId, transactions };
+        state.transactions.push(stateTransactions);
+      } else {
+        stateTransactions.transactions = transactions;
+      }
+    },
+
+    LAST_ACCOUNT_UPDATE(state: AccountState) {
+      state.lastUpdate = new Date();
+    }
+  },
+  actions: {
+    async getAccounts(
+      { commit, state }: ActionContext<AccountState, unknown>,
+      forceUpdate: boolean
+    ) {
+      const exp = new Date().valueOf() - state.lastUpdate.valueOf();
+      if (!!forceUpdate || exp / 1000 > 5 * 60) {
+        const response = await api.getAccounts({
+          with: ['balance', 'accountType']
+        });
+        const accounts = response.data;
+        accounts.forEach((account: Account) => {
+          if (!account.balance) {
+            account.balance = {
+              id: uuid4(),
+              accountId: account.id,
+              amount: 0,
+              futureAmount: 0
+            };
+          }
+        });
+        commit('SET_ACCOUNTS', accounts);
+        commit('LAST_ACCOUNT_UPDATE');
+      }
+      return state.accounts;
+    },
+
+    async getAccountBalance(
+      { commit }: ActionContext<AccountState, unknown>,
+      accountId: Uuid
+    ) {
+      const response = await api.getAccountBalance(accountId);
+      const { data } = response;
+      commit('SAVE_BALANCE', { accountId, balance: data });
+      return data;
+    },
+
+    async getAccountTransactions(
+      { commit }: ActionContext<AccountState, unknown>,
+      { accountId, params }: { accountId: Uuid; params: FilterQueryData }
+    ) {
+      const response = await api.getAccountTransactions(accountId, params);
+      const transactions = response.data;
+      const count = transactions.length;
+      commit('SAVE_TRANSACTIONS', { accountId, transactions });
+      commit('LAST_ACCOUNT_UPDATE');
+      return { accountId, transactions, count };
+    }
+  },
+  getters: {
+    accounts: (state: AccountState) => state.accounts,
+    account: (state: AccountState) => (accountId: Uuid) => state.accounts.find((i) => i.id === accountId),
+    transactions: (state: AccountState) => (accountId: Uuid) => state.transactions.find((i) => i.accountId === accountId)
+  }
+};
+
+export default store;

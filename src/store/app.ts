@@ -1,8 +1,10 @@
+import type { Module } from 'vuex';
 import { Platform } from 'quasar';
 import Storage from 'src/utils/storage';
+import { AppState } from 'src/store/interfaces';
 
-const store = {
-  state: () => ({
+const store: Module<AppState, unknown> = {
+  state: (): AppState => ({
     isCordova: null,
     isFabVisible: false,
     appHeaderHeight: 0
@@ -22,7 +24,7 @@ const store = {
   },
   actions: {
     calculateAppHeaderHeight({ commit }) {
-      const height = document.querySelector('.q-header').offsetHeight;
+      const height = (<HTMLElement>document.querySelector('.q-header')).offsetHeight;
       commit('SET_APP_HEADER_HEIGHT', height);
     },
 
@@ -37,7 +39,7 @@ const store = {
     setFabVisibility({ commit }, isVisible) {
       return new Promise((resolve) => {
         commit('SET_FAB_VISIBILITY', isVisible);
-        resolve();
+        resolve(isVisible);
       });
     }
   },
