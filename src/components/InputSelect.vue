@@ -104,7 +104,10 @@ const doFilterInput: OnFilterEvent = (val: string, update: DoneFn, abort: AbortF
     v-model="dataValue"
     emit-value
     use-input
-    map-options
+    hide-selected
+    fill-input
+    filled
+    :display-value="dataValue"
     :label="placeholder"
     :options="options"
     :option-label="optionLabel"
