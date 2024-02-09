@@ -1,4 +1,4 @@
-import { Account, Transaction } from 'src/types/models';
+import { Account, Transaction, TransactionName } from 'src/types/models';
 
 export interface ErrorResponse {
   error: string;
@@ -27,4 +27,34 @@ export interface AuthState {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
+}
+
+export interface CacheState {
+  transactionsList: Transaction[];
+}
+
+export interface EventState {
+  items: KeyboardEvent[];
+}
+
+export interface SettingsState {
+  settings: Record<string, unknown>;
+  whatsNewAppVersion: string;
+}
+
+export interface ToolbarButton {
+  name: string;
+  icon: string;
+  clickHandler: () => void;
+}
+
+export interface ToolbarState {
+  title: string;
+  actions: ToolbarButton[];
+  isBackButtonVisible: boolean;
+  isFabVisible: boolean;
+}
+
+export interface TransactionsState {
+  transactionNames: TransactionName[];
 }

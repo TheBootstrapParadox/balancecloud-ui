@@ -51,7 +51,7 @@ const store = {
         if (!data) {
           return null;
         }
-        dispatch('fetchReward');
+        // dispatch('fetchReward');
         dispatch('fetchTransactionNames');
         commit('SET_USER_DATA', data);
         Storage.setJSON('user', data);

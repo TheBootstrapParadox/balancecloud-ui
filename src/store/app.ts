@@ -1,5 +1,4 @@
 import type { Module } from 'vuex';
-import { Platform } from 'quasar';
 import Storage from 'src/utils/storage';
 import { AppState } from 'src/store/interfaces';
 
@@ -32,8 +31,8 @@ const store: Module<AppState, unknown> = {
       commit('SET_ACCESS_TOKEN', Storage.get('accessToken'));
       await dispatch('fetchStoredToken');
       dispatch('fetchStoredUser');
-      await dispatch('fetchReward');
-      commit('SET_CORDOVA', Platform.is.cordova);
+      // await dispatch('fetchReward');
+      // commit('SET_CORDOVA', Platform.is.cordova);
     },
 
     setFabVisibility({ commit }, isVisible) {

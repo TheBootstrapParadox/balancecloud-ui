@@ -1,4 +1,7 @@
+import type { Module } from 'vuex';
 import { Platform, Screen } from 'quasar';
+
+import type { ToolbarState, ToolbarButton } from 'src/store/interfaces';
 
 /**
  * ensures each button passes validation.
@@ -10,18 +13,18 @@ import { Platform, Screen } from 'quasar';
  * @param button
  * @return Boolean
  */
-const validateActionButton = (button) => 'name' in button && 'icon' in button && 'clickHandler' in button;
+const validateActionButton = (button: ToolbarButton) => ('name' in button) && ('icon' in button) && ('clickHandler' in button);
 
 /**
  * the Toolbar Store
  */
-const store = {
-  state: {
+const store: Module<ToolbarState, unknown> = {
+  state: (): ToolbarState => ({
     title: 'BalanceCloud',
     actions: [],
     isBackButtonVisible: false,
     isFabVisible: false
-  },
+  }),
 
   mutations: {
     SET_BACK_BUTTON_VISIBILITY(state, isVisible) {
@@ -55,7 +58,7 @@ const store = {
      * @param isVisible
      * @return Promise
      */
-    setToolbarBackButtonVisibility({ commit }, isVisible) {
+    setToolbarBackButtonVisibility({ commit }, isVisible): Promise<void> {
       return new Promise((resolve) => {
         commit('SET_BACK_BUTTON_VISIBILITY', isVisible);
         resolve();
@@ -67,7 +70,7 @@ const store = {
      * @param title
      * @return Promise
      */
-    setToolbarTitle({ commit }, title) {
+    setToolbarTitle({ commit }, title): Promise<void> {
       return new Promise((resolve) => {
         commit('SET_TITLE', title);
         resolve();
@@ -80,10 +83,10 @@ const store = {
      * @param end?
      * @return Promise
      */
-    addToolbarActionButton({ commit, state }, { button, end }) {
+    addToolbarActionButton({ commit, state }, { button, end }): Promise<void> {
       return new Promise((resolve, reject) => {
         if (!validateActionButton(button)) {
-          const buttonName = button && 'name' in button ? button.name : 'undefined';
+          const buttonName = button?.name ?? 'undefined';
           reject(
             new Error(`Action Button [${buttonName}] is invalid. All Actions must contain 'name', 'icon', 'clickHandler'`)
           );
@@ -102,7 +105,7 @@ const store = {
      * @param name
      * @return Promise
      */
-    removeToolbarActionButton({ state, commit }, name) {
+    removeToolbarActionButton({ state, commit }, name): Promise<void> {
       return new Promise((resolve, reject) => {
         try {
           const actions = state.actions.filter((button) => button.name !== name);
@@ -122,7 +125,7 @@ const store = {
     setToolbarActionButtons({ commit, dispatch }, buttonsArray) {
       return new Promise((resolve, reject) => {
         commit('SET_ACTIONS', []);
-        const buttonsFunctions = buttonsArray.map((button) => dispatch('addToolbarActionButton', { button, end: true }));
+        const buttonsFunctions = buttonsArray.map((button: ToolbarButton) => dispatch('addToolbarActionButton', { button, end: true }));
         Promise.all(buttonsFunctions).then(resolve).catch(reject);
       });
     }
