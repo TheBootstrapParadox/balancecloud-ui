@@ -6,7 +6,7 @@ import auth from 'src/store/auth';
 // import adsettings from 'src/store/adsettings';
 import accounts from 'src/store/accounts';
 import cache from 'src/store/cache';
-import idfa from 'src/store/idfa';
+// import idfa from 'src/store/idfa';
 import keyevents from 'src/store/keyevents';
 import settings from 'src/store/settings';
 import transactions from 'src/store/transactions';
@@ -21,7 +21,7 @@ const store = createStore({
     // admob,
     // adsettings,
     cache,
-    idfa,
+    // idfa,
     keyevents,
     settings,
     transactions,

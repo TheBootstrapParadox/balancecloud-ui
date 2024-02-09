@@ -1,7 +1,10 @@
-const store = {
-  state: {
+import type { Module } from 'vuex';
+import type { CacheState } from 'src/store/interfaces';
+
+const store: Module<CacheState, unknown> = {
+  state: (): CacheState => ({
     transactionsList: []
-  },
+  }),
   mutations: {
     ADD_TRANSACTION(state, transaction) {
       const { id } = transaction;
@@ -28,7 +31,7 @@ const store = {
     }
   },
   getters: {
-    transaction: () => (state, id) => state.transactionsListList.find((t) => t.id === id)
+    transaction: () => (state: CacheState, id: string) => state.transactionsList.find((t) => t.id === id)
   }
 };
 
