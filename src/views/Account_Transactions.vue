@@ -305,7 +305,7 @@ const refreshPage = async (resetSkip = true) => {
 };
 
 const loadFilters = () => {
-  const storedFilters = Storage.getJSON('accountTransactionsFilters');
+  const storedFilters: FilterData = Storage.getJSON('accountTransactionsFilters');
   if (storedFilters) {
     filters.value = storedFilters;
   }

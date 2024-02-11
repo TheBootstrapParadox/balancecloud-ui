@@ -20,8 +20,6 @@ const store: Module<AccountState, unknown> = {
       const account = state.accounts.find((a) => a.id === id);
       if (account) {
         account.balance = balance;
-      } else {
-        state.accounts.push(account);
       }
     },
 
@@ -29,7 +27,7 @@ const store: Module<AccountState, unknown> = {
       const updatedAccounts = [
         ...state.accounts.filter((i) => i.id !== account.id),
         account
-      ];
+      ].filter(Boolean);
       state.accounts = updatedAccounts;
     },
 
@@ -88,7 +86,7 @@ const store: Module<AccountState, unknown> = {
     ) {
       const response = await api.getAccountBalance(accountId);
       const { data } = response;
-      commit('SAVE_BALANCE', { accountId, balance: data });
+      commit('SAVE_BALANCE', { accountId: data.accountId, balance: data });
       return data;
     },
 

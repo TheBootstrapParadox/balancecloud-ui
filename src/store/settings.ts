@@ -1,4 +1,3 @@
-// import type { Ref } from 'vue';
 import type { Module } from 'vuex';
 import api from 'src/api/index';
 import type { SettingsState } from 'src/store/interfaces';
