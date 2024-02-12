@@ -49,10 +49,10 @@ const allowFuture = computed(() => showFuture.value && futureBalance.value);
 </script>
 
 <template>
-  <q-card ref="$el" class="current-balance">
+  <q-card class="current-balance">
     <q-card-section>
       <template v-if="account && account.balance">
-        <div class="row">
+        <div ref="root" class="row">
           <div class="col">
             Current Balance:
             <span :class="amountClass">{{

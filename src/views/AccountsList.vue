@@ -75,7 +75,8 @@ watch(
 
 onMounted(() => {
   if (window.history.length > 3) showBanner(true);
-  nextTick(() => {
+  nextTick(async () => {
+    await nextTick();
     $store.dispatch('calculateAppHeaderHeight');
   });
   getAccounts()
