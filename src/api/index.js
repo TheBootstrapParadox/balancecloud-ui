@@ -28,7 +28,6 @@ service.interceptors.response.use((response) => {
   return response;
 }, (error) => {
   LoadingBar.stop();
-  window.latestApiError = error;
   if (error.message.startsWith('timeout')) {
     Dialog.create({
       message: 'An unexpected network error has occurred.',
