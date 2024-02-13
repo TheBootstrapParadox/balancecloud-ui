@@ -84,7 +84,7 @@ async function addMetaData(): Promise<void> {
     const versionCode = await cordova.getAppVersion.getVersionCode();
     const packageName = await cordova.getAppVersion.getPackageName();
     const app = { packageName, version: { versionNumber, versionCode } };
-    const { device } = window; // Cordova binds 'device' to the window object
+    const { device } = window as unknown as { device: Record<string, string|boolean> }; // Cordova binds 'device' to the window object
     contactForm.meta = { app, device };
     return;
   }
