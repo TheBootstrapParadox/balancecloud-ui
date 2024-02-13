@@ -34,6 +34,8 @@ type Setting = {
   value?: string|boolean|number|object,
   disabled?: boolean,
   options?: SettingOptions[]
+  optionLabel?: string,
+  optionValue?: string,
   events?: {
     [key: string]: () => void
   }
@@ -263,7 +265,9 @@ const buildSettingsView = () => {
       saveDispatch: 'saveSetting',
       key: 'defaultAccount',
       value: $store.getters.settings.defaultAccount || null,
-      options: accountsList
+      options: accountsList,
+      optionLabel: 'label',
+      optionValue: 'value'
     },
     {
       component: 'QBtn',
