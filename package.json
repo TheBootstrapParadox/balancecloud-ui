@@ -1,7 +1,7 @@
 {
   "name": "balance-cloud",
-  "version": "2.5.2",
-  "description": "The BalanceCloud front-end app. While BalanceCloud is a simple ledger for your multiple accounts, it has support for many platforms, including iOS and Android.",
+  "version": "2.5.3",
+  "description": "BalanceCloud is a simple ledger for your multiple accounts.",
   "productName": "BalanceCloud",
   "author": "Jason Vertucio <jayv@bspdx.com>",
   "private": true,
