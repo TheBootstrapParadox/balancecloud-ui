@@ -55,9 +55,8 @@ const doDeleteTransaction = (details: SlideEvent) => {
         <q-item-label :lines="1" class="text-body1">
             {{ transaction.name }}
         </q-item-label>
-        <q-item-label caption>
-          <!-- <span v-if="transaction.cleared">| cleared</span> -->
-          {{ transaction.notes?.note }}
+        <q-item-label :lines="1" caption>
+          {{ transaction.notes?.note ?? "\x00" }}
         </q-item-label>
       </q-item-section>
 
