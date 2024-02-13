@@ -53,16 +53,17 @@ const doDeleteTransaction = (details: SlideEvent) => {
     >
       <q-item-section>
         <q-item-label :lines="1" class="text-body1">
-          {{ transaction.name }}
+            {{ transaction.name }}
         </q-item-label>
         <q-item-label caption>
-          {{ toDate(transaction.transactionDate)  }}
           <!-- <span v-if="transaction.cleared">| cleared</span> -->
+          {{ transaction.notes?.note }}
         </q-item-label>
       </q-item-section>
 
       <q-item-section side>
         <span :class="[transaction.type]">{{ toCurrency(transaction.amount) }}</span>
+        <span class="transaction-date">{{ toDate(transaction.transactionDate)  }}</span>
       </q-item-section>
     </q-item>
   </q-slide-item>
@@ -91,6 +92,5 @@ const doDeleteTransaction = (details: SlideEvent) => {
   &.current.cleared {
     background-color: var(--transaction-list-item-cleared-current);
   }
-
 }
 </style>

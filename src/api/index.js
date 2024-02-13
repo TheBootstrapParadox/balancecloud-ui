@@ -102,6 +102,11 @@ const api = {
   },
 
   getAccountTransactions: async (accountId, params) => {
+    if (params.with) {
+      params.with.push('notes')
+    } else {
+      params.with = ['notes'];
+    }
     const queryString = parseQueryString(params);
     return service.get(`accounts/${accountId}/transactions${queryString}`);
   },

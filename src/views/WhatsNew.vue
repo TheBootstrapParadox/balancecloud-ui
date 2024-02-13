@@ -23,20 +23,23 @@ const latestClientVersion = computed(() => newStuff
 const filteredUpdates = computed(() => newStuff.filter(({ versionType }) => (
   [(showClient.value ? 'client' : 'server'), 'both'].includes(versionType)
 )));
-const didYouKnow = computed(() => (`#### Did you know?
-
-You can adding the app to your home screen for easy access!
-
-* On Android, open the menu and tap "Add to Home Screen"
-* On iOS, tap on the share icon and then tap "Add to Home Screen"
-`));
 const md = computed(() => new MarkdownIt());
 
 onMounted(async () => {
   const response = await api.get('/new');
   newStuff.push(...response.data);
+  newStuff.unshift({
+    version: 'pwa-2.5.3',
+    versionType: 'client',
+    updates: `Some work was done on the guts of the app, and a couple of bug fixes. Among them:
+* Scrolling issues on the Transactions List have been resolved
+* When entering the Transaction Name, the name should no longer appear twice
+`
+  });
   if ($q.platform.is.cordova) {
     appVersionNumber.value = await cordova.getAppVersion.getVersionNumber();
+  } else {
+    appVersionNumber.value = process.env.VERSION;
   }
 });
 </script>
@@ -59,10 +62,7 @@ onMounted(async () => {
           <div class="q-pl-md" v-html="md.render(item.updates)" />
         </div>
       </q-item>
-      <q-item v-if="!$store.getters.isCordova">
-        <div v-html="md.render(didYouKnow)" />
-      </q-item>
-      <q-item v-else-if="showClient && appVersionNumber">
+      <q-item v-if="showClient && appVersionNumber">
         <div class="center">
           <span>
             Your app version is {{ appVersionNumber }}.
