@@ -79,9 +79,6 @@ const isReady = computed(() => !!account.value);
 //   () => $store.getters.rewardExpired
 //     && ($q.platform.is.cordova || process.env.NODE_ENV === 'development')
 // );
-const currentBalanceHeight = computed(() => (!account.value || !currentBalance.value
-  ? 0
-  : currentBalance.value.root?.offsetHeight ?? 0));
 const transactions = computed(() => transactionsList?.transactions ?? []);
 const accountId = computed(() => $route.params.accountId);
 
@@ -435,39 +432,33 @@ onBeforeUnmount(() => {
       @cancel="doCancelTransactionFilter"
     />
 
-    <starting-balance
-      v-if="isReady && account.startingBalance === null"
-      ref="startingBalance"
-      :account="account"
-      @starting-balance-updated="doRefreshAccount"
-    />
-
-    <current-balance
-      v-else-if="account"
-      ref="currentBalance"
-      :account="account"
-    />
-
     <skeleton-list v-if="!isReady" :length="15" />
 
     <q-scroll-area
       ref="scrollArea"
-      :style="`height: ${pageHeight - currentBalanceHeight}px`"
+      :style="`height: ${pageHeight}px`"
     >
       <q-infinite-scroll
-        v-if="
-          isReady &&
-          account.balance &&
-          transactionsList &&
-          transactionsList.transactions.length
-        "
+        v-if="isReady"
         ref="infiniteScroller"
         :initial-index="-1"
         :offset="70"
         @load="doFetchMoreTransactions"
       >
+        <starting-balance
+          v-if="isReady && account.startingBalance === null"
+          ref="startingBalance"
+          :account="account"
+          @starting-balance-updated="doRefreshAccount"
+        />
+
+        <current-balance
+          v-else-if="account"
+          ref="currentBalance"
+          :account="account"
+        />
         <q-pull-to-refresh @refresh="doRefreshPage">
-          <q-list bordered separator>
+          <q-list v-if="account.balance && transactionsList?.transactions.length" bordered separator>
             <!-- Filter info -->
             <q-item v-if="filters.name" class="transaction-filter-name-header">
               <q-item-section>
@@ -524,7 +515,7 @@ onBeforeUnmount(() => {
             <!-- Padding element since I insist on using a sticky FAB -->
             <q-item :class="['transaction', 'no-border']" class="q-py-md">
               <q-item-section>
-                <q-item-label :lines="4" class="text-body" />
+                <q-item-label :lines="6" class="text-body" />
               </q-item-section>
 
               <q-item-section side>
