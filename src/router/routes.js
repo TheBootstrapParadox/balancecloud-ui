@@ -7,7 +7,6 @@ import ContactUs from 'src/views/ContactUs.vue';
 import ForgotPassword from 'src/views/ForgotPassword.vue';
 import WhatsNew from 'src/views/WhatsNew.vue';
 import PageContactUs from 'src/views/PageContactUs.vue';
-import RewardAd from 'src/views/RewardAd.vue';
 import SignIn from 'src/views/SignIn.vue';
 import SignUp from 'src/views/SignUp.vue';
 import SettingsView from 'src/views/SettingsView.vue';
@@ -107,13 +106,6 @@ const routes = [
           backButton: true
         },
         component: SettingsView
-      },
-      {
-        path: 'reward',
-        meta: {
-          backButton: true
-        },
-        component: RewardAd
       },
       {
         path: 'contact',
