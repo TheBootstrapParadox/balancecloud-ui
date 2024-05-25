@@ -1,59 +1,58 @@
-<script lang="ts">
-import { Money3Component } from 'v-money3';
-import { defineComponent } from 'vue';
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { useStore } from 'vuex';
 
-export default defineComponent({
-  name: 'InputCurrency',
-  components: {
-    Money: Money3Component
-  },
-  props: {
-    modelValue: {
-      type: Number,
-      required: true
-    },
-    disabled: Boolean,
-    placeholder: {
-      type: String,
-      default: null
-    },
-    type: {
-      type: String,
-      default: 'text'
-    },
-    moneyFormat: {
-      type: Object,
-      default: () => ({
-        decimal: '.',
-        thousands: ',',
-        precision: 2,
-        masked: true
-      })
-    }
-  },
-  emits: ['update:modelValue', 'negative-pressed'],
-  data() {
-    return {
-      inputValue: this.modelValue
-    };
-  },
-  computed: {
-    currency() {
-      return this.$store.getters.settings.currency;
-    }
-  },
-  watch: {
-    modelValue(value) {
-      this.inputValue = value;
-    },
-    inputValue(value) {
-      if (value < 0) {
-        this.$emit('negative-pressed');
-      }
-      this.$emit('update:modelValue', value);
-    }
+import type { VMoneyOptions } from 'v-money3';
+import { Money3Component as Money } from 'v-money3';
+
+const $store = useStore();
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number];
+  'negative-pressed': [];
+}>();
+
+const props = withDefaults(
+  defineProps<{
+    modelValue: number;
+    disabled?: boolean;
+    placeholder?: string;
+    moneyFormat?: Partial<VMoneyOptions>;
+  }>(),
+  {
+    disabled: false,
+    placeholder: null,
+    moneyFormat: () => ({
+      allowBlank: false,
+      decimal: '.',
+      disableNegative: true,
+      masked: true,
+      precision: 2,
+      thousands: ','
+    })
   }
-});
+);
+
+const inputValue = ref(props.modelValue);
+
+const currency = computed(() => $store.getters.settings.currency);
+
+watch(
+  () => inputValue.value,
+  (value) => {
+    if (value < 0) {
+      emit('negative-pressed');
+    }
+    emit('update:modelValue', value);
+  }
+);
+
+watch(
+  () => props.modelValue,
+  (value) => {
+    inputValue.value = value;
+  }
+);
 </script>
 
 <template>
@@ -64,7 +63,7 @@ export default defineComponent({
     fill-mask="0"
     :label="placeholder"
     :readonly="disabled"
-    :type="type"
+    type="text"
     reverse-fill-mask
   >
     <!-- eslint-disable-next-line vue/no-template-shadow -->
@@ -79,6 +78,3 @@ export default defineComponent({
     </template>
   </q-field>
 </template>
-
-<style lang="scss">
-</style>
