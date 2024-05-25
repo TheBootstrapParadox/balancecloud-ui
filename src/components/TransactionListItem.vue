@@ -96,7 +96,13 @@ const doDeleteTransaction = (details: SlideEvent) => {
   }
 
   &.current.cleared {
-    background-color: var(--transaction-list-item-cleared-current);
+    background-color: var(--transaction-list-item-cleared-future);
+    & .withdrawal {
+      color: #c00;
+    }
+    & .transaction-date {
+      color: var(--text);
+    }
   }
 }
 </style>
