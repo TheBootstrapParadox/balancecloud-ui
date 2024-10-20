@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import {
-  computed, ref, watch, onBeforeUnmount
-} from 'vue';
+import { computed, ref, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
 import { useQuasar } from 'quasar';
@@ -27,13 +25,6 @@ const navWidth = computed(() => {
   const computedWidth = $q.screen.width > $q.screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
   return Math.round(Math.round(computedWidth));
 });
-
-watch(
-  () => $store.getters.latestKey,
-  () => {
-    // console.debug(key)
-  }
-);
 
 const doToggleNav = () => {
   const newNavOpenState = isBigEnoughToShowNav.value ? true : !isNavOpen.value;
@@ -105,54 +96,19 @@ onBeforeUnmount(() => {
       </q-bar>
 
       <q-toolbar v-else>
-        <q-btn
-          v-if="toolbar.isBackButtonVisible"
-          flat
-          dense
-          round
-          aria-label="Back"
-          :icon="backArrowIcon"
-          @click="doGoBack"
-        />
-        <q-btn
-          v-if="!isBigEnoughToShowNav"
-          flat
-          dense
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="doToggleNav"
-        />
-
+        <q-btn v-if="toolbar.isBackButtonVisible" flat dense round aria-label="Back" :icon="backArrowIcon" @click="doGoBack" />
+        <q-btn v-if="!isBigEnoughToShowNav" flat dense round icon="menu" aria-label="Menu" @click="doToggleNav" />
         <!-- <q-space /> -->
-
         <q-toolbar-title>
           {{ title }}
         </q-toolbar-title>
-
         <!-- <q-space /> -->
 
-        <q-btn
-          v-for="(button, idx) in toolbar.actions"
-          :key="idx"
-          flat
-          dense
-          round
-          :icon="button.icon"
-          class="q-mr-sm"
-          @click="button.clickHandler"
-        />
+        <q-btn v-for="(button, idx) in toolbar.actions" :key="idx" flat dense round :icon="button.icon" class="q-mr-sm" @click="button.clickHandler" />
       </q-toolbar>
     </q-header>
 
-    <q-drawer
-      v-model="isNavOpen"
-      bordered
-      show-if-above
-      :width="navWidth"
-      :breakpoint="699"
-      :content-class="$q.dark.isActive ? '' : 'bg-grey-1'"
-    >
+    <q-drawer v-model="isNavOpen" bordered show-if-above :width="navWidth" :breakpoint="699" :content-class="$q.dark.isActive ? '' : 'bg-grey-1'">
       <main-navigation />
     </q-drawer>
 

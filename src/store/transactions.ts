@@ -1,10 +1,13 @@
+import type { Module } from 'vuex';
+
 import api from 'src/api/index';
+import type { TransactionsState } from 'src/store/interfaces';
 import Storage from 'src/utils/storage';
 
-const store = {
-  state: {
+const store: Module<TransactionsState, unknown> = {
+  state: (): TransactionsState => ({
     transactionNames: []
-  },
+  }),
   mutations: {
     SAVE_TRANSACTION_NAMES(state, items) {
       Storage.setJSON('transactionNames', items);

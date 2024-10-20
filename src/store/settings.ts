@@ -1,12 +1,13 @@
-// import type { Ref } from 'vue';
+import type { Module } from 'vuex';
 import api from 'src/api/index';
+import type { SettingsState } from 'src/store/interfaces';
 import Storage from 'src/utils/storage';
 
-const store = {
-  state: {
+const store: Module<SettingsState, unknown> = {
+  state: (): SettingsState => ({
     settings: {},
     whatsNewAppVersion: null
-  },
+  }),
   mutations: {
     SAVE_SETTING(state, { key, value }) {
       state.settings[key] = value;
@@ -62,7 +63,7 @@ const store = {
   },
   getters: {
     settings: (state) => state.settings,
-    setting: (state) => (index) => state.settings[index],
+    setting: (state) => (index: string) => state.settings[index],
     defaultAccount: (state) => state.settings.defaultAccount,
     latestWhatsNewVersionCheck: ({ whatsNewAppVersion }) => whatsNewAppVersion
   }

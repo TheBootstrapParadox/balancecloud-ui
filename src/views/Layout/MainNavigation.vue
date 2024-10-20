@@ -25,11 +25,11 @@ const getIcon = (param: string) => {
 
 const accounts = computed(() => {
   const results = <Account[]>$store.getters.accounts;
-  const accountList = results.map((account) => ({
+  const accountList = results.map((account) => (account ? {
     title: account.name,
     link: `/app/accounts/${account.id}`,
     icon: getIcon(account.accountType.name)
-  }));
+  } : null)).filter(Boolean);
   return accountList;
 });
 

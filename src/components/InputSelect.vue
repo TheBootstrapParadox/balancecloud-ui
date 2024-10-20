@@ -1,6 +1,6 @@
 <script setup lang="ts" type="module">
 import { ref, watch } from 'vue';
-import { useQuasar } from 'quasar';
+import { useQuasar, type QSelect } from 'quasar';
 
 import type { FilterEventParameters } from 'src/types/interfaces';
 import type { DoneFn, AbortFn } from 'src/types/types';
@@ -41,13 +41,16 @@ const emit = defineEmits<{
 }>();
 
 const dataValue = ref<string | number>(props.modelValue);
-const inputField = ref(null);
+const inputField = ref<QSelect>(null);
 
 defineExpose({
   focus() {
     if (inputField.value) {
-      inputField.value?.focus();
-      inputField.value?.click();
+      if (props.modelValue) {
+        inputField.value?.focus();
+      } else {
+        inputField.value?.showPopup();
+      }
     } else {
       console.debug('sorry, buddy');
     }
@@ -101,7 +104,9 @@ const doFilterInput: OnFilterEvent = (val: string, update: DoneFn, abort: AbortF
     v-model="dataValue"
     emit-value
     use-input
-    map-options
+    hide-selected
+    fill-input
+    :display-value="dataValue"
     :label="placeholder"
     :options="options"
     :option-label="optionLabel"

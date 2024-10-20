@@ -23,12 +23,12 @@ import { AxiosError } from 'axios';
 
 // TYPE DEFINITIONS
 type SingleTransactionState = {
-  transaction: Transaction,
-  transactionTypeDeposit: boolean,
-  doingNetworkActivity: boolean,
-  _cleanTransactionNamesList: TransactionName[]
-  transactionNamesList: TransactionName[]
-}
+  transaction: Transaction;
+  transactionTypeDeposit: boolean;
+  doingNetworkActivity: boolean;
+  _cleanTransactionNamesList: TransactionName[];
+  transactionNamesList: TransactionName[];
+};
 
 // INJECTIONS
 const $store = useStore();
@@ -41,6 +41,7 @@ const $messages = inject<Messages>('messages');
 let bannerTimer: number;
 
 // VM VARIABLES
+const transactionAccount = ref<HTMLInputElement>();
 const transactionName = ref<HTMLInputElement>();
 const transactionAmount = ref<HTMLInputElement>();
 const transactionDate = ref<HTMLInputElement>();
@@ -62,9 +63,9 @@ const isClearDisabled = computed(() => (
     : state.transaction.transactionDate > DateTime.now().toString()
 ));
 const existingTransaction = computed(() => !!state.transaction?.id);
-const shouldAutofocus = computed(() => (
-  !existingTransaction.value && state.transactionNamesList.length > 0
-));
+const shouldAutofocus = computed(
+  () => !existingTransaction.value && state.transactionNamesList.length > 0
+);
 
 watch(
   () => $store.getters.latestKey,
@@ -91,7 +92,6 @@ watch(
         : TransactionType.withdrawal;
     }
   }
-
 );
 
 watch(
@@ -110,23 +110,23 @@ async function doToggleDeposit() {
 
 function doDeleteTransaction() {
   state.doingNetworkActivity = true;
-  $messages.confirm('This cannot be undone.')
-    .then((confirmDelete) => {
-      if (confirmDelete) {
-        api.delete(`/transactions/${state.transaction.id}`)
-          .then(() => {
-            $store.dispatch('getAccounts', true);
-            $router.go(-1);
-            state.doingNetworkActivity = false;
-          })
-          .catch((error) => {
-            $messages.apiError(error);
-            state.doingNetworkActivity = false;
-          });
-      } else {
-        state.doingNetworkActivity = false;
-      }
-    });
+  $messages.confirm('This cannot be undone.').then((confirmDelete) => {
+    if (confirmDelete) {
+      api
+        .delete(`/transactions/${state.transaction.id}`)
+        .then(() => {
+          $store.dispatch('getAccounts', true);
+          $router.go(-1);
+          state.doingNetworkActivity = false;
+        })
+        .catch((error) => {
+          $messages.apiError(error);
+          state.doingNetworkActivity = false;
+        });
+    } else {
+      state.doingNetworkActivity = false;
+    }
+  });
 }
 
 function doKeyAction(keyEvent: KeyboardEvent) {
@@ -135,33 +135,35 @@ function doKeyAction(keyEvent: KeyboardEvent) {
   } = keyEvent;
   const isInput = ['INPUT', 'TEXTAREA'].includes((<Element>target).tagName);
 
-  if (!isInput && shiftKey) {
-    switch (key) {
-      case 'c':
-        state.transaction.cleared = !state.transaction.cleared;
-        break;
-      case 'd':
-        state.transactionTypeDeposit = !state.transactionTypeDeposit;
-        break;
-      default:
-        break;
-    }
-  } else if (!isInput && (ctrlKey || altKey)) {
-    switch (key) {
-      case 't':
-        transactionName.value?.focus();
-        break;
-      case 'a':
-        transactionAmount.value?.focus();
-        break;
-      case 'd':
-        transactionDate.value?.focus();
-        break;
-      case 'n':
-        transactionNotes.value?.focus();
-        break;
-      default:
-        break;
+  if (!isInput) {
+    if (shiftKey) {
+      switch (key) {
+        case 'c':
+          state.transaction.cleared = !state.transaction.cleared;
+          break;
+        case 'd':
+          state.transactionTypeDeposit = !state.transactionTypeDeposit;
+          break;
+        default:
+          break;
+      }
+    } else if (ctrlKey || altKey) {
+      switch (key) {
+        case 't':
+          transactionName.value?.focus();
+          break;
+        case 'a':
+          transactionAmount.value?.focus();
+          break;
+        case 'd':
+          transactionDate.value?.focus();
+          break;
+        case 'n':
+          transactionNotes.value?.focus();
+          break;
+        default:
+          break;
+      }
     }
   } else if (key === 'escape') {
     $router.go(-1);
@@ -176,21 +178,27 @@ function doKeyAction(keyEvent: KeyboardEvent) {
 // }
 
 // function doFilterTransactionNames(val: string, update: UpdateFn, abort: AbortFn): void {
-function doFilterTransactionNames({ val, update, abort }: FilterEventParameters): void {
+function doFilterTransactionNames({
+  val,
+  update,
+  abort
+}: FilterEventParameters): void {
   if (!val?.length) {
     update(() => {
       state.transactionNamesList = state._cleanTransactionNamesList;
     });
     return;
   }
-  if (val.length < 3) {
+  if (val.length < 2) {
     abort();
     return;
   }
 
   const needle = val.toLowerCase();
   fetchTransactionNames(needle).then(() => {
-    update(() => { /* */ });
+    update(() => {
+      /* */
+    });
   });
 }
 
@@ -205,9 +213,14 @@ async function doSaveTransaction() {
     transaction.name = transaction.type;
   }
   transaction.name = transaction.name.trim();
-  transaction.transactionDate = DateTime.fromISO(<string>transaction.transactionDate)
-    .toUTC().toFormat("yyyy-MM-dd'T'HH:mm:ss");
-  transaction.amount = Number(String(transaction.amount).replace(/[^.\d]*/g, ''));
+  transaction.transactionDate = DateTime.fromISO(
+    <string>transaction.transactionDate
+  )
+    .toUTC()
+    .toFormat("yyyy-MM-dd'T'HH:mm:ss");
+  transaction.amount = Number(
+    String(transaction.amount).replace(/[^.\d]*/g, '')
+  );
 
   // Validate notes:
   if (!transaction.notes?.note) {
@@ -215,7 +228,10 @@ async function doSaveTransaction() {
   }
   try {
     if (state.transaction.id) {
-      response = await api.put(`/transactions/${state.transaction.id}`, transaction);
+      response = await api.put(
+        `/transactions/${state.transaction.id}`,
+        transaction
+      );
     } else {
       response = await api.post('/transactions', transaction);
     }
@@ -233,7 +249,7 @@ async function doSaveTransaction() {
 
 // OTHER FUNCTIONS
 function showBanner(force = false) {
-  if (force || bannerTimer + (1000 * 60) < new Date().valueOf()) {
+  if (force || bannerTimer + 1000 * 60 < new Date().valueOf()) {
     if ($q.platform.is.cordova) {
       $store.dispatch('showBanner');
     }
@@ -250,7 +266,9 @@ async function fetchTransactionNames(search: string = null) {
         .splice(0, 20);
     } else {
       state.transactionNamesList = data.splice(0, 20);
-      state._cleanTransactionNamesList = JSON.parse(JSON.stringify(state.transactionNamesList));
+      state._cleanTransactionNamesList = JSON.parse(
+        JSON.stringify(state.transactionNamesList)
+      );
     }
   } catch (error) {
     console.error(error);
@@ -262,23 +280,26 @@ async function getTransaction() {
   try {
     if ($route.params.transactionId) {
       state.doingNetworkActivity = true;
-      const response = await api.get(`/transactions/${$route.params.transactionId}?with=notes`);
+      const response = await api.get(
+        `/transactions/${$route.params.transactionId}?with=notes`
+      );
       state.doingNetworkActivity = false;
       state.transaction = response.data;
-      state.transaction.transactionDate = DateTime
-        .fromSQL(<string>state.transaction.transactionDate, { zone: 'UTC' })
+      state.transaction.transactionDate = DateTime.fromSQL(
+        <string>state.transaction.transactionDate,
+        { zone: 'UTC' }
+      )
         .toLocal()
         .toFormat("yyyy-MM-dd'T'HH:mm:ss");
+      state.transaction.accountId = <string>$route.params.accountId;
     } else {
       state.transaction = {
         id: '',
         accountId: <string>$route.params.accountId,
         name: null,
         type: TransactionType.withdrawal,
-        transactionDate: DateTime
-          .now()
-          .toFormat("yyyy-MM-dd'T'HH:mm:ss"),
-        amount: 0.00,
+        transactionDate: DateTime.now().toFormat("yyyy-MM-dd'T'HH:mm:ss"),
+        amount: 0.0,
         notes: null,
         cleared: false
       };
@@ -335,37 +356,48 @@ onBeforeUnmount(() => {
 
 <template>
   <q-page class="transactions">
-    <q-form
-      @submit="doSaveTransaction"
-    >
-      <q-list>
+    <q-form @submit="doSaveTransaction">
+      <q-list v-if="state.transaction">
+        <q-item v-if="$store.getters.accounts.length > 1 ">
+          <q-item-section>
+            <input-select
+              ref="transactionAccount"
+              v-model="state.transaction.accountId"
+              type="text"
+              class="form-item"
+              :input-id="`input-account`"
+              :options="$store.getters.accounts"
+              :option-label="'name'"
+              :option-value="'id'"
+              :placeholder="'Account'"
+            />
+          </q-item-section>
+        </q-item>
         <q-item>
           <q-item-section>
-              <!-- eslint-disable -->
-              <input-select
-                v-if="state.transaction"
-                ref="transactionName"
-                v-model="state.transaction.name"
-                use-input
-                spellcheck="true"
-                type="text"
-                class="form-item"
-                :input-id="`input-name`"
-                :options="state.transactionNamesList"
-                :option-label="'name'"
-                :option-value="'name'"
-                :autocapitalize="autocapitalizeSetting"
-                :autofocus="shouldAutofocus"
-                placeholder="Transaction name"
-                @filter="doFilterTransactionNames"
-              />
-              <!-- eslint-enable-->
+            <!-- eslint-disable -->
+            <input-select
+              ref="transactionName"
+              v-model="state.transaction.name"
+              use-input
+              spellcheck="true"
+              type="text"
+              class="form-item"
+              :input-id="`input-name`"
+              :options="state.transactionNamesList"
+              :option-label="'name'"
+              :option-value="'name'"
+              :autocapitalize="autocapitalizeSetting"
+              :autofocus="shouldAutofocus"
+              placeholder="Transaction name"
+              @filter="doFilterTransactionNames"
+            />
+            <!-- eslint-enable-->
           </q-item-section>
         </q-item>
         <q-item>
           <q-item-section>
             <input-currency
-              v-if="state.transaction"
               ref="transactionAmount"
               v-model="state.transaction.amount"
               type="text"
@@ -380,44 +412,43 @@ onBeforeUnmount(() => {
         </q-item>
         <q-item>
           <q-item-section>
-              <q-input
+            <q-input
+              ref="transactionDate"
+              v-model="state.transaction.transactionDate"
+              class="form-item"
+              type="datetime-local"
+              :input-id="`input-date`"
+              placeholder="Date of transaction"
+            />
+          </q-item-section>
+        </q-item>
+        <div class="row">
+          <q-item class="col-xs-6">
+            <q-item-section>
+              <q-item-label>
+                {{ account.accountType.depositName }}?
+              </q-item-label>
+            </q-item-section>
+            <q-item-section avatar>
+              <q-toggle
                 v-if="state.transaction"
-                ref="transactionDate"
-                v-model="state.transaction.transactionDate"
-                class="form-item"
-                type="datetime-local"
-                :input-id="`input-date`"
-                placeholder="Date of transaction"
+                v-model="state.transactionTypeDeposit"
               />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-            <q-item-label>
-              {{ account.accountType.depositName }}?
-            </q-item-label>
-          </q-item-section>
-          <q-item-section avatar>
-            <q-toggle
-              v-if="state.transaction"
-              v-model="state.transactionTypeDeposit"
+            </q-item-section>
+          </q-item>
+          <q-item class="col-xs-6">
+            <q-item-section>
+              <q-item-label> Cleared? </q-item-label>
+            </q-item-section>
+            <q-item-section avatar>
+              <q-toggle
+                v-if="state.transaction"
+                v-model="state.transaction.cleared"
+                :disable="isClearDisabled"
               />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-            <q-item-label>
-              Cleared?
-            </q-item-label>
-          </q-item-section>
-          <q-item-section avatar>
-            <q-toggle
-              v-if="state.transaction"
-              v-model="state.transaction.cleared"
-              :disable="isClearDisabled"
-              />
-          </q-item-section>
-        </q-item>
+            </q-item-section>
+          </q-item>
+        </div>
         <q-item>
           <q-item-section>
             <input-text
@@ -434,15 +465,19 @@ onBeforeUnmount(() => {
           </q-item-section>
         </q-item>
       </q-list>
+      <q-list v-else>
+        <q-item>
+          <q-item-section>
+            <q-skeleton square style="margin-top:2rem; height: 20vh;" />
+          </q-item-section>
+        </q-item>
+      </q-list>
     </q-form>
     <template v-if="$q.screen.gt.sm">
       <div class="row">
         <div class="col-4"></div>
         <div class="col-8 text-right">
-          <q-btn-group
-            unelevated
-            class="q-mb-lg q-mx-md"
-          >
+          <q-btn-group unelevated class="q-mb-lg q-mx-md">
             <q-btn
               outline
               ripple
@@ -454,7 +489,9 @@ onBeforeUnmount(() => {
               ripple
               color="primary"
               icon="done"
-              :label="`Save ${(!existingTransaction) ? 'New Transaction' : 'Transaction'}`"
+              :label="`Save ${
+                !existingTransaction ? 'New Transaction' : 'Transaction'
+              }`"
               type="submit"
               @click="doSaveTransaction"
             />
@@ -475,13 +512,13 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss">
-  .transactions {
-    .form-item {
-      width: 100%;
-    }
-
-    .danger {
-      margin-top: 1rem;
-    }
+.transactions {
+  .form-item {
+    width: 100%;
   }
+
+  .danger {
+    margin-top: 1rem;
+  }
+}
 </style>

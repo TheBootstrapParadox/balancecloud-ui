@@ -38,6 +38,8 @@ const daysBack = computed(() => {
   }
 });
 
+defineExpose({ filterData: state.data });
+
 watch(() => state.data.daysBack, () => {
   state.data.daysBack = Number(state.data.daysBack);
 });
@@ -49,7 +51,7 @@ watch(() => state.data.daysBack, () => {
     <q-card
       bordered
       class="tf shadow-1"
-      @deviceBackButton="$emit('cancel', true)"
+      @keyup.escape="emit('cancel')"
     >
       <q-card-section>
         <q-list dense>

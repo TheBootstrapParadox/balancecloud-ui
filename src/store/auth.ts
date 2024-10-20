@@ -1,15 +1,18 @@
+import type { Module } from 'vuex';
 import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import Router from 'src/router/index';
 import parseJwt from 'src/utils/jwt';
+import type { AuthState, ErrorResponse } from 'src/store/interfaces';
+import type { AxiosError } from 'axios';
 
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
 const COUNTDOWN_REFRESH = 120;
 const SCOPE = 'me';
 
-const store = {
-  state: () => ({
+const store: Module<AuthState, unknown> = {
+  state: (): AuthState => ({
     timeoutCountdown: null,
     accessToken: null,
     refreshToken: null,
@@ -33,7 +36,9 @@ const store = {
     async fetchStoredToken({ commit, dispatch, getters }, force = false) {
       // See if we need to refresh
       const token = parseJwt(getters.token);
-      const isExpired = token ? new Date(token.payload.exp * 1000) < new Date() : true;
+      const isExpired = token
+        ? new Date(token.payload.exp * 1000) < new Date()
+        : true;
       if (!isExpired && !force) return;
 
       const refreshToken = Storage.get('refreshToken');
@@ -56,7 +61,7 @@ const store = {
         } else {
           dispatch('countDownTokenExpiry');
         }
-      }, (COUNTDOWN_TIMEOUT * 1000));
+      }, COUNTDOWN_TIMEOUT * 1000);
       commit('SET_TIMEOUT_COUNTDOWN', timeoutCountdown, { root: true });
     },
 
@@ -80,12 +85,16 @@ const store = {
         dispatch('setAuthTokens', data);
         await dispatch('getSelf');
       } catch (e) {
-        const { response } = e;
+        const { response } = <AxiosError<ErrorResponse>>e;
         if (response.status) {
           console.warn(`HTTP Error ${response.status} ${response.statusText}`);
-          if (response.data?.error === 'invalid_grant' || response.data?.code === 10 || response.data?.status === 401) {
+          if (
+            response.data?.error === 'invalid_grant'
+            || response.data?.code === 10
+            || response.data?.status === 401
+          ) {
             throw new RangeError('Your username and/or password is incorrect.');
-          } else if (response.data && response.data.message) {
+          } else if (response.data?.message) {
             throw new Error(response.data.message);
           } else {
             throw new Error('An unexpected error has occurred.');
@@ -110,10 +119,14 @@ const store = {
 
         dispatch('setAuthTokens', data);
       } catch (e) {
-        const { response } = e;
+        const { response } = <AxiosError<ErrorResponse>>e;
         if (response.status) {
           console.warn(`HTTP Error ${response.status} ${response.statusText}`);
-          if (response.data?.error === 'invalid_grant' || response.data?.code === 10 || response.data?.status === 401) {
+          if (
+            response.data?.error === 'invalid_grant'
+            || response.data?.code === 10
+            || response.data?.status === 401
+          ) {
             throw new Error('Your username and/or password is incorrect.');
           } else if (response.data && response.data.message) {
             throw new Error(response.data.message);
@@ -148,18 +161,25 @@ const store = {
 
     async authenticate({ commit, dispatch }, accessToken) {
       try {
-        const { data } = await api.post('/authenticate', { token: accessToken });
+        const { data } = await api.post('/authenticate', {
+          token: accessToken
+        });
         if (!data) {
-          throw new Error('An unexpected error occurred during authentication.');
+          throw new Error(
+            'An unexpected error occurred during authentication.'
+          );
         }
         Storage.set('accessToken', data.accessToken);
         commit('SET_ACCESS_TOKEN', data.accessToken);
         dispatch('getCurrentUser');
         return data.accessToken;
       } catch (e) {
-        if (e.response) {
-          console.warn(`HTTP Error ${e.response.status} ${e.response.statusText}`);
-          throw e.response.data.message;
+        const exception = <AxiosError<ErrorResponse>>e;
+        if (exception.response) {
+          console.warn(
+            `HTTP Error ${exception.response.status} ${exception.response.statusText}`
+          );
+          throw (exception.response.data.message);
         } else {
           throw e;
         }

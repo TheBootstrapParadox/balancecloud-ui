@@ -1,3 +1,5 @@
+export type Uuid = string;
+
 export interface AccountType {
   id: number;
   name: string;
@@ -7,21 +9,21 @@ export interface AccountType {
 }
 
 export interface CurrentBalance {
-  id: string;
+  id: Uuid;
   accountId: string;
   amount: number;
   futureAmount: number;
 }
 
 export interface Account {
-  id: string;
+  id: Uuid;
   accountTypeId: number;
   accountType?: AccountType;
   ownerId?: string;
   name: string;
   startingBalance?: number;
   order?: number;
-  balance?: CurrentBalance
+  balance?: CurrentBalance;
 }
 
 // eslint-disable-next-line no-shadow
@@ -31,7 +33,7 @@ export enum TransactionType {
 }
 
 export interface Transaction {
-  id: string;
+  id: Uuid;
   accountId: string;
   recurrengTransactionId?: number;
   type: TransactionType;
@@ -44,13 +46,13 @@ export interface Transaction {
 }
 
 export interface TransactionNote {
-  id: string;
+  id: Uuid;
   transactionId: string;
   note: string;
 }
 
 export interface TransactionName {
-  id: string;
+  id: Uuid;
   userId: string;
   name: string;
 }
@@ -62,7 +64,7 @@ export interface Role {
 }
 
 export interface User {
-  id: string;
+  id: Uuid;
   username: string;
   email: string;
   name: string;

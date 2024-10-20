@@ -28,7 +28,6 @@ service.interceptors.response.use((response) => {
   return response;
 }, (error) => {
   LoadingBar.stop();
-  window.latestApiError = error;
   if (error.message.startsWith('timeout')) {
     Dialog.create({
       message: 'An unexpected network error has occurred.',
@@ -65,10 +64,12 @@ const parseQueryString = (params) => {
     for (const prop in params) {
       if (prop in params) {
         const param = prepareParam(params[prop]);
-        queryArray.push({
-          name: prop,
-          value: param.join(',')
-        });
+        if (param.some((item) => item !== null)) {
+          queryArray.push({
+            name: prop,
+            value: param.join(',')
+          });
+        }
       }
     }
     /* eslint-enable no-restricted-syntax */
@@ -101,6 +102,11 @@ const api = {
   },
 
   getAccountTransactions: async (accountId, params) => {
+    if (params.with) {
+      params.with.push('notes')
+    } else {
+      params.with = ['notes'];
+    }
     const queryString = parseQueryString(params);
     return service.get(`accounts/${accountId}/transactions${queryString}`);
   },

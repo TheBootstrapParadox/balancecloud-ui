@@ -26,6 +26,12 @@ const toDate = (value) => {
   const date = typeof value === 'string'
     ? DateTime.fromSQL(value, { zone: 'utc' }).toLocal()
     : DateTime.fromJSDate(value, { zone: 'utc' });
+  return date.toFormat('D');
+};
+const toDateTime = (value) => {
+  const date = typeof value === 'string'
+    ? DateTime.fromSQL(value, { zone: 'utc' }).toLocal()
+    : DateTime.fromJSDate(value, { zone: 'utc' });
   return date.toFormat('f');
 };
 
@@ -34,7 +40,8 @@ export {
   toLocaleDate,
   initials,
   toMonth,
-  toDate
+  toDate,
+  toDateTime
 };
 
 export default {
@@ -42,5 +49,6 @@ export default {
   toLocaleDate,
   initials,
   toMonth,
-  toDate
+  toDate,
+  toDateTime
 };

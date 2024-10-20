@@ -20,6 +20,10 @@ const props = defineProps<{ transaction: Transaction }>();
 const isFutureTransaction = computed(() => isInFuture(props.transaction.transactionDate));
 const currentOrFuture = computed(() => (isFutureTransaction.value ? 'future' : 'current'));
 const clearedOrNot = computed(() => (props.transaction.cleared ? 'cleared' : null));
+const transactionNote = computed((): string => {
+  const note = props.transaction.notes?.note ?? '\x00';
+  return note.length > 60 ? `${note.substring(0, 60)}...` : note;
+});
 
 const doClearTransaction = (details: SlideEvent) => {
   details.reset();
@@ -53,16 +57,16 @@ const doDeleteTransaction = (details: SlideEvent) => {
     >
       <q-item-section>
         <q-item-label :lines="1" class="text-body1">
-          {{ transaction.name }}
+            {{ transaction.name }}
         </q-item-label>
-        <q-item-label caption>
-          {{ toDate(transaction.transactionDate)  }}
-          <!-- <span v-if="transaction.cleared">| cleared</span> -->
+        <q-item-label :lines="1" caption>
+          {{ transactionNote }}
         </q-item-label>
       </q-item-section>
 
       <q-item-section side>
         <span :class="[transaction.type]">{{ toCurrency(transaction.amount) }}</span>
+        <span class="transaction-date">{{ toDate(transaction.transactionDate)  }}</span>
       </q-item-section>
     </q-item>
   </q-slide-item>
@@ -70,12 +74,15 @@ const doDeleteTransaction = (details: SlideEvent) => {
 
 <style lang="scss">
 .transaction {
-/*-moz-animation:
+/*
   --transaction-list-item-current: #ffffff;
   --transaction-list-item-future: #d3d3d3;
   --transaction-list-item-cleared-current: #0a7f01;
   --transaction-list-item-cleared-future: #6fa96a;
 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+
   &.future {
     background-color: var(--transaction-list-item-future);
   }
@@ -89,8 +96,13 @@ const doDeleteTransaction = (details: SlideEvent) => {
   }
 
   &.current.cleared {
-    background-color: var(--transaction-list-item-cleared-current);
+    background-color: var(--transaction-list-item-cleared-future);
+    & .withdrawal {
+      color: #c00;
+    }
+    & .transaction-date {
+      color: var(--text);
+    }
   }
-
 }
 </style>

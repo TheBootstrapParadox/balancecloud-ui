@@ -14,6 +14,10 @@ import type { Account, User } from 'src/types/models';
 import { Messages } from 'src/utils/messages';
 
 // TYPE DEFINITIONS
+type FutureOption = {
+  label: string,
+  value: boolean
+}
 type SettingOptions = string | {
   label: string,
   value: string | boolean
@@ -30,6 +34,8 @@ type Setting = {
   value?: string|boolean|number|object,
   disabled?: boolean,
   options?: SettingOptions[]
+  optionLabel?: string,
+  optionValue?: string,
   events?: {
     [key: string]: () => void
   }
@@ -74,7 +80,7 @@ const currencySymbolList = [
   '€'
 ];
 
-const futureList = [
+const futureList: FutureOption[] = [
   {
     label: 'Yes',
     value: true
@@ -259,7 +265,9 @@ const buildSettingsView = () => {
       saveDispatch: 'saveSetting',
       key: 'defaultAccount',
       value: $store.getters.settings.defaultAccount || null,
-      options: accountsList
+      options: accountsList,
+      optionLabel: 'label',
+      optionValue: 'value'
     },
     {
       component: 'QBtn',
