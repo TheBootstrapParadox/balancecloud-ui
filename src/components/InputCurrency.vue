@@ -39,18 +39,20 @@ const currency = computed(() => $store.getters.settings.currency);
 
 watch(
   () => inputValue.value,
-  (value) => {
-    if (value < 0) {
+  (amount, prevAmount) => {
+    if (amount < 0) {
       emit('negative-pressed');
     }
-    emit('update:modelValue', value);
-  }
-);
-
-watch(
-  () => props.modelValue,
-  (value) => {
-    inputValue.value = value;
+    if (!prevAmount) {
+      const trippy = false;
+      do {
+        const powerOf10 = 10 ** (amount.toString().replace(/\..*/, '').match(/0+$/)?.[0].length ?? 0);
+        if (amount / powerOf10 < 1) break;
+        amount = amount / 100 / powerOf10;
+        inputValue.value = amount;
+      } while (trippy);
+    }
+    emit('update:modelValue', amount);
   }
 );
 </script>
