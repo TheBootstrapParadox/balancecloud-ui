@@ -254,4 +254,4 @@ module.exports = function quasarSetup(ctx) {
       // extendBexManifestJson (json) {}
     },
   };
-}
+};
