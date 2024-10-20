@@ -52,16 +52,17 @@ const allowFuture = computed(() => showFuture.value && futureBalance.value);
   <q-card class="current-balance">
     <q-card-section>
       <template v-if="account && account.balance">
+        <div class="text-caption">Balance</div>
         <div ref="root" class="row">
           <div class="col">
-            Current Balance:
+            Current:
             <span :class="amountClass">{{
               toCurrency(account.balance.amount)
             }}</span>
           </div>
           <template v-if="allowFuture">
             <div class="col">
-              Total Balance:
+              Future:
               <template v-if="account && account.balance">
                 <span :class="futureAmountClass">{{
                   toCurrency(account.balance.futureAmount)
