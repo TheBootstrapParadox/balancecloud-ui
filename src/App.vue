@@ -32,21 +32,6 @@ const doResumeRefresh = () => {
   $store.dispatch('fetchStoredToken');
 };
 
-const prepareAdMobInitialization = () => {
-  if ($q.platform.is.cordova) {
-    document.addEventListener('deviceready', async () => {
-      console.warn("DEVICE IS READY SO IT'S TIME TO DO ALL THE THINGS!");
-      const admobid = process.env.ADMOB_IDS;
-      console.debug(await $store.dispatch('readTrackingPermission'));
-      $store.dispatch('setAdMobIds', admobid);
-      console.debug(await $store.dispatch('initializeAdmob'));
-      console.debug(await $store.dispatch('prepareBanner'));
-    });
-  } else {
-    $store.dispatch('disableAds');
-  }
-};
-
 const prepareCordovaInitialization = () => {
   console.debug('Preparing Cordova Initialization');
   document.addEventListener('deviceready', () => {
@@ -56,19 +41,11 @@ const prepareCordovaInitialization = () => {
 
     if ($q.platform.is.android) StatusBar.backgroundColorByHexString('#0A7F01');
 
-    // Admob
-    /* (!process.env.DEV) && */ prepareAdMobInitialization();
-
     isReady.value = true;
   });
 };
 
 const prepareWebInitialization = () => {
-  // if (!process.env.DEV) {
-  //   const firebaseConfig = process.env.FIREBASE_CONFIG
-  //   firebase.initializeApp(firebaseConfig)
-  // }
-  // loadAdSense();
   isReady.value = true;
 };
 
@@ -93,14 +70,6 @@ const initialize = () => {
 
 onMounted(() => {
   // window.Quasar = $q;
-  const { pause, resume } = process.env.DEVICE_APP_EVENTS;
-  if (pause) {
-    document.addEventListener(pause, doPauseRefresh);
-  }
-  if (resume) {
-    document.addEventListener(resume, doResumeRefresh);
-  }
-
   initialize();
 });
 

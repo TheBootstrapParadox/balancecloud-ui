@@ -1,7 +1,10 @@
-const store = {
-  state: {
+import { Module } from 'vuex';
+import { EventState } from 'src/store/interfaces';
+
+const store: Module<EventState, unknown> = {
+  state: (): EventState => ({
     items: []
-  },
+  }),
   mutations: {
     ADD_KEY_EVENT(state, keyEvent) {
       state.items.unshift(keyEvent);

@@ -1,41 +1,46 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 const emit = defineEmits<{
-  'update:modelValue': [value: string]
+  'update:modelValue': [value: string];
+  'toggle-password': [];
 }>();
 
 const props = withDefaults(
   defineProps<{
-    modelValue: string,
-    placeholder?: string,
+    modelValue: string;
+    placeholder?: string;
+    passwordVisibility?: boolean;
   }>(),
   {
-    placeholder: 'Enter password'
+    placeholder: 'Enter password',
+    passwordvisibility: false
   }
 );
 
-const isInputShown = ref(false);
 const inputValue = ref(props.modelValue);
-const type = computed(() => (isInputShown.value ? 'text' : 'password'));
-watch(() => inputValue.value, () => {
-  emit('update:modelValue', inputValue.value);
-});
+
+watch(
+  () => inputValue.value,
+  () => {
+    emit('update:modelValue', inputValue.value);
+  }
+);
 </script>
 
 <template>
-    <q-input
-      v-model="inputValue"
-      class="form-control"
-      :type="type"
-      :placeholder="placeholder"
-    >
-      <template #append>
-        <q-icon
-          :name="isInputShown ? 'visibility' : 'visibility_off'"
-          class="cursor-pointer"
-          @click="isInputShown = !isInputShown"
-        />
-      </template>
-    </q-input>
+  <q-input
+    v-model="inputValue"
+    class="form-control"
+    type="password"
+    :placeholder="placeholder"
+  >
+    <template #append>
+      <q-icon
+        :name="passwordVisibility ? 'visibility' : 'visibility_off'"
+        class="cursor-pointer"
+        @click="emit('toggle-password')"
+      />
+    </template>
+  </q-input>
 </template>

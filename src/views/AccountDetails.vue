@@ -10,7 +10,7 @@ import { useQuasar } from 'quasar';
 import type { AxiosError } from 'axios';
 
 import type { Account, AccountType } from 'src/types/models';
-import type { Messages } from 'src/utils/messages';
+import { Messages } from 'src/utils/messages';
 
 interface IAccountDetailsState {
   account: Account;

@@ -1,6 +1,24 @@
-import { Dialog, Notify } from 'quasar';
+import { AxiosError, AxiosResponse } from 'axios';
+import {
+  Dialog, Notify, QDialogOptions
+} from 'quasar';
 
-const apiError = ({ data, status, statusText }) => {
+export interface MessageOptions {
+  title: string;
+  message: string;
+}
+
+export interface Messages {
+  apiError: (error: AxiosError) => void;
+  alert: (message: MessageOptions | string) => Promise<void>;
+  confirm: (message: MessageOptions | string) => Promise<boolean>;
+  prompt: (message: MessageOptions | string) => Promise<string>;
+  show: (message: string, type?: string) => void;
+  warn: (message: MessageOptions | string) => void;
+  error: (error: MessageOptions | string) => void;
+}
+
+const apiError = ({ data, status, statusText }: AxiosResponse) => {
   const timeout = 5000;
   let message;
   if (status < 400) {
@@ -14,20 +32,20 @@ const apiError = ({ data, status, statusText }) => {
   Notify.create({ message, timeout, color: 'negative' });
 };
 
-const show = (message, type = 'info') => {
+const show = (message: string, type: string = 'info') => {
   const timeout = 5000;
   Notify.create({ message, timeout, color: type });
 };
 
-const warn = (message) => {
+const warn = (message: string) => {
   show(message, 'warning');
 };
 
-const error = (message) => {
+const error = (message: string) => {
   show(message, 'negative');
 };
 
-const alert = (message) => {
+const alert = (message: MessageOptions | string) => {
   let title = 'BalanceCloud';
   if (typeof message === 'object') {
     title = title || message.title;
@@ -37,31 +55,31 @@ const alert = (message) => {
   return new Promise((resolve, reject) => {
     Dialog.create({
       title,
-      message
-    })
+      message: <string>message
+    } as QDialogOptions)
       .onOk(() => {
-        resolve();
+        resolve(null);
       })
       .onCancel(() => {
         reject();
       })
       .onDismiss(() => {
-      //
+        //
       });
   });
 };
 
-const confirm = (message) => {
+const confirm = (message: MessageOptions | string) => {
   let title = 'BalanceCloud';
   if (typeof message === 'object') {
-    title = title || message.title;
+    title = title ?? message.title;
     // eslint-disable-next-line no-param-reassign
     message = message.message;
   }
   return new Promise((resolve) => {
     Dialog.create({
       title,
-      message,
+      message: <string>message,
       cancel: true,
       persistent: true
     })
@@ -74,7 +92,7 @@ const confirm = (message) => {
   });
 };
 
-const prompt = (message) => {
+const prompt = (message: MessageOptions| string) => {
   let title = 'BalanceCloud';
   if (typeof message === 'object') {
     title = title || message.title;
@@ -84,7 +102,7 @@ const prompt = (message) => {
   return new Promise((resolve) => {
     Dialog.create({
       title,
-      message,
+      message: <string>message,
       cancel: true,
       persistent: true,
       prompt: {
@@ -94,13 +112,15 @@ const prompt = (message) => {
     })
       .onOk((data) => {
         resolve(data);
-      }).onCancel(() => {
+      })
+      .onCancel(() => {
         resolve(null);
       });
   });
 };
 
-const install = function (app) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const install = function (app: any) {
   const messages = {
     apiError,
     alert,
@@ -110,6 +130,7 @@ const install = function (app) {
     warn,
     error
   };
+  // For VueJS 2, we will have to bind $messages
   // eslint-disable-next-line no-param-reassign
   app.config.globalProperties.$messages = messages;
   app.provide('messages', messages);

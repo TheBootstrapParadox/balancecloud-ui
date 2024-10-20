@@ -6,6 +6,7 @@ import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { DateTime } from 'luxon';
+import type { QScrollArea } from 'quasar';
 
 import api from 'src/api';
 import { FilterData } from 'src/types/filter-data';
@@ -21,28 +22,31 @@ const { stylePage, pageHeight } = useStylePage();
 
 // PROPS / EMITS
 
-// VM VARIABLES
+// HTML REFS
 const datePopup = ref(null);
 const dateInput = ref(null);
+const scrollArea = ref<QScrollArea>(null);
+
+// VM VARIABLES
 const isReady = ref(false);
 const totalsData = reactive([]);
 const minDate = ref();
 const maxDate = ref();
 const apiDelay = ref(null);
-const earliestTransaction = reactive(null);
-const latestTransaction = reactive(null);
+const earliestTransaction = ref(null);
+const latestTransaction = ref(null);
 
 const accountId = computed(() => $route.params.accountId);
 
-const isEarliest = computed(() => {
-  if (!minDate.value || !earliestTransaction) return null;
-  const [year, month] = earliestTransaction.split('-');
+const isEarliest = computed((): boolean => {
+  if (!minDate.value || !earliestTransaction.value) return false;
+  const [year, month] = earliestTransaction.value.split('-');
   const earliestMonth = getMonth('start', year, month);
   return minDate.value <= earliestMonth;
 });
 
 const isLatest = computed(() => {
-  if (!maxDate.value || !latestTransaction.value) return null;
+  if (!maxDate.value || !latestTransaction.value) return false;
   const [year, month] = latestTransaction.value.split('-');
   const latestMonth = getMonth('end', year, month);
   return maxDate.value >= latestMonth;
@@ -65,6 +69,7 @@ const doGoPrevMonth = () => {
   getTotals(true);
 };
 const doGoNextMonth = () => {
+  if (isLatest.value) return;
   let [year, month] = maxDate.value.split('-');
   month++;
   if (month > 12) {
@@ -134,7 +139,7 @@ const getMonth = (type: string = null, year: number = null, month: number = null
 
 const getTotals = (isDelayed = false) => {
   if (isDelayed) {
-    clearTimeout(apiDelay);
+    clearTimeout(apiDelay.value);
     apiDelay.value = setTimeout(debouncedGetTotals, 120);
     return;
   }
@@ -156,8 +161,10 @@ const debouncedGetTotals = () => {
     .then(({ data, headers }) => {
       earliestTransaction.value = headers['x-earliest-transaction'];
       latestTransaction.value = headers['x-latest-transaction'];
-      Object.assign(totalsData, data);
+      totalsData.splice(0);
+      totalsData.push(...data);
       isReady.value = true;
+      scrollArea.value?.setScrollPosition('vertical', 0, 1000);
     });
 };
 const getItemClass = (amount: number) => (amount < 0 ? 'negative' : 'positive');
@@ -181,14 +188,22 @@ onMounted(() => {
       <q-card-section>
         <div class="row">
           <div class="col-1">
-            <q-icon name="chevron_left" size="md" :disabled="isEarliest" @click="doGoPrevMonth" />
+            <q-icon
+              name="chevron_left" size="md"
+              :class="isEarliest ? 'cursor-not-allowed' : 'cursor-pointer'"
+              @click="doGoPrevMonth" />
           </div>
           <div class="col-10 self-center text-center">
-            Transaction Totals for
-
-            <!-- {{ minDate | toLocaleDate }}
-            to
-            {{ maxDate | toLocaleDate }} -->
+            Transaction Totals
+            <template v-if="toMonth(minDate) === toMonth(maxDate)">
+              for {{ toMonth(minDate) }} {{ minDate?.substr(0, 4) }}
+            </template>
+            <template v-else>
+              from
+                {{ toMonth(minDate) }} {{ minDate?.substr(0, 4) }}
+                to
+                {{ toMonth(maxDate) }} {{ maxDate?.substr(0, 4) }}
+              </template>
             <q-popup-proxy ref="datePopup">
               <q-date
                 ref="dateInput"
@@ -204,7 +219,11 @@ onMounted(() => {
             </q-popup-proxy>
           </div>
           <div class="col-1">
-            <q-icon name="chevron_right" size="md" :disabled="isLatest" @click="doGoNextMonth" />
+            <q-icon
+              name="chevron_right"
+              size="md"
+              :class="isLatest ? 'cursor-not-allowed' : 'cursor-pointer'"
+              @click="doGoNextMonth" />
           </div>
         </div>
       </q-card-section>
@@ -231,8 +250,7 @@ onMounted(() => {
     <q-scroll-area
       v-if="totalsData.length"
       ref="scrollArea"
-      :style="`height:
-      ${pageHeight - 64}px`"
+      :style="`height: ${pageHeight - 64}px`"
     >
       <q-list bordered separator>
         <q-item v-for="item in totalsData" :key="item.name" class="q-py-md">
@@ -256,7 +274,7 @@ onMounted(() => {
         <p>
           Looks like there is no data for
           <strong>
-            {{ toMonth(minDate, true) }} {{ minDate.substr(0, 4) }}.
+            {{ toMonth(minDate, true) }} {{ minDate?.substr(0, 4) }}.
           </strong>
         </p>
       </q-card-section>

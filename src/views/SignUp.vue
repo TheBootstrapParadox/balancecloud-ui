@@ -1,28 +1,81 @@
+<script setup lang="ts">
+import {
+  inject, onMounted, reactive, ref
+} from 'vue';
+import { useStore } from 'vuex';
+import { useRouter } from 'vue-router';
+
+import { Messages } from 'src/utils/messages';
+
+// TYPE DEFINITIONS
+interface SignUpForm {
+  username: string;
+  password: string;
+  name: string;
+  email: string;
+}
+
+// INJECTIONS
+const $store = useStore();
+const $router = useRouter();
+const $messages = inject<Messages>('messages');
+
+// PROPS / EMITS
+
+// VM VARIABLES
+const form = reactive<SignUpForm>({
+  username: '',
+  password: '',
+  name: '',
+  email: ''
+});
+
+const isRegistering = ref<boolean>(false);
+const isShowingPassword = ref<boolean>(false);
+
+// EVENT HANDLERS
+
+const doRegister = async () => {
+  isRegistering.value = true;
+  try {
+    await $store.dispatch('registerUser', form);
+    await $store.dispatch('getOauthToken', form);
+
+    $messages.show('New User created. You may now log in.');
+    $router.replace('/accounts');
+    isRegistering.value = false;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    const { response } = error;
+    if (response.status === 400) {
+      const { data } = response;
+      if (data.errors) {
+        // errors = data.errors;
+        $messages.warn(data.message);
+      } else {
+        $messages.warn(response.message);
+      }
+    }
+    isRegistering.value = false;
+  }
+};
+
+const doCancel = () => {
+  $router.go(-1);
+};
+// OTHER FUNCTIONS
+
+// INITIALIZATION / LIFECYCLE HOOKS
+
+onMounted(() => {
+  if ($store.getters.isAuthenticated) {
+    $router.replace('/accounts');
+  }
+});
+</script>
+
 <template>
   <q-layout>
-    <q-header>
-      <q-bar
-        v-if="$q.platform.is.electron"
-        class="q-electron-drag bg-white color-primary"
-      >
-        <q-btn
-          flat
-          icon="close"
-          @click="$q.electron.remote.BrowserWindow.getFocusedWindow().close()"
-        />
-      </q-bar>
-      <q-toolbar v-else class="no-header">
-        <q-btn
-          flat
-          dense
-          round
-          aria-label="Back"
-          :icon="backArrowIcon"
-          @click="doGoBack"
-        />
-
-      </q-toolbar>
-    </q-header>
     <q-page-container>
       <transition
         appear
@@ -37,8 +90,8 @@
                 <h2 class="q-my-md">BalanceCloud</h2>
               </div>
               <div style="margin-bottom: 1rem">Sign Up</div>
-              <form novalidate @submit="doRegister">
-                <div class="row" :loading="registering">
+              <form novalidate @submit.prevent.stop="doRegister">
+                <div class="row" :loading="isRegistering">
                   <div class="col">
                     <q-input
                       v-model="form.username"
@@ -53,11 +106,6 @@
                       spellcheck="false"
                       placeholder="Username (used to sign in)"
                     />
-                    <errors
-                      v-if="errors.username"
-                      class="error"
-                      :errors="errors.username"
-                    />
                     <input-password
                       v-model="form.password"
                       name="password"
@@ -67,13 +115,18 @@
                       autocomplete="new-password"
                       type="password"
                       placeholder="Password"
+                      :password-visibility="isShowingPassword"
                       @keyup.enter="doRegister"
+                      @toggle-password="isShowingPassword = !isShowingPassword"
                     />
-                    <errors
-                      v-if="errors.password"
-                      class="error"
-                      :errors="errors.password"
-                    />
+                    <div v-if="isShowingPassword" class="row">
+                      <div
+                        class="text-left col"
+                        style="margin-bottom: 1rem; opacity: 0.5"
+                      >
+                        {{ form.password }}
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="row">
@@ -125,11 +178,7 @@
                       spellcheck="false"
                       placeholder="Your name (optional)"
                     />
-                    <errors
-                      v-if="errors.name"
-                      class="error"
-                      :errors="errors.name"
-                    />
+
                     <q-input
                       v-model="form.email"
                       name="email"
@@ -138,11 +187,6 @@
                       class="form-control"
                       type="email"
                       placeholder="Email (optional)"
-                    />
-                    <errors
-                      v-if="errors.email"
-                      class="error"
-                      :errors="errors.email"
                     />
                   </div>
                 </div>
@@ -163,78 +207,6 @@
     </q-page-container>
   </q-layout>
 </template>
-
-<script>
-import Errors from 'src/components/FormErrors';
-
-export default {
-  name: 'SignUp',
-  components: {
-    Errors
-  },
-  props: {},
-  data() {
-    return {
-      errors: {},
-      registering: false,
-      form: {
-        email: null,
-        password: null
-      }
-    };
-  },
-  computed: {
-    backArrowIcon() {
-      return `arrow_back${this.$q.platform.is.ios ? '_ios' : ''}`;
-    }
-  },
-  created() {
-    if (this.$store.getters.isAuthenticated) {
-      this.$router.replace('/accounts');
-    }
-  },
-  methods: {
-    async doRegister($evt) {
-      try {
-        $evt.preventDefault();
-        $evt.stopPropagation();
-      } catch (e) {
-        // console.warn(e)
-      }
-      this.registering = true;
-      try {
-        await this.$store.dispatch('registerUser', this.form);
-        await this.$store.dispatch('getOauthToken', this.form);
-
-        this.$messages.show('New User created. You may now log in.', {
-          timeout: 4000
-        });
-        this.$router.replace('/accounts');
-        this.registering = false;
-      } catch (error) {
-        const { response } = error;
-        if (response.status === 400) {
-          const { data } = response;
-          if (data.errors) {
-            this.errors = data.errors;
-            this.$messages.warn(data.message);
-          } else {
-            this.$messages.warn(response.message);
-          }
-        }
-        this.registering = false;
-      }
-    },
-    doCancel() {
-      this.$router.go(-1);
-    },
-    doGoBack() {
-      this.$router.go(-1);
-    }
-
-  }
-};
-</script>
 
 <style lang="scss">
 .sign-up {
