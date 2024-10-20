@@ -55,14 +55,14 @@ const allowFuture = computed(() => showFuture.value && futureBalance.value);
         <div class="text-caption">Balance</div>
         <div ref="root" class="row">
           <div class="col">
-            Current:
+           <span  v-if="allowFuture">Current:</span>
             <span :class="amountClass">{{
               toCurrency(account.balance.amount)
             }}</span>
           </div>
           <template v-if="allowFuture">
             <div class="col">
-              Future:
+              <span>Future:</span>
               <template v-if="account && account.balance">
                 <span :class="futureAmountClass">{{
                   toCurrency(account.balance.futureAmount)

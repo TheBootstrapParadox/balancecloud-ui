@@ -106,7 +106,6 @@ const doFilterInput: OnFilterEvent = (val: string, update: DoneFn, abort: AbortF
     use-input
     hide-selected
     fill-input
-    filled
     :display-value="dataValue"
     :label="placeholder"
     :options="options"
