@@ -1,9 +1,7 @@
 {
   "@quasar/testing": {
     "harnesses": [
-      "unit-jest",
-      "e2e-webdriver",
-      "security"
+      "unit-vitest"
     ]
   },
   "@quasar/testing-security": {
@@ -11,5 +9,10 @@
       "zap_local"
     ],
     "zapbrowser": "Chrome"
+  },
+  "@quasar/testing-unit-vitest": {
+    "options": [
+      "ui"
+    ]
   }
 }
