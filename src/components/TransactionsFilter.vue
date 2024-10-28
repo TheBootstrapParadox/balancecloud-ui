@@ -15,8 +15,8 @@ interface TransactionFilterState {
 }
 
 const emit = defineEmits<{
-  'cancel': [],
-  'filter-changed': [data: FilterData]
+  'cancel': [cancelled: boolean];
+  'filter-changed': [data: FilterData];
 }>();
 
 const props = withDefaults(defineProps<TransactionsFilterProps>(), {
@@ -40,19 +40,18 @@ const daysBack = computed(() => {
 
 defineExpose({ filterData: state.data });
 
-watch(() => state.data.daysBack, () => {
-  state.data.daysBack = Number(state.data.daysBack);
-});
+watch(
+  () => state.data.daysBack,
+  () => {
+    state.data.daysBack = Number(state.data.daysBack);
+  }
+);
 </script>
 
 <!-- eslint-disable vue/v-on-event-hyphenation -->
 <template>
   <q-slide-transition appear>
-    <q-card
-      bordered
-      class="tf shadow-1"
-      @keyup.escape="emit('cancel')"
-    >
+    <q-card bordered class="tf shadow-1" @keyup.escape="emit('cancel', true)">
       <q-card-section>
         <q-list dense>
           <q-item>
@@ -71,9 +70,7 @@ watch(() => state.data.daysBack, () => {
             </q-item-section>
           </q-item>
           <q-item>
-            <q-item-section>
-              Days Back: {{ daysBack }}
-            </q-item-section>
+            <q-item-section> Days Back: {{ daysBack }} </q-item-section>
             <q-item-section>
               <q-slider
                 v-model="state.data.daysBack"
@@ -85,9 +82,7 @@ watch(() => state.data.daysBack, () => {
           </q-item>
           <q-item>
             <q-item-section>
-              <q-item-label>
-                Show Cleared Transactions
-              </q-item-label>
+              <q-item-label> Show Cleared Transactions </q-item-label>
             </q-item-section>
             <q-item-section avatar>
               <q-toggle v-model="state.data.showCleared" />
@@ -95,9 +90,7 @@ watch(() => state.data.daysBack, () => {
           </q-item>
           <q-item>
             <q-item-section>
-              <q-item-label>
-                Show Future Transactions
-              </q-item-label>
+              <q-item-label> Show Future Transactions </q-item-label>
             </q-item-section>
             <q-item-section avatar>
               <q-toggle v-model="state.data.showFuture" />
@@ -106,12 +99,7 @@ watch(() => state.data.daysBack, () => {
         </q-list>
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn
-          flat
-          round
-          color="info"
-          @click="emit('cancel')"
-        >
+        <q-btn flat round color="info" @click="emit('cancel', true)">
           Cancel
         </q-btn>
         <q-btn
@@ -137,5 +125,4 @@ watch(() => state.data.daysBack, () => {
 .electron .tf {
   top: 32px;
 }
-
 </style>

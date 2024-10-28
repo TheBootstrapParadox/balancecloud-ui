@@ -26,7 +26,7 @@ import StartingBalance from 'src/components/StartingBalance.vue';
 import CurrentBalance from 'src/components/CurrentBalance.vue';
 import TransactionListItem from 'src/components/TransactionListItem.vue';
 import TransactionsFilter from 'src/components/TransactionsFilter.vue';
-import { Account, Transaction, Uuid } from 'src/types/models';
+import type { Account, Transaction, Uuid } from 'src/types/models';
 import { FilterQueryData, FilterData } from 'src/types/filter-data';
 
 // TYPE DEFINITIONS
@@ -54,7 +54,10 @@ const infiniteScroller = ref<typeof QInfiniteScroll>(null);
 const scrollArea = ref<typeof QScrollArea>(null);
 
 const doingLoad = ref<boolean>(false);
-const account = ref<Account>(null);
+const account = computed<Account>(() => $store.getters.accounts?.find(
+  (a: { id: string | string[] }) => a.id === accountId.value
+));
+
 const transactionsList = reactive<TransactionsList>({
   transactions: [],
   count: 0
@@ -180,9 +183,20 @@ const doKeyAction = (evt: KeyboardEvent) => {
   }
 };
 
-// const doOpenRewardView = () => {
-//   $router.push('/app/reward');
-// };
+const doSwitchAccounts = (direction: 'next' | 'prev') => {
+  const accountIndex = $store.getters.accounts.findIndex(
+    (a: { id: string }) => a.id === account.value.id
+  );
+  // eslint-disable-next-line no-nested-ternary
+  const destinationIndex = direction === 'next'
+    ? (accountIndex + 1) % $store.getters.accounts.length
+    : accountIndex - 1 < 0
+      ? $store.getters.accounts.length - 1
+      : accountIndex - 1;
+  $router.push(
+    `/app/accounts/${$store.getters.accounts[destinationIndex].id}`
+  );
+};
 
 const doOpenTransaction = (id: string) => {
   if (id) {
@@ -209,6 +223,7 @@ const doClearTransaction = async (id: string) => {
       );
     }
     doRefreshAccount();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (e) {
     //
   }
@@ -228,6 +243,7 @@ const doDeleteTransaction = async (id: Uuid) => {
       1
     );
     doRefreshAccount();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (e) {
     //
   }
@@ -278,9 +294,6 @@ const doCancelTransactionFilter = (cancelled: boolean) => {
 const refreshPage = async (resetSkip = true) => {
   // Add these up front in case the account's already been fetched this session
   // TODO: Fix duplication of work
-  account.value = $store.getters.accounts.find(
-    (a: { id: string | string[] }) => a.id === accountId.value
-  );
   if (account.value) {
     Object.assign(
       transactionsList,
@@ -302,7 +315,9 @@ const refreshPage = async (resetSkip = true) => {
 };
 
 const loadFilters = () => {
-  const storedFilters: FilterData = Storage.getJSON('accountTransactionsFilters');
+  const storedFilters: FilterData = Storage.getJSON(
+    'accountTransactionsFilters'
+  );
   if (storedFilters) {
     filters.value = storedFilters;
   }
@@ -339,9 +354,6 @@ const parseFilters = () => {
 const getAccount = async (force: boolean) => {
   try {
     await $store.dispatch('getAccounts', force);
-    account.value = $store.getters.accounts.find(
-      (a: Account) => a.id === accountId.value
-    );
     if (!account.value) {
       $router.go(-1);
     } else {
@@ -351,6 +363,7 @@ const getAccount = async (force: boolean) => {
         console.warn('no starting balance was recorded!');
       }
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     //
   }
@@ -411,6 +424,7 @@ onMounted(() => {
         ...JSON.parse(atob(<string>$route.query?.filter))
       };
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     //
   }
@@ -434,10 +448,7 @@ onBeforeUnmount(() => {
 
     <skeleton-list v-if="!isReady" :length="15" />
 
-    <q-scroll-area
-      ref="scrollArea"
-      :style="`height: ${pageHeight}px`"
-    >
+    <q-scroll-area ref="scrollArea" :style="`height: ${pageHeight}px`">
       <q-infinite-scroll
         v-if="isReady"
         ref="infiniteScroller"
@@ -456,9 +467,15 @@ onBeforeUnmount(() => {
           v-else-if="account"
           ref="currentBalance"
           :account="account"
+          :show-account-navigation="$store.getters.accounts?.length > 1"
+          @navigate-to="doSwitchAccounts"
         />
         <q-pull-to-refresh @refresh="doRefreshPage">
-          <q-list v-if="account.balance && transactionsList?.transactions.length" bordered separator>
+          <q-list
+            v-if="account.balance && transactionsList?.transactions.length"
+            bordered
+            separator
+          >
             <!-- Filter info -->
             <q-item v-if="filters.name" class="transaction-filter-name-header">
               <q-item-section>
@@ -490,29 +507,6 @@ onBeforeUnmount(() => {
               @transaction-cleared="doClearTransaction"
               @transaction-deleted="doDeleteTransaction"
             />
-
-            <!-- <template #loading>
-              <div class="row justify-center q-my-md">
-                <q-spinner-dots color="primary" size="40px" />
-              </div>
-            </template> -->
-
-            <!-- Ad link item -->
-            <!-- <q-item v-if="shouldShowRewardLink">
-              <q-item-section>
-                <q-btn
-                  align="left"
-                  icon="do_disturb_on"
-                  ripple
-                  dense
-                  class="text-red"
-                  label="Do you hate ads"
-                  @click="doOpenRewardView"
-                />
-              </q-item-section>
-            </q-item> -->
-
-            <!-- Padding element since I insist on using a sticky FAB -->
             <q-item :class="['transaction', 'no-border']" class="q-py-md">
               <q-item-section>
                 <q-item-label :lines="6" class="text-body" />
