@@ -293,15 +293,7 @@ const doCancelTransactionFilter = (cancelled: boolean) => {
 
 const refreshPage = async (resetSkip = true) => {
   // Add these up front in case the account's already been fetched this session
-  // TODO: Fix duplication of work
-  if (account.value) {
-    Object.assign(
-      transactionsList,
-      $store.getters.transactions(account.value.id)
-    );
-  }
-
-  await getAccount(true);
+  if (!account.value) await getAccount(true);
   if (account.value) {
     $store.dispatch('setToolbarTitle', account.value.name);
     if (resetSkip) paging.skip = 0;

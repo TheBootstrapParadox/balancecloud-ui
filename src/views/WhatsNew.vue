@@ -24,27 +24,7 @@ const md = computed(() => new MarkdownIt());
 onMounted(async () => {
   const response = await api.get('/new');
   newStuff.push(...response.data);
-  newStuff.unshift({
-    version: 'pwa-2.5.3',
-    versionType: 'client',
-    updates: `Some work was done on the guts of the app, and a couple of bug fixes. Among them:
-* Scrolling issues on the Transactions List have been resolved
-* When entering the Transaction Name, the name should no longer appear twice
-`
-  });
-  newStuff.unshift({
-    version: 'pwa-2.5.6',
-    versionType: 'client',
-    updates: `Some small changes. Among them:
-* Added the ability to select an Account during Transaction entry, if you use BalanceCloud for more than one account.
-* Fixed a bug in Transaction entry on the web that should make entering the amount go much quicker.
-`
-  });
-  if ($q.platform.is.cordova) {
-    appVersionNumber.value = await cordova.getAppVersion.getVersionNumber();
-  } else {
-    appVersionNumber.value = process.env.VERSION;
-  }
+  appVersionNumber.value = process.env.VERSION;
 });
 </script>
 
