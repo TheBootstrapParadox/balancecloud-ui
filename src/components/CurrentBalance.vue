@@ -58,7 +58,7 @@ const allowFuture = computed(() => showFuture.value && futureBalance.value);
     <q-card-section>
       <div class="row items-center">
         <div class="col-1">
-          <q-icon v-if="showAccountNavigation" class="chevy previous" name="chevron_left" size="sm" @click="emit('navigateTo', 'prev')" />
+          <q-icon v-if="showAccountNavigation" class="chevy previous cursor-pointer" name="chevron_left" size="sm" @click="emit('navigateTo', 'prev')" />
         </div>
         <div class="col-10">
           <template v-if="account && account.balance">
@@ -90,7 +90,7 @@ const allowFuture = computed(() => showFuture.value && futureBalance.value);
           </template>
         </div>
         <div class="col-1 text-right">
-          <q-icon v-if="showAccountNavigation" class="chevy next" name="chevron_right" size="sm" @click="emit('navigateTo', 'next')" />
+          <q-icon v-if="showAccountNavigation" class="chevy next cursor-pointer" name="chevron_right" size="sm" @click="emit('navigateTo', 'next')" />
         </div>
       </div>
     </q-card-section>
