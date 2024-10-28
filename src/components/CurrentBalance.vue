@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, defineEmits } from 'vue';
 import { useStore } from 'vuex';
 
 import type { Account } from 'src/types/models';
@@ -7,7 +7,8 @@ import type { Account } from 'src/types/models';
 import { toCurrency } from 'src/utils/filters';
 
 interface AccountProps {
-  account: Account
+  account: Account;
+  showAccountNavigation: boolean;
 }
 
 const store = useStore();
@@ -16,6 +17,10 @@ const props = defineProps<AccountProps>();
 
 const root = ref<HTMLElement>(null);
 defineExpose({ root });
+
+const emit = defineEmits<{
+  'navigateTo': [direction: 'next' | 'prev'];
+}>();
 
 const amountClass = computed(() => {
   let ac = 'black';
@@ -42,42 +47,52 @@ const futureAmountClass = computed(() => {
 });
 
 const showFuture = computed(() => store.getters.setting('showFuture'));
-const futureBalance = computed(() => (
-  props.account?.balance.amount !== props.account?.balance.futureAmount
-));
+const futureBalance = computed(
+  () => props.account?.balance.amount !== props.account?.balance.futureAmount
+);
 const allowFuture = computed(() => showFuture.value && futureBalance.value);
 </script>
 
 <template>
   <q-card class="current-balance">
     <q-card-section>
-      <template v-if="account && account.balance">
-        <div class="text-caption">Balance</div>
-        <div ref="root" class="row">
-          <div class="col">
-           <span  v-if="allowFuture">Current:</span>
-            <span :class="amountClass">{{
-              toCurrency(account.balance.amount)
-            }}</span>
-          </div>
-          <template v-if="allowFuture">
-            <div class="col">
-              <span>Future:</span>
-              <template v-if="account && account.balance">
-                <span :class="futureAmountClass">{{
-                  toCurrency(account.balance.futureAmount)
+      <div class="row items-center">
+        <div class="col-1">
+          <q-icon v-if="showAccountNavigation" class="chevy previous" name="chevron_left" size="sm" @click="emit('navigateTo', 'prev')" />
+        </div>
+        <div class="col-10">
+          <template v-if="account && account.balance">
+            <div class="text-caption">Balance</div>
+            <div ref="root" class="row">
+              <div class="col">
+                <span v-if="allowFuture">Current:</span>
+                <span :class="amountClass">{{
+                  toCurrency(account.balance.amount)
                 }}</span>
-              </template>
-              <template v-else>
-                <q-skeleton type="rect" />
+              </div>
+              <template v-if="allowFuture">
+                <div class="col">
+                  <span>Future:</span>
+                  <template v-if="account && account.balance">
+                    <span :class="futureAmountClass">{{
+                      toCurrency(account.balance.futureAmount)
+                    }}</span>
+                  </template>
+                  <template v-else>
+                    <q-skeleton type="rect" />
+                  </template>
+                </div>
               </template>
             </div>
           </template>
+          <template v-else>
+            <q-skeleton type="rect" />
+          </template>
         </div>
-      </template>
-      <template v-else>
-        <q-skeleton type="rect" />
-      </template>
+        <div class="col-1 text-right">
+          <q-icon v-if="showAccountNavigation" class="chevy next" name="chevron_right" size="sm" @click="emit('navigateTo', 'next')" />
+        </div>
+      </div>
     </q-card-section>
   </q-card>
 </template>

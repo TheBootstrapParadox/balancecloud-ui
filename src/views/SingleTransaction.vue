@@ -468,7 +468,32 @@ onBeforeUnmount(() => {
       <q-list v-else>
         <q-item>
           <q-item-section>
-            <q-skeleton square style="margin-top:2rem; height: 20vh;" />
+            <q-skeleton square style="height: 6vh;" />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-skeleton square style="height: 6vh;" />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-skeleton square style="height: 6vh;" />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-skeleton square style="height: 6vh;" />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-skeleton square style="height: 6vh;" />
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section>
+            <q-skeleton square style="height: 12vh;" />
           </q-item-section>
         </q-item>
       </q-list>
