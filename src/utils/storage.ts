@@ -15,6 +15,7 @@ export default {
     try {
       if (typeof val === 'string') return JSON.parse(val);
       return <T>val;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
       console.warn(`Storage.${prop} not JSON`);
       return <T>val;

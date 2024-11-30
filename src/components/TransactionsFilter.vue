@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { reactive, computed, watch } from 'vue';
-
+import {
+  reactive, computed, watch, onMounted
+} from 'vue';
 import { FilterData } from 'src/types/filter-data';
 
 interface TransactionsFilterProps {
@@ -46,6 +47,12 @@ watch(
     state.data.daysBack = Number(state.data.daysBack);
   }
 );
+
+onMounted(() => {
+  if (props.filters.name == null) {
+    emit('filter-changed', { ...props.filters, name: '' });
+  }
+});
 </script>
 
 <!-- eslint-disable vue/v-on-event-hyphenation -->

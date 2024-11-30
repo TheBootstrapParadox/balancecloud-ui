@@ -63,7 +63,7 @@ const transactionsList = reactive<TransactionsList>({
   count: 0
 });
 const filters = ref<FilterData>({
-  name: null,
+  name: '',
   showCleared: false,
   showFuture: true,
   daysBack: 0,
@@ -265,12 +265,12 @@ const doToggleFilterTransactions = () => {
 };
 
 const doRemoveTransactionNameFilter = () => {
-  filters.value.name = null;
+  filters.value.name = '';
   doApplyFilters(filters.value);
 };
 
 const doApplyFilters = (newFilters: FilterData) => {
-  Storage.setJSON('accountTransactionsFilters', filters);
+  Storage.setJSON('accountTransactionsFilters', filters.value);
   filters.value = newFilters;
   filterVisible.value = false;
   paging.skip = 0;

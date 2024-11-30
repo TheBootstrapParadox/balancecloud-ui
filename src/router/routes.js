@@ -94,7 +94,7 @@ const routes = [
         name: 'Transaction Totals',
         meta: {
           requiresAuth: true,
-          backButton: true
+          backButton: false
         },
         component: TransactionTotals
       },
