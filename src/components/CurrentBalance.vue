@@ -11,6 +11,18 @@ interface AccountProps {
   showAccountNavigation: boolean;
 }
 
+interface QuasarSwipeEvent {
+  evt?: Event;
+  touch?: boolean;
+  mouse?: boolean;
+  direction?: 'up' | 'down' | 'left' | 'right';
+  duration?: number;
+  distance?: {
+    x?: number;
+    y?: number
+  };
+}
+
 const store = useStore();
 
 const props = defineProps<AccountProps>();
@@ -19,7 +31,7 @@ const root = ref<HTMLElement>(null);
 defineExpose({ root });
 
 const emit = defineEmits<{
-  'navigateTo': [direction: 'next' | 'prev'];
+  navigateTo: [direction: 'next' | 'prev'];
 }>();
 
 const amountClass = computed(() => {
@@ -51,14 +63,28 @@ const futureBalance = computed(
   () => props.account?.balance.amount !== props.account?.balance.futureAmount
 );
 const allowFuture = computed(() => showFuture.value && futureBalance.value);
+
+const doHandleSwipe = (e: QuasarSwipeEvent) => {
+  if (e.direction === 'left') {
+    emit('navigateTo', 'next');
+  } else if (e.direction === 'right') {
+    emit('navigateTo', 'prev');
+  }
+};
 </script>
 
 <template>
-  <q-card class="current-balance">
+  <q-card v-touch-swipe="doHandleSwipe" class="current-balance">
     <q-card-section>
       <div class="row items-center">
         <div class="col-1">
-          <q-icon v-if="showAccountNavigation" class="chevy previous cursor-pointer" name="chevron_left" size="sm" @click="emit('navigateTo', 'prev')" />
+          <q-icon
+            v-if="showAccountNavigation"
+            class="chevy previous cursor-pointer"
+            name="chevron_left"
+            size="sm"
+            @click="emit('navigateTo', 'prev')"
+          />
         </div>
         <div class="col-10">
           <template v-if="account && account.balance">
@@ -90,7 +116,13 @@ const allowFuture = computed(() => showFuture.value && futureBalance.value);
           </template>
         </div>
         <div class="col-1 text-right">
-          <q-icon v-if="showAccountNavigation" class="chevy next cursor-pointer" name="chevron_right" size="sm" @click="emit('navigateTo', 'next')" />
+          <q-icon
+            v-if="showAccountNavigation"
+            class="chevy next cursor-pointer"
+            name="chevron_right"
+            size="sm"
+            @click="emit('navigateTo', 'next')"
+          />
         </div>
       </div>
     </q-card-section>

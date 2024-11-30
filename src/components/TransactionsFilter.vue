@@ -2,6 +2,8 @@
 import {
   reactive, computed, watch, onMounted
 } from 'vue';
+import { useQuasar } from 'quasar';
+
 import { FilterData } from 'src/types/filter-data';
 
 interface TransactionsFilterProps {
@@ -40,6 +42,7 @@ const daysBack = computed(() => {
 });
 
 defineExpose({ filterData: state.data });
+const $q = useQuasar();
 
 watch(
   () => state.data.daysBack,
@@ -87,22 +90,40 @@ onMounted(() => {
               />
             </q-item-section>
           </q-item>
-          <q-item>
+          <q-item v-if="$q.screen.lt.sm" class="q-mt-sm">
             <q-item-section>
-              <q-item-label> Show Cleared Transactions </q-item-label>
-            </q-item-section>
-            <q-item-section avatar>
-              <q-toggle v-model="state.data.showCleared" />
+              <q-btn-group spread>
+                <q-btn
+                label="Show cleared"
+                :color="state.data.showCleared ? 'primary' : 'secondary'"
+                @click="state.data.showCleared = !state.data.showCleared"
+                />
+                <q-btn
+                label="Show future"
+                :color="state.data.showFuture ? 'primary' : 'secondary'"
+                @click="state.data.showFuture = !state.data.showFuture"
+                />
+              </q-btn-group>
             </q-item-section>
           </q-item>
-          <q-item>
-            <q-item-section>
-              <q-item-label> Show Future Transactions </q-item-label>
-            </q-item-section>
-            <q-item-section avatar>
-              <q-toggle v-model="state.data.showFuture" />
-            </q-item-section>
-          </q-item>
+          <template v-if="$q.screen.gt.xs">
+            <q-item>
+              <q-item-section>
+                <q-item-label> Show Cleared Transactions </q-item-label>
+              </q-item-section>
+              <q-item-section avatar>
+                <q-toggle v-model="state.data.showCleared" />
+              </q-item-section>
+            </q-item>
+            <q-item>
+              <q-item-section>
+                <q-item-label> Show Future Transactions </q-item-label>
+              </q-item-section>
+              <q-item-section avatar>
+                <q-toggle v-model="state.data.showFuture" />
+              </q-item-section>
+            </q-item>
+          </template>
         </q-list>
       </q-card-section>
       <q-card-actions align="right">

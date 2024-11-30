@@ -36,6 +36,10 @@ const doEmitKeyEvent = ($event: KeyboardEvent) => {
     isTrusted, ctrlKey, metaKey, shiftKey, target
   } = $event;
   const key = $event.key.toLowerCase();
+  if ($event.altKey || $event.ctrlKey) {
+    $event.preventDefault();
+    $event.stopPropagation();
+  }
   $store.dispatch('addKeyEvent', {
     isTrusted,
     key,

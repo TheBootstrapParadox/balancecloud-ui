@@ -38,7 +38,6 @@ const $q = useQuasar();
 const $messages = inject<Messages>('messages');
 
 // PROPS / EMITS
-let bannerTimer: number;
 
 // VM VARIABLES
 const transactionAccount = ref<HTMLInputElement>();
@@ -57,11 +56,7 @@ const state = reactive<SingleTransactionState>({
 
 const account = computed(() => $store.getters.account($route.params.accountId));
 const autocapitalizeSetting = computed(() => ($q.platform.is.android ? 'words' : 'on'));
-const isClearDisabled = computed(() => (
-  !state.transaction
-    ? false
-    : state.transaction.transactionDate > DateTime.now().toString()
-));
+const isClearDisabled = computed(() => (!state.transaction ? false : state.transaction.transactionDate > DateTime.now().toString()));
 const existingTransaction = computed(() => !!state.transaction?.id);
 const shouldAutofocus = computed(
   () => !existingTransaction.value && state.transactionNamesList.length > 0
@@ -131,39 +126,31 @@ function doDeleteTransaction() {
 
 function doKeyAction(keyEvent: KeyboardEvent) {
   const {
-    target, shiftKey, ctrlKey, altKey, key
+    shiftKey, ctrlKey, altKey, key
   } = keyEvent;
-  const isInput = ['INPUT', 'TEXTAREA'].includes((<Element>target).tagName);
 
-  if (!isInput) {
-    if (shiftKey) {
-      switch (key) {
-        case 'c':
-          state.transaction.cleared = !state.transaction.cleared;
-          break;
-        case 'd':
-          state.transactionTypeDeposit = !state.transactionTypeDeposit;
-          break;
-        default:
-          break;
-      }
-    } else if (ctrlKey || altKey) {
-      switch (key) {
-        case 't':
-          transactionName.value?.focus();
-          break;
-        case 'a':
-          transactionAmount.value?.focus();
-          break;
-        case 'd':
-          transactionDate.value?.focus();
-          break;
-        case 'n':
-          transactionNotes.value?.focus();
-          break;
-        default:
-          break;
-      }
+  if (ctrlKey && altKey) {
+    switch (key) {
+      case 'c':
+        state.transaction.cleared = !state.transaction.cleared;
+        break;
+      case 'd':
+        state.transactionTypeDeposit = !state.transactionTypeDeposit;
+        break;
+      // case 't':
+      //   transactionName.value?.focus();
+      //   break;
+      // case 'a':
+      //   transactionAmount.value?.focus();
+      //   break;
+      // case 'd':
+      //   transactionDate.value?.focus();
+      //   break;
+      // case 'n':
+      //   transactionNotes.value?.focus();
+        // break;
+      default:
+        break;
     }
   } else if (key === 'escape') {
     $router.go(-1);
@@ -248,14 +235,6 @@ async function doSaveTransaction() {
 }
 
 // OTHER FUNCTIONS
-function showBanner(force = false) {
-  if (force || bannerTimer + 1000 * 60 < new Date().valueOf()) {
-    if ($q.platform.is.cordova) {
-      $store.dispatch('showBanner');
-    }
-    bannerTimer = new Date().valueOf();
-  }
-}
 
 async function fetchTransactionNames(search: string = null) {
   try {
@@ -327,30 +306,21 @@ function focusTransactionNameField() {
 
 // INITIALIZATION / LIFECYCLE HOOKS
 onMounted(() => {
-  showBanner(true);
-  $store.dispatch('addToolbarActionButton', {
-    button: {
-      name: 'Add',
-      icon: 'done',
-      dataButtonType: 'toolbar-save-button',
-      clickHandler: doSaveTransaction
-    },
-    end: true
-  });
+  // $store.dispatch('addToolbarActionButton', {
+  //   button: {
+  //     name: 'Add',
+  //     icon: 'done',
+  //     dataButtonType: 'toolbar-save-button',
+  //     clickHandler: doSaveTransaction
+  //   },
+  //   end: true
+  // });
   fetchTransactionNames();
   getTransaction();
 });
 
 onBeforeUnmount(() => {
-  // Hide Banner
-  if ($store.getters.isCordova) {
-    try {
-      $store.dispatch('hideBanner');
-    } catch (error) {
-      console.error(error);
-    }
-  }
-  $store.dispatch('removeToolbarActionButton', 'Add');
+  // $store.dispatch('removeToolbarActionButton', 'Add');
 });
 </script>
 
@@ -358,7 +328,7 @@ onBeforeUnmount(() => {
   <q-page class="transactions">
     <q-form @submit="doSaveTransaction">
       <q-list v-if="state.transaction">
-        <q-item v-if="$store.getters.accounts.length > 1 ">
+        <q-item v-if="$store.getters.accounts.length > 1">
           <q-item-section>
             <input-select
               ref="transactionAccount"
@@ -422,7 +392,7 @@ onBeforeUnmount(() => {
             />
           </q-item-section>
         </q-item>
-        <div class="row">
+        <div v-if="$q.screen.gt.sm" class="row">
           <q-item class="col-xs-6">
             <q-item-section>
               <q-item-label>
@@ -449,6 +419,35 @@ onBeforeUnmount(() => {
             </q-item-section>
           </q-item>
         </div>
+        <template v-else>
+          <q-item>
+            <q-item-section>
+              <q-btn-group spread>
+                <q-btn
+                  v-if="state.transaction"
+                  :color="state.transactionTypeDeposit ? 'primary' : 'accent'"
+                  :label="
+                    state.transactionTypeDeposit
+                      ? account.accountType.depositName
+                      : account.accountType.withdrawalName
+                  "
+                  @click="
+                    state.transactionTypeDeposit = !state.transactionTypeDeposit
+                  "
+                />
+                <q-btn
+                  v-if="state.transaction"
+                  :color="state.transaction.cleared ? 'primary' : 'secondary'"
+                  :label="state.transaction.cleared ? 'Cleared' : 'Uncleared'"
+                  :disable="isClearDisabled"
+                  @click="
+                    state.transaction.cleared = !state.transaction.cleared
+                  "
+                />
+              </q-btn-group>
+            </q-item-section>
+          </q-item>
+        </template>
         <q-item>
           <q-item-section>
             <input-text
@@ -468,41 +467,40 @@ onBeforeUnmount(() => {
       <q-list v-else>
         <q-item>
           <q-item-section>
-            <q-skeleton square style="height: 6vh;" />
+            <q-skeleton square style="height: 6vh" />
           </q-item-section>
         </q-item>
         <q-item>
           <q-item-section>
-            <q-skeleton square style="height: 6vh;" />
+            <q-skeleton square style="height: 6vh" />
           </q-item-section>
         </q-item>
         <q-item>
           <q-item-section>
-            <q-skeleton square style="height: 6vh;" />
+            <q-skeleton square style="height: 6vh" />
           </q-item-section>
         </q-item>
         <q-item>
           <q-item-section>
-            <q-skeleton square style="height: 6vh;" />
+            <q-skeleton square style="height: 6vh" />
           </q-item-section>
         </q-item>
         <q-item>
           <q-item-section>
-            <q-skeleton square style="height: 6vh;" />
+            <q-skeleton square style="height: 6vh" />
           </q-item-section>
         </q-item>
         <q-item>
           <q-item-section>
-            <q-skeleton square style="height: 12vh;" />
+            <q-skeleton square style="height: 12vh" />
           </q-item-section>
         </q-item>
       </q-list>
     </q-form>
-    <template v-if="$q.screen.gt.sm">
       <div class="row">
-        <div class="col-4"></div>
-        <div class="col-8 text-right">
-          <q-btn-group unelevated class="q-mb-lg q-mx-md">
+        <div class="col-4 col-xs-0"></div>
+        <div class="col-8 col-xs-12 col-8-md text-right">
+          <q-btn-group unelevated class="q-mt-md q-mx-md">
             <q-btn
               outline
               ripple
@@ -523,7 +521,6 @@ onBeforeUnmount(() => {
           </q-btn-group>
         </div>
       </div>
-    </template>
     <q-btn
       v-if="existingTransaction"
       flat
