@@ -193,7 +193,7 @@ const doSwitchAccounts = (direction: 'next' | 'prev') => {
     : accountIndex - 1 < 0
       ? $store.getters.accounts.length - 1
       : accountIndex - 1;
-  $router.push(
+  $router.replace(
     `/app/accounts/${$store.getters.accounts[destinationIndex].id}`
   );
 };
