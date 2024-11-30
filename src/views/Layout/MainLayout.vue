@@ -83,7 +83,7 @@ onBeforeUnmount(() => {
           aria-label="Menu"
           @click="doToggleNav"
         />
-        <q-toolbar-title>
+        <q-toolbar-title class="non-selectable">
           {{ title }}
         </q-toolbar-title>
 

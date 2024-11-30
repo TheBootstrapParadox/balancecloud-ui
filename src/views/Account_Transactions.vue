@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
 <template>
   <q-page ref="root" class="accounts-transactions" :style-fn="stylePage">
     <transactions-filter
-      v-if="filterVisible"
+      v-show="filterVisible"
       ref="transactionsFilter"
       :filters="filters"
       @filter-changed="doApplyFilters"
@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
 
     <skeleton-list v-if="!isReady" :length="15" />
 
-    <q-scroll-area ref="scrollArea" :style="`height: ${pageHeight}px`">
+    <q-scroll-area ref="scrollArea" :class="{dimmed: filterVisible}" :style="`height: ${pageHeight}px`">
       <q-infinite-scroll
         v-if="isReady"
         ref="infiniteScroller"

@@ -201,6 +201,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <q-slide-transition appear>
   <q-page class="transaction-totals" :style-fn="stylePage">
     <q-card class="dates">
       <q-card-section>
@@ -298,6 +299,7 @@ onBeforeUnmount(() => {
       </q-card-section>
     </q-card>
   </q-page>
+  </q-slide-transition>
 </template>
 
 <style lang="scss">
