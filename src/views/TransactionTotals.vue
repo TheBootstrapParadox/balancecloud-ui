@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  ref, reactive, computed, watch, onMounted
+  ref, reactive, computed, watch, onMounted, onBeforeUnmount
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
@@ -106,6 +106,9 @@ const doKeyAction = ({
       break;
   }
 };
+const doCloseTimeline = () => {
+  $router.back();
+};
 const handleDateInput = (date: string, reason: string) => {
   if (reason === 'year') {
     console.debug(dateInput.value.setView('Months'));
@@ -175,9 +178,24 @@ const assignDates = (year: number = null, month: number = null) => {
 
 // INITIALIZATION / LIFECYCLE HOOKS
 onMounted(() => {
+  $store.dispatch('addToolbarActionButton', {
+    button: {
+      name: 'Close',
+      icon: 'close',
+      dataButtonType: 'toolbar-timeline-button',
+      clickHandler: doCloseTimeline
+    },
+    end: true
+  });
+
   minDate.value = getMonth('start');
   maxDate.value = getMonth('end');
   getTotals();
+});
+
+onBeforeUnmount(() => {
+  $store.dispatch('removeToolbarActionButton', 'Close');
+  clearTimeout(apiDelay.value);
 });
 
 </script>
