@@ -74,7 +74,7 @@ const doHandleSwipe = (e: QuasarSwipeEvent) => {
 </script>
 
 <template>
-  <q-card v-touch-swipe="doHandleSwipe" class="current-balance">
+  <q-card v-touch-swipe="doHandleSwipe" class="current-balance non-selectable">
     <q-card-section>
       <div class="row items-center">
         <div class="col-1">

@@ -90,18 +90,24 @@ onMounted(() => {
               />
             </q-item-section>
           </q-item>
-          <q-item v-if="$q.screen.lt.sm" class="q-mt-sm">
+          <q-item v-if="$q.screen.lt.sm" class="q-mt-sm overflow-none">
             <q-item-section>
               <q-btn-group spread>
                 <q-btn
-                label="Show cleared"
-                :color="state.data.showCleared ? 'primary' : 'secondary'"
-                @click="state.data.showCleared = !state.data.showCleared"
+                  :color="'primary'"
+                  ripple
+                  :outline="!state.data.showCleared"
+                  label="Show cleared"
+                  class="no-padding"
+                  @click="state.data.showCleared = !state.data.showCleared"
                 />
                 <q-btn
-                label="Show future"
-                :color="state.data.showFuture ? 'primary' : 'secondary'"
-                @click="state.data.showFuture = !state.data.showFuture"
+                  :color="'primary'"
+                  ripple
+                  :outline="!state.data.showFuture"
+                  label="Show future"
+                  class="no-padding"
+                  @click="state.data.showFuture = !state.data.showFuture"
                 />
               </q-btn-group>
             </q-item-section>
@@ -145,12 +151,12 @@ onMounted(() => {
 
 <style lang="scss">
 .tf {
-  position: sticky;
-  top: 50px;
+  position: absolute;
+  top:00px;
   z-index: 10;
   width: 100%;
 }
 .electron .tf {
-  top: 32px;
+  top: 0px;
 }
 </style>
