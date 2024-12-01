@@ -60,8 +60,9 @@ const doLogin = async ($evt: Event) => {
     try {
       $evt.preventDefault();
       $evt.stopPropagation();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
-      // console.warn(e)
+      // Do nothing
     }
   }
   isSigningIn.value = true;
@@ -148,19 +149,19 @@ initialize();
                         autocomplete="current-password"
                         autocorrect="off"
                         autocapitalize="off"
-                        type="password"
+                        :type="isShowingPassword ? 'text' : 'password'"
                         placeholder="Password"
                         :password-visibility="isShowingPassword"
                         @toggle-password="isShowingPassword = !isShowingPassword"
                       />
-                      <div v-if="isShowingPassword" class="row">
+                      <!-- <div v-if="isShowingPassword" class="row">
                         <div
                           class="text-left col"
                           style="margin-bottom: 1rem; opacity: 0.5"
                         >
                           {{ form.password }}
                         </div>
-                      </div>
+                      </div> -->
                     </div>
                   </div>
                   <div class="row">
