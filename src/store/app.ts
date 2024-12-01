@@ -31,8 +31,6 @@ const store: Module<AppState, unknown> = {
       commit('SET_ACCESS_TOKEN', Storage.get('accessToken'));
       await dispatch('fetchStoredToken');
       dispatch('fetchStoredUser');
-      // await dispatch('fetchReward');
-      // commit('SET_CORDOVA', Platform.is.cordova);
     },
 
     setFabVisibility({ commit }, isVisible) {

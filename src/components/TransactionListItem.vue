@@ -127,16 +127,12 @@ watch(() => props.clearMode, (v) => {
     background-color: var(--transaction-list-item-future);
   }
 
-  &.future.cleared {
-    background-color: var(--transaction-list-item-cleared-future);
-  }
-
   &.current {
     background-color: var(--transaction-list-item-current);
   }
 
   &.current.cleared {
-    background-color: var(--transaction-list-item-cleared-future);
+    background-color: var(--transaction-list-item-cleared-current);
     & .withdrawal {
       color: #c00;
     }
