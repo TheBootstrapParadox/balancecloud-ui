@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  reactive, computed, inject, onMounted, onBeforeUnmount
+  reactive, inject, onMounted, onBeforeUnmount
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
