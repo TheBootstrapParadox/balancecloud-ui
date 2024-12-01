@@ -299,7 +299,8 @@ const doSetTransactions = (transactionId: Uuid) => {
   }
 };
 
-const doClearTransactions = () => {
+const doClearSelectedTransactions = () => {
+  clearTransactionsMode.value = false;
   try {
     while (transactionsToClear.value.size) {
       const transactionId = transactionsToClear.value.values().next().value;
@@ -504,8 +505,8 @@ onBeforeUnmount(() => {
           ripple
           :color="!transactionsToClear.size ? 'secondary' : 'primary'"
           label="Clear Selected Transactions"
-          style="width:100%;"
-          @click="doClearTransactions"
+          style="width:100%; position:sticky; z-index:60; top:4.5rem;"
+          @click="doClearSelectedTransactions"
         />
         <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list
@@ -564,6 +565,7 @@ onBeforeUnmount(() => {
 
     <q-page-sticky position="bottom-right" :offset="[18, 18]">
       <q-btn
+        v-if="!clearTransactionsMode"
         fab
         icon="add"
         color="primary"

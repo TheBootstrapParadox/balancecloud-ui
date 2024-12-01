@@ -1,4 +1,6 @@
 import type { Module } from 'vuex';
+import { Dark } from 'quasar';
+
 import api from 'src/api/index';
 import type { SettingsState } from 'src/store/interfaces';
 import Storage from 'src/utils/storage';
@@ -18,7 +20,14 @@ const store: Module<SettingsState, unknown> = {
     }
   },
   actions: {
-    async fetchSettings({ commit }, force) {
+    handleDarkTheme({ state }) {
+      if (state.settings.darkTheme === 'System') {
+        Dark.set('auto');
+        return;
+      }
+      Dark.set(state.settings.darkTheme === 'Dark');
+    },
+    async fetchSettings({ commit, dispatch }, force) {
       let data;
       force = !!force;
       if (!force && Storage.has('settings')) {
@@ -46,7 +55,7 @@ const store: Module<SettingsState, unknown> = {
           commit('SAVE_SETTING', setting);
         }
       }
-      /* eslint-enable no-restricted-syntax */
+      dispatch('handleDarkTheme');
       return data;
     },
 

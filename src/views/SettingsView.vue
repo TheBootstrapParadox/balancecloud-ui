@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import {
-  reactive, inject, onMounted, onBeforeUnmount
+  reactive, computed, inject, onMounted, onBeforeUnmount
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
 import type { QBtnProps } from 'quasar';
 
 import api from 'src/api';
@@ -15,44 +14,48 @@ import { Messages } from 'src/utils/messages';
 
 // TYPE DEFINITIONS
 type FutureOption = {
-  label: string,
-  value: boolean
-}
-type SettingOptions = string | {
-  label: string,
-  value: string | boolean
-}
+  label: string;
+  value: boolean;
+};
+type SettingOptions =
+  | string
+  | {
+      label: string;
+      value: string | boolean;
+    };
 type Setting = {
-  title?: string,
-  label?: string,
-  labelFor?: string,
-  labelWidth?: string,
-  component: string,
-  type?: string,
-  saveDispatch: string,
-  key?: string,
-  value?: string|boolean|number|object,
-  disabled?: boolean,
-  options?: SettingOptions[]
-  optionLabel?: string,
-  optionValue?: string,
+  title?: string;
+  label?: string;
+  labelFor?: string;
+  labelWidth?: string;
+  component: string;
+  type?: string;
+  saveDispatch: string;
+  key?: string;
+  value?: string | boolean | number | object;
+  disabled?: boolean;
+  options?: SettingOptions[];
+  optionLabel?: string;
+  optionValue?: string;
+  class?: string | string[];
+  toggleIndeterminate?: boolean;
   events?: {
-    [key: string]: () => void
-  }
+    [key: string]: () => void;
+  };
 } & QBtnProps;
+
 type ViewState = {
-  isReadyForThanks: boolean,
-  settings: Setting[],
-  user: User,
-  doingLoad: boolean,
-  appVersionNumber: string
-  appVersionCode: string
-}
+  isReadyForThanks: boolean;
+  settings: Setting[];
+  user: User;
+  doingLoad: boolean;
+  appVersionNumber: string;
+  appVersionCode: string;
+};
 
 // INJECTIONS
 const $store = useStore();
 const $router = useRouter();
-const $q = useQuasar();
 const { stylePage, pageHeight } = useStylePage();
 const $messages = inject<Messages>('messages');
 
@@ -68,15 +71,7 @@ const state = reactive<ViewState>({
   appVersionCode: null
 });
 
-const currencySymbolList = [
-  '$',
-  '£',
-  'ƒ',
-  'R$',
-  '¥',
-  '₱',
-  '€'
-];
+const currencySymbolList = ['$', '£', 'ƒ', 'R$', '¥', '₱', '€'];
 
 const futureList: FutureOption[] = [
   {
@@ -109,22 +104,26 @@ function doUpdateSetting(setting: Setting, value: string) {
 }
 
 function doChangePassword() {
-  $messages.prompt('What is your new password?')
-    .then((password: string) => {
-      if (password) {
-        api.put(`password/${$store.getters.currentUser.id}`, {
+  $messages.prompt('What is your new password?').then((password: string) => {
+    if (password) {
+      api
+        .put(`password/${$store.getters.currentUser.id}`, {
           password
-        }).then(({ data }) => {
+        })
+        .then(({ data }) => {
           $messages.show(data?.message, 'primary');
-        }).catch((error) => {
+        })
+        .catch((error) => {
           if (error.status) $messages.apiError(error);
           else $messages.error(`${error.name}: ${error.message}`);
         });
-      }
-    });
+    }
+  });
 }
 
 async function doSaveSettings() {
+  // For dark mode
+  const storeDarkTheme = $store.getters.settings.darkTheme;
   state.doingLoad = true;
   state.settings.forEach(async (setting) => {
     if (setting.saveDispatch) {
@@ -136,26 +135,37 @@ async function doSaveSettings() {
   });
   state.doingLoad = false;
   $messages.show('Settings saved.', 'primary');
+  if (storeDarkTheme !== state.settings.find((s) => s.key === 'darkTheme').value) {
+    $messages.show('Theme change requires a restart.', 'accent');
+    setTimeout(() => {
+      $router.replace('/');
+      setTimeout(() => {
+        window.location.reload();
+      }, 2400);
+    }, 0);
+  }
 }
 
 function doAskToDeleteAccount() {
   $messages
-    .confirm(`
+    .confirm(
+      `
       Time to part ways? That's fine. Not everyone loves BalanceCloud.
       Deleting your account will remove all data,
       and you will no longer be able to sync your balance across devices.
       Deleting your account cannot be undone.
       Are you sure you want to?
-    `).then(doConfirmDelete);
+    `
+    )
+    .then(doConfirmDelete);
 }
 
 async function doConfirmDelete(shouldDelete: boolean) {
-  const {
-    email
-  } = $store.getters.currentUser;
+  const { email } = $store.getters.currentUser;
 
   if (!shouldDelete) return;
-  api.deleteMe()
+  api
+    .deleteMe()
     .then(() => {
       doShowDeleteConfirmationMessage(!!email);
     })
@@ -168,14 +178,14 @@ async function doConfirmDelete(shouldDelete: boolean) {
 function doShowDeleteConfirmationMessage(showEmailSentence: boolean) {
   let message = 'Your account deletion has been sent and should be complete within 24 hours.';
   if (showEmailSentence) {
-    message += ' You will receive email confirmation once your account has been removed.';
+    message
+      += ' You will receive email confirmation once your account has been removed.';
   }
   message += ' Do you want to pop over to the Contact Page and tell us why?';
-  $messages.confirm(message)
-    .then((result) => {
-      if (result) $router.push('/app/contact');
-      else $router.replace('/');
-    });
+  $messages.confirm(message).then((result) => {
+    if (result) $router.push('/app/contact');
+    else $router.replace('/');
+  });
 }
 
 // OTHER FUNCTIONS
@@ -252,8 +262,42 @@ const buildSettingsView = () => {
       optionValue: 'value'
     },
     {
-      component: 'QBtn',
+      label: 'Theme (Requires restart)',
+      labelFor: 'theme',
+      component: 'InputSelect',
+      saveDispatch: 'saveSetting',
+      key: 'darkTheme',
+      value: $store.getters.settings.darkTheme || 'System',
+      options: [
+        {
+          label: 'System',
+          value: 'System'
+        },
+        {
+          label: 'Dark',
+          value: 'Dark'
+        },
+        {
+          label: 'Light',
+          value: 'Light'
+        }
+      ],
+      optionLabel: 'label',
+      optionValue: 'value'
+    },
+    {
+      title: 'Show Future Balances',
+      labelFor: 'show-future-balance',
+      component: 'InputSwitch',
+      saveDispatch: 'saveSetting',
+      key: 'showFuture',
+      value: $store.getters.settings.showFuture || false,
+      options: futureList
+    },
+    {
       label: 'Change Password',
+      labelFor: 'change-password',
+      component: 'QBtn',
       color: 'primary',
       flat: true,
       type: 'button',
@@ -264,13 +308,18 @@ const buildSettingsView = () => {
       }
     },
     {
-      title: 'Show Future Balances',
-      labelFor: 'show-future-balance',
-      component: 'InputSwitch',
-      saveDispatch: 'saveSetting',
-      key: 'showFuture',
-      value: $store.getters.settings.showFuture || false,
-      options: futureList
+      label: 'Delete my account',
+      labelFor: 'delete-account',
+      component: 'QBtn',
+      color: 'negative',
+      icon: 'delete',
+      push: true,
+      ripple: true,
+      saveDispatch: null,
+      disabled: false,
+      events: {
+        click: doAskToDeleteAccount
+      }
     }
   ];
 };
@@ -293,17 +342,33 @@ onBeforeUnmount(() => {
 });
 
 buildSettingsView();
-
 </script>
 
 <template>
   <q-page class="settings" :style-fn="stylePage">
     <q-scroll-area :style="`height:${pageHeight}px;`">
+      <div class="row">
+        <div class="col text-right">
+          <q-btn-group spread flat>
+            <q-btn
+              flat
+              color="info"
+              icon="close"
+              label="Cancel"
+              @click="$router.back()"
+            />
+            <q-btn
+              flat
+              color="primary"
+              icon="check"
+              label="Save"
+              @click="doSaveSettings"
+            />
+          </q-btn-group>
+        </div>
+      </div>
       <q-list>
-        <q-item
-          v-for="(setting,idx) in state.settings"
-          :key="idx"
-        >
+        <q-item v-for="(setting, idx) in state.settings" :key="idx">
           <template v-if="setting.component == 'InputSwitch'">
             <q-item-section>
               <q-item-label>
@@ -311,10 +376,7 @@ buildSettingsView();
               </q-item-label>
             </q-item-section>
             <q-item-section avatar>
-              <q-toggle
-                v-model="setting.value"
-                :disable="setting.disabled"
-                />
+              <q-toggle v-model="setting.value" :disable="setting.disabled" />
             </q-item-section>
           </template>
           <template v-else>
@@ -324,17 +386,15 @@ buildSettingsView();
                 v-bind="setting"
                 v-model="setting.value"
                 :placeholder="setting.title"
-                v-on="setting?.events ?? ({})"
+                v-on="setting?.events ?? {}"
                 @input="doUpdateSetting(setting, $event)"
               />
             </q-item-section>
           </template>
         </q-item>
-        <q-item v-if="state.appVersionNumber">
+        <q-item v-if="state.appVersionNumber" class="q-mt-md">
           <q-item-section>
-            <q-item-label>
-              App Version
-            </q-item-label>
+            <q-item-label> App Version </q-item-label>
           </q-item-section>
           <q-item-section>
             <q-item-label class="text-right">
@@ -345,60 +405,25 @@ buildSettingsView();
             </q-item-label>
           </q-item-section>
         </q-item>
-        <q-item v-if="$q.screen.gt.sm">
-          <q-item-section>
-          <div class="row">
-            <div class="col text-right">
-              <q-btn-group flat>
-                <q-btn
-                  flat
-                  color="info"
-                  icon="close"
-                  label="Cancel"
-                  @click="$router.back()"
-                />
-                <q-btn
-                  flat
-                  color="primary"
-                  icon="check"
-                  label="Save"
-                  @click="doSaveSettings"
-                />
-              </q-btn-group>
-            </div>
-          </div>
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-          <q-btn
-            color="red"
-            icon="delete"
-            label="Delete my account"
-            :class="{ 'q-mt-md': $q.screen.gt.sm}"
-            @click="doAskToDeleteAccount"
-          />
-          </q-item-section>
-        </q-item>
       </q-list>
     </q-scroll-area>
   </q-page>
 </template>
 
 <style lang="scss">
-  .settings {
-    .small-label {
-      font-size: 0.875rem;
-    }
+.settings {
+  .small-label {
+    font-size: 0.875rem;
+  }
 
-    .form-item {
-      width: 100%;
+  .form-item {
+    width: 100%;
 
-      &.text-right {
-        .select-input {
-          text-align: right;
-        }
+    &.text-right {
+      .select-input {
+        text-align: right;
       }
     }
   }
+}
 </style>
