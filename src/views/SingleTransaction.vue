@@ -271,6 +271,17 @@ async function getTransaction() {
         .toLocal()
         .toFormat("yyyy-MM-dd'T'HH:mm:ss");
       state.transaction.accountId = <string>$route.params.accountId;
+      if ($q.screen.lt.md) {
+        $store.dispatch('addToolbarActionButton', {
+          button: {
+            name: 'Save',
+            icon: 'done',
+            dataButtonType: 'toolbar-save-button',
+            clickHandler: doSaveTransaction
+          },
+          end: true
+        });
+      }
     } else {
       state.transaction = {
         id: '',
@@ -282,6 +293,17 @@ async function getTransaction() {
         notes: null,
         cleared: false
       };
+      if ($q.screen.lt.md) {
+        $store.dispatch('addToolbarActionButton', {
+          button: {
+            name: 'Save',
+            icon: 'add',
+            dataButtonType: 'toolbar-save-button',
+            clickHandler: doSaveTransaction
+          },
+          end: true
+        });
+      }
       focusTransactionNameField();
     }
     if (!state.transaction.notes) {
@@ -306,23 +328,12 @@ function focusTransactionNameField() {
 
 // INITIALIZATION / LIFECYCLE HOOKS
 onMounted(() => {
-  if ($q.screen.lt.lg) {
-    $store.dispatch('addToolbarActionButton', {
-      button: {
-        name: 'Save',
-        icon: existingTransaction.value ? 'done' : 'add',
-        dataButtonType: 'toolbar-save-button',
-        clickHandler: doSaveTransaction
-      },
-      end: true
-    });
-  }
   fetchTransactionNames();
   getTransaction();
 });
 
 onBeforeUnmount(() => {
-  if ($q.screen.lt.lg) $store.dispatch('removeToolbarActionButton', 'Save');
+  if ($q.screen.lt.md) $store.dispatch('removeToolbarActionButton', 'Save');
 });
 </script>
 
@@ -421,35 +432,33 @@ onBeforeUnmount(() => {
             </q-item-section>
           </q-item>
         </div>
-        <template v-else>
-          <q-item>
-            <q-item-section>
-              <q-btn-group spread>
-                <q-btn
-                  v-if="state.transaction"
-                  :color="state.transactionTypeDeposit ? 'primary' : 'accent'"
-                  :label="
-                    state.transactionTypeDeposit
-                      ? account.accountType.depositName
-                      : account.accountType.withdrawalName
-                  "
-                  @click="
-                    state.transactionTypeDeposit = !state.transactionTypeDeposit
-                  "
-                />
-                <q-btn
-                  v-if="state.transaction"
-                  :color="state.transaction.cleared ? 'primary' : 'secondary'"
-                  :label="state.transaction.cleared ? 'Cleared' : 'Uncleared'"
-                  :disable="isClearDisabled"
-                  @click="
-                    state.transaction.cleared = !state.transaction.cleared
-                  "
-                />
-              </q-btn-group>
-            </q-item-section>
-          </q-item>
-        </template>
+        <q-item v-else>
+          <q-item-section>
+            <q-btn-group spread>
+              <q-btn
+                v-if="state.transaction"
+                :color="state.transactionTypeDeposit ? 'primary' : 'accent'"
+                :label="
+                  state.transactionTypeDeposit
+                    ? account.accountType.depositName
+                    : account.accountType.withdrawalName
+                "
+                @click="
+                  state.transactionTypeDeposit = !state.transactionTypeDeposit
+                "
+              />
+              <q-btn
+                v-if="state.transaction"
+                :color="state.transaction.cleared ? 'primary' : 'secondary'"
+                :label="state.transaction.cleared ? 'Cleared' : 'Uncleared'"
+                :disable="isClearDisabled"
+                @click="
+                  state.transaction.cleared = !state.transaction.cleared
+                "
+              />
+            </q-btn-group>
+          </q-item-section>
+        </q-item>
         <q-item>
           <q-item-section>
             <input-text
@@ -499,7 +508,7 @@ onBeforeUnmount(() => {
         </q-item>
       </q-list>
     </q-form>
-      <div class="row">
+      <div v-if="state.transaction" class="row">
         <div class="col-4 col-xs-0"></div>
         <div class="col-8 col-xs-12 col-8-md text-right">
           <q-btn-group :spread="$q.screen.lt.md" unelevated class="q-mt-md q-mx-md">
