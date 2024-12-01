@@ -36,10 +36,10 @@ withDefaults(
 
 // VM VARIABLES
 const contactForm = reactive<ContactForm>({
-  name: null,
-  email: null,
-  subject: null,
-  message: null,
+  name: '',
+  email: '',
+  subject: '',
+  message: '',
   meta: null
 });
 
@@ -79,15 +79,6 @@ function doSendForm() {
 
 // OTHER FUNCTIONS
 async function addMetaData(): Promise<void> {
-  if ($q.platform.is.cordova) {
-    const versionNumber = await cordova.getAppVersion.getVersionNumber();
-    const versionCode = await cordova.getAppVersion.getVersionCode();
-    const packageName = await cordova.getAppVersion.getPackageName();
-    const app = { packageName, version: { versionNumber, versionCode } };
-    const { device } = window as unknown as { device: Record<string, string|boolean> }; // Cordova binds 'device' to the window object
-    contactForm.meta = { app, device };
-    return;
-  }
   contactForm.meta = {
     app: {
       packageName: 'BalanceCloud',
@@ -103,8 +94,9 @@ function addUser() {
     const { name, email } = $store.getters.currentUser;
     contactForm.name = name;
     contactForm.email = email;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (e) {
-    //
+    // Do nothing
   }
 }
 
@@ -119,8 +111,8 @@ function validateForm(): boolean {
 onMounted(() => {
   $store.dispatch('addToolbarActionButton', {
     button: {
-      name: 'Add',
-      icon: 'done',
+      name: 'Send',
+      icon: 'send',
       dataButtonType: 'toolbar-save-button',
       clickHandler: doSendForm
     },
@@ -129,7 +121,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  $store.dispatch('removeToolbarActionButton', 'Add');
+  $store.dispatch('removeToolbarActionButton', 'Send');
 });
 
 const initialize = () => {
@@ -240,13 +232,17 @@ initialize();
                 </div>
               </q-item>
             </q-list>
+            <template v-if="noLayout || $q.screen.gt.sm">
+              <div class="row">
+                <div class="col text-right">
+                  <q-btn-group flat>
+                    <q-btn flat color="info" icon="close" label="Cancel" @click="$router.go(-1)" />
+                    <q-btn flat color="primary" icon="send" label="Send" @click="doSendForm" />
+                  </q-btn-group>
+                </div>
+              </div>
+            </template>
           </q-card-section>
-          <q-card-actions v-if="noLayout">
-            <div class="text-right">
-              <q-btn flat @click="$router.go(-1)">Cancel</q-btn>
-              <q-btn color="primary" @click="doSendForm">Send</q-btn>
-            </div>
-          </q-card-actions>
         </q-card>
       </q-page>
     </transition>

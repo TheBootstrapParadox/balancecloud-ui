@@ -73,7 +73,7 @@ const routes = [
       },
       {
         path: 'accounts/:accountId',
-        name: 'Transactions',
+        name: 'Account Transactions',
         meta: {
           requiresAuth: true,
           backButton: false

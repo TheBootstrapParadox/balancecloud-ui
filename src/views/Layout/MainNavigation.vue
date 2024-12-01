@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useStore } from 'vuex';
-import { useQuasar } from 'quasar';
 
 import type { Account } from 'src/types/models';
 
 import NavigationLink from 'src/components/NavigationLink.vue';
 
 const $store = useStore();
-const $q = useQuasar();
 
 const getIcon = (param: string) => {
   switch (param) {
@@ -41,12 +39,12 @@ const routes = computed(() => [
     children: accounts.value,
     isExpanded: false
   },
-  {
-    title: "What's New?",
-    icon: 'rss_feed',
-    link: '/app/whats-new',
-    badge: $q.platform.is.cordova && false
-  },
+  // {
+  //   title: "What's New?",
+  //   icon: 'rss_feed',
+  //   link: '/app/whats-new',
+  //   badge: $q.platform.is.cordova && false
+  // },
   {
     title: 'Contact Us',
     icon: 'comment',

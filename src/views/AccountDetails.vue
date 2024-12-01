@@ -157,17 +157,17 @@ if ($q.platform.is.cordova) {
             class="q-mb-lg q-mx-md"
           >
             <q-btn
-              outline
-              ripple
+              flat
+              color="info"
               icon="close"
               label="cancel"
               @click="$router.go(-1)"
             />
             <q-btn
-              ripple
+              flat
               color="primary"
-              icon="done"
-              :label="`Save ${(existingAccount) ? 'New Account' : 'Account'}`"
+              :icon="`${!existingAccount ? 'add' : 'done'}`"
+              :label="`${(!existingAccount) ? 'Add' : 'Save'}`"
               @click="doSaveAccount"
             />
           </q-btn-group>
