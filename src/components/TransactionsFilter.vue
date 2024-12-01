@@ -58,7 +58,6 @@ onMounted(() => {
 });
 </script>
 
-<!-- eslint-disable vue/v-on-event-hyphenation -->
 <template>
   <q-slide-transition appear>
     <q-card bordered class="tf shadow-1" @keyup.escape="emit('cancel', true)">
@@ -133,17 +132,22 @@ onMounted(() => {
         </q-list>
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn flat round color="info" @click="emit('cancel', true)">
-          Cancel
-        </q-btn>
-        <q-btn
-          flat
-          round
-          color="primary"
-          @click="emit('filter-changed', state.data)"
-        >
-          Save
-        </q-btn>
+        <q-btn-group>
+          <q-btn
+            flat
+            icon="close"
+            color="info"
+            label="Cancel"
+            @click="emit('cancel', true)"
+          />
+          <q-btn
+            flat
+            color="primary"
+            icon="check"
+            label="Filter"
+            @click="emit('filter-changed', state.data)"
+          />
+        </q-btn-group>
       </q-card-actions>
     </q-card>
   </q-slide-transition>

@@ -306,21 +306,23 @@ function focusTransactionNameField() {
 
 // INITIALIZATION / LIFECYCLE HOOKS
 onMounted(() => {
-  // $store.dispatch('addToolbarActionButton', {
-  //   button: {
-  //     name: 'Add',
-  //     icon: 'done',
-  //     dataButtonType: 'toolbar-save-button',
-  //     clickHandler: doSaveTransaction
-  //   },
-  //   end: true
-  // });
+  if ($q.screen.lt.lg) {
+    $store.dispatch('addToolbarActionButton', {
+      button: {
+        name: 'Save',
+        icon: existingTransaction.value ? 'done' : 'add',
+        dataButtonType: 'toolbar-save-button',
+        clickHandler: doSaveTransaction
+      },
+      end: true
+    });
+  }
   fetchTransactionNames();
   getTransaction();
 });
 
 onBeforeUnmount(() => {
-  // $store.dispatch('removeToolbarActionButton', 'Add');
+  if ($q.screen.lt.lg) $store.dispatch('removeToolbarActionButton', 'Save');
 });
 </script>
 
@@ -500,21 +502,19 @@ onBeforeUnmount(() => {
       <div class="row">
         <div class="col-4 col-xs-0"></div>
         <div class="col-8 col-xs-12 col-8-md text-right">
-          <q-btn-group unelevated class="q-mt-md q-mx-md">
+          <q-btn-group :spread="$q.screen.lt.md" unelevated class="q-mt-md q-mx-md">
             <q-btn
-              outline
-              ripple
+              flat
+              color="info"
               icon="close"
               label="cancel"
-              @click="$router.go(-1)"
+              @click="$router.back()"
             />
             <q-btn
-              ripple
+              flat
               color="primary"
-              icon="done"
-              :label="`Save ${
-                !existingTransaction ? 'New Transaction' : 'Transaction'
-              }`"
+              :icon="existingTransaction ? 'done' : 'add'"
+              :label="existingTransaction ? 'Save' : 'Add'"
               type="submit"
               @click="doSaveTransaction"
             />

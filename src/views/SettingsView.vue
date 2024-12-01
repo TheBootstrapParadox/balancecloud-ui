@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  reactive, inject, computed, onMounted, onBeforeUnmount
+  reactive, inject, onMounted, onBeforeUnmount
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
@@ -68,8 +68,6 @@ const state = reactive<ViewState>({
   appVersionCode: null
 });
 
-const isDev = computed(() => process.env.NODE_ENV === 'development');
-const isCordova = computed(() => $q.platform.is.cordova);
 const currencySymbolList = [
   '$',
   '£',
@@ -91,7 +89,7 @@ const futureList: FutureOption[] = [
   }
 ];
 const accountsList = ((): SettingOptions[] => {
-  // eslint-disable-next-line no-unused-expressions
+  // eslint-disable-next-line no-unused-expressions, @typescript-eslint/no-unused-expressions
   $store.getters.accounts;
   return [
     {
@@ -182,13 +180,8 @@ function doShowDeleteConfirmationMessage(showEmailSentence: boolean) {
 
 // OTHER FUNCTIONS
 async function getAppVersions() {
-  if (isCordova.value) {
-    state.appVersionNumber = await cordova.getAppVersion.getVersionNumber();
-    state.appVersionCode = await cordova.getAppVersion.getVersionCode();
-  } else {
-    state.appVersionNumber = process.env.VERSION;
-    state.appVersionCode = 'PWA-Web';
-  }
+  state.appVersionNumber = process.env.VERSION;
+  state.appVersionCode = 'PWA-Web';
 }
 
 async function fetchSettings() {
@@ -199,17 +192,6 @@ async function fetchSettings() {
     console.error(error);
   }
 }
-
-// async function getMeta() {
-//   if (!isCordova.value) {
-//     return { web: true };
-//   }
-//   const versionNumber = await cordova.getAppVersion.getVersionNumber();
-//   const versionCode = await cordova.getAppVersion.getVersionCode();
-//   const packageName = await cordova.getAppVersion.getPackageName();
-//   const app = { packageName, version: { versionNumber, versionCode } };
-//   return { app /* , device */ };
-// }
 
 // INITIALIZATION / LIFECYCLE HOOKS
 const buildSettingsView = () => {
@@ -282,7 +264,7 @@ const buildSettingsView = () => {
       }
     },
     {
-      title: 'Show Future Balance',
+      title: 'Show Future Balances',
       labelFor: 'show-future-balance',
       component: 'InputSwitch',
       saveDispatch: 'saveSetting',
@@ -363,19 +345,41 @@ buildSettingsView();
             </q-item-label>
           </q-item-section>
         </q-item>
-
+        <q-item v-if="$q.screen.gt.md">
+          <q-item-section>
+          <div class="row">
+            <div class="col text-right">
+              <q-btn-group flat>
+                <q-btn
+                  flat
+                  color="info"
+                  icon="close"
+                  label="Cancel"
+                  @click="$router.back()"
+                />
+                <q-btn
+                  flat
+                  color="primary"
+                  icon="check"
+                  label="Save"
+                  @click="doSaveSettings"
+                />
+              </q-btn-group>
+            </div>
+          </div>
+          </q-item-section>
+        </q-item>
         <q-item>
+          <q-item-section>
           <q-btn
-            v-if="isDev || isCordova"
-            class="form-control"
             color="red"
             icon="delete"
             label="Delete my account"
-            style="width: 100%;"
+            :class="{ 'q-mt-md': $q.screen.gt.md}"
             @click="doAskToDeleteAccount"
           />
+          </q-item-section>
         </q-item>
-
       </q-list>
     </q-scroll-area>
   </q-page>
