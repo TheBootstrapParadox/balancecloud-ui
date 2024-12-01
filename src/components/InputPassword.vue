@@ -37,8 +37,9 @@ watch(
   >
     <template #append>
       <q-icon
-        :name="passwordVisibility ? 'visibility' : 'visibility_off'"
+        :name="passwordVisibility ? 'visibility_off' : 'visibility'"
         class="cursor-pointer"
+        size="xs"
         @click="emit('toggle-password')"
       />
     </template>

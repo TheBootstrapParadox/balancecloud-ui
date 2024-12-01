@@ -84,6 +84,8 @@ const isReady = computed(() => !!account.value);
 // );
 const transactions = computed(() => transactionsList?.transactions ?? []);
 const accountId = computed(() => $route.params.accountId);
+const clearTransactionsMode = ref<boolean>(false);
+const transactionsToClear = ref<Set<Uuid>>(new Set());
 
 watch(
   () => root.value,
@@ -289,6 +291,26 @@ const doCancelTransactionFilter = (cancelled: boolean) => {
   filterVisible.value = false;
 };
 
+const doSetTransactions = (transactionId: Uuid) => {
+  if (transactionsToClear.value.has(transactionId)) {
+    transactionsToClear.value.delete(transactionId);
+  } else {
+    transactionsToClear.value.add(transactionId);
+  }
+};
+
+const doClearTransactions = () => {
+  try {
+    while (transactionsToClear.value.size) {
+      const transactionId = transactionsToClear.value.values().next().value;
+      transactionsToClear.value.delete(transactionId);
+      doClearTransaction(transactionId);
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
 // OTHER FUNCTIONS
 
 const refreshPage = async (resetSkip = true) => {
@@ -392,6 +414,18 @@ onBeforeMount(() => {
 onMounted(() => {
   $store.dispatch('addToolbarActionButton', {
     button: {
+      name: 'ClearTransactions',
+      icon: 'clear_all',
+      dataButtonType: 'toolbar-clear-button',
+      clickHandler() {
+        transactionsToClear.value.clear();
+        clearTransactionsMode.value = !clearTransactionsMode.value;
+      }
+    },
+    end: true
+  });
+  $store.dispatch('addToolbarActionButton', {
+    button: {
       name: 'TransactionsTotals',
       icon: 'timeline',
       dataButtonType: 'toolbar-timeline-button',
@@ -423,6 +457,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  $store.dispatch('removeToolbarActionButton', 'ClearTransactions');
   $store.dispatch('removeToolbarActionButton', 'TransactionsTotals');
   $store.dispatch('removeToolbarActionButton', 'TransactionsFilter');
 });
@@ -462,6 +497,16 @@ onBeforeUnmount(() => {
           :show-account-navigation="$store.getters.accounts?.length > 1"
           @navigate-to="doSwitchAccounts"
         />
+
+        <q-btn
+          v-if="clearTransactionsMode"
+          :disable="!transactionsToClear.size"
+          ripple
+          :color="!transactionsToClear.size ? 'secondary' : 'primary'"
+          label="Clear Selected Transactions"
+          style="width:100%;"
+          @click="doClearTransactions"
+        />
         <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list
             v-if="account.balance && transactionsList?.transactions.length"
@@ -495,6 +540,9 @@ onBeforeUnmount(() => {
               v-for="(transaction, idx) in transactions"
               :key="`${transaction.id}_${idx}`"
               :transaction="transaction"
+              :clear-mode="clearTransactionsMode"
+              :clear-set="transactionsToClear.has(transaction.id)"
+              @transaction-set="doSetTransactions"
               @transaction-clicked="doOpenTransaction"
               @transaction-cleared="doClearTransaction"
               @transaction-deleted="doDeleteTransaction"
