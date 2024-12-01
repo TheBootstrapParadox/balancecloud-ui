@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import {
-  ref, reactive, computed, watch, onMounted, onBeforeUnmount
+  ref,
+  reactive,
+  computed,
+  watch,
+  onMounted,
+  onBeforeUnmount
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
@@ -52,9 +57,12 @@ const isLatest = computed(() => {
   return maxDate.value >= latestMonth;
 });
 
-watch(() => $store.getters.latestKey, (keyEvent) => {
-  doKeyAction(keyEvent);
-});
+watch(
+  () => $store.getters.latestKey,
+  (keyEvent) => {
+    doKeyAction(keyEvent);
+  }
+);
 
 // EVENT HANDLERS
 const doGoPrevMonth = () => {
@@ -82,13 +90,18 @@ const doGoNextMonth = () => {
 const doOpenTransactionFilters = (item: FilterData) => {
   const { name } = item;
 
-  const filter = JSON.stringify({ name, minDate: minDate.value, maxDate: maxDate.value });
-  $router.push(
-    `/app/accounts/${accountId.value}?filter=${btoa(filter)}`
-  );
+  const filter = JSON.stringify({
+    name,
+    minDate: minDate.value,
+    maxDate: maxDate.value
+  });
+  $router.push(`/app/accounts/${accountId.value}?filter=${btoa(filter)}`);
 };
 const doKeyAction = ({
-  ctrlKey, shiftKey, metaKey, key
+  ctrlKey,
+  shiftKey,
+  metaKey,
+  key
 }: KeyboardEvent) => {
   if (isLatest.value) return;
   if (ctrlKey || shiftKey || metaKey) {
@@ -124,9 +137,15 @@ const handleDateInput = (date: string, reason: string) => {
 };
 
 // OTHER FUNCTIONS
-const getQuasarDateYearMonth = (datetime: string) => datetime?.substr(0, 7).replace('-', '/');
+const getQuasarDateYearMonth = (datetime: string) => (
+  datetime?.substr(0, 7).replace('-', '/')
+);
 
-const getMonth = (type: string = null, year: number = null, month: number = null) => {
+const getMonth = (
+  type: string = null,
+  year: number = null,
+  month: number = null
+) => {
   if (!type) {
     throw new RangeError('MissingParameterError: type must be declared');
   }
@@ -150,12 +169,8 @@ const getTotals = (isDelayed = false) => {
 };
 
 const debouncedGetTotals = () => {
-  const min = DateTime.fromISO(`${minDate.value}T00:00:00`)
-    .toUTC()
-    .toString();
-  const max = DateTime.fromISO(`${maxDate.value}T23:59:59`)
-    .toUTC()
-    .toString();
+  const min = DateTime.fromISO(`${minDate.value}T00:00:00`).toUTC().toString();
+  const max = DateTime.fromISO(`${maxDate.value}T23:59:59`).toUTC().toString();
 
   api
     .get(
@@ -197,108 +212,112 @@ onBeforeUnmount(() => {
   $store.dispatch('removeToolbarActionButton', 'Close');
   clearTimeout(apiDelay.value);
 });
-
 </script>
 
 <template>
   <q-slide-transition appear>
-  <q-page class="transaction-totals" :style-fn="stylePage">
-    <q-card class="dates">
-      <q-card-section>
-        <div class="row">
-          <div class="col-1">
-            <q-icon
-              name="chevron_left" size="md"
-              :class="isEarliest ? 'cursor-not-allowed' : 'cursor-pointer'"
-              @click="doGoPrevMonth" />
-          </div>
-          <div class="col-10 self-center text-center">
-            Transaction Totals
-            <template v-if="toMonth(minDate) === toMonth(maxDate)">
-              for {{ toMonth(minDate) }} {{ minDate?.substr(0, 4) }}
-            </template>
-            <template v-else>
-              from
+    <q-page class="transaction-totals" :style-fn="stylePage">
+      <q-card class="dates">
+        <q-card-section>
+          <div class="row">
+            <div class="col-1">
+              <q-icon
+                name="chevron_left"
+                size="md"
+                :class="isEarliest ? 'cursor-not-allowed' : 'cursor-pointer'"
+                @click="doGoPrevMonth"
+              />
+            </div>
+            <div class="col-10 self-center text-center">
+              Transaction Totals
+              <template v-if="toMonth(minDate) === toMonth(maxDate)">
+                for {{ toMonth(minDate) }} {{ minDate?.substr(0, 4) }}
+              </template>
+              <template v-else>
+                from
                 {{ toMonth(minDate) }} {{ minDate?.substr(0, 4) }}
                 to
                 {{ toMonth(maxDate) }} {{ maxDate?.substr(0, 4) }}
               </template>
-            <q-popup-proxy ref="datePopup">
-              <q-date
-                ref="dateInput"
-                v-model="minDate"
-                emit-immediately
-                default-view="Months"
-                years-in-month-view
-                mask="YYYY-MM-DD"
-                :navigation-min-year-month="getQuasarDateYearMonth(earliestTransaction)"
-                :navigation-max-year-month="getQuasarDateYearMonth(latestTransaction)"
-                :default-year-month="getQuasarDateYearMonth(minDate)" :landscape="$q.screen.gt.xs"
-                @input="handleDateInput" />
-            </q-popup-proxy>
+              <q-popup-proxy ref="datePopup">
+                <q-date
+                  ref="dateInput"
+                  v-model="minDate"
+                  emit-immediately
+                  default-view="Months"
+                  years-in-month-view
+                  mask="YYYY-MM-DD"
+                  :navigation-min-year-month="
+                    getQuasarDateYearMonth(earliestTransaction)
+                  "
+                  :navigation-max-year-month="
+                    getQuasarDateYearMonth(latestTransaction)
+                  "
+                  :default-year-month="getQuasarDateYearMonth(minDate)"
+                  :landscape="$q.screen.gt.xs"
+                  @input="handleDateInput"
+                />
+              </q-popup-proxy>
+            </div>
+            <div class="col-1">
+              <q-icon
+                name="chevron_right"
+                size="md"
+                :class="isLatest ? 'cursor-not-allowed' : 'cursor-pointer'"
+                @click="doGoNextMonth"
+              />
+            </div>
           </div>
-          <div class="col-1">
-            <q-icon
-              name="chevron_right"
-              size="md"
-              :class="isLatest ? 'cursor-not-allowed' : 'cursor-pointer'"
-              @click="doGoNextMonth" />
-          </div>
-        </div>
-      </q-card-section>
-    </q-card>
-    <!-- Skeleton -->
-    <q-list v-if="!isReady" bordered separator>
-      <q-item
-        v-for="idx in new Array(15).fill(0)"
-          :key="idx"
-          class="q-py-md"
-        >
-        <q-item-section>
-          <q-item-label :lines="1" class="text-body1">
-            <q-skeleton type="text" />
-          </q-item-label>
-          <q-item-label caption>
-            <q-skeleton type="text" />
-          </q-item-label>
-        </q-item-section>
-      </q-item>
-    </q-list>
-    <!--/Skeleton -->
-
-    <q-scroll-area
-      v-if="totalsData.length"
-      ref="scrollArea"
-      :style="`height: ${pageHeight - 64}px`"
-    >
-      <q-list bordered separator>
-        <q-item v-for="item in totalsData" :key="item.name" class="q-py-md">
-          <q-item-section @click="doOpenTransactionFilters(item)">
+        </q-card-section>
+      </q-card>
+      <!-- Skeleton -->
+      <q-list v-if="!isReady" bordered separator>
+        <q-item v-for="idx in new Array(15).fill(0)" :key="idx" class="q-py-md">
+          <q-item-section>
             <q-item-label :lines="1" class="text-body1">
-              {{ item.name }}
+              <q-skeleton type="text" />
             </q-item-label>
-          </q-item-section>
-          <q-item-section side @click="doOpenTransactionFilters(item)">
-            <span :class="getItemClass(item.amount)">{{
-              toCurrency(Math.abs(item.amount))
-            }}</span>
+            <q-item-label caption>
+              <q-skeleton type="text" />
+            </q-item-label>
           </q-item-section>
         </q-item>
       </q-list>
-    </q-scroll-area>
+      <!--/Skeleton -->
 
-    <q-card v-else>
-      <q-card-section>
-        <h2>Whoops</h2>
-        <p>
-          Looks like there is no data for
-          <strong>
-            {{ toMonth(minDate, true) }} {{ minDate?.substr(0, 4) }}.
-          </strong>
-        </p>
-      </q-card-section>
-    </q-card>
-  </q-page>
+      <q-scroll-area
+        v-if="totalsData.length"
+        ref="scrollArea"
+        :style="`height: ${pageHeight - 64}px`"
+      >
+        <q-list bordered separator>
+          <q-item v-for="item in totalsData" :key="item.name" class="q-py-md">
+            <q-item-section @click="doOpenTransactionFilters(item)">
+              <q-item-label :lines="1" class="text-body1">
+                {{ item.name }}
+              </q-item-label>
+            </q-item-section>
+            <q-item-section side @click="doOpenTransactionFilters(item)">
+              <span :class="getItemClass(item.amount)">{{
+                toCurrency(Math.abs(item.amount))
+              }}</span>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-scroll-area>
+
+      <q-card v-else>
+        <q-card-section>
+          <h2>Whoops</h2>
+          <p>
+            Looks like there is no data for
+            <strong>
+              {{ toMonth(minDate, true) }} {{ minDate?.substr(0, 4) }}.
+            </strong>
+          </p>
+        </q-card-section>
+      </q-card>
+    </q-page>
   </q-slide-transition>
 </template>
 
