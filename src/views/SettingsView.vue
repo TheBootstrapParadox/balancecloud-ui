@@ -345,7 +345,7 @@ buildSettingsView();
             </q-item-label>
           </q-item-section>
         </q-item>
-        <q-item v-if="$q.screen.gt.md">
+        <q-item v-if="$q.screen.gt.sm">
           <q-item-section>
           <div class="row">
             <div class="col text-right">
@@ -375,7 +375,7 @@ buildSettingsView();
             color="red"
             icon="delete"
             label="Delete my account"
-            :class="{ 'q-mt-md': $q.screen.gt.md}"
+            :class="{ 'q-mt-md': $q.screen.gt.sm}"
             @click="doAskToDeleteAccount"
           />
           </q-item-section>

@@ -89,7 +89,7 @@ onMounted(() => {
               />
             </q-item-section>
           </q-item>
-          <q-item v-if="$q.screen.lt.sm" class="q-mt-sm overflow-none">
+          <q-item v-if="$q.screen.lt.md" class="q-mt-sm overflow-none">
             <q-item-section>
               <q-btn-group spread>
                 <q-btn
@@ -111,7 +111,7 @@ onMounted(() => {
               </q-btn-group>
             </q-item-section>
           </q-item>
-          <template v-if="$q.screen.gt.xs">
+          <template v-if="$q.screen.gt.sm">
             <q-item>
               <q-item-section>
                 <q-item-label> Show Cleared Transactions </q-item-label>
