@@ -4,6 +4,7 @@ import {
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { useQuasar } from 'quasar';
 import type { QBtnProps } from 'quasar';
 
 import api from 'src/api';
@@ -54,6 +55,7 @@ type ViewState = {
 };
 
 // INJECTIONS
+const $q = useQuasar();
 const $store = useStore();
 const $router = useRouter();
 const { stylePage, pageHeight } = useStylePage();
@@ -347,7 +349,7 @@ buildSettingsView();
 <template>
   <q-page class="settings" :style-fn="stylePage">
     <q-scroll-area :style="`height:${pageHeight}px;`">
-      <div class="row">
+      <div v-if="$q.screen.gt.sm" class="row q-mt-md">
         <div class="col text-right">
           <q-btn-group spread flat>
             <q-btn
