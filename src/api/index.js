@@ -8,6 +8,12 @@ const service = axios.create({
   timeout: 30000
 });
 
+const shouldReturnToSignInView = () => {
+  if (['/signin', '/signup', '/forgotpassword', '/contact'].includes(Router.currentRoute.path)) {
+    store.dispatch('logout');
+  }
+};
+
 service.interceptors.request.use((config) => {
   LoadingBar.start();
   const { token } = store.getters;
@@ -23,10 +29,10 @@ service.interceptors.request.use((config) => {
   Promise.reject(error);
 });
 
-service.interceptors.response.use((response) => {
+service.interceptors.response.use(async (response) => {
   LoadingBar.stop();
   return response;
-}, (error) => {
+}, async (error) => {
   LoadingBar.stop();
   if (error.message.startsWith('timeout')) {
     Dialog.create({
@@ -41,12 +47,24 @@ service.interceptors.response.use((response) => {
     });
     throw new Error('Uh oh. The BalanceCloud server is unavailable right now.');
   } else if (error.response.status === 401) {
-    if (Router.currentRoute.path !== '/signin') {
-      store.dispatch('logout');
+    console.log('401');
+    if (store.getters.refreshToken) {
+      try {
+        await store.dispatch('refreshToken');
+        // Retry the original request with the new token
+        const originalRequest = error.config;
+        originalRequest.headers.Authorization = `Bearer ${store.getters.accessToken}`;
+        return service(originalRequest);
+      } catch (refreshError) {
+        shouldReturnToSignInView();
+        throw refreshError;
+      }
     }
+    shouldReturnToSignInView();
   } else {
     throw error;
   }
+  return error;
 });
 
 const prepareParam = (param) => {
@@ -103,7 +121,7 @@ const api = {
 
   getAccountTransactions: async (accountId, params) => {
     if (params.with) {
-      params.with.push('notes')
+      params.with.push('notes');
     } else {
       params.with = ['notes'];
     }

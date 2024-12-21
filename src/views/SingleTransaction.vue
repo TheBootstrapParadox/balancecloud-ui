@@ -434,6 +434,11 @@ onBeforeUnmount(() => {
         </div>
         <q-item v-else>
           <q-item-section>
+            <p class="text-center text-caption">
+              {{
+                  isClearDisabled ? "Tap to change the transaction type." : "Tap to change the transaction type or cleared status."
+              }}
+            </p>
             <q-btn-group spread>
               <q-btn
                 v-if="state.transaction"
