@@ -132,7 +132,7 @@ onMounted(() => {
         </q-list>
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn-group>
+        <q-btn-group flat>
           <q-btn
             flat
             icon="close"
