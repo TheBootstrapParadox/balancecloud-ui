@@ -1,3 +1,5 @@
+import type { RouteRecordRaw } from 'vue-router';
+
 import ZIndex from 'src/views/ZIndex.vue';
 import MainLayout from 'src/views/Layout/MainLayout.vue';
 import AccountsList from 'src/views/AccountsList.vue';
@@ -14,7 +16,7 @@ import SingleTransaction from 'src/views/SingleTransaction.vue';
 import TransactionTotals from 'src/views/TransactionTotals.vue';
 import ViewNotFound from 'src/views/Error_ViewNotFound.vue';
 
-const routes = [
+const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: ZIndex
