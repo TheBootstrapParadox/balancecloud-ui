@@ -7,12 +7,16 @@ export interface FilterBaseData {
   showFuture: boolean;
 }
 
+export interface FilterQuery {
+  with: string[];
+}
+
 export interface FilterData extends FilterBaseData {
   minDate: DateTime;
   maxDate: DateTime;
 }
 
-export interface FilterQueryData extends FilterBaseData {
+export interface FilterQueryData extends FilterBaseData, FilterQuery {
   minDate: string;
   maxDate: string;
   skip: number;
