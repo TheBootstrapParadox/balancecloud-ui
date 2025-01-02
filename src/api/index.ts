@@ -8,18 +8,16 @@ import { Dialog, LoadingBar } from 'quasar';
 import store from 'src/store';
 import Router from 'src/router';
 
+import type { FilterQueryData } from 'src/types/filter-data';
+
 const service = axios.create({
   baseURL: `${process.env.API_HOST}${process.env.API_URL}`,
   timeout: 10000
 });
 
 const shouldReturnToSignInView = () => {
-  console.log(Router.currentRoute);
-  if (
-    ['/signin', '/signup', '/forgotpassword', '/contact'].includes(
-      Router.currentRoute.path
-    )
-  ) {
+  const { path } = Router.currentRoute.value;
+  if (['/signin', '/signup', '/forgotpassword', '/contact'].includes(path)) {
     store.dispatch('logout');
   }
 };
@@ -64,10 +62,10 @@ service.interceptors.response.use(
         'Uh oh. The BalanceCloud server is unavailable right now.'
       );
     } else if (error.response?.status === 401) {
-      console.log('401');
+      // This is untested.
       if (store.getters.refreshToken) {
         try {
-          await store.dispatch('refreshToken');
+          await store.dispatch('refreshOauthToken');
           // Retry the original request with the new token
           const originalRequest = error.config;
           originalRequest.headers.Authorization = `Bearer ${store.getters.token}`;
@@ -85,14 +83,14 @@ service.interceptors.response.use(
   }
 );
 
-const prepareParam = (param) => {
+const prepareParam = <T>(param: T|T[]) => {
   if (!(param instanceof Array)) {
     return [param];
   }
   return param;
 };
 
-const parseQueryString = (params) => {
+const parseQueryString = <T>(params: T) => {
   let queryString = '';
   const queryArray = [];
   if (typeof params === 'object' && params) {
@@ -119,19 +117,19 @@ const parseQueryString = (params) => {
 };
 
 const api = {
-  get: (url) => service.get(url),
-  post: (url, body) => service.post(url, body),
-  put: (url, body) => service.put(url, body),
-  patch: (url, body) => service.patch(url, body),
-  delete: (url) => service.delete(url),
+  get: (url: string) => service.get(url),
+  post: (url: string, body) => service.post(url, body),
+  put: (url: string, body) => service.put(url, body),
+  patch: (url: string, body) => service.patch(url, body),
+  delete: (url: string) => service.delete(url),
 
-  getAccounts: (params) => {
+  getAccounts: (params: FilterQueryData) => {
     const queryString = parseQueryString(params);
     const url = `accounts${queryString}`;
     return service.get(url);
   },
 
-  getAccountBalance: async (accountId) => {
+  getAccountBalance: async (accountId: string) => {
     const response = await service.get(`accounts/${accountId}?with=balance`);
     const { data } = response;
     return {
@@ -139,7 +137,7 @@ const api = {
     };
   },
 
-  getAccountTransactions: async (accountId, params) => {
+  getAccountTransactions: async (accountId: string, params: FilterQueryData) => {
     if (params.with) {
       params.with.push('notes');
     } else {
@@ -149,7 +147,7 @@ const api = {
     return service.get(`accounts/${accountId}/transactions${queryString}`);
   },
 
-  postReward: async (payload) => service.post('rewards', { payload }),
+  // postReward: async (payload) => service.post('rewards', { payload }),
 
   deleteMe: async () => service.delete('/me')
 };

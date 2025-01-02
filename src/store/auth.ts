@@ -1,4 +1,4 @@
-import type { Module } from 'vuex';
+import type { Dispatch, Module } from 'vuex';
 import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import Router from 'src/router/index';
@@ -10,6 +10,39 @@ import type { AxiosError } from 'axios';
 const COUNTDOWN_TIMEOUT = 30;
 const COUNTDOWN_REFRESH = 120;
 const SCOPE = 'me';
+
+async function requestOauthToken(
+  dispatch: Dispatch,
+  tokenRequestData: Record<string, string>
+) {
+  try {
+    const { data } = await api.post(
+      `${process.env.API_HOST}/oauth/token`,
+      tokenRequestData
+    );
+
+    dispatch('setAuthTokens', data);
+    return data;
+  } catch (e) {
+    const { response } = <AxiosError<ErrorResponse>>e;
+    if (response.status) {
+      console.warn(`HTTP Error ${response.status} ${response.statusText}`);
+      if (
+        response.data?.error === 'invalid_grant'
+        || response.data?.code === 10
+        || response.data?.status === 401
+      ) {
+        throw new RangeError('Your username and/or password is incorrect.');
+      } else if (response.data?.message) {
+        throw new Error(response.data.message);
+      } else {
+        throw new Error('An unexpected error has occurred.');
+      }
+    } else {
+      throw e;
+    }
+  }
+}
 
 const store: Module<AuthState, unknown> = {
   state: (): AuthState => ({
@@ -39,6 +72,7 @@ const store: Module<AuthState, unknown> = {
       const isExpired = token
         ? new Date(token.payload.exp * 1000) < new Date()
         : true;
+      (window as unknown as { token: Record<string, string> }).token = token;
       if (!isExpired && !force) return;
 
       const refreshToken = Storage.get('refreshToken');
@@ -57,6 +91,7 @@ const store: Module<AuthState, unknown> = {
       const timeoutCountdown = setTimeout(() => {
         commit('SET_ACCESS_TOKEN_EXPIRY', state.expiresIn - COUNTDOWN_TIMEOUT);
         if (state.expiresIn < COUNTDOWN_REFRESH) {
+          dispatch('pauseCountdownExpiry');
           dispatch('refreshOauthToken');
         } else {
           dispatch('countDownTokenExpiry');
@@ -71,72 +106,33 @@ const store: Module<AuthState, unknown> = {
     },
 
     async getOauthToken({ dispatch }, credentials) {
-      try {
-        const { username, password } = credentials;
-        const { data } = await api.post(`${process.env.API_HOST}/oauth/token`, {
-          client_id: process.env.CLIENT_ID,
-          client_secret: process.env.CLIENT_SECRET,
-          grant_type: 'password',
-          scope: SCOPE,
-          username,
-          password
-        });
+      const { username, password } = credentials;
+      const data = await requestOauthToken(dispatch, {
+        client_id: process.env.CLIENT_ID,
+        client_secret: process.env.CLIENT_SECRET,
+        grant_type: 'password',
+        scope: SCOPE,
+        username,
+        password
+      });
 
-        dispatch('setAuthTokens', data);
-        await dispatch('getSelf');
-      } catch (e) {
-        const { response } = <AxiosError<ErrorResponse>>e;
-        if (response.status) {
-          console.warn(`HTTP Error ${response.status} ${response.statusText}`);
-          if (
-            response.data?.error === 'invalid_grant'
-            || response.data?.code === 10
-            || response.data?.status === 401
-          ) {
-            throw new RangeError('Your username and/or password is incorrect.');
-          } else if (response.data?.message) {
-            throw new Error(response.data.message);
-          } else {
-            throw new Error('An unexpected error has occurred.');
-          }
-        } else {
-          throw e;
-        }
-      }
+      dispatch('setAuthTokens', data);
+      (window as unknown as { token: Record<string, string> }).token = JSON.parse(atob(data.accessToken.split('.')[1]));
+      await dispatch('getSelf');
     },
 
     // TODO: This is a WET version of the above
     async refreshOauthToken({ dispatch, getters }) {
-      try {
-        const { refreshToken } = getters;
-        const { data } = await api.post(`${process.env.API_HOST}/oauth/token`, {
-          grant_type: 'refresh_token',
-          refresh_token: refreshToken,
-          client_id: process.env.CLIENT_ID,
-          client_secret: process.env.CLIENT_SECRET,
-          scope: SCOPE
-        });
+      const { refreshToken } = getters;
+      const data = await requestOauthToken(dispatch, {
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+        client_id: process.env.CLIENT_ID,
+        client_secret: process.env.CLIENT_SECRET,
+        scope: SCOPE
+      });
 
-        dispatch('setAuthTokens', data);
-      } catch (e) {
-        const { response } = <AxiosError<ErrorResponse>>e;
-        if (response.status) {
-          console.warn(`HTTP Error ${response.status} ${response.statusText}`);
-          if (
-            response.data?.error === 'invalid_grant'
-            || response.data?.code === 10
-            || response.data?.status === 401
-          ) {
-            throw new Error('Your username and/or password is incorrect.');
-          } else if (response.data && response.data.message) {
-            throw new Error(response.data.message);
-          } else {
-            throw new Error('An unexpected error has occurred.');
-          }
-        } else {
-          throw e;
-        }
-      }
+      dispatch('setAuthTokens', data);
     },
 
     setAuthTokens({ commit, dispatch }, data) {
@@ -179,7 +175,7 @@ const store: Module<AuthState, unknown> = {
           console.warn(
             `HTTP Error ${exception.response.status} ${exception.response.statusText}`
           );
-          throw (exception.response.data.message);
+          throw exception.response.data.message;
         } else {
           throw e;
         }
