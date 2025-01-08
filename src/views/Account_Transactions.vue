@@ -167,6 +167,12 @@ const doKeyAction = (evt: KeyboardEvent) => {
     }
     if (!shiftKey && !metaKey && !altKey) {
       switch (key) {
+        case '[':
+          doSwitchAccounts('prev');
+          break;
+        case ']':
+          doSwitchAccounts('next');
+          break;
         case '/':
           doToggleFilterTransactions();
           break;
