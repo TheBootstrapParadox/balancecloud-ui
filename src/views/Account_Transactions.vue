@@ -12,7 +12,7 @@ import {
 import { useStore } from 'vuex';
 import { useRouter, useRoute, RouteLocationNormalizedLoaded } from 'vue-router';
 import {
-  dom, QInfiniteScroll, QPage, QScrollArea
+  dom, QInfiniteScroll, QPage, QScrollArea, useQuasar
 } from 'quasar';
 import { DateTime } from 'luxon';
 
@@ -40,6 +40,7 @@ interface TransactionsList {
 const $store = useStore();
 const $router = useRouter();
 const $route = useRoute();
+const $q = useQuasar();
 
 const { height } = dom;
 const { stylePage, pageHeight } = useStylePage();
@@ -160,6 +161,7 @@ const doKeyAction = (evt: KeyboardEvent) => {
           doOpenTransaction(null);
           break;
         case '?':
+          doOpenHelp();
           break;
         default:
           break;
@@ -189,6 +191,22 @@ const doKeyAction = (evt: KeyboardEvent) => {
         break;
     }
   }
+};
+
+const doOpenHelp = () => {
+  $q.dialog({
+    title: 'Keyboard Shortcuts',
+    message: `
+      <div class="text-left">
+        <p><strong>?</strong> - Show this help</p>
+        <p><strong>/</strong> - Toggle filter</p>
+        <p><strong>Shift + N</strong> - New transaction</p>
+        <p><strong>[</strong> - Previous account</p>
+        <p><strong>]</strong> - Next account</p>
+      </div>
+    `,
+    html: true
+  });
 };
 
 const doSwitchAccounts = (direction: 'next' | 'prev') => {

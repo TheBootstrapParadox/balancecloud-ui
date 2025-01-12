@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import {
-  reactive, computed, watch, onMounted
+  reactive, computed, watch, onUpdated
 } from 'vue';
 import { useQuasar } from 'quasar';
 
 import { FilterData } from 'src/types/filter-data';
 
 interface TransactionsFilterProps {
-  visible?: boolean;
   filters: FilterData;
 }
 
@@ -22,9 +21,7 @@ const emit = defineEmits<{
   'filter-changed': [data: FilterData];
 }>();
 
-const props = withDefaults(defineProps<TransactionsFilterProps>(), {
-  visible: false
-});
+const props = defineProps<TransactionsFilterProps>();
 
 const state = reactive<TransactionFilterState>({
   daysBackMin: 0,
@@ -51,7 +48,16 @@ watch(
   }
 );
 
-onMounted(() => {
+watch(
+  () => state.data.name,
+  () => {
+    if (state.data.name == null) state.data.name = '';
+    state.data.name = state.data.name.trim();
+  }
+);
+
+onUpdated(() => {
+  if (props.filters) state.data = { ...props.filters };
   if (props.filters.name == null) {
     emit('filter-changed', { ...props.filters, name: '' });
   }
@@ -91,21 +97,22 @@ onMounted(() => {
           </q-item>
           <q-item v-if="$q.screen.lt.md" class="q-mt-sm overflow-none">
             <q-item-section>
-              <q-btn-group spread>
+              <q-item-label class="q-mb-xs text-caption"> Show </q-item-label>
+              <q-btn-group unelevated spread>
                 <q-btn
-                  :color="'primary'"
+                  :color="state.data.showCleared ? 'primary' : 'info'"
                   ripple
-                  :outline="!state.data.showCleared"
-                  label="Show cleared"
-                  class="no-padding"
+                  rounded
+                  dense
+                  label="Cleared"
                   @click="state.data.showCleared = !state.data.showCleared"
                 />
                 <q-btn
-                  :color="'primary'"
+                  :color="state.data.showFuture ? 'primary' : 'info'"
                   ripple
-                  :outline="!state.data.showFuture"
-                  label="Show future"
-                  class="no-padding"
+                  rounded
+                  dense
+                  label="Future"
                   @click="state.data.showFuture = !state.data.showFuture"
                 />
               </q-btn-group>
