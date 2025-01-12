@@ -56,7 +56,9 @@ const state = reactive<SingleTransactionState>({
 
 const account = computed(() => $store.getters.account($route.params.accountId));
 const autocapitalizeSetting = computed(() => ($q.platform.is.android ? 'words' : 'on'));
-const isClearDisabled = computed(() => (!state.transaction ? false : state.transaction.transactionDate > DateTime.now().toString()));
+const isClearDisabled = computed(() => (!state.transaction
+  ? false
+  : state.transaction.transactionDate > DateTime.now().toString()));
 const existingTransaction = computed(() => !!state.transaction?.id);
 const shouldAutofocus = computed(
   () => !existingTransaction.value && state.transactionNamesList.length > 0
@@ -148,7 +150,7 @@ function doKeyAction(keyEvent: KeyboardEvent) {
       //   break;
       // case 'n':
       //   transactionNotes.value?.focus();
-        // break;
+      // break;
       default:
         break;
     }
@@ -432,38 +434,59 @@ onBeforeUnmount(() => {
             </q-item-section>
           </q-item>
         </div>
-        <q-item v-else>
-          <q-item-section>
-            <p class="text-center text-caption">
-              {{
-                  isClearDisabled ? "Tap to change the transaction type." : "Tap to change the transaction type or cleared status."
-              }}
-            </p>
-            <q-btn-group spread>
-              <q-btn
-                v-if="state.transaction"
-                :color="state.transactionTypeDeposit ? 'primary' : 'accent'"
-                :label="
-                  state.transactionTypeDeposit
-                    ? account.accountType.depositName
-                    : account.accountType.withdrawalName
-                "
-                @click="
-                  state.transactionTypeDeposit = !state.transactionTypeDeposit
-                "
-              />
-              <q-btn
-                v-if="state.transaction"
-                :color="state.transaction.cleared ? 'primary' : 'secondary'"
-                :label="state.transaction.cleared ? 'Cleared' : 'Uncleared'"
-                :disable="isClearDisabled"
-                @click="
-                  state.transaction.cleared = !state.transaction.cleared
-                "
-              />
-            </q-btn-group>
-          </q-item-section>
-        </q-item>
+        <template v-else>
+          <q-item v-if="state.transaction">
+            <q-item-section>
+              <q-item-label class="text-caption q-pb-xs">Type of transaction</q-item-label>
+              <q-btn-group spread unelevated>
+                <q-btn
+                  dense
+                  rounded
+                  :color="state.transactionTypeDeposit ? 'primary' : 'info'"
+                  :label="account.accountType.depositName"
+                  @click="
+                    state.transactionTypeDeposit = true
+                  "
+                />
+                <q-btn
+                  dense
+                  rounded
+                  :color="state.transactionTypeDeposit ? 'info' : 'accent'"
+                  :label="account.accountType.withdrawalName"
+                  @click="
+                    state.transactionTypeDeposit = false
+                  "
+                />
+              </q-btn-group>
+            </q-item-section>
+          </q-item>
+          <q-item  v-if="state.transaction && !isClearDisabled">
+            <q-item-section>
+              <q-item-label class="text-caption q-pb-xs">Cleared</q-item-label>
+              <q-btn-group spread unelevated>
+                <q-btn
+                  dense
+                  rounded
+                  :color="!state.transaction.cleared ? 'warning' : 'info'"
+                  label="Pending"
+                  @click="
+                    state.transaction.cleared = false
+                  "
+                />
+                <q-btn
+                  dense
+                  rounded
+                  :color="state.transaction.cleared ? 'primary' : 'info'"
+                  label="Cleared"
+                  @click="
+                    state.transaction.cleared = true
+                  "
+                />
+              </q-btn-group>
+            </q-item-section>
+          </q-item>
+        </template>
+
         <q-item>
           <q-item-section>
             <input-text
@@ -513,28 +536,32 @@ onBeforeUnmount(() => {
         </q-item>
       </q-list>
     </q-form>
-      <div v-if="state.transaction" class="row">
-        <div class="col-4 col-xs-0"></div>
-        <div class="col-8 col-xs-12 col-8-md text-right">
-          <q-btn-group :spread="$q.screen.lt.md" unelevated class="q-mt-md q-mx-md">
-            <q-btn
-              flat
-              color="info"
-              icon="close"
-              label="cancel"
-              @click="$router.back()"
-            />
-            <q-btn
-              flat
-              color="primary"
-              :icon="existingTransaction ? 'done' : 'add'"
-              :label="existingTransaction ? 'Save' : 'Add'"
-              type="submit"
-              @click="doSaveTransaction"
-            />
-          </q-btn-group>
-        </div>
+    <div v-if="state.transaction" class="row">
+      <div class="col-4 col-xs-0"></div>
+      <div class="col-8 col-xs-12 col-8-md text-right">
+        <q-btn-group
+          :spread="$q.screen.lt.md"
+          unelevated
+          class="q-mt-md q-mx-md"
+        >
+          <q-btn
+            flat
+            color="info"
+            icon="close"
+            label="cancel"
+            @click="$router.back()"
+          />
+          <q-btn
+            flat
+            color="primary"
+            :icon="existingTransaction ? 'done' : 'add'"
+            :label="existingTransaction ? 'Save' : 'Add'"
+            type="submit"
+            @click="doSaveTransaction"
+          />
+        </q-btn-group>
       </div>
+    </div>
     <q-btn
       v-if="existingTransaction"
       flat
