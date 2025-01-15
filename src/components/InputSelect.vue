@@ -1,6 +1,7 @@
 <script setup lang="ts" type="module">
 import { ref, watch } from 'vue';
-import { useQuasar, type QSelect } from 'quasar';
+import type { QSelect } from 'quasar';
+import { useQuasar } from 'quasar';
 
 import type { FilterEventParameters } from 'src/types/interfaces';
 import type { DoneFn, AbortFn } from 'src/types/types';

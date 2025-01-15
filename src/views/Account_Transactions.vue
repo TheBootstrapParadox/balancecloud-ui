@@ -152,10 +152,10 @@ const doRefreshAccount = () => {
 
 const doKeyAction = (evt: KeyboardEvent) => {
   const {
-    key, shiftKey, metaKey, altKey
+    key, ctrlKey, shiftKey, metaKey, altKey
   } = evt;
   if (!filterVisible.value) {
-    if (shiftKey) {
+    if (shiftKey && !ctrlKey && !metaKey && !altKey) {
       switch (key) {
         case 'n':
           doOpenTransaction(null);
@@ -167,7 +167,16 @@ const doKeyAction = (evt: KeyboardEvent) => {
           break;
       }
     }
-    if (!shiftKey && !metaKey && !altKey) {
+    if (ctrlKey && !shiftKey && !altKey && !metaKey) {
+      switch (key) {
+        case ',':
+          $router.push('/app/settings');
+          break;
+        default:
+          break;
+      }
+    }
+    if (!ctrlKey && !shiftKey && !metaKey && !altKey) {
       switch (key) {
         case '[':
           doSwitchAccounts('prev');
@@ -198,11 +207,12 @@ const doOpenHelp = () => {
     title: 'Keyboard Shortcuts',
     message: `
       <div class="text-left">
+        <p><strong>Shift + N</strong> - New transaction</p>
         <p><strong>?</strong> - Show this help</p>
         <p><strong>/</strong> - Toggle filter</p>
-        <p><strong>Shift + N</strong> - New transaction</p>
         <p><strong>[</strong> - Previous account</p>
         <p><strong>]</strong> - Next account</p>
+        <p><strong>Ctrl + ,</strong> - Settings</p>
       </div>
     `,
     html: true
