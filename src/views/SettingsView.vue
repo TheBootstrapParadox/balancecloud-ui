@@ -101,7 +101,6 @@ const accountsList = ((): SettingOptions[] => {
 })();
 
 function doUpdateSetting(setting: Setting, value: string) {
-  console.log(setting, value)
   // eslint-disable-next-line no-param-reassign
   setting.value = value;
 }
@@ -150,17 +149,19 @@ async function doSaveSettings() {
 }
 
 function doAskToDeleteAccount() {
-  $messages
-    .confirm(
+  setTimeout(() => {
+    $messages
+      .confirm(
+        `
+        Time to part ways? That's fine. Not everyone loves BalanceCloud.
+        Deleting your account will remove all data,
+        and you will no longer be able to sync your balance across devices.
+        Deleting your account cannot be undone.
+        Are you sure you want to?
       `
-      Time to part ways? That's fine. Not everyone loves BalanceCloud.
-      Deleting your account will remove all data,
-      and you will no longer be able to sync your balance across devices.
-      Deleting your account cannot be undone.
-      Are you sure you want to?
-    `
-    )
-    .then(doConfirmDelete);
+      )
+      .then(doConfirmDelete);
+  }, 250);
 }
 
 async function doConfirmDelete(shouldDelete: boolean) {
@@ -286,7 +287,8 @@ const buildSettingsView = () => {
         }
       ],
       unelevated: true,
-      ripple: true
+      ripple: true,
+      inactiveColor: 'info'
     },
     {
       title: 'Show Future Balances',
@@ -316,8 +318,9 @@ const buildSettingsView = () => {
       component: 'QBtn',
       color: 'negative',
       icon: 'delete',
-      push: true,
+
       ripple: true,
+      unelevated: true,
       saveDispatch: null,
       disabled: false,
       events: {
