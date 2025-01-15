@@ -61,7 +61,7 @@ const routes = computed(() => [
 </script>
 
 <template>
-  <q-list dense>
+  <q-list>
     <navigation-link v-for="link in routes" :key="link.title" v-bind="link" />
     <q-item clickable ripple @click="$store.dispatch('logout')">
       <q-item-section avatar>

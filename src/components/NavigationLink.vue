@@ -50,7 +50,7 @@ withDefaults(defineProps<NavigationLinkProps>(), {
     :label="title"
     :caption="caption"
   >
-    <q-list dense>
+    <q-list>
       <navigation-link
         v-for="(linkItem,idx) in children"
         :key="idx"
