@@ -101,6 +101,7 @@ const accountsList = ((): SettingOptions[] => {
 })();
 
 function doUpdateSetting(setting: Setting, value: string) {
+  console.log(setting, value)
   // eslint-disable-next-line no-param-reassign
   setting.value = value;
 }
@@ -266,7 +267,7 @@ const buildSettingsView = () => {
     {
       label: 'Theme (Requires restart)',
       labelFor: 'theme',
-      component: 'InputSelect',
+      component: 'InputButtonGroup',
       saveDispatch: 'saveSetting',
       key: 'darkTheme',
       value: $store.getters.settings.darkTheme || 'System',
@@ -284,8 +285,8 @@ const buildSettingsView = () => {
           value: 'Light'
         }
       ],
-      optionLabel: 'label',
-      optionValue: 'value'
+      unelevated: true,
+      ripple: true
     },
     {
       title: 'Show Future Balances',
