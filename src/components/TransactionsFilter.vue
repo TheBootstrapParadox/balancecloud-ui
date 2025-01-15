@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import {
-  reactive, computed, watch, onUpdated
+  reactive, ref, computed, watch, onUpdated
 } from 'vue';
 import { useQuasar } from 'quasar';
 
 import { FilterData } from 'src/types/filter-data';
+import InputText from './InputText.vue';
 
 interface TransactionsFilterProps {
   filters: FilterData;
@@ -22,6 +23,8 @@ const emit = defineEmits<{
 }>();
 
 const props = defineProps<TransactionsFilterProps>();
+
+const transactionName = ref<typeof InputText>(null);
 
 const state = reactive<TransactionFilterState>({
   daysBackMin: 0,
@@ -61,6 +64,7 @@ onUpdated(() => {
   if (props.filters.name == null) {
     emit('filter-changed', { ...props.filters, name: '' });
   }
+  transactionName.value?.focus();
 });
 </script>
 

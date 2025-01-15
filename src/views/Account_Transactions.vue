@@ -196,6 +196,9 @@ const doKeyAction = (evt: KeyboardEvent) => {
       case 'enter':
         doApplyFilters(transactionsFilter.value.filterData);
         break;
+      case 'escape':
+        doCancelTransactionFilter(true);
+        break;
       default:
         break;
     }
