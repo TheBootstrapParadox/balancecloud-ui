@@ -2,7 +2,12 @@
 import { ref, watch } from 'vue';
 import type { QBtn, QBtnGroup } from 'quasar';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+interface ButtonOptions {
+  value: string
+  label: string
+  color?: string
+  inactiveColor?: string
+}
 interface InputButtonGroupProps {
   placeholder?: string
   modelValue: string
@@ -12,9 +17,9 @@ interface InputButtonGroupProps {
   ripple?: boolean
   dense?: boolean
   unelevated?: boolean
-  options: any[]
+  inactiveColor?: string
+  options: ButtonOptions[]
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -22,7 +27,8 @@ const emit = defineEmits<{
 
 const props = withDefaults(defineProps<InputButtonGroupProps>(), {
   placeholder: null,
-  disabled: false
+  disabled: false,
+  inactiveColor: null
 });
 
 const dataValue = ref<string>(props.modelValue);
@@ -56,7 +62,7 @@ watch(() => dataValue.value, () => {
         :rounded="props.rounded"
         :flat="props.flat"
         :ripple="props.ripple"
-        :color="dataValue == button.value ? button.color ?? 'primary' : null"
+        :color="dataValue == button.value ? button.color ?? 'primary' : button.inactiveColor || inactiveColor"
         :text-color="dataValue == button.value ? null : 'dark'"
         @click="dataValue = button.value"
       />
