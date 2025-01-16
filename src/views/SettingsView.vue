@@ -40,6 +40,7 @@ type Setting = {
   optionValue?: string;
   class?: string | string[];
   toggleIndeterminate?: boolean;
+  [key: string]: unknown;
   events?: {
     [key: string]: () => void;
   };
