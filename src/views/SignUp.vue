@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import {
-  inject, onMounted, reactive, ref
-} from 'vue';
+import { inject, onMounted, reactive, ref } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 
@@ -210,6 +208,9 @@ onMounted(() => {
 
 <style lang="scss">
 .sign-up {
+  h2 {
+    color: $secondary;
+  }
   .form-control {
     margin-bottom: 0.5rem;
   }
