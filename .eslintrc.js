@@ -37,6 +37,7 @@ module.exports = {
   ],
 
   plugins: [
+    '@stylistic',
     // https://eslint.vuejs.org/user-guide/#why-doesn-t-it-work-on-vue-file
     // required to lint *.vue files
     'vue'
@@ -86,6 +87,7 @@ module.exports = {
     'comma-dangle': ['error', 'never'],
     'eol-last': 'off',
     'no-use-before-define': 'off',
+    '@stylistic/object-curly-newline': ['warn'],
 
     'vue/script-setup-uses-vars': 'warn',
     '@typescript-eslint/no-unused-vars': 'error',

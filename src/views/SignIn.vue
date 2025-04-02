@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import {
-  ref, reactive, computed, inject
-} from 'vue';
+import { ref, reactive, computed, inject } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
-
+import { useQuasar } from 'quasar';
 import type { Messages } from 'src/utils/messages';
 
 const $router = useRouter();
 const $store = useStore();
 const $messages = inject<Messages>('messages');
+const { screen } = useQuasar();
 
 const isReady = ref(false);
 const isSigningIn = ref(false);
@@ -18,7 +17,13 @@ const form = reactive<{ username: string; password: string }>({
   username: '',
   password: ''
 });
-const showForgotPasswordControl = computed(() => true);
+const iconStyle = computed((): { padding: string; width: string } => {
+  if (screen.height < 500) return { padding: '0rem', width: '5%' };
+  if (screen.height < 800) return { padding: '0rem', width: '30%' };
+  if (screen.height < 900) return { padding: '0.25rem', width: '75%' };
+  if (screen.height < 1000) return { padding: '1rem', width: '85%' };
+  return { padding: '1rem', width: '30%' };
+});
 
 const initialize = () => {
   if ($store.getters.isAuthenticated) {
@@ -60,7 +65,7 @@ const doLogin = async ($evt: Event) => {
     try {
       $evt.preventDefault();
       $evt.stopPropagation();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
       // Do nothing
     }
@@ -116,6 +121,18 @@ initialize();
         leave-active-class="animated slideOutDown"
       >
         <q-page padding class="login">
+          <div
+            :style="`padding-top: ${iconStyle.padding}; padding-bottom: ${iconStyle.padding}`"
+          >
+            <center>
+              <q-img
+                src="/bc.png"
+                :ratio="1"
+                :width="iconStyle.width"
+                alt="BalanceCloud"
+              />
+            </center>
+          </div>
           <div class="row">
             <div class="col-1" />
             <div
@@ -123,11 +140,7 @@ initialize();
               vertical-align="center"
               style="text-align: center"
             >
-              <div style="margin-bottom: 1rem; margin-top: 2rem">
-                <h2 class="q-my-md">BalanceCloud</h2>
-              </div>
               <section v-if="isReady">
-                <div style="margin-bottom: 1rem">Sign in to your account</div>
                 <form novalidate @submit="doLogin">
                   <div class="row">
                     <div class="col">
@@ -152,7 +165,9 @@ initialize();
                         :type="isShowingPassword ? 'text' : 'password'"
                         placeholder="Password"
                         :password-visibility="isShowingPassword"
-                        @toggle-password="isShowingPassword = !isShowingPassword"
+                        @toggle-password="
+                          isShowingPassword = !isShowingPassword
+                        "
                       />
                       <!-- <div v-if="isShowingPassword" class="row">
                         <div
@@ -182,11 +197,10 @@ initialize();
                   <div class="row">
                     <div class="col">
                       <q-btn
-                        v-if="showForgotPasswordControl"
-                        flat
+                        outline
                         ripple
                         color="primary"
-                        class="form-control"
+                        class="form-control no-margin full-width"
                         @click="doSendPasswordReset"
                       >
                         Forgot password?
@@ -197,8 +211,8 @@ initialize();
                     <div class="col">
                       <div
                         style="
-                          margin-top: 1rem;
-                          margin-bottom: 1rem;
+                          margin-top: 0.5rem;
+                          margin-bottom: 0.5rem;
                           font-size: 0.75rem;
                         "
                       >
@@ -208,7 +222,7 @@ initialize();
                         flat
                         ripple
                         color="primary"
-                        class="form-control"
+                        class="form-control no-margin"
                         @click="$router.push('signup')"
                       >
                         Sign up now for free
@@ -223,7 +237,7 @@ initialize();
             </div>
             <div class="col-1" />
           </div>
-          <div class="row balance-footer">
+          <div v-if="screen.height > 500" class="row balance-footer">
             <div class="col">
               <div style="font-size: 0.875rem; text-align: center">
                 Need help?<br />
@@ -241,6 +255,10 @@ initialize();
 .login {
   .form-control {
     margin-bottom: 0.5rem;
+
+    .no-margin {
+      margin: 0;
+    }
   }
 
   &.page--material {
