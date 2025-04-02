@@ -13,7 +13,7 @@ const $q = useQuasar();
 const isNavOpen = ref(false);
 
 const title = computed(
-  () => `${process.env.DEV ? 'DEV:' : ''}${$store.state.toolbar.title}`
+  () => `${process.env.DEV ? '' : ''}${$store.state.toolbar.title}`
 );
 const isBigEnoughToShowNav = computed(() => $q.screen.width >= 700);
 const toolbar = computed(() => $store.state.toolbar);
@@ -22,7 +22,8 @@ const backArrowIcon = computed(
 );
 const navWidth = computed(() => {
   const w = $q.screen.width;
-  const computedWidth = $q.screen.width > $q.screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
+  const computedWidth =
+    $q.screen.width > $q.screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
   return Math.round(Math.round(computedWidth));
 });
 
@@ -32,9 +33,7 @@ const doToggleNav = () => {
 };
 
 const doEmitKeyEvent = ($event: KeyboardEvent) => {
-  const {
-    isTrusted, ctrlKey, metaKey, shiftKey, target
-  } = $event;
+  const { isTrusted, ctrlKey, metaKey, shiftKey, target } = $event;
   const key = $event.key.toLowerCase();
   if ($event.altKey || $event.ctrlKey) {
     $event.preventDefault();
@@ -100,19 +99,51 @@ onBeforeUnmount(() => {
       </q-bar>
 
       <q-toolbar v-else>
-        <q-btn v-if="toolbar.isBackButtonVisible" flat dense round aria-label="Back" :icon="backArrowIcon" @click="doGoBack" />
-        <q-btn v-if="!isBigEnoughToShowNav" flat dense round icon="menu" aria-label="Menu" @click="doToggleNav" />
+        <q-btn
+          v-if="toolbar.isBackButtonVisible"
+          flat
+          dense
+          round
+          aria-label="Back"
+          :icon="backArrowIcon"
+          @click="doGoBack"
+        />
+        <q-btn
+          v-if="!isBigEnoughToShowNav"
+          flat
+          dense
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="doToggleNav"
+        />
         <!-- <q-space /> -->
         <q-toolbar-title>
           {{ title }}
         </q-toolbar-title>
         <!-- <q-space /> -->
 
-        <q-btn v-for="(button, idx) in toolbar.actions" :key="idx" flat dense round :icon="button.icon" class="q-mr-sm" @click="button.clickHandler" />
+        <q-btn
+          v-for="(button, idx) in toolbar.actions"
+          :key="idx"
+          flat
+          dense
+          round
+          :icon="button.icon"
+          class="q-mr-sm"
+          @click="button.clickHandler"
+        />
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="isNavOpen" bordered show-if-above :width="navWidth" :breakpoint="699" :content-class="$q.dark.isActive ? '' : 'bg-grey-1'">
+    <q-drawer
+      v-model="isNavOpen"
+      bordered
+      show-if-above
+      :width="navWidth"
+      :breakpoint="699"
+      :content-class="$q.dark.isActive ? '' : 'bg-grey-1'"
+    >
       <main-navigation />
     </q-drawer>
 

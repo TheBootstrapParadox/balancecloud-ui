@@ -22,6 +22,7 @@ const iconStyle = computed((): { padding: string; width: string } => {
   if (screen.height < 800) return { padding: '0rem', width: '30%' };
   if (screen.height < 900) return { padding: '0.25rem', width: '75%' };
   if (screen.height < 1000) return { padding: '1rem', width: '85%' };
+  if (screen.width > 1200) return { padding: '0rem', width: '256px' };
   return { padding: '1rem', width: '30%' };
 });
 
