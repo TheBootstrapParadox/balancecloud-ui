@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import {
-  reactive, ref, computed, watch, onUpdated
-} from 'vue';
+import { reactive, ref, computed, watch } from 'vue';
 import { useQuasar } from 'quasar';
+import { useStore } from 'vuex';
 
 import { FilterData } from 'src/types/filter-data';
 import InputText from './InputText.vue';
 
 interface TransactionsFilterProps {
-  filters: FilterData;
+  show: boolean;
+  modelValue: FilterData;
 }
 
 interface TransactionFilterState {
@@ -19,7 +19,8 @@ interface TransactionFilterState {
 
 const emit = defineEmits<{
   'cancel': [cancelled: boolean];
-  'filter-changed': [data: FilterData];
+  'submit': [data: FilterData];
+  'update:modelValue': [data: FilterData];
 }>();
 
 const props = defineProps<TransactionsFilterProps>();
@@ -29,7 +30,7 @@ const transactionName = ref<typeof InputText>(null);
 const state = reactive<TransactionFilterState>({
   daysBackMin: 0,
   daysBackMax: 180,
-  data: { ...props.filters }
+  data: { ...props.modelValue }
 });
 
 const daysBack = computed(() => {
@@ -41,13 +42,38 @@ const daysBack = computed(() => {
   }
 });
 
+const doEmitFilter = () => {
+  console.log(state.data);
+  emit('update:modelValue', { ...state.data });
+  emit('submit', { ...state.data });
+};
+
 defineExpose({ filterData: state.data });
+const $store = useStore();
 const $q = useQuasar();
 
 watch(
   () => state.data.daysBack,
   () => {
     state.data.daysBack = Number(state.data.daysBack);
+  }
+);
+
+watch(
+  () => $store.getters.latestKey,
+  (keyEvent) => {
+    const { key, ctrlKey, shiftKey, metaKey, altKey } = keyEvent;
+    if (ctrlKey || shiftKey || metaKey || altKey) return;
+    switch (key) {
+      case 'enter':
+        doEmitFilter();
+        break;
+      case 'escape':
+        emit('cancel', true);
+        break;
+      default:
+        break;
+    }
   }
 );
 
@@ -59,17 +85,22 @@ watch(
   }
 );
 
-onUpdated(() => {
-  if (props.filters) state.data = { ...props.filters };
-  if (props.filters.name == null) {
-    emit('filter-changed', { ...props.filters, name: '' });
+watch(
+  () => props.show,
+  () => {
+    if (!props.show) return;
+    // For compatibility with an older version, so that null is not persisted throughout the app
+    if (props.modelValue.name == null) {
+      emit('update:modelValue', { ...props.modelValue, name: '' });
+    }
+    state.data = { ...props.modelValue };
+    transactionName.value?.focus();
   }
-  transactionName.value?.focus();
-});
+);
 </script>
 
 <template>
-  <q-slide-transition appear>
+  <q-slide-transition v-show="show" appear>
     <q-card bordered class="tf shadow-1" @keyup.escape="emit('cancel', true)">
       <q-card-section>
         <q-list dense>
@@ -156,7 +187,7 @@ onUpdated(() => {
             color="primary"
             icon="check"
             label="Filter"
-            @click="emit('filter-changed', state.data)"
+            @click="doEmitFilter"
           />
         </q-btn-group>
       </q-card-actions>
@@ -167,7 +198,7 @@ onUpdated(() => {
 <style lang="scss">
 .tf {
   position: absolute;
-  top:00px;
+  top: 00px;
   z-index: 10;
   width: 100%;
 }

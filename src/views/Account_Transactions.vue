@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import {
+  computed,
+  nextTick,
+  onMounted,
+  onBeforeMount,
+  onBeforeUnmount,
   ref,
   reactive,
-  computed,
-  watch,
-  onMounted,
-  onBeforeUnmount,
-  nextTick,
-  onBeforeMount
+  watch
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute, RouteLocationNormalizedLoaded } from 'vue-router';
-import {
-  dom, QInfiniteScroll, QPage, QScrollArea, useQuasar
-} from 'quasar';
+import { dom, QInfiniteScroll, QPage, QScrollArea, useQuasar } from 'quasar';
 import { DateTime } from 'luxon';
 
 import api from 'src/api';
@@ -55,21 +53,25 @@ const infiniteScroller = ref<typeof QInfiniteScroll>(null);
 const scrollArea = ref<typeof QScrollArea>(null);
 
 const doingLoad = ref<boolean>(false);
-const account = computed<Account>(() => $store.getters.accounts?.find(
-  (a: { id: string | string[] }) => a.id === accountId.value
-));
+const account = computed<Account>(() =>
+  $store.getters.accounts?.find(
+    (a: { id: string | string[] }) => a.id === accountId.value
+  )
+);
 
 const transactionsList = reactive<TransactionsList>({
   transactions: [],
   count: 0
 });
-const filters = ref<FilterData>({
-  name: '',
-  showCleared: false,
-  showFuture: true,
-  daysBack: 0,
-  minDate: null,
-  maxDate: null
+const filters = defineModel<FilterData>({
+  default: () => ({
+    name: '',
+    showCleared: false,
+    showFuture: true,
+    daysBack: 0,
+    minDate: null,
+    maxDate: null
+  })
 });
 const cleanFilters = ref<FilterData>(null);
 const filterVisible = ref<boolean>(false);
@@ -114,7 +116,8 @@ watch(
 
 watch(
   () => filters.value,
-  (f) => {
+  (f, p) => {
+    Storage.setJSON('accountTransactionsFiltersOld', p);
     Storage.setJSON('accountTransactionsFilters', f);
   },
   { deep: true }
@@ -151,53 +154,40 @@ const doRefreshAccount = () => {
 };
 
 const doKeyAction = (evt: KeyboardEvent) => {
-  const {
-    key, ctrlKey, shiftKey, metaKey, altKey
-  } = evt;
-  if (!filterVisible.value) {
-    if (shiftKey && !ctrlKey && !metaKey && !altKey) {
-      switch (key) {
-        case 'n':
-          doOpenTransaction(null);
-          break;
-        case '?':
-          doOpenHelp();
-          break;
-        default:
-          break;
-      }
-    }
-    if (ctrlKey && !shiftKey && !altKey && !metaKey) {
-      switch (key) {
-        case ',':
-          $router.push('/app/settings');
-          break;
-        default:
-          break;
-      }
-    }
-    if (!ctrlKey && !shiftKey && !metaKey && !altKey) {
-      switch (key) {
-        case '[':
-          doSwitchAccounts('prev');
-          break;
-        case ']':
-          doSwitchAccounts('next');
-          break;
-        case '/':
-          doToggleFilterTransactions();
-          break;
-        default:
-          break;
-      }
-    }
-  } else {
+  const { key, ctrlKey, shiftKey, metaKey, altKey } = evt;
+  if (filterVisible.value) return;
+
+  if (shiftKey && !ctrlKey && !metaKey && !altKey) {
     switch (key) {
-      case 'enter':
-        doApplyFilters(transactionsFilter.value.filterData);
+      case 'n':
+        doOpenTransaction(null);
         break;
-      case 'escape':
-        doCancelTransactionFilter(true);
+      case '?':
+        doOpenHelp();
+        break;
+      default:
+        break;
+    }
+  }
+  if (ctrlKey && !shiftKey && !altKey && !metaKey) {
+    switch (key) {
+      case ',':
+        $router.push('/app/settings');
+        break;
+      default:
+        break;
+    }
+  }
+  if (!ctrlKey && !shiftKey && !metaKey && !altKey) {
+    switch (key) {
+      case '[':
+        doSwitchAccounts('prev');
+        break;
+      case ']':
+        doSwitchAccounts('next');
+        break;
+      case '/':
+        doToggleFilterTransactions();
         break;
       default:
         break;
@@ -227,9 +217,10 @@ const doSwitchAccounts = (direction: 'next' | 'prev') => {
     (a: { id: string }) => a.id === account.value.id
   );
   // eslint-disable-next-line no-nested-ternary
-  const destinationIndex = direction === 'next'
-    ? (accountIndex + 1) % $store.getters.accounts.length
-    : accountIndex - 1 < 0
+  const destinationIndex =
+    direction === 'next'
+      ? (accountIndex + 1) % $store.getters.accounts.length
+      : accountIndex - 1 < 0
       ? $store.getters.accounts.length - 1
       : accountIndex - 1;
   $router.replace(
@@ -304,11 +295,19 @@ const doToggleFilterTransactions = () => {
 };
 
 const doRemoveTransactionNameFilter = () => {
-  filters.value.name = '';
+  const oldFilter = Storage.getJSON(
+    'accountTransactionsFiltersOld'
+  ) as FilterData;
+  if (oldFilter && oldFilter.name != filters.value.name) {
+    filters.value = { ...oldFilter };
+  } else {
+    filters.value.name = '';
+  }
   doApplyFilters(filters.value);
 };
 
 const doApplyFilters = (newFilters: FilterData) => {
+  console.log('doApplyFilters', newFilters);
   Storage.setJSON('accountTransactionsFilters', filters.value);
   filters.value = newFilters;
   filterVisible.value = false;
@@ -387,13 +386,15 @@ const parseFilters = () => {
     take: 0
   };
   if (filters.value) {
-    if (filters.value.showCleared != null) queryFilter.showCleared = filters.value.showCleared;
+    if (filters.value.showCleared != null)
+      queryFilter.showCleared = filters.value.showCleared;
     if (filters.value.daysBack && !filters.value.minDate) {
       queryFilter.minDate = DateTime.utc()
         .minus({ days: filters.value.daysBack })
         .toString();
     }
-    if (!filters.value.showFuture) queryFilter.maxDate = DateTime.utc().toString();
+    if (!filters.value.showFuture)
+      queryFilter.maxDate = DateTime.utc().toString();
     if (filters.value.name) queryFilter.name = filters.value.name;
     if (paging.skip > 0) {
       queryFilter.skip = paging.skip * paging.take;
@@ -504,16 +505,20 @@ onBeforeUnmount(() => {
 <template>
   <q-page ref="root" class="accounts-transactions" :style-fn="stylePage">
     <transactions-filter
-      v-show="filterVisible"
       ref="transactionsFilter"
-      :filters="filters"
-      @filter-changed="doApplyFilters"
+      v-model="filters"
+      :show="filterVisible"
+      @submit="doApplyFilters"
       @cancel="doCancelTransactionFilter"
     />
 
     <skeleton-list v-if="!isReady" :length="15" />
 
-    <q-scroll-area ref="scrollArea" :class="{dimmed: filterVisible}" :style="`height: ${pageHeight}px`">
+    <q-scroll-area
+      ref="scrollArea"
+      :class="{ dimmed: filterVisible }"
+      :style="`height: ${pageHeight}px`"
+    >
       <q-infinite-scroll
         v-if="isReady"
         ref="infiniteScroller"
@@ -542,15 +547,11 @@ onBeforeUnmount(() => {
           ripple
           :color="!transactionsToClear.size ? 'secondary' : 'primary'"
           label="Clear Selected Transactions"
-          style="width:100%; position:sticky; z-index:60; top:4.5rem;"
+          style="width: 100%; position: sticky; z-index: 60; top: 4.5rem"
           @click="doClearSelectedTransactions"
         />
         <q-pull-to-refresh @refresh="doRefreshPage">
-          <q-list
-            v-if="account.balance && transactionsList?.transactions.length"
-            bordered
-            separator
-          >
+          <q-list v-if="account.balance" bordered separator>
             <!-- Filter info -->
             <q-item v-if="filters.name" class="transaction-filter-name-header">
               <q-item-section>
