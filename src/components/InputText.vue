@@ -18,6 +18,10 @@ const emit = defineEmits<{
 
 const inputValue = ref(props.modelValue);
 const input = ref(null);
+watch(() => props.modelValue, (newValue) => {
+  inputValue.value = newValue;
+});
+
 watch(() => inputValue.value, () => {
   emit('update:modelValue', inputValue.value);
 });
