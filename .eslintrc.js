@@ -33,7 +33,11 @@ module.exports = {
     'prettier',
 
     // AirBNB style guide, just so I can mess everything up again!
-    'airbnb-base'
+    'airbnb-base',
+
+    // Add Cypress-specific lint rules, globals and Cypress plugin
+    // See https://github.com/cypress-io/eslint-plugin-cypress#rules
+    'plugin:cypress/recommended',
   ],
 
   plugins: [
