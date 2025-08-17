@@ -14,5 +14,9 @@
     "options": [
       "ui"
     ]
+  },
+  "@quasar/testing-e2e-cypress": {
+    "port": "8090",
+    "options": []
   }
 }

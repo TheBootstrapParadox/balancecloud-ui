@@ -4,6 +4,7 @@ import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import type { Messages } from 'src/utils/messages';
+import InputPassword from 'src/components/InputPassword.vue';
 
 const $router = useRouter();
 const $store = useStore();
