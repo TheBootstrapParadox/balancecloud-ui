@@ -210,6 +210,7 @@ const store: Module<AuthState, unknown> = {
       await db.transactions.clear();
       await db.transactionNames.clear();
       await db.keyValue.clear();
+      await db.pendingOps.clear();
 
       Router.replace('/signin');
     }

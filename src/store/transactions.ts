@@ -11,6 +11,7 @@ const store: Module<TransactionsState, unknown> = {
   }),
   mutations: {
     SAVE_TRANSACTION_NAMES(state, items) {
+      // localStorage persistence removed: IndexedDB is now the primary store (see fetchTransactionNames)
       state.transactionNames = items;
     }
   },

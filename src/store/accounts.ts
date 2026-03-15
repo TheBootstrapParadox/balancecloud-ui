@@ -1,9 +1,11 @@
 import api from 'src/api/index';
 import { db } from 'src/services/localDb';
+import { enqueue } from 'src/services/syncQueue';
 import { FilterQueryData } from 'src/types/filter-data';
 import { Account, Transaction, Uuid } from 'src/types/models';
 import { uuid4 } from 'src/utils/random';
 import { ActionContext, Module } from 'vuex';
+import type { AxiosError } from 'axios';
 import type { AccountState } from './interfaces';
 
 const store: Module<AccountState, unknown> = {
@@ -47,6 +49,36 @@ const store: Module<AccountState, unknown> = {
         state.transactions.push(stateTransactions);
       } else {
         stateTransactions.transactions = transactions;
+      }
+    },
+
+    UPSERT_TRANSACTION(
+      state: AccountState,
+      { accountId, transaction }: { accountId: string; transaction: Transaction }
+    ) {
+      let stateTransactions = state.transactions.find((i) => i.accountId === accountId);
+      if (!stateTransactions) {
+        stateTransactions = { accountId, transactions: [transaction] };
+        state.transactions.push(stateTransactions);
+      } else {
+        const idx = stateTransactions.transactions.findIndex((t) => t.id === transaction.id);
+        if (idx >= 0) {
+          stateTransactions.transactions.splice(idx, 1, transaction);
+        } else {
+          stateTransactions.transactions.unshift(transaction);
+        }
+      }
+    },
+
+    REMOVE_TRANSACTION(
+      state: AccountState,
+      { accountId, transactionId }: { accountId: string; transactionId: string }
+    ) {
+      const stateTransactions = state.transactions.find((i) => i.accountId === accountId);
+      if (stateTransactions) {
+        stateTransactions.transactions = stateTransactions.transactions.filter(
+          (t) => t.id !== transactionId
+        );
       }
     },
 
@@ -141,6 +173,116 @@ const store: Module<AccountState, unknown> = {
         return { accountId, transactions, count };
       } finally {
         dispatch('setSyncingState', false);
+      }
+    },
+
+    async createTransaction(
+      { commit, dispatch, getters }: ActionContext<AccountState, unknown>,
+      transaction: Transaction
+    ) {
+      const t = { ...transaction, id: transaction.id || uuid4() };
+
+      // Optimistically persist to IndexedDB and Vuex state
+      await db.transactions.put({ ...t, accountId: t.accountId });
+      commit('UPSERT_TRANSACTION', { accountId: t.accountId, transaction: t });
+
+      if (getters.isOnline) {
+        try {
+          const { data } = await api.post('/transactions', t);
+          const serverTx = { ...data, accountId: t.accountId };
+          // If the server assigned a different id, remove the temp record
+          if (data.id !== t.id) {
+            await db.transactions.delete(t.id);
+            commit('REMOVE_TRANSACTION', { accountId: t.accountId, transactionId: t.id });
+          }
+          await db.transactions.put(serverTx);
+          commit('UPSERT_TRANSACTION', { accountId: t.accountId, transaction: serverTx });
+          return data;
+        } catch (e) {
+          if (!(e as AxiosError).response) {
+            // Network failure: enqueue for later sync
+            await enqueue({ method: 'POST', url: '/transactions', body: t });
+            dispatch('updatePendingOpsCount');
+          } else {
+            // Server-side validation error: revert optimistic write
+            await db.transactions.delete(t.id);
+            commit('REMOVE_TRANSACTION', { accountId: t.accountId, transactionId: t.id });
+            throw e;
+          }
+        }
+      } else {
+        await enqueue({ method: 'POST', url: '/transactions', body: t });
+        dispatch('updatePendingOpsCount');
+      }
+      return t;
+    },
+
+    async updateTransaction(
+      { commit, dispatch, getters }: ActionContext<AccountState, unknown>,
+      transaction: Transaction
+    ) {
+      const t = { ...transaction };
+      const original = await db.transactions.get(t.id);
+
+      // Optimistically update locally
+      await db.transactions.put({ ...t, accountId: t.accountId });
+      commit('UPSERT_TRANSACTION', { accountId: t.accountId, transaction: t });
+
+      if (getters.isOnline) {
+        try {
+          await api.put(`/transactions/${t.id}`, t);
+          return t;
+        } catch (e) {
+          if (!(e as AxiosError).response) {
+            // Network failure: enqueue for later sync
+            await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t });
+            dispatch('updatePendingOpsCount');
+          } else {
+            // Server-side error: revert
+            if (original) {
+              await db.transactions.put(original);
+              commit('UPSERT_TRANSACTION', { accountId: t.accountId, transaction: original });
+            }
+            throw e;
+          }
+        }
+      } else {
+        await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t });
+        dispatch('updatePendingOpsCount');
+      }
+      return t;
+    },
+
+    async deleteTransaction(
+      { commit, dispatch, getters }: ActionContext<AccountState, unknown>,
+      { accountId, transactionId }: { accountId: string; transactionId: string }
+    ) {
+      const original = await db.transactions.get(transactionId);
+
+      // Optimistically remove locally
+      await db.transactions.delete(transactionId);
+      commit('REMOVE_TRANSACTION', { accountId, transactionId });
+
+      if (getters.isOnline) {
+        try {
+          await api.delete(`/transactions/${transactionId}`);
+        } catch (e) {
+          if (!(e as AxiosError).response) {
+            // Network failure: enqueue for later sync
+            await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` });
+            dispatch('updatePendingOpsCount');
+          } else {
+            // Server-side error: revert
+            if (original) {
+              await db.transactions.put(original);
+              commit('UPSERT_TRANSACTION', { accountId, transaction: original });
+            }
+            throw e;
+          }
+        }
+      } else {
+        await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` });
+        dispatch('updatePendingOpsCount');
       }
     }
   },

@@ -68,12 +68,25 @@ const initialize = () => {
   setDarkModePreference();
 };
 
+const doFlushPendingOps = () => {
+  $store.dispatch('setOnlineState', true);
+  $store.dispatch('flushPendingOps');
+};
+
+const doSetOffline = () => {
+  $store.dispatch('setOnlineState', false);
+};
+
 onMounted(() => {
   // window.Quasar = $q;
+  window.addEventListener('online', doFlushPendingOps);
+  window.addEventListener('offline', doSetOffline);
   initialize();
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener('online', doFlushPendingOps);
+  window.removeEventListener('offline', doSetOffline);
   const { pause, resume } = process.env.DEVICE_APP_EVENTS;
   if (pause) {
     document.removeEventListener(pause, doPauseRefresh);
