@@ -11,7 +11,6 @@ const store: Module<TransactionsState, unknown> = {
   }),
   mutations: {
     SAVE_TRANSACTION_NAMES(state, items) {
-      Storage.setJSON('transactionNames', items);
       state.transactionNames = items;
     }
   },
@@ -28,7 +27,7 @@ const store: Module<TransactionsState, unknown> = {
         return localNames;
       }
 
-      // Fall back to localStorage
+      // Fall back to localStorage for existing users during migration
       if (!Storage.has('transactionNames')) {
         return [];
       }
