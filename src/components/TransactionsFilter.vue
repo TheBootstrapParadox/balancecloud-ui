@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { reactive, ref, computed, watch } from 'vue';
+import {
+  reactive, ref, computed, watch
+} from 'vue';
 import { useQuasar } from 'quasar';
 import { useStore } from 'vuex';
 
@@ -62,7 +64,9 @@ watch(
 watch(
   () => $store.getters.latestKey,
   (keyEvent) => {
-    const { key, ctrlKey, shiftKey, metaKey, altKey } = keyEvent;
+    const {
+      key, ctrlKey, shiftKey, metaKey, altKey
+    } = keyEvent;
     if (ctrlKey || shiftKey || metaKey || altKey) return;
     switch (key) {
       case 'enter':

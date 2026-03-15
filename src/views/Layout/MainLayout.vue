@@ -25,8 +25,7 @@ const backArrowIcon = computed(
 );
 const navWidth = computed(() => {
   const w = $q.screen.width;
-  const computedWidth =
-    $q.screen.width > $q.screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
+  const computedWidth = $q.screen.width > $q.screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
   return Math.round(Math.round(computedWidth));
 });
 
@@ -36,7 +35,9 @@ const doToggleNav = () => {
 };
 
 const doEmitKeyEvent = ($event: KeyboardEvent) => {
-  const { isTrusted, ctrlKey, metaKey, shiftKey, target } = $event;
+  const {
+    isTrusted, ctrlKey, metaKey, shiftKey, target
+  } = $event;
   const key = $event.key.toLowerCase();
   if ($event.altKey || $event.ctrlKey) {
     $event.preventDefault();

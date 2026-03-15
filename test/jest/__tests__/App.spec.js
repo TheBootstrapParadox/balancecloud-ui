@@ -16,7 +16,6 @@ const components = Object.keys(All).reduce((object, key) => {
 }, {});
 
 describe('Mount Quasar', () => {
-
   const localVue = createLocalVue();
   localVue.use(Vuex);
   localVue.use(Quasar, { components }); // , lang: langEn
@@ -25,7 +24,7 @@ describe('Mount Quasar', () => {
     localVue,
     store
   });
-  const vm = wrapper.vm;
+  const { vm } = wrapper;
 
   it('has a created hook', () => {
     expect(typeof vm.loadAdSense).toBe('function');

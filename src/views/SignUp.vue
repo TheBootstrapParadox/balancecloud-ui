@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { inject, onMounted, reactive, ref } from 'vue';
+import {
+  inject, onMounted, reactive, ref
+} from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 
@@ -220,8 +222,9 @@ onMounted(() => {
   }
 
   .balance-footer {
-    width: 100%;
     position: absolute;
+    left: 0;
+    right: 0;
     bottom: 2rem;
   }
 }

@@ -11,7 +11,9 @@ import {
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute, RouteLocationNormalizedLoaded } from 'vue-router';
-import { dom, QInfiniteScroll, QPage, QScrollArea, useQuasar } from 'quasar';
+import {
+  dom, QInfiniteScroll, QPage, QScrollArea, useQuasar
+} from 'quasar';
 import { DateTime } from 'luxon';
 
 import Storage from 'src/utils/storage';
@@ -52,11 +54,9 @@ const infiniteScroller = ref<typeof QInfiniteScroll>(null);
 const scrollArea = ref<typeof QScrollArea>(null);
 
 const doingLoad = ref<boolean>(false);
-const account = computed<Account>(() =>
-  $store.getters.accounts?.find(
-    (a: { id: string | string[] }) => a.id === accountId.value
-  )
-);
+const account = computed<Account>(() => $store.getters.accounts?.find(
+  (a: { id: string | string[] }) => a.id === accountId.value
+));
 
 const transactionsList = reactive<TransactionsList>({
   transactions: [],
@@ -153,7 +153,9 @@ const doRefreshAccount = () => {
 };
 
 const doKeyAction = (evt: KeyboardEvent) => {
-  const { key, ctrlKey, shiftKey, metaKey, altKey } = evt;
+  const {
+    key, ctrlKey, shiftKey, metaKey, altKey
+  } = evt;
   if (filterVisible.value) return;
 
   if (shiftKey && !ctrlKey && !metaKey && !altKey) {
@@ -216,10 +218,9 @@ const doSwitchAccounts = (direction: 'next' | 'prev') => {
     (a: { id: string }) => a.id === account.value.id
   );
   // eslint-disable-next-line no-nested-ternary
-  const destinationIndex =
-    direction === 'next'
-      ? (accountIndex + 1) % $store.getters.accounts.length
-      : accountIndex - 1 < 0
+  const destinationIndex = direction === 'next'
+    ? (accountIndex + 1) % $store.getters.accounts.length
+    : accountIndex - 1 < 0
       ? $store.getters.accounts.length - 1
       : accountIndex - 1;
   $router.replace(
@@ -384,15 +385,13 @@ const parseFilters = () => {
     take: 0
   };
   if (filters.value) {
-    if (filters.value.showCleared != null)
-      queryFilter.showCleared = filters.value.showCleared;
+    if (filters.value.showCleared != null) queryFilter.showCleared = filters.value.showCleared;
     if (filters.value.daysBack && !filters.value.minDate) {
       queryFilter.minDate = DateTime.utc()
         .minus({ days: filters.value.daysBack })
         .toString();
     }
-    if (!filters.value.showFuture)
-      queryFilter.maxDate = DateTime.utc().toString();
+    if (!filters.value.showFuture) queryFilter.maxDate = DateTime.utc().toString();
     if (filters.value.name) queryFilter.name = filters.value.name;
     if (paging.skip > 0) {
       queryFilter.skip = paging.skip * paging.take;

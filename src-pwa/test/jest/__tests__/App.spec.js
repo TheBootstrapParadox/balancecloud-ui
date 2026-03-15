@@ -24,7 +24,7 @@ describe('Mount Quasar', () => {
     localVue,
     store
   });
-  const vm = wrapper.vm;
+  const { vm } = wrapper;
 
   it('has a created hook', () => {
     expect(typeof vm.loadAdSense).toBe('function');
