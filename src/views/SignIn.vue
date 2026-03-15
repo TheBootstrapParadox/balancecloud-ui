@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, reactive, computed, inject } from 'vue';
+import {
+  ref, reactive, computed, inject
+} from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
@@ -21,10 +23,13 @@ const form = reactive<{ username: string; password: string }>({
 const iconStyle = computed((): { padding: string; width: string } => {
   if (screen.height < 500) return { padding: '0rem', width: '5%' };
   if (screen.height < 800) return { padding: '0rem', width: '30%' };
-  if (screen.height < 900) return { padding: '0.25rem', width: '75%' };
-  if (screen.height < 1000) return { padding: '1rem', width: '85%' };
-  if (screen.width > 1200) return { padding: '0rem', width: '256px' };
+  if (screen.height < 1000) return { padding: '1rem', width: '256px' };
   return { padding: '1rem', width: '30%' };
+});
+const formColumns = computed((): { borderCol: string, formCol: string } => {
+  if (screen.width < 500) return { borderCol: 'col-0', formCol: 'col-12' };
+  if (screen.width < 700) return { borderCol: 'col-1', formCol: 'col-10' };
+  return { borderCol: 'col-3', formCol: 'col-6' };
 });
 
 const initialize = () => {
@@ -136,10 +141,10 @@ initialize();
             </center>
           </div>
           <div class="row">
-            <div class="col-1" />
+            <div :class="`${formColumns.borderCol}`" />
             <div
-              class="col-10"
               vertical-align="center"
+              :class="`${formColumns.formCol}`"
               style="text-align: center"
             >
               <section v-if="isReady">
@@ -237,7 +242,7 @@ initialize();
                 <q-linear-progress indeterminate size="md" color="primary" />
               </section>
             </div>
-            <div class="col-1" />
+            <div :class="`${formColumns.borderCol}`" />
           </div>
           <div v-if="screen.height > 500" class="row balance-footer">
             <div class="col">

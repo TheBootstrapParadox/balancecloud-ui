@@ -5,6 +5,7 @@ import Router from 'src/router/index';
 import parseJwt from 'src/utils/jwt';
 import type { AuthState, ErrorResponse } from 'src/store/interfaces';
 import type { AxiosError } from 'axios';
+import { db } from 'src/services/localDb';
 
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
@@ -75,7 +76,9 @@ const store: Module<AuthState, unknown> = {
       (window as unknown as { token: Record<string, string> }).token = token;
       if (!isExpired && !force) return;
 
-      const refreshToken = Storage.get('refreshToken');
+      // Try IndexedDB first, then fall back to localStorage for migration
+      const storedEntry = await db.keyValue.get('refreshToken');
+      const refreshToken = (storedEntry?.value as string) || Storage.get<string>('refreshToken');
       if (refreshToken) {
         commit('SET_REFRESH_TOKEN', refreshToken);
         try {
@@ -135,11 +138,14 @@ const store: Module<AuthState, unknown> = {
       dispatch('setAuthTokens', data);
     },
 
-    setAuthTokens({ commit, dispatch }, data) {
+    async setAuthTokens({ commit, dispatch }, data) {
       if (!data) {
         throw new Error('An unexpected error occurred after sign-in.');
       }
 
+      // Persist tokens to IndexedDB (primary) and keep localStorage for migration fallback
+      await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
+      await db.keyValue.put({ key: 'refreshToken', value: data.refreshToken });
       Storage.set('accessToken', data.accessToken);
       Storage.set('refreshToken', data.refreshToken);
       commit('SET_ACCESS_TOKEN', data.accessToken);
@@ -165,6 +171,7 @@ const store: Module<AuthState, unknown> = {
             'An unexpected error occurred during authentication.'
           );
         }
+        await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
         Storage.set('accessToken', data.accessToken);
         commit('SET_ACCESS_TOKEN', data.accessToken);
         dispatch('getCurrentUser');
@@ -197,6 +204,13 @@ const store: Module<AuthState, unknown> = {
       Storage.remove('refreshToken');
       Storage.remove('user');
       Storage.remove('settings');
+
+      // Clear all local IndexedDB data on sign-out
+      await db.accounts.clear();
+      await db.transactions.clear();
+      await db.transactionNames.clear();
+      await db.keyValue.clear();
+      await db.pendingOps.clear();
 
       Router.replace('/signin');
     }

@@ -5,18 +5,21 @@ import { useStore } from 'vuex';
 import { useQuasar } from 'quasar';
 
 import MainNavigation from 'src/views/Layout/MainNavigation.vue';
+import useOnlineStatus from 'src/composables/useOnlineStatus';
 
 const $router = useRouter();
 const $store = useStore();
 const $q = useQuasar();
 
 const isNavOpen = ref(false);
+const { isOnline } = useOnlineStatus();
 
 const title = computed(
   () => `${process.env.DEV ? '' : ''}${$store.state.toolbar.title}`
 );
 const isBigEnoughToShowNav = computed(() => $q.screen.width >= 700);
 const toolbar = computed(() => $store.state.toolbar);
+const isSyncing = computed(() => $store.getters.isSyncing);
 const backArrowIcon = computed(
   () => `arrow_back${$q.platform.is.ios ? '_ios' : ''}`
 );
@@ -63,6 +66,16 @@ onBeforeUnmount(() => {
 <template>
   <q-layout view="HHh Lpr fFf">
     <q-header elevated>
+      <q-banner
+        v-if="!isOnline"
+        dense
+        class="bg-warning text-dark text-center"
+        data-cy="offline-banner"
+      >
+        <q-icon name="cloud_off" class="q-mr-xs" />
+        You are offline – showing locally cached data
+      </q-banner>
+
       <q-bar v-if="$q.platform.is.electron" class="q-electron-drag">
         <q-btn
           v-if="toolbar.isBackButtonVisible"
@@ -85,6 +98,14 @@ onBeforeUnmount(() => {
         <q-toolbar-title class="non-selectable">
           {{ title }}
         </q-toolbar-title>
+
+        <q-spinner
+          v-if="isSyncing"
+          color="white"
+          size="1em"
+          class="q-mr-sm"
+          data-cy="sync-spinner"
+        />
 
         <q-btn
           v-for="(button, idx) in toolbar.actions"
@@ -122,6 +143,14 @@ onBeforeUnmount(() => {
           {{ title }}
         </q-toolbar-title>
         <!-- <q-space /> -->
+
+        <q-spinner
+          v-if="isSyncing"
+          color="white"
+          size="1em"
+          class="q-mr-sm"
+          data-cy="sync-spinner"
+        />
 
         <q-btn
           v-for="(button, idx) in toolbar.actions"

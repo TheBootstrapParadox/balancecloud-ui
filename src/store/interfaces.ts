@@ -58,3 +58,10 @@ export interface ToolbarState {
 export interface TransactionsState {
   transactionNames: TransactionName[];
 }
+
+export interface SyncState {
+  isSyncing: boolean;
+  lastSync: Date | null;
+  isOnline: boolean;
+  pendingOpsCount: number;
+}

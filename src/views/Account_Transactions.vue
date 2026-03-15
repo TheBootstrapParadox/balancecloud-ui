@@ -14,7 +14,6 @@ import { useRouter, useRoute, RouteLocationNormalizedLoaded } from 'vue-router';
 import { dom, QInfiniteScroll, QPage, QScrollArea, useQuasar } from 'quasar';
 import { DateTime } from 'luxon';
 
-import api from 'src/api';
 import Storage from 'src/utils/storage';
 
 import useStylePage from 'src/composables/useStylePage';
@@ -243,7 +242,7 @@ const doClearTransaction = async (id: string) => {
       (transaction) => transaction.id === id
     );
     transaction.cleared = !transaction.cleared;
-    await api.put(`/transactions/${transaction.id}`, transaction);
+    await $store.dispatch('updateTransaction', transaction);
     if (!filters.value.showCleared) {
       transactionsList.transactions.splice(
         transactionsList.transactions.findIndex(
@@ -261,11 +260,10 @@ const doClearTransaction = async (id: string) => {
 
 const doDeleteTransaction = async (id: Uuid) => {
   try {
-    const transaction = transactionsList.transactions.filter(
-      (singleTransaction: Transaction) => singleTransaction.id === id
-    )[0];
-    transaction.cleared = !transaction.cleared;
-    await api.delete(`/transactions/${transaction.id}`);
+    await $store.dispatch('deleteTransaction', {
+      accountId: accountId.value,
+      transactionId: id
+    });
     transactionsList.transactions.splice(
       transactionsList.transactions.findIndex(
         (singleTransaction: Transaction) => singleTransaction.id === id

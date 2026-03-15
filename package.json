@@ -1,6 +1,6 @@
 {
   "name": "balance-cloud",
-  "version": "2.6.7",
+  "version": "3.0.0",
   "description": "BalanceCloud is a simple ledger for your multiple accounts.",
   "productName": "BalanceCloud",
   "author": "Jason Vertucio <jayv@bspdx.com>",
@@ -30,6 +30,7 @@
     "@quasar/extras": "^1.16.6",
     "axios": "^1.6.5",
     "core-js": "^3.6.5",
+    "dexie": "^4.3.0",
     "luxon": "^3.1.1",
     "markdown-it": "^14.0.0",
     "quasar": "^2.14.2",
@@ -46,6 +47,7 @@
     "@quasar/quasar-app-extension-testing-security": "^1.0.0-alpha.8",
     "@quasar/quasar-app-extension-testing-unit-jest": "^3.0.3",
     "@quasar/quasar-app-extension-testing-unit-vitest": "^1.1.0",
+    "@stylistic/eslint-plugin": "^2.11.0",
     "@types/luxon": "^3.3.1",
     "@types/markdown-it": "^14.1.2",
     "@typescript-eslint/eslint-plugin": "^8.10.0",
@@ -66,10 +68,12 @@
     "eslint-plugin-promise": "^6.6.0",
     "eslint-plugin-quasar": "^1.1.0",
     "eslint-plugin-vue": "^9.0.0",
+    "fake-indexeddb": "^6.2.5",
     "majestic": "^1.2.24",
     "typescript": "^5.3.3",
     "vitest": "^2.0.5",
     "vue-eslint-parser": "^9.3.1",
+    "workbox-build": "^7.0.0",
     "workbox-webpack-plugin": "^7.1.0"
   },
   "browserslist": [
