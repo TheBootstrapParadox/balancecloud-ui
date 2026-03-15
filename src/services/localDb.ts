@@ -6,6 +6,14 @@ export interface KeyValueEntry {
   value: unknown;
 }
 
+export interface PendingOperation {
+  id: string;
+  method: 'POST' | 'PUT' | 'DELETE';
+  url: string;
+  body?: unknown;
+  createdAt: number;
+}
+
 export class BalanceCloudDb extends Dexie {
   accounts!: Table<Account, string>;
 
@@ -14,6 +22,8 @@ export class BalanceCloudDb extends Dexie {
   transactionNames!: Table<TransactionName, string>;
 
   keyValue!: Table<KeyValueEntry, string>;
+
+  pendingOps!: Table<PendingOperation, string>;
 
   constructor() {
     super('balancecloud');
@@ -27,6 +37,13 @@ export class BalanceCloudDb extends Dexie {
       transactions: 'id, accountId, transactionDate, type, cleared',
       transactionNames: 'id, userId, name',
       keyValue: 'key'
+    });
+    this.version(3).stores({
+      accounts: 'id, accountTypeId, name',
+      transactions: 'id, accountId, transactionDate, type, cleared',
+      transactionNames: 'id, userId, name',
+      keyValue: 'key',
+      pendingOps: 'id, method, createdAt'
     });
   }
 }

@@ -107,19 +107,20 @@ async function doToggleDeposit() {
 
 function doDeleteTransaction() {
   state.doingNetworkActivity = true;
-  $messages.confirm('This cannot be undone.').then((confirmDelete) => {
+  $messages.confirm('This cannot be undone.').then(async (confirmDelete) => {
     if (confirmDelete) {
-      api
-        .delete(`/transactions/${state.transaction.id}`)
-        .then(() => {
-          $store.dispatch('getAccounts', true);
-          $router.go(-1);
-          state.doingNetworkActivity = false;
-        })
-        .catch((error) => {
-          $messages.apiError(error);
-          state.doingNetworkActivity = false;
+      try {
+        await $store.dispatch('deleteTransaction', {
+          accountId: state.transaction.accountId,
+          transactionId: state.transaction.id
         });
+        $store.dispatch('getAccounts', true);
+        $router.go(-1);
+        state.doingNetworkActivity = false;
+      } catch (error) {
+        $messages.apiError(error);
+        state.doingNetworkActivity = false;
+      }
     } else {
       state.doingNetworkActivity = false;
     }
@@ -196,7 +197,6 @@ async function doSaveTransaction() {
     return;
   }
   state.doingNetworkActivity = true;
-  let response;
   const transaction: Transaction = { ...state.transaction };
   if (!transaction.name) {
     transaction.name = transaction.type;
@@ -217,19 +217,14 @@ async function doSaveTransaction() {
   }
   try {
     if (state.transaction.id) {
-      response = await api.put(
-        `/transactions/${state.transaction.id}`,
-        transaction
-      );
+      await $store.dispatch('updateTransaction', transaction);
     } else {
-      response = await api.post('/transactions', transaction);
+      await $store.dispatch('createTransaction', transaction);
     }
-    if (response.status >= 200 && response.status < 299) {
-      $store.dispatch('getAccounts', true);
-      $store.dispatch('fetchTransactionNames');
-      $router.go(-1);
-      state.doingNetworkActivity = false;
-    }
+    $store.dispatch('getAccounts', true);
+    $store.dispatch('fetchTransactionNames');
+    $router.go(-1);
+    state.doingNetworkActivity = false;
   } catch (error) {
     $messages.apiError(<AxiosError<unknown>>error);
     state.doingNetworkActivity = false;

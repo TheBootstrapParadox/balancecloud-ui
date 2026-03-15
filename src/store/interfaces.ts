@@ -63,4 +63,5 @@ export interface SyncState {
   isSyncing: boolean;
   lastSync: Date | null;
   isOnline: boolean;
+  pendingOpsCount: number;
 }
