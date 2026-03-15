@@ -1,6 +1,7 @@
 import type { Module } from 'vuex';
 import Storage from 'src/utils/storage';
 import { AppState } from 'src/store/interfaces';
+import { db } from 'src/services/localDb';
 
 const store: Module<AppState, unknown> = {
   state: (): AppState => ({
@@ -28,7 +29,10 @@ const store: Module<AppState, unknown> = {
     },
 
     async initialize({ commit, dispatch }) {
-      commit('SET_ACCESS_TOKEN', Storage.get('accessToken'));
+      // Try IndexedDB first, then fall back to localStorage for migration
+      const tokenEntry = await db.keyValue.get('accessToken');
+      const accessToken = (tokenEntry?.value as string) || Storage.get<string>('accessToken');
+      commit('SET_ACCESS_TOKEN', accessToken);
       await dispatch('fetchStoredToken');
       dispatch('fetchStoredUser');
     },

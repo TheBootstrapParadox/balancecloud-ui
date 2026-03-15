@@ -4,6 +4,7 @@ import { Dark } from 'quasar';
 import api from 'src/api/index';
 import type { SettingsState } from 'src/store/interfaces';
 import Storage from 'src/utils/storage';
+import { db } from 'src/services/localDb';
 
 const store: Module<SettingsState, unknown> = {
   state: (): SettingsState => ({
@@ -13,7 +14,6 @@ const store: Module<SettingsState, unknown> = {
   mutations: {
     SAVE_SETTING(state, { key, value }) {
       state.settings[key] = value;
-      Storage.setJSON('settings', state.settings);
     },
     SAVE_APP_VERSION_FROM_WHATS_NEW(state, version) {
       state.whatsNewAppVersion = version;
@@ -27,12 +27,20 @@ const store: Module<SettingsState, unknown> = {
       }
       Dark.set(state.settings.darkTheme === 'Dark');
     },
-    async fetchSettings({ commit, dispatch }, force) {
+    async fetchSettings({ commit, dispatch, state }, force) {
       let data;
       force = !!force;
-      if (!force && Storage.has('settings')) {
-        data = Storage.getJSON('settings');
-      } else {
+      if (!force) {
+        // Try IndexedDB first (local-first)
+        const entry = await db.keyValue.get('settings');
+        if (entry) {
+          data = entry.value;
+        } else if (Storage.has('settings')) {
+          // Fall back to localStorage for existing users during migration
+          data = Storage.getJSON('settings');
+        }
+      }
+      if (!data) {
         const response = await api.get('/settings');
         data = response.data;
       }
@@ -55,15 +63,20 @@ const store: Module<SettingsState, unknown> = {
           commit('SAVE_SETTING', setting);
         }
       }
+      /* eslint-enable no-restricted-syntax */
+      // Persist current settings to IndexedDB
+      await db.keyValue.put({ key: 'settings', value: state.settings });
       dispatch('handleDarkTheme');
       return data;
     },
 
-    async saveSetting({ commit }, { key, value }) {
+    async saveSetting({ commit, state }, { key, value }) {
       await api.post(`/settings/${key}`, {
         value
       });
       commit('SAVE_SETTING', { key, value });
+      // Persist updated settings to IndexedDB
+      await db.keyValue.put({ key: 'settings', value: { ...state.settings, [key]: value } });
     },
 
     saveWhatsNewAppVersion({ commit }, version) {
