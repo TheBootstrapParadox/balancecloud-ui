@@ -9,6 +9,7 @@ import cache from 'src/store/cache';
 // import idfa from 'src/store/idfa';
 import keyevents from 'src/store/keyevents';
 import settings from 'src/store/settings';
+import sync from 'src/store/sync';
 import transactions from 'src/store/transactions';
 import toolbar from 'src/store/toolbar';
 import user from 'src/store/user';
@@ -24,6 +25,7 @@ const store = createStore({
     // idfa,
     keyevents,
     settings,
+    sync,
     transactions,
     toolbar,
     user

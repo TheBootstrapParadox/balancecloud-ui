@@ -5,6 +5,7 @@ import Router from 'src/router/index';
 import parseJwt from 'src/utils/jwt';
 import type { AuthState, ErrorResponse } from 'src/store/interfaces';
 import type { AxiosError } from 'axios';
+import { db } from 'src/services/localDb';
 
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
@@ -197,6 +198,11 @@ const store: Module<AuthState, unknown> = {
       Storage.remove('refreshToken');
       Storage.remove('user');
       Storage.remove('settings');
+
+      // Clear local IndexedDB data on sign-out
+      await db.accounts.clear();
+      await db.transactions.clear();
+      await db.transactionNames.clear();
 
       Router.replace('/signin');
     }

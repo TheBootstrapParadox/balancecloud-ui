@@ -1,4 +1,5 @@
 import api from 'src/api/index';
+import { db } from 'src/services/localDb';
 import { FilterQueryData } from 'src/types/filter-data';
 import { Account, Transaction, Uuid } from 'src/types/models';
 import { uuid4 } from 'src/utils/random';
@@ -55,15 +56,27 @@ const store: Module<AccountState, unknown> = {
   },
   actions: {
     async getAccounts(
-      { commit, state }: ActionContext<AccountState, unknown>,
+      { commit, state, dispatch }: ActionContext<AccountState, unknown>,
       forceUpdate: boolean
     ) {
+      // Load from IndexedDB immediately so the UI has data right away
+      const localAccounts = await db.accounts.toArray();
+      if (localAccounts.length > 0 && !forceUpdate) {
+        commit('SET_ACCOUNTS', localAccounts);
+      }
+
       const exp = new Date().valueOf() - state.lastUpdate.valueOf();
-      if (!!forceUpdate || exp / 1000 > 5 * 60) {
+      const isStale = exp / 1000 > 5 * 60;
+      if (!forceUpdate && !isStale && localAccounts.length > 0) {
+        return state.accounts;
+      }
+
+      try {
+        dispatch('setSyncingState', true);
         const response = await api.getAccounts({
           with: ['balance', 'accountType']
         });
-        const accounts = response.data;
+        const accounts: Account[] = response.data;
         accounts.forEach((account: Account) => {
           if (!account.balance) {
             account.balance = {
@@ -74,9 +87,17 @@ const store: Module<AccountState, unknown> = {
             };
           }
         });
+
+        // Persist to IndexedDB
+        await db.accounts.bulkPut(accounts);
+
         commit('SET_ACCOUNTS', accounts);
         commit('LAST_ACCOUNT_UPDATE');
+        dispatch('recordSync');
+      } finally {
+        dispatch('setSyncingState', false);
       }
+
       return state.accounts;
     },
 
@@ -91,15 +112,36 @@ const store: Module<AccountState, unknown> = {
     },
 
     async getAccountTransactions(
-      { commit }: ActionContext<AccountState, unknown>,
+      { commit, dispatch }: ActionContext<AccountState, unknown>,
       { accountId, params }: { accountId: Uuid; params: FilterQueryData }
     ) {
-      const response = await api.getAccountTransactions(accountId, params);
-      const transactions = response.data;
-      const count = transactions.length;
-      commit('SAVE_TRANSACTIONS', { accountId, transactions });
-      commit('LAST_ACCOUNT_UPDATE');
-      return { accountId, transactions, count };
+      // Load cached transactions from IndexedDB first
+      const localTransactions = await db.transactions
+        .where('accountId')
+        .equals(accountId)
+        .toArray();
+      if (localTransactions.length > 0) {
+        commit('SAVE_TRANSACTIONS', { accountId, transactions: localTransactions });
+      }
+
+      try {
+        dispatch('setSyncingState', true);
+        const response = await api.getAccountTransactions(accountId, params);
+        const transactions: Transaction[] = response.data;
+        const count = transactions.length;
+
+        // Persist to IndexedDB
+        await db.transactions.bulkPut(
+          transactions.map((t) => ({ ...t, accountId }))
+        );
+
+        commit('SAVE_TRANSACTIONS', { accountId, transactions });
+        commit('LAST_ACCOUNT_UPDATE');
+        dispatch('recordSync');
+        return { accountId, transactions, count };
+      } finally {
+        dispatch('setSyncingState', false);
+      }
     }
   },
   getters: {
