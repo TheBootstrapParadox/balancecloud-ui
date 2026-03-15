@@ -12,13 +12,13 @@ export default {
   data() {
     return {
       counter: 0,
-      input: 'rocket muffin',
+      input: 'rocket muffin'
     };
   },
   methods: {
     increment() {
       this.counter++;
-    },
-  },
+    }
+  }
 };
 </script>

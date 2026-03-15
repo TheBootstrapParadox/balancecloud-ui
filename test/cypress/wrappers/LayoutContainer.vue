@@ -13,8 +13,8 @@ export default defineComponent({
   props: {
     component: {
       type: Object,
-      required: true,
-    },
-  },
+      required: true
+    }
+  }
 });
 </script>
