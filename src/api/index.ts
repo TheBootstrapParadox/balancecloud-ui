@@ -118,9 +118,9 @@ const parseQueryString = <T>(params: T) => {
 
 const api = {
   get: (url: string) => service.get(url),
-  post: (url: string, body) => service.post(url, body),
-  put: (url: string, body) => service.put(url, body),
-  patch: (url: string, body) => service.patch(url, body),
+  post: <T>(url: string, body: T) => service.post(url, body),
+  put: <T>(url: string, body: T) => service.put(url, body),
+  patch: <T>(url: string, body: T) => service.patch(url, body),
   delete: (url: string) => service.delete(url),
 
   getAccounts: (params: FilterQueryData) => {
