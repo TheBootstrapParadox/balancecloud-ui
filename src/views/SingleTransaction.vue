@@ -20,6 +20,7 @@ import { TransactionType } from 'src/types/models';
 import api from 'src/api';
 import type { Messages } from 'src/utils/messages';
 import { AxiosError } from 'axios';
+import { db } from 'src/services/localDb';
 
 // TYPE DEFINITIONS
 type SingleTransactionState = {
@@ -118,7 +119,7 @@ function doDeleteTransaction() {
         $router.go(-1);
         state.doingNetworkActivity = false;
       } catch (error) {
-        $messages.apiError(error);
+        $messages.apiError(error as AxiosError<unknown>);
         state.doingNetworkActivity = false;
       }
     } else {
@@ -222,7 +223,7 @@ async function doSaveTransaction() {
       await $store.dispatch('createTransaction', transaction);
     }
     $store.dispatch('getAccounts', true);
-    $store.dispatch('fetchTransactionNames');
+    $store.dispatch('fetchTransactionNames').catch(() => { /* best-effort refresh */ });
     $router.go(-1);
     state.doingNetworkActivity = false;
   } catch (error) {
@@ -256,11 +257,33 @@ async function getTransaction() {
   try {
     if ($route.params.transactionId) {
       state.doingNetworkActivity = true;
-      const response = await api.get(
-        `/transactions/${$route.params.transactionId}?with=notes`
-      );
+
+      // Try local DB first so the form works offline
+      let txData: Transaction | null = null;
+      const localTx = await db.transactions.get($route.params.transactionId as string);
+      if ($store.getters.isOnline) {
+        try {
+          const response = await api.get(
+            `/transactions/${$route.params.transactionId}?with=notes`
+          );
+          txData = response.data;
+        } catch (e) {
+          // If the API call fails but we have local data, use it
+          if (localTx) {
+            txData = localTx;
+          } else {
+            throw e;
+          }
+        }
+      } else if (localTx) {
+        // Offline: use local data
+        txData = localTx;
+      } else {
+        throw new Error('Transaction not available offline');
+      }
+
       state.doingNetworkActivity = false;
-      state.transaction = response.data;
+      state.transaction = txData;
       state.transaction.transactionDate = DateTime.fromSQL(
         <string>state.transaction.transactionDate,
         { zone: 'UTC' }

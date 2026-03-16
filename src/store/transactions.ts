@@ -37,7 +37,15 @@ const store: Module<TransactionsState, unknown> = {
       return data;
     },
 
-    async fetchTransactionNames({ commit }) {
+    async fetchTransactionNames({ commit, getters }) {
+      if (!getters.isOnline) {
+        // Offline: load from IndexedDB instead
+        const localNames = await db.transactionNames.toArray();
+        if (localNames.length > 0) {
+          commit('SAVE_TRANSACTION_NAMES', localNames);
+        }
+        return localNames;
+      }
       const { data } = await api.get('/transaction-names');
       // Persist to IndexedDB
       await db.transactionNames.bulkPut(data);
