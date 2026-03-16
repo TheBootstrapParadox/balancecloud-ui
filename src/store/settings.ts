@@ -65,7 +65,7 @@ const store: Module<SettingsState, unknown> = {
       }
       /* eslint-enable no-restricted-syntax */
       // Persist current settings to IndexedDB
-      await db.keyValue.put({ key: 'settings', value: state.settings });
+      await db.keyValue.put({ key: 'settings', value: JSON.parse(JSON.stringify(state.settings)) });
       dispatch('handleDarkTheme');
       return data;
     },
