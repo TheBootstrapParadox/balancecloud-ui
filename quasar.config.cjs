@@ -8,8 +8,8 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-import getVendorChunkName from './lib/vendor-chunks';
-import { version } from './package.json';
+const getVendorChunkName = require('./lib/vendor-chunks.cjs');
+const { version } = require('./package.json');
 
 function getEnvironmentName(dev) {
   switch (process.env.API) {
@@ -36,7 +36,7 @@ function getApiHost(dev) {
   }
 }
 
-export function quasarSetup(ctx) {
+function quasarSetup(ctx) {
   // Custom BalanceCloud settings:
   //  process.env.API
   //    Allowed options, "dev", "staging", "prod"
@@ -279,4 +279,4 @@ export function quasarSetup(ctx) {
   };
 }
 
-export default quasarSetup;
+module.exports = quasarSetup;
