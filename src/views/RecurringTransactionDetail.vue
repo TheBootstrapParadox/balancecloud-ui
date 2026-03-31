@@ -12,7 +12,7 @@ import { useQuasar } from 'quasar';
 import { useStore } from 'vuex';
 import { useRecurringTransactionsStore } from 'src/stores/recurringTransactions';
 import { frequencyPhrase } from 'src/utils/frequency';
-import type { RecurringTransaction, IteratorType } from 'src/types/models';
+import type { RecurringTransaction, IteratorType, TransactionName } from 'src/types/models';
 import { TransactionType, IteratorType as IteratorTypeEnum } from 'src/types/models';
 import type { Messages } from 'src/utils/messages';
 import { AxiosError } from 'axios';
@@ -62,11 +62,25 @@ async function doSave() {
   state.doingNetworkActivity = true;
   state.form.type = state.isDeposit ? TransactionType.deposit : TransactionType.withdrawal;
 
+  // Resolve transactionNameId: prefer existing id, then look up by name in the store
+  const transactionNamesInStore = $store.getters.transactionNames as TransactionName[];
+  const matchedTransactionName = transactionNamesInStore.find(
+    (tn) => tn.name.toLowerCase() === state.form!.name.toLowerCase()
+  );
+  const transactionNameId = state.form.transactionNameId ?? matchedTransactionName?.id;
+
+  // If no id resolved, send transactionName as a string for the backend to convert
+  const payload = {
+    ...state.form,
+    transactionNameId,
+    transactionName: transactionNameId ? undefined : state.form.name,
+  } as RecurringTransaction;
+
   try {
     if (isEditing.value) {
-      await recurringStore.update(state.form);
+      await recurringStore.update(payload);
     } else {
-      await recurringStore.create(state.form);
+      await recurringStore.create(payload);
     }
     $router.go(-1);
   } catch (error) {

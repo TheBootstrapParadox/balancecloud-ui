@@ -76,7 +76,7 @@ export interface RecurringTransaction {
   end?: string | null;
   accountId: string;
   transactionNameId?: string;
-  transactionName?: TransactionName;
+  transactionName?: string | TransactionName; // string on POST/PUT request, TransactionName on GET response
   type: TransactionType;
   amount: number;
   cleared: boolean;
