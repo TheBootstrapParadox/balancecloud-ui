@@ -14,8 +14,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { DateTime } from 'luxon';
 
-import type { Transaction, TransactionName } from 'src/types/models';
-import type { FilterEventParameters } from 'src/types/interfaces';
+import type { Transaction } from 'src/types/models';
 import { TransactionType } from 'src/types/models';
 import api from 'src/api';
 import type { Messages } from 'src/utils/messages';
@@ -27,8 +26,6 @@ type SingleTransactionState = {
   transaction: Transaction;
   transactionTypeDeposit: boolean;
   doingNetworkActivity: boolean;
-  _cleanTransactionNamesList: TransactionName[];
-  transactionNamesList: TransactionName[];
 };
 
 // INJECTIONS
@@ -42,27 +39,22 @@ const $messages = inject<Messages>('messages');
 
 // VM VARIABLES
 const transactionAccount = ref<HTMLInputElement>();
-const transactionName = ref<HTMLInputElement>();
 const transactionAmount = ref<HTMLInputElement>();
-const transactionDate = ref<HTMLInputElement>();
 const transactionNotes = ref<HTMLInputElement>();
 
 const state = reactive<SingleTransactionState>({
   transaction: null,
   transactionTypeDeposit: false,
-  doingNetworkActivity: false,
-  transactionNamesList: [],
-  _cleanTransactionNamesList: []
+  doingNetworkActivity: false
 });
 
 const account = computed(() => $store.getters.account($route.params.accountId));
-const autocapitalizeSetting = computed(() => ($q.platform.is.android ? 'words' : 'on'));
 const isClearDisabled = computed(() => (!state.transaction
   ? false
   : state.transaction.transactionDate > DateTime.now().toString()));
 const existingTransaction = computed(() => !!state.transaction?.id);
 const shouldAutofocus = computed(
-  () => !existingTransaction.value && state.transactionNamesList.length > 0
+  () => !existingTransaction.value
 );
 
 watch(
@@ -163,36 +155,6 @@ function doKeyAction(keyEvent: KeyboardEvent) {
   }
 }
 
-// type DoneFn = (item: string, mode: string) => void;
-// function doAddValue(val: string, done: DoneFn): void {
-//   done(val, 'add-unique');
-// }
-
-// function doFilterTransactionNames(val: string, update: UpdateFn, abort: AbortFn): void {
-function doFilterTransactionNames({
-  val,
-  update,
-  abort
-}: FilterEventParameters): void {
-  if (!val?.length) {
-    update(() => {
-      state.transactionNamesList = state._cleanTransactionNamesList;
-    });
-    return;
-  }
-  if (val.length < 2) {
-    abort();
-    return;
-  }
-
-  const needle = val.toLowerCase();
-  fetchTransactionNames(needle).then(() => {
-    update(() => {
-      /* */
-    });
-  });
-}
-
 async function doSaveTransaction() {
   if (state.doingNetworkActivity) {
     return;
@@ -233,25 +195,6 @@ async function doSaveTransaction() {
 }
 
 // OTHER FUNCTIONS
-
-async function fetchTransactionNames(search: string = null) {
-  try {
-    const data = JSON.parse(JSON.stringify($store.getters.transactionNames));
-    if (search) {
-      state.transactionNamesList = data
-        .filter((i: TransactionName) => i.name.toLowerCase().includes(search))
-        .splice(0, 20);
-    } else {
-      state.transactionNamesList = data.splice(0, 20);
-      state._cleanTransactionNamesList = JSON.parse(
-        JSON.stringify(state.transactionNamesList)
-      );
-    }
-  } catch (error) {
-    console.error(error);
-    $messages.apiError(<AxiosError<unknown>>error);
-  }
-}
 
 async function getTransaction() {
   try {
@@ -324,7 +267,6 @@ async function getTransaction() {
           end: true
         });
       }
-      focusTransactionNameField();
     }
     if (!state.transaction.notes) {
       state.transaction.notes = {
@@ -340,15 +282,8 @@ async function getTransaction() {
   }
 }
 
-function focusTransactionNameField() {
-  setTimeout(() => {
-    transactionName.value?.focus();
-  }, 0);
-}
-
 // INITIALIZATION / LIFECYCLE HOOKS
 onMounted(() => {
-  fetchTransactionNames();
   getTransaction();
 });
 
@@ -378,24 +313,10 @@ onBeforeUnmount(() => {
         </q-item>
         <q-item>
           <q-item-section>
-            <!-- eslint-disable -->
-            <input-select
-              ref="transactionName"
+            <input-transaction-name
               v-model="state.transaction.name"
-              use-input
-              spellcheck="true"
-              type="text"
-              class="form-item"
-              :input-id="`input-name`"
-              :options="state.transactionNamesList"
-              :option-label="'name'"
-              :option-value="'name'"
-              :autocapitalize="autocapitalizeSetting"
               :autofocus="shouldAutofocus"
-              placeholder="Transaction name"
-              @filter="doFilterTransactionNames"
             />
-            <!-- eslint-enable-->
           </q-item-section>
         </q-item>
         <q-item>
@@ -415,11 +336,9 @@ onBeforeUnmount(() => {
         </q-item>
         <q-item>
           <q-item-section>
-            <q-input
-              ref="transactionDate"
+            <input-date
               v-model="state.transaction.transactionDate"
               class="form-item"
-              type="datetime-local"
               :input-id="`input-date`"
               placeholder="Date of transaction"
             />

@@ -147,6 +147,21 @@ const api = {
     return service.get(`accounts/${accountId}/transactions${queryString}`);
   },
 
+  getRecurringTransactions: () =>
+    service.get('/recurring-transactions'),
+
+  getRecurringTransaction: (id: string) =>
+    service.get(`/recurring-transactions/${id}`),
+
+  createRecurringTransaction: <T>(data: T) =>
+    service.post('/recurring-transactions', data),
+
+  updateRecurringTransaction: <T>(id: string, data: T) =>
+    service.put(`/recurring-transactions/${id}`, data),
+
+  deleteRecurringTransaction: (id: string) =>
+    service.delete(`/recurring-transactions/${id}`),
+
   // postReward: async (payload) => service.post('rewards', { payload }),
 
   deleteMe: async () => service.delete('/me')

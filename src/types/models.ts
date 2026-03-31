@@ -32,6 +32,14 @@ export enum TransactionType {
   withdrawal = 'withdrawal'
 }
 
+// eslint-disable-next-line no-shadow
+export enum IteratorType {
+  daily = 1,
+  weekly = 2,
+  monthly = 3,
+  yearly = 4
+}
+
 export interface Transaction {
   id: Uuid;
   accountId: string;
@@ -55,6 +63,24 @@ export interface TransactionName {
   id: Uuid;
   userId: string;
   name: string;
+}
+
+export interface RecurringTransaction {
+  id: Uuid;
+  name: string;
+  description?: string;
+  frequency: number;
+  iterator: IteratorType;
+  createPriorToIterator: number;
+  start: string;
+  end?: string | null;
+  accountId: string;
+  transactionNameId?: string;
+  transactionName?: TransactionName;
+  type: TransactionType;
+  amount: number;
+  cleared: boolean;
+  lastRun?: string | null;
 }
 
 export interface Role {

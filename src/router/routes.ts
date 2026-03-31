@@ -14,6 +14,8 @@ import SignUp from 'src/views/SignUp.vue';
 import SettingsView from 'src/views/SettingsView.vue';
 import SingleTransaction from 'src/views/SingleTransaction.vue';
 import TransactionTotals from 'src/views/TransactionTotals.vue';
+import RecurringTransactionsList from 'src/views/RecurringTransactionsList.vue';
+import RecurringTransactionDetail from 'src/views/RecurringTransactionDetail.vue';
 import ViewNotFound from 'src/views/Error_ViewNotFound.vue';
 
 const routes: RouteRecordRaw[] = [
@@ -99,6 +101,24 @@ const routes: RouteRecordRaw[] = [
           backButton: false
         },
         component: TransactionTotals
+      },
+      {
+        path: 'recurring-transactions',
+        name: 'Recurring Transactions',
+        meta: {
+          requiresAuth: true,
+          backButton: false
+        },
+        component: RecurringTransactionsList
+      },
+      {
+        path: 'recurring-transactions/transactions/:recurringTransactionId?',
+        name: 'Recurring Transaction Detail',
+        meta: {
+          requiresAuth: true,
+          backButton: true
+        },
+        component: RecurringTransactionDetail
       },
       {
         path: 'settings',

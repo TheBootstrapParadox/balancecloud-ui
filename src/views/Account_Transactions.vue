@@ -297,7 +297,7 @@ const doRemoveTransactionNameFilter = () => {
   const oldFilter = Storage.getJSON(
     'accountTransactionsFiltersOld'
   ) as FilterData;
-  if (oldFilter && oldFilter.name != filters.value.name) {
+  if (oldFilter && oldFilter.name !== filters.value.name) {
     filters.value = { ...oldFilter };
   } else {
     filters.value.name = '';
@@ -306,7 +306,6 @@ const doRemoveTransactionNameFilter = () => {
 };
 
 const doApplyFilters = (newFilters: FilterData) => {
-  console.log('doApplyFilters', newFilters);
   Storage.setJSON('accountTransactionsFilters', filters.value);
   filters.value = newFilters;
   filterVisible.value = false;

@@ -46,14 +46,19 @@ const routes = computed(() => [
   //   badge: $q.platform.is.cordova && false
   // },
   {
-    title: 'Contact Us',
-    icon: 'comment',
-    link: '/app/contact'
+    title: 'Recurring Transactions',
+    icon: 'event_repeat',
+    link: '/app/recurring-transactions'
   },
   {
     title: 'Settings',
     icon: 'settings',
     link: '/app/settings'
+  },
+  {
+    title: 'Contact Us',
+    icon: 'comment',
+    link: '/app/contact'
   }
 ]);
 

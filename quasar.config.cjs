@@ -67,6 +67,7 @@ function quasarSetup(ctx) {
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
     boot: [
       'bootstrap',
+      'pinia',
       'components',
       'messages'
     ],
