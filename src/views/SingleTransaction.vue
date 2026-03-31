@@ -115,7 +115,7 @@ function doDeleteTransaction() {
           accountId: state.transaction.accountId,
           transactionId: state.transaction.id
         });
-        $store.dispatch('getAccounts', true);
+        $store.dispatch('getAccounts', true).catch(() => { /* best-effort refresh */ });
         $router.go(-1);
         state.doingNetworkActivity = false;
       } catch (error) {
@@ -222,7 +222,7 @@ async function doSaveTransaction() {
     } else {
       await $store.dispatch('createTransaction', transaction);
     }
-    $store.dispatch('getAccounts', true);
+    $store.dispatch('getAccounts', true).catch(() => { /* best-effort refresh */ });
     $store.dispatch('fetchTransactionNames').catch(() => { /* best-effort refresh */ });
     $router.go(-1);
     state.doingNetworkActivity = false;

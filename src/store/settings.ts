@@ -1,10 +1,12 @@
 import type { Module } from 'vuex';
 import { Dark } from 'quasar';
 
+import type { AxiosError } from 'axios';
 import api from 'src/api/index';
 import type { SettingsState } from 'src/store/interfaces';
 import Storage from 'src/utils/storage';
 import { db } from 'src/services/localDb';
+import { enqueue } from 'src/services/syncQueue';
 
 const store: Module<SettingsState, unknown> = {
   state: (): SettingsState => ({
@@ -41,8 +43,19 @@ const store: Module<SettingsState, unknown> = {
         }
       }
       if (!data) {
-        const response = await api.get('/settings');
-        data = response.data;
+        try {
+          const response = await api.get('/settings');
+          data = response.data;
+        } catch (e) {
+          // Offline or network error: fall back to any local data we can find
+          const entry = await db.keyValue.get('settings');
+          if (entry) {
+            data = entry.value;
+          } else if (Storage.has('settings')) {
+            data = Storage.getJSON('settings');
+          }
+          if (!data) throw e;
+        }
       }
       /* eslint-disable no-restricted-syntax */
       for (const v in data) {
@@ -70,13 +83,31 @@ const store: Module<SettingsState, unknown> = {
       return data;
     },
 
-    async saveSetting({ commit, state }, { key, value }) {
-      await api.post(`/settings/${key}`, {
-        value
-      });
+    async saveSetting({
+      commit, state, dispatch, getters
+    }, { key, value }) {
+      // Optimistically update local state first
       commit('SAVE_SETTING', { key, value });
-      // Persist updated settings to IndexedDB
       await db.keyValue.put({ key: 'settings', value: { ...state.settings, [key]: value } });
+
+      if (getters.isOnline) {
+        try {
+          await api.post(`/settings/${key}`, {
+            value
+          });
+        } catch (e) {
+          if (!(e as AxiosError).response) {
+            // Network failure: enqueue for later sync
+            await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } });
+            dispatch('updatePendingOpsCount');
+          } else {
+            throw e;
+          }
+        }
+      } else {
+        await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } });
+        dispatch('updatePendingOpsCount');
+      }
     },
 
     saveWhatsNewAppVersion({ commit }, version) {

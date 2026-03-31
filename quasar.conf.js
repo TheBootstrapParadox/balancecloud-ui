@@ -13,6 +13,7 @@
 // const VueDevTools = require('vite-plugin-vue-devtools');
 
 const { version } = require('./package.json');
+const { getVendorChunkName } = require('./lib/vendor-chunks.cjs');
 
 function getEnvironmentName(dev) {
   switch (process.env.API) {
@@ -111,6 +112,12 @@ module.exports = function quasarSetup(ctx) {
         CLIENT_ID,
         CLIENT_SECRET
       },
+      extendViteConf(viteConf) {
+        viteConf.build = viteConf.build || {};
+        viteConf.build.rollupOptions = viteConf.build.rollupOptions || {};
+        viteConf.build.rollupOptions.output = viteConf.build.rollupOptions.output || {};
+        viteConf.build.rollupOptions.output.manualChunks = getVendorChunkName;
+      },
       // rawDefine: {}
       // ignorePublicFolder: true,
       // minify: false,
@@ -187,7 +194,27 @@ module.exports = function quasarSetup(ctx) {
       swFilename: 'service-worker.js', // should be .js (as it's the distribution file, not the input file)
       manifestFilename: 'manifest.json',
       useCredentialsForManifestTag: false,
-      // extendGenerateSWOptions(cfg) { },
+      extendGenerateSWOptions(cfg) {
+        cfg.navigateFallback = 'index.html';
+        cfg.runtimeCaching = [
+          {
+            urlPattern: /\/api\/v1\//,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'api-cache',
+              expiration: {
+                maxEntries: 100,
+                maxAgeSeconds: 5 * 60
+              },
+              networkTimeoutSeconds: 5
+            }
+          },
+          {
+            urlPattern: /\/oauth\/token/,
+            handler: 'NetworkOnly'
+          }
+        ];
+      },
       // extendInjectManifestOptions(cfg) { },
       // extendManifestJson(json) { },
       // extendPWACustomSWConf(esbuildConf) { }

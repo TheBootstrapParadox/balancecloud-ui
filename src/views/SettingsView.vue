@@ -128,16 +128,20 @@ async function doSaveSettings() {
   // For dark mode
   const storeDarkTheme = $store.getters.settings.darkTheme;
   state.doingLoad = true;
-  state.settings.forEach(async (setting) => {
-    if (setting.saveDispatch) {
-      await $store.dispatch(setting.saveDispatch, {
-        key: setting.key,
-        value: setting.value
-      });
-    }
-  });
+  const savePromises = state.settings
+    .filter((setting) => setting.saveDispatch)
+    .map((setting) => $store.dispatch(setting.saveDispatch, {
+      key: setting.key,
+      value: setting.value
+    }));
+  const results = await Promise.allSettled(savePromises);
   state.doingLoad = false;
-  $messages.show('Settings saved.', 'primary');
+  const failures = results.filter((r) => r.status === 'rejected');
+  if (failures.length > 0) {
+    $messages.show('Some settings could not be saved. They will sync when you\'re back online.', 'warning');
+  } else {
+    $messages.show('Settings saved.', 'primary');
+  }
   if (storeDarkTheme !== state.settings.find((s) => s.key === 'darkTheme').value) {
     $messages.show('Theme change requires a restart.', 'accent');
     setTimeout(() => {

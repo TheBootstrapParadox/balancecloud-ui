@@ -70,6 +70,8 @@ const store: Module<SyncState, unknown> = {
 
       if (flushed > 0) {
         await dispatch('getAccounts', true);
+        dispatch('fetchTransactionNames').catch(() => { /* best-effort */ });
+        dispatch('fetchSettings').catch(() => { /* best-effort */ });
         dispatch('recordSync');
       }
 

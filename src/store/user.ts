@@ -7,6 +7,7 @@ import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import Router from 'src/router';
 import { hex } from 'src/utils/random';
+import { enqueue } from 'src/services/syncQueue';
 
 type UserProp = keyof User
 
@@ -63,7 +64,20 @@ const store: Module<UserState, unknown> = {
         });
       }
     },
-    async getCurrentUser({ commit, dispatch }) {
+    async getCurrentUser({
+      commit, dispatch, state, getters
+    }) {
+      if (!getters.isOnline) {
+        // Offline: use locally stored user data
+        if (state.user) return state.user;
+        const stored = Storage.getJSON('user');
+        if (stored) {
+          commit('SET_USER_DATA', stored);
+          return stored;
+        }
+        return null;
+      }
+
       try {
         const { data } = await api.get('/me');
         if (!data) {
@@ -82,6 +96,13 @@ const store: Module<UserState, unknown> = {
           );
           throw response.data.message;
         } else {
+          // Network error: fall back to cached user
+          if (state.user) return state.user;
+          const stored = Storage.getJSON('user');
+          if (stored) {
+            commit('SET_USER_DATA', stored);
+            return stored;
+          }
           throw e;
         }
       }
@@ -94,11 +115,13 @@ const store: Module<UserState, unknown> = {
       }
     },
 
-    queueSaveUserValue({ state, commit }, key) {
+    queueSaveUserValue({
+      state, commit, dispatch, getters
+    }, key) {
       const stateHex = hex();
       commit('PUSH_SAVE_PROP', key);
       commit('SET_USER_SAVE_STATE', stateHex);
-      setTimeout(() => {
+      setTimeout(async () => {
         if (state.saveState === stateHex) {
           const userData: Partial<User> = {};
           state.saveProps.forEach((prop) => {
@@ -107,26 +130,26 @@ const store: Module<UserState, unknown> = {
             });
           });
 
-          api
-            .patch('/me', userData)
-            .then((response) => {
+          if (getters.isOnline) {
+            try {
+              const response = await api.patch('/me', userData);
               if (response.data) {
                 Storage.setJSON('user', response.data);
                 commit('SET_USER_DATA', response.data);
               }
-            })
-            .then(() => {
-              commit('SET_USER_SAVE_STATE', null);
-              commit('CLEAR_SAVE_PROPS');
-            })
-            .catch((e) => {
-              if (e.response) {
-                console.warn(
-                  `HTTP Error ${e.response.status} ${e.response.statusText}`
-                );
-                throw e.response.data.message;
+            } catch (e) {
+              if (!(e as AxiosError).response) {
+                await enqueue({ method: 'PUT', url: '/me', body: userData });
+                dispatch('updatePendingOpsCount');
               }
-            });
+            }
+          } else {
+            await enqueue({ method: 'PUT', url: '/me', body: userData });
+            dispatch('updatePendingOpsCount');
+          }
+
+          commit('SET_USER_SAVE_STATE', null);
+          commit('CLEAR_SAVE_PROPS');
         }
       }, state.saveDelayMs);
     }

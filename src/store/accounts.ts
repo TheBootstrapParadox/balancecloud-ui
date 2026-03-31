@@ -126,6 +126,9 @@ const store: Module<AccountState, unknown> = {
         commit('SET_ACCOUNTS', accounts);
         commit('LAST_ACCOUNT_UPDATE');
         dispatch('recordSync');
+      } catch (e) {
+        // Network error: local data already loaded above, silently continue
+        if ((e as AxiosError).response) throw e; // Re-throw server-side errors
       } finally {
         dispatch('setSyncingState', false);
       }
@@ -171,6 +174,10 @@ const store: Module<AccountState, unknown> = {
         commit('LAST_ACCOUNT_UPDATE');
         dispatch('recordSync');
         return { accountId, transactions, count };
+      } catch (e) {
+        // Network error: local data already loaded above, return it
+        if ((e as AxiosError).response) throw e;
+        return { accountId, transactions: localTransactions, count: localTransactions.length };
       } finally {
         dispatch('setSyncingState', false);
       }
