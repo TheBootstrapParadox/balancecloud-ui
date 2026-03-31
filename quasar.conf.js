@@ -8,12 +8,8 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-/* eslint comma-dangle: 0 */
-
-// const VueDevTools = require('vite-plugin-vue-devtools');
-
-const { version } = require('./package.json');
-const { getVendorChunkName } = require('./lib/vendor-chunks.cjs');
+import getVendorChunkName from './lib/vendor-chunks';
+import { version } from './package.json';
 
 function getEnvironmentName(dev) {
   switch (process.env.API) {
@@ -40,7 +36,7 @@ function getApiHost(dev) {
   }
 }
 
-module.exports = function quasarSetup(ctx) {
+export function quasarSetup(ctx) {
   // Custom BalanceCloud settings:
   //  process.env.API
   //    Allowed options, "dev", "staging", "prod"
@@ -72,11 +68,11 @@ module.exports = function quasarSetup(ctx) {
     boot: [
       'bootstrap',
       'components',
-      'messages',
+      'messages'
     ],
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css
     css: [
-      'app.scss',
+      'app.scss'
     ],
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -87,13 +83,13 @@ module.exports = function quasarSetup(ctx) {
       // 'themify',
       // 'line-awesome',
       'roboto-font',
-      'material-icons',
+      'material-icons'
     ],
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#build
     build: {
       target: {
         browser: ['es2020'],
-        node: 'node20',
+        node: 'node20'
       },
 
       vueRouterMode: 'hash',
@@ -117,7 +113,7 @@ module.exports = function quasarSetup(ctx) {
         viteConf.build.rollupOptions = viteConf.build.rollupOptions || {};
         viteConf.build.rollupOptions.output = viteConf.build.rollupOptions.output || {};
         viteConf.build.rollupOptions.output.manualChunks = getVendorChunkName;
-      },
+      }
       // rawDefine: {}
       // ignorePublicFolder: true,
       // minify: false,
@@ -137,7 +133,7 @@ module.exports = function quasarSetup(ctx) {
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#devServer
     devServer: {
       port: 8080,
-      open: false,
+      open: false
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#framework
@@ -149,7 +145,7 @@ module.exports = function quasarSetup(ctx) {
           color: 'primary',
           position: 'bottom',
           size: '5px'
-        },
+        }
       },
       plugins: [
         'Dark',
@@ -158,7 +154,7 @@ module.exports = function quasarSetup(ctx) {
         'LoadingBar',
         'LocalStorage',
         'SessionStorage'
-      ],
+      ]
     },
 
     // animations: 'all', // --- includes all animations
@@ -240,7 +236,7 @@ module.exports = function quasarSetup(ctx) {
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-capacitor-apps/configuring-capacitor
     capacitor: {
-      hideSplashscreen: true,
+      hideSplashscreen: true
     },
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-electron-apps/configuring-electron
@@ -267,18 +263,20 @@ module.exports = function quasarSetup(ctx) {
 
       builder: {
         // https://www.electron.build/configuration/configuration
-        appId: 'app.balancecloud.app',
-      },
+        appId: 'app.balancecloud.app'
+      }
     },
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-browser-extensions/configuring-bex
     bex: {
       contentScripts: [
-        'my-content-script',
-      ],
+        'my-content-script'
+      ]
 
       // extendBexScriptsConf (esbuildConf) {}
       // extendBexManifestJson (json) {}
-    },
+    }
   };
-};
+}
+
+export default quasarSetup;

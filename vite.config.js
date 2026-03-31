@@ -1,7 +1,5 @@
 import { defineConfig } from 'vite';
-import vendorChunks from './lib/vendor-chunks.cjs';
-
-const { getVendorChunkName } = vendorChunks;
+import getVendorChunkName from './lib/vendor-chunks';
 
 export default defineConfig({
   build: {
