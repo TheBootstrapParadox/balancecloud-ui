@@ -4,12 +4,14 @@ import {
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { useSettingsStore } from 'src/stores/settings';
 import { useQuasar } from 'quasar';
 import type { Messages } from 'src/utils/messages';
 import InputPassword from 'src/components/InputPassword.vue';
 
 const $router = useRouter();
 const $store = useStore();
+const settingsStore = useSettingsStore();
 const $messages = inject<Messages>('messages');
 const { screen } = useQuasar();
 
@@ -56,7 +58,7 @@ const doSendPasswordReset = async () => {
 };
 
 const doRedirect = async () => {
-  const settings = await $store.dispatch('fetchSettings', true);
+  const settings = await settingsStore.fetchSettings(true);
   if (settings.defaultAccount && settings.defaultAccount !== '') {
     // go to default account
     await $store.dispatch('getAccounts');

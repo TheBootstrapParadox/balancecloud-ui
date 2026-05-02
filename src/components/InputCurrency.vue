@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useStore } from 'vuex';
-
 import type { VMoneyOptions } from 'v-money3';
 import { Money3Component as Money } from 'v-money3';
+import { useSettingsStore } from 'src/stores/settings';
 
-const $store = useStore();
+const settingsStore = useSettingsStore();
 
 const emit = defineEmits<{
   'update:modelValue': [value: number];
@@ -35,7 +34,7 @@ const props = withDefaults(
 
 const inputValue = ref(props.modelValue);
 
-const currency = computed(() => $store.getters.settings.currency);
+const currency = computed(() => settingsStore.settings.currency);
 
 watch(
   () => inputValue.value,

@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { useStore } from 'vuex';
-
 import type { Account } from 'src/types/models';
-
 import { toCurrency } from 'src/utils/filters';
+import { useSettingsStore } from 'src/stores/settings';
 
 interface AccountProps {
   account: Account;
@@ -23,7 +21,7 @@ interface QuasarSwipeEvent {
   };
 }
 
-const store = useStore();
+const settingsStore = useSettingsStore();
 
 const props = defineProps<AccountProps>();
 
@@ -58,7 +56,7 @@ const futureAmountClass = computed(() => {
   return ac;
 });
 
-const showFuture = computed(() => store.getters.setting('showFuture'));
+const showFuture = computed(() => settingsStore.setting('showFuture'));
 const futureBalance = computed(
   () => props.account?.balance.amount !== props.account?.balance.futureAmount
 );

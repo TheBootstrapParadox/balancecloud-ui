@@ -9,6 +9,7 @@ import type { QBtnProps } from 'quasar';
 
 import api from 'src/api';
 import useStylePage from 'src/composables/useStylePage';
+import { useSettingsStore } from 'src/stores/settings';
 
 import type { Account, User } from 'src/types/models';
 import { Messages } from 'src/utils/messages';
@@ -59,6 +60,7 @@ type ViewState = {
 const $q = useQuasar();
 const $store = useStore();
 const $router = useRouter();
+const settingsStore = useSettingsStore();
 const { stylePage, pageHeight } = useStylePage();
 const $messages = inject<Messages>('messages');
 
@@ -126,14 +128,16 @@ function doChangePassword() {
 
 async function doSaveSettings() {
   // For dark mode
-  const storeDarkTheme = $store.getters.settings.darkTheme;
+  const storeDarkTheme = settingsStore.settings.darkTheme;
   state.doingLoad = true;
   const savePromises = state.settings
     .filter((setting) => setting.saveDispatch)
-    .map((setting) => $store.dispatch(setting.saveDispatch, {
-      key: setting.key,
-      value: setting.value
-    }));
+    .map((setting) => {
+      if (setting.saveDispatch === 'saveSetting') {
+        return settingsStore.saveSetting(setting.key, setting.value);
+      }
+      return $store.dispatch(setting.saveDispatch, { key: setting.key, value: setting.value });
+    });
   const results = await Promise.allSettled(savePromises);
   state.doingLoad = false;
   const failures = results.filter((r) => r.status === 'rejected');
@@ -205,7 +209,7 @@ async function getAppVersions() {
 
 async function fetchSettings() {
   try {
-    await $store.dispatch('fetchSettings', true);
+    await settingsStore.fetchSettings(true);
     state.settings.filter(({ saveDispatch }) => saveDispatch === 'saveSetting');
   } catch (error) {
     console.error(error);
@@ -255,7 +259,7 @@ const buildSettingsView = () => {
       component: 'InputSelect',
       saveDispatch: 'saveSetting',
       key: 'currency',
-      value: $store.getters.setting('currency'),
+      value: settingsStore.setting('currency'),
       options: currencySymbolList
     },
     {
@@ -265,7 +269,7 @@ const buildSettingsView = () => {
       component: 'InputSelect',
       saveDispatch: 'saveSetting',
       key: 'defaultAccount',
-      value: $store.getters.settings.defaultAccount || null,
+      value: settingsStore.settings.defaultAccount || null,
       options: accountsList,
       optionLabel: 'label',
       optionValue: 'value'
@@ -276,7 +280,7 @@ const buildSettingsView = () => {
       component: 'InputButtonGroup',
       saveDispatch: 'saveSetting',
       key: 'darkTheme',
-      value: $store.getters.settings.darkTheme || 'System',
+      value: settingsStore.settings.darkTheme || 'System',
       options: [
         {
           label: 'System',
@@ -301,7 +305,7 @@ const buildSettingsView = () => {
       component: 'InputSwitch',
       saveDispatch: 'saveSetting',
       key: 'showFuture',
-      value: $store.getters.settings.showFuture || false,
+      value: settingsStore.settings.showFuture || false,
       options: futureList
     },
     {

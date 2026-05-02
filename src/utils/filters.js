@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import store from 'src/store';
+import { useSettingsStore } from 'src/stores/settings';
 
 window.DateTime = DateTime;
 
@@ -12,7 +12,7 @@ const toCurrency = (value) => {
     // currency: 'USD',
     minimumFractionDigits: 2
   });
-  const currencySymbol = store.getters.setting('currency');
+  const currencySymbol = useSettingsStore().setting('currency');
   return currencySymbol + formatter.format(value);
 };
 
