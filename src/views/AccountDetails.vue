@@ -5,9 +5,10 @@ import {
 
 import api from 'src/api';
 import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
 import { useQuasar } from 'quasar';
 import type { AxiosError } from 'axios';
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useToolbarStore } from 'src/stores/toolbarStore';
 
 import type { Account, AccountType } from 'src/types/models';
 import { Messages } from 'src/utils/messages';
@@ -19,7 +20,8 @@ interface IAccountDetailsState {
 
 const $router = useRouter();
 const $route = $router.currentRoute.value;
-const $store = useStore();
+const accountsStore = useAccountsStore();
+const toolbarStore = useToolbarStore();
 const $q = useQuasar();
 const $messages = inject<Messages>('messages');
 const isReady = ref(false);
@@ -58,7 +60,7 @@ const doDeleteAccount = async () => {
     await api.delete(`/accounts/${state.account.id}`);
 
     nextTick(() => {
-      $store.dispatch('getAccounts', true);
+      accountsStore.getAccounts(true);
       $router.go(-1);
     });
   } catch (error) {
@@ -80,7 +82,7 @@ const doSaveAccount = async ($evt: Event | undefined) => {
       response = await api.post('/accounts', account);
     }
     if (response.status >= 200 && response.status < 299) {
-      await $store.dispatch('getAccounts', true);
+      await accountsStore.getAccounts(true);
       $router.go(-1);
     }
   } catch (e) {
@@ -90,7 +92,7 @@ const doSaveAccount = async ($evt: Event | undefined) => {
 };
 
 onMounted(async () => {
-  $store.dispatch('addToolbarActionButton', {
+  toolbarStore.addToolbarActionButton({
     button: {
       name: 'Add',
       icon: 'done',
@@ -106,18 +108,8 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  // Hide Banner
-  if ($store.getters.isCordova) {
-    $store.dispatch('hideBanner');
-  }
-
-  $store.dispatch('removeToolbarActionButton', 'Add');
+  toolbarStore.removeToolbarActionButton('Add');
 });
-
-// Created
-if ($q.platform.is.cordova) {
-  $store.dispatch('showBanner');
-}
 </script>
 
 <template>

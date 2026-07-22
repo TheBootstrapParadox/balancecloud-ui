@@ -2,16 +2,20 @@
 import {
   ref, watch, onMounted, onBeforeUnmount
 } from 'vue';
-import { useStore } from 'vuex';
 import { useQuasar } from 'quasar';
 import Storage from 'src/utils/storage';
+import { useAppStore } from 'src/stores/appStore';
+import { useAuthStore } from 'src/stores/authStore';
+import { useSyncStore } from 'src/stores/syncStore';
 import SkeletonList from './components/SkeletonList.vue';
 
 // import firebase from "firebase/app"
 // import firebaseui from 'firebaseui'
 
 const $q = useQuasar();
-const $store = useStore();
+const appStore = useAppStore();
+const authStore = useAuthStore();
+const syncStore = useSyncStore();
 const isReady = ref(false);
 
 const doResizeScreen = () => {
@@ -24,12 +28,12 @@ const doResizeScreen = () => {
 
 const doPauseRefresh = () => {
   console.debug('pausing');
-  $store.dispatch('pauseCountdownExpiry');
+  authStore.pauseCountdownExpiry();
 };
 
 const doResumeRefresh = () => {
   console.debug('resuming');
-  $store.dispatch('fetchStoredToken');
+  authStore.fetchStoredToken();
 };
 
 const prepareCordovaInitialization = () => {
@@ -55,7 +59,7 @@ const setDarkModePreference = () => {
 };
 
 const initialize = () => {
-  $store.dispatch('initialize')
+  appStore.initialize()
     .then(() => {
       // Cordova vs non-cordova:
       if ($q.platform.is.cordova) {
@@ -69,12 +73,12 @@ const initialize = () => {
 };
 
 const doFlushPendingOps = () => {
-  $store.dispatch('setOnlineState', true);
-  $store.dispatch('flushPendingOps');
+  syncStore.setOnlineState(true);
+  syncStore.flushPendingOps();
 };
 
 const doSetOffline = () => {
-  $store.dispatch('setOnlineState', false);
+  syncStore.setOnlineState(false);
 };
 
 onMounted(() => {

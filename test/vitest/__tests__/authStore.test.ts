@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
+import { setActivePinia, createPinia } from 'pinia';
 import { db } from 'src/services/localDb';
 
 vi.mock('src/api/index', () => ({
@@ -16,33 +17,20 @@ vi.mock('src/utils/jwt', () => ({
   default: () => null
 }));
 
-import authModule from 'src/store/auth';
-
-function makeCtx(overrides = {}) {
-  return {
-    commit: vi.fn(),
-    dispatch: vi.fn(),
-    state: {
-      accessToken: null,
-      refreshToken: null,
-      expiresIn: null,
-      timeoutCountdown: null
-    },
-    getters: { token: null, refreshToken: null },
-    ...overrides
-  };
-}
+import { useAuthStore } from 'src/stores/authStore';
 
 describe('auth store – token IndexedDB persistence', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
     await db.keyValue.clear();
   });
 
   it('writes accessToken and refreshToken to IndexedDB in setAuthTokens', async () => {
-    const ctx = makeCtx();
+    const authStore = useAuthStore();
+    vi.spyOn(authStore, 'countDownTokenExpiry').mockImplementation(() => {});
 
-    await authModule.actions.setAuthTokens(ctx, {
+    await authStore.setAuthTokens({
       accessToken: 'access-123',
       refreshToken: 'refresh-456',
       expiresIn: 3600
@@ -55,32 +43,32 @@ describe('auth store – token IndexedDB persistence', () => {
     expect(refreshEntry?.value).toBe('refresh-456');
   });
 
-  it('commits tokens to Vuex state in setAuthTokens', async () => {
-    const ctx = makeCtx();
+  it('sets tokens on store state in setAuthTokens', async () => {
+    const authStore = useAuthStore();
+    vi.spyOn(authStore, 'countDownTokenExpiry').mockImplementation(() => {});
 
-    await authModule.actions.setAuthTokens(ctx, {
+    await authStore.setAuthTokens({
       accessToken: 'access-abc',
       refreshToken: 'refresh-def',
       expiresIn: 7200
     });
 
-    expect(ctx.commit).toHaveBeenCalledWith('SET_ACCESS_TOKEN', 'access-abc');
-    expect(ctx.commit).toHaveBeenCalledWith('SET_REFRESH_TOKEN', 'refresh-def');
-    expect(ctx.commit).toHaveBeenCalledWith('SET_ACCESS_TOKEN_EXPIRY', 7200);
+    expect(authStore.accessToken).toBe('access-abc');
+    expect(authStore.refreshToken).toBe('refresh-def');
+    expect(authStore.expiresIn).toBe(7200);
   });
 
   it('reads refreshToken from IndexedDB in fetchStoredToken when token is expired', async () => {
     await db.keyValue.put({ key: 'refreshToken', value: 'stored-refresh' });
 
-    const ctx = makeCtx({
-      getters: { token: null, refreshToken: null }
-    });
+    const authStore = useAuthStore();
+    vi.spyOn(authStore, 'refreshOauthToken').mockResolvedValue(undefined);
 
-    await authModule.actions.fetchStoredToken(ctx, false);
+    await authStore.fetchStoredToken(false);
 
-    // Should commit the stored token and attempt to refresh
-    expect(ctx.commit).toHaveBeenCalledWith('SET_REFRESH_TOKEN', 'stored-refresh');
-    expect(ctx.dispatch).toHaveBeenCalledWith('refreshOauthToken');
+    // Should set the stored token and attempt to refresh
+    expect(authStore.refreshToken).toBe('stored-refresh');
+    expect(authStore.refreshOauthToken).toHaveBeenCalled();
   });
 
   it('clears all IndexedDB tables on logout including keyValue', async () => {
@@ -89,17 +77,17 @@ describe('auth store – token IndexedDB persistence', () => {
     await db.keyValue.put({ key: 'settings', value: { darkTheme: 'Dark' } });
     await db.accounts.put({ id: 'acc-1', accountTypeId: 1, name: 'Checking' });
 
-    const ctx = makeCtx();
-    await authModule.actions.logout(ctx);
+    const authStore = useAuthStore();
+    await authStore.logout();
 
     expect(await db.keyValue.count()).toBe(0);
     expect(await db.accounts.count()).toBe(0);
   });
 
   it('throws when setAuthTokens receives no data', async () => {
-    const ctx = makeCtx();
+    const authStore = useAuthStore();
 
-    await expect(authModule.actions.setAuthTokens(ctx, null))
+    await expect(authStore.setAuthTokens(null))
       .rejects.toThrow('An unexpected error occurred after sign-in.');
   });
 });

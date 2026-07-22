@@ -2,8 +2,8 @@
 import {
   inject, onMounted, reactive, ref
 } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from 'src/stores/authStore';
 
 import { Messages } from 'src/utils/messages';
 
@@ -16,7 +16,7 @@ interface SignUpForm {
 }
 
 // INJECTIONS
-const $store = useStore();
+const authStore = useAuthStore();
 const $router = useRouter();
 const $messages = inject<Messages>('messages');
 
@@ -38,8 +38,8 @@ const isShowingPassword = ref<boolean>(false);
 const doRegister = async () => {
   isRegistering.value = true;
   try {
-    await $store.dispatch('registerUser', form);
-    await $store.dispatch('getOauthToken', form);
+    await authStore.registerUser(form);
+    await authStore.getOauthToken(form);
 
     $messages.show('New User created. You may now log in.');
     $router.replace('/accounts');
@@ -68,7 +68,7 @@ const doCancel = () => {
 // INITIALIZATION / LIFECYCLE HOOKS
 
 onMounted(() => {
-  if ($store.getters.isAuthenticated) {
+  if (authStore.isAuthenticated) {
     $router.replace('/accounts');
   }
 });

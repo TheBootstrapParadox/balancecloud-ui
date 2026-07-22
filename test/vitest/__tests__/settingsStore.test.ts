@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
+import { setActivePinia, createPinia } from 'pinia';
 import { db } from 'src/services/localDb';
 
 vi.mock('src/api/index', () => ({
@@ -18,50 +19,42 @@ vi.mock('quasar', async (importOriginal) => {
 });
 
 import api from 'src/api/index';
-import settingsModule from 'src/store/settings';
-
-function makeCtx(overrides = {}) {
-  return {
-    commit: vi.fn(),
-    dispatch: vi.fn(),
-    state: { settings: {}, whatsNewAppVersion: null },
-    getters: {},
-    ...overrides
-  };
-}
+import { useSettingsStore } from 'src/stores/settingsStore';
+import { useSyncStore } from 'src/stores/syncStore';
 
 describe('settings store – local-first behaviour', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
     await db.keyValue.clear();
   });
 
   it('reads settings from IndexedDB when available and skips API', async () => {
     await db.keyValue.put({ key: 'settings', value: { darkTheme: 'Dark', showFuture: '1' } });
 
-    const ctx = makeCtx();
-    const result = await settingsModule.actions.fetchSettings(ctx, false);
+    const settingsStore = useSettingsStore();
+    const result = await settingsStore.fetchSettings(false);
 
     expect(api.get).not.toHaveBeenCalled();
-    expect(ctx.commit).toHaveBeenCalledWith('SAVE_SETTING', { key: 'darkTheme', value: 'Dark' });
+    expect(settingsStore.settings.darkTheme).toBe('Dark');
     expect(result).toMatchObject({ darkTheme: 'Dark' });
   });
 
   it('converts showFuture string to boolean when loading from IndexedDB', async () => {
     await db.keyValue.put({ key: 'settings', value: { showFuture: '1' } });
 
-    const ctx = makeCtx();
-    await settingsModule.actions.fetchSettings(ctx, false);
+    const settingsStore = useSettingsStore();
+    await settingsStore.fetchSettings(false);
 
-    expect(ctx.commit).toHaveBeenCalledWith('SAVE_SETTING', { key: 'showFuture', value: true });
+    expect(settingsStore.settings.showFuture).toBe(true);
   });
 
   it('fetches from API when IndexedDB is empty and persists to IndexedDB', async () => {
     const apiSettings = { darkTheme: 'Light', defaultAccount: 'acc-1' };
     (api.get as ReturnType<typeof vi.fn>).mockResolvedValue({ data: apiSettings });
 
-    const ctx = makeCtx();
-    await settingsModule.actions.fetchSettings(ctx, false);
+    const settingsStore = useSettingsStore();
+    await settingsStore.fetchSettings(false);
 
     expect(api.get).toHaveBeenCalledWith('/settings');
 
@@ -77,8 +70,8 @@ describe('settings store – local-first behaviour', () => {
     const apiSettings = { darkTheme: 'Light' };
     (api.get as ReturnType<typeof vi.fn>).mockResolvedValue({ data: apiSettings });
 
-    const ctx = makeCtx();
-    await settingsModule.actions.fetchSettings(ctx, true);
+    const settingsStore = useSettingsStore();
+    await settingsStore.fetchSettings(true);
 
     // Should have fetched from API even though IndexedDB had data
     expect(api.get).toHaveBeenCalledWith('/settings');
@@ -87,13 +80,13 @@ describe('settings store – local-first behaviour', () => {
   it('persists updated setting to IndexedDB after saveSetting', async () => {
     (api.post as ReturnType<typeof vi.fn>).mockResolvedValue({});
 
-    const ctx = makeCtx({
-      state: { settings: { darkTheme: 'Dark' }, whatsNewAppVersion: null }
-    });
+    const settingsStore = useSettingsStore();
+    settingsStore.settings.darkTheme = 'Dark';
+    useSyncStore().isOnline = true;
 
-    await settingsModule.actions.saveSetting(ctx, { key: 'darkTheme', value: 'Light' });
+    await settingsStore.saveSetting('darkTheme', 'Light');
 
-    expect(ctx.commit).toHaveBeenCalledWith('SAVE_SETTING', { key: 'darkTheme', value: 'Light' });
+    expect(settingsStore.settings.darkTheme).toBe('Light');
     const stored = await db.keyValue.get('settings');
     expect(stored?.value).toMatchObject({ darkTheme: 'Light' });
   });

@@ -2,7 +2,6 @@
 import {
   reactive, inject, onMounted, onBeforeUnmount
 } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import type { QBtnProps } from 'quasar';
@@ -10,6 +9,9 @@ import type { QBtnProps } from 'quasar';
 import api from 'src/api';
 import useStylePage from 'src/composables/useStylePage';
 import { useSettingsStore } from 'src/stores/settingsStore';
+import { useUserStore } from 'src/stores/userStore';
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useToolbarStore } from 'src/stores/toolbarStore';
 
 import type { Account, User } from 'src/types/models';
 import { Messages } from 'src/utils/messages';
@@ -58,9 +60,11 @@ type ViewState = {
 
 // INJECTIONS
 const $q = useQuasar();
-const $store = useStore();
 const $router = useRouter();
 const settingsStore = useSettingsStore();
+const userStore = useUserStore();
+const accountsStore = useAccountsStore();
+const toolbarStore = useToolbarStore();
 const { stylePage, pageHeight } = useStylePage();
 const $messages = inject<Messages>('messages');
 
@@ -70,7 +74,7 @@ const $messages = inject<Messages>('messages');
 const state = reactive<ViewState>({
   isReadyForThanks: false,
   settings: [],
-  user: JSON.parse(JSON.stringify($store.getters.currentUser)),
+  user: JSON.parse(JSON.stringify(userStore.currentUser)),
   doingLoad: false,
   appVersionNumber: null,
   appVersionCode: null
@@ -88,20 +92,16 @@ const futureList: FutureOption[] = [
     value: false
   }
 ];
-const accountsList = ((): SettingOptions[] => {
-  // eslint-disable-next-line no-unused-expressions, @typescript-eslint/no-unused-expressions
-  $store.getters.accounts;
-  return [
-    {
-      label: 'none',
-      value: null
-    },
-    ...$store.getters.accounts.map((account: Account) => ({
-      label: account.name,
-      value: account.id
-    }))
-  ];
-})();
+const accountsList = ((): SettingOptions[] => [
+  {
+    label: 'none',
+    value: null
+  },
+  ...accountsStore.accounts.map((account: Account) => ({
+    label: account.name,
+    value: account.id
+  }))
+])();
 
 function doUpdateSetting(setting: Setting, value: string) {
   // eslint-disable-next-line no-param-reassign
@@ -112,7 +112,7 @@ function doChangePassword() {
   $messages.prompt('What is your new password?').then((password: string) => {
     if (password) {
       api
-        .put(`password/${$store.getters.currentUser.id}`, {
+        .put(`password/${userStore.currentUser.id}`, {
           password
         })
         .then(({ data }) => {
@@ -136,7 +136,7 @@ async function doSaveSettings() {
       if (setting.saveDispatch === 'saveSetting') {
         return settingsStore.saveSetting(setting.key, setting.value);
       }
-      return $store.dispatch(setting.saveDispatch, { key: setting.key, value: setting.value });
+      return userStore.saveUserValue({ key: setting.key, value: setting.value });
     });
   const results = await Promise.allSettled(savePromises);
   state.doingLoad = false;
@@ -174,7 +174,7 @@ function doAskToDeleteAccount() {
 }
 
 async function doConfirmDelete(shouldDelete: boolean) {
-  const { email } = $store.getters.currentUser;
+  const { email } = userStore.currentUser;
 
   if (!shouldDelete) return;
   api
@@ -259,7 +259,7 @@ const buildSettingsView = () => {
       component: 'InputSelect',
       saveDispatch: 'saveSetting',
       key: 'currency',
-      value: settingsStore.setting('currency'),
+      value: settingsStore.setting('currency') as string,
       options: currencySymbolList
     },
     {
@@ -269,7 +269,7 @@ const buildSettingsView = () => {
       component: 'InputSelect',
       saveDispatch: 'saveSetting',
       key: 'defaultAccount',
-      value: settingsStore.settings.defaultAccount || null,
+      value: (settingsStore.settings.defaultAccount as string) || null,
       options: accountsList,
       optionLabel: 'label',
       optionValue: 'value'
@@ -280,7 +280,7 @@ const buildSettingsView = () => {
       component: 'InputButtonGroup',
       saveDispatch: 'saveSetting',
       key: 'darkTheme',
-      value: settingsStore.settings.darkTheme || 'System',
+      value: (settingsStore.settings.darkTheme as string) || 'System',
       options: [
         {
           label: 'System',
@@ -305,7 +305,7 @@ const buildSettingsView = () => {
       component: 'InputSwitch',
       saveDispatch: 'saveSetting',
       key: 'showFuture',
-      value: settingsStore.settings.showFuture || false,
+      value: (settingsStore.settings.showFuture as boolean) || false,
       options: futureList
     },
     {
@@ -342,7 +342,7 @@ onMounted(() => {
   fetchSettings();
   getAppVersions();
 
-  $store.dispatch('addToolbarActionButton', {
+  toolbarStore.addToolbarActionButton({
     button: {
       name: 'Save',
       icon: 'done',
@@ -353,7 +353,7 @@ onMounted(() => {
   });
 });
 onBeforeUnmount(() => {
-  $store.dispatch('removeToolbarActionButton', 'Save');
+  toolbarStore.removeToolbarActionButton('Save');
 });
 
 buildSettingsView();

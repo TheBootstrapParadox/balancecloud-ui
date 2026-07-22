@@ -9,7 +9,6 @@ import {
   onBeforeUnmount,
   nextTick
 } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { DateTime } from 'luxon';
@@ -20,6 +19,11 @@ import api from 'src/api';
 import type { Messages } from 'src/utils/messages';
 import { AxiosError } from 'axios';
 import { db } from 'src/services/localDb';
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useSyncStore } from 'src/stores/syncStore';
+import { useTransactionsStore } from 'src/stores/transactionsStore';
+import { useToolbarStore } from 'src/stores/toolbarStore';
+import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
 // TYPE DEFINITIONS
 type SingleTransactionState = {
@@ -29,7 +33,11 @@ type SingleTransactionState = {
 };
 
 // INJECTIONS
-const $store = useStore();
+const accountsStore = useAccountsStore();
+const syncStore = useSyncStore();
+const transactionsStore = useTransactionsStore();
+const toolbarStore = useToolbarStore();
+const keyeventsStore = useKeyeventsStore();
 const $router = useRouter();
 const $route = useRoute();
 const $q = useQuasar();
@@ -48,7 +56,7 @@ const state = reactive<SingleTransactionState>({
   doingNetworkActivity: false
 });
 
-const account = computed(() => $store.getters.account($route.params.accountId));
+const account = computed(() => accountsStore.account($route.params.accountId));
 const isClearDisabled = computed(() => (!state.transaction
   ? false
   : state.transaction.transactionDate > DateTime.now().toString()));
@@ -58,9 +66,9 @@ const shouldAutofocus = computed(
 );
 
 watch(
-  () => $store.getters.latestKey,
+  () => keyeventsStore.latestKey,
   () => {
-    doKeyAction($store.getters.latestKey);
+    doKeyAction(keyeventsStore.latestKey);
   }
 );
 
@@ -103,11 +111,11 @@ function doDeleteTransaction() {
   $messages.confirm('This cannot be undone.').then(async (confirmDelete) => {
     if (confirmDelete) {
       try {
-        await $store.dispatch('deleteTransaction', {
+        await accountsStore.deleteTransaction({
           accountId: state.transaction.accountId,
           transactionId: state.transaction.id
         });
-        $store.dispatch('getAccounts', true).catch(() => { /* best-effort refresh */ });
+        accountsStore.getAccounts(true).catch(() => { /* best-effort refresh */ });
         $router.go(-1);
         state.doingNetworkActivity = false;
       } catch (error) {
@@ -180,12 +188,12 @@ async function doSaveTransaction() {
   }
   try {
     if (state.transaction.id) {
-      await $store.dispatch('updateTransaction', transaction);
+      await accountsStore.updateTransaction(transaction);
     } else {
-      await $store.dispatch('createTransaction', transaction);
+      await accountsStore.createTransaction(transaction);
     }
-    $store.dispatch('getAccounts', true).catch(() => { /* best-effort refresh */ });
-    $store.dispatch('fetchTransactionNames').catch(() => { /* best-effort refresh */ });
+    accountsStore.getAccounts(true).catch(() => { /* best-effort refresh */ });
+    transactionsStore.fetchTransactionNames().catch(() => { /* best-effort refresh */ });
     $router.go(-1);
     state.doingNetworkActivity = false;
   } catch (error) {
@@ -204,7 +212,7 @@ async function getTransaction() {
       // Try local DB first so the form works offline
       let txData: Transaction | null = null;
       const localTx = await db.transactions.get($route.params.transactionId as string);
-      if ($store.getters.isOnline) {
+      if (syncStore.isOnline) {
         try {
           const response = await api.get(
             `/transactions/${$route.params.transactionId}?with=notes`
@@ -235,7 +243,7 @@ async function getTransaction() {
         .toFormat("yyyy-MM-dd'T'HH:mm:ss");
       state.transaction.accountId = <string>$route.params.accountId;
       if ($q.screen.lt.md) {
-        $store.dispatch('addToolbarActionButton', {
+        toolbarStore.addToolbarActionButton({
           button: {
             name: 'Save',
             icon: 'done',
@@ -257,7 +265,7 @@ async function getTransaction() {
         cleared: false
       };
       if ($q.screen.lt.md) {
-        $store.dispatch('addToolbarActionButton', {
+        toolbarStore.addToolbarActionButton({
           button: {
             name: 'Save',
             icon: 'add',
@@ -288,7 +296,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  if ($q.screen.lt.md) $store.dispatch('removeToolbarActionButton', 'Save');
+  if ($q.screen.lt.md) toolbarStore.removeToolbarActionButton('Save');
 });
 </script>
 
@@ -296,7 +304,7 @@ onBeforeUnmount(() => {
   <q-page class="transactions">
     <q-form @submit="doSaveTransaction">
       <q-list v-if="state.transaction">
-        <q-item v-if="$store.getters.accounts.length > 1">
+        <q-item v-if="accountsStore.accounts.length > 1">
           <q-item-section>
             <input-select
               ref="transactionAccount"
@@ -304,7 +312,7 @@ onBeforeUnmount(() => {
               type="text"
               class="form-item"
               :input-id="`input-account`"
-              :options="$store.getters.accounts"
+              :options="accountsStore.accounts"
               :option-label="'name'"
               :option-value="'id'"
               :placeholder="'Account'"

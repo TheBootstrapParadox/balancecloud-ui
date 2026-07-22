@@ -9,8 +9,10 @@ import {
 } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
-import { useStore } from 'vuex';
 import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsStore';
+import { useTransactionsStore } from 'src/stores/transactionsStore';
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useToolbarStore } from 'src/stores/toolbarStore';
 import { frequencyPhrase } from 'src/utils/frequency';
 import type { RecurringTransaction, IteratorType, TransactionName } from 'src/types/models';
 import { TransactionType, IteratorType as IteratorTypeEnum } from 'src/types/models';
@@ -28,7 +30,9 @@ type FormState = {
 const $router = useRouter();
 const $route = useRoute();
 const $q = useQuasar();
-const $store = useStore();
+const transactionsStore = useTransactionsStore();
+const accountsStore = useAccountsStore();
+const toolbarStore = useToolbarStore();
 const $messages = inject<Messages>('messages');
 const recurringStore = useRecurringTransactionsStore();
 
@@ -63,7 +67,7 @@ async function doSave() {
   state.form.type = state.isDeposit ? TransactionType.deposit : TransactionType.withdrawal;
 
   // Resolve transactionNameId: prefer existing id, then look up by name in the store
-  const transactionNamesInStore = $store.getters.transactionNames as TransactionName[];
+  const transactionNamesInStore = transactionsStore.transactionNames as TransactionName[];
   const matchedTransactionName = transactionNamesInStore.find(
     (tn) => tn.name.toLowerCase() === state.form!.name.toLowerCase()
   );
@@ -140,7 +144,7 @@ onMounted(async () => {
       state.form = {
         id: '',
         name: '',
-        accountId: $store.getters.accounts[0]?.id || '',
+        accountId: accountsStore.accounts[0]?.id || '',
         amount: 0,
         type: TransactionType.withdrawal,
         cleared: false,
@@ -155,7 +159,7 @@ onMounted(async () => {
     }
 
     if ($q.screen.lt.md) {
-      $store.dispatch('addToolbarActionButton', {
+      toolbarStore.addToolbarActionButton({
         button: {
           name: 'Save',
           icon: 'done',
@@ -172,7 +176,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   if ($q.screen.lt.md) {
-    $store.dispatch('removeToolbarActionButton', 'Save');
+    toolbarStore.removeToolbarActionButton('Save');
   }
 });
 </script>
@@ -207,7 +211,7 @@ onBeforeUnmount(() => {
           <q-item-section>
             <input-select
               v-model="state.form.accountId"
-              :options="$store.getters.accounts"
+              :options="accountsStore.accounts"
               :option-label="'name'"
               :option-value="'id'"
               placeholder="Account"

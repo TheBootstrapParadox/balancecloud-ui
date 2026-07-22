@@ -1,28 +1,26 @@
-import type { Dispatch, Module } from 'vuex';
+import { defineStore } from 'pinia';
+import type { AxiosError } from 'axios';
 import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import Router from 'src/router/index';
 import parseJwt from 'src/utils/jwt';
-import type { AuthState, ErrorResponse } from 'src/store/interfaces';
-import type { AxiosError } from 'axios';
+import type { ErrorResponse } from 'src/types/interfaces';
 import { db } from 'src/services/localDb';
+import { useUserStore } from './userStore';
+import { useAccountsStore } from './accountsStore';
+import { useTransactionsStore } from './transactionsStore';
 
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
 const COUNTDOWN_REFRESH = 120;
 const SCOPE = 'me';
 
-async function requestOauthToken(
-  dispatch: Dispatch,
-  tokenRequestData: Record<string, string>
-) {
+async function requestOauthToken(tokenRequestData: Record<string, string>) {
   try {
     const { data } = await api.post(
       `${process.env.API_HOST}/oauth/token`,
       tokenRequestData
     );
-
-    dispatch('setAuthTokens', data);
     return data;
   } catch (e) {
     const { response } = <AxiosError<ErrorResponse>>e;
@@ -45,31 +43,22 @@ async function requestOauthToken(
   }
 }
 
-const store: Module<AuthState, unknown> = {
-  state: (): AuthState => ({
-    timeoutCountdown: null,
-    accessToken: null,
-    refreshToken: null,
-    expiresIn: null
+export const useAuthStore = defineStore('auth', {
+  state: () => ({
+    timeoutCountdown: null as ReturnType<typeof setTimeout> | null,
+    accessToken: null as string | null,
+    refreshToken: null as string | null,
+    expiresIn: null as number | null
   }),
-  mutations: {
-    SET_ACCESS_TOKEN(state, accesstoken) {
-      state.accessToken = accesstoken;
-    },
-    SET_REFRESH_TOKEN(state, refreshToken) {
-      state.refreshToken = refreshToken;
-    },
-    SET_ACCESS_TOKEN_EXPIRY(state, expiry) {
-      state.expiresIn = expiry;
-    },
-    SET_TIMEOUT_COUNTDOWN(state, timeoutCountdown) {
-      state.timeoutCountdown = timeoutCountdown;
-    }
+
+  getters: {
+    isAuthenticated: (state) => state.accessToken != null
   },
+
   actions: {
-    async fetchStoredToken({ commit, dispatch, getters }, force = false) {
+    async fetchStoredToken(force = false) {
       // See if we need to refresh
-      const token = parseJwt(getters.token);
+      const token = parseJwt(this.accessToken);
       const isExpired = token
         ? new Date(token.payload.exp * 1000) < new Date()
         : true;
@@ -80,37 +69,37 @@ const store: Module<AuthState, unknown> = {
       const storedEntry = await db.keyValue.get('refreshToken');
       const refreshToken = (storedEntry?.value as string) || Storage.get<string>('refreshToken');
       if (refreshToken) {
-        commit('SET_REFRESH_TOKEN', refreshToken);
+        this.refreshToken = refreshToken;
         try {
-          await dispatch('refreshOauthToken');
+          await this.refreshOauthToken();
         } catch {
           console.debug('Stored token no longer valid');
-          dispatch('logout');
+          this.logout();
         }
       }
     },
 
-    countDownTokenExpiry({ dispatch, commit, state }) {
+    countDownTokenExpiry() {
       const timeoutCountdown = setTimeout(() => {
-        commit('SET_ACCESS_TOKEN_EXPIRY', state.expiresIn - COUNTDOWN_TIMEOUT);
-        if (state.expiresIn < COUNTDOWN_REFRESH) {
-          dispatch('pauseCountdownExpiry');
-          dispatch('refreshOauthToken');
+        this.expiresIn = (this.expiresIn ?? 0) - COUNTDOWN_TIMEOUT;
+        if (this.expiresIn < COUNTDOWN_REFRESH) {
+          this.pauseCountdownExpiry();
+          this.refreshOauthToken();
         } else {
-          dispatch('countDownTokenExpiry');
+          this.countDownTokenExpiry();
         }
       }, COUNTDOWN_TIMEOUT * 1000);
-      commit('SET_TIMEOUT_COUNTDOWN', timeoutCountdown, { root: true });
+      this.timeoutCountdown = timeoutCountdown;
     },
 
-    pauseCountdownExpiry({ state, commit }) {
-      clearTimeout(state.timeoutCountdown);
-      commit('SET_TIMEOUT_COUNTDOWN', null, { root: true });
+    pauseCountdownExpiry() {
+      clearTimeout(this.timeoutCountdown as ReturnType<typeof setTimeout>);
+      this.timeoutCountdown = null;
     },
 
-    async getOauthToken({ dispatch }, credentials) {
+    async getOauthToken(credentials: { username: string; password: string }) {
       const { username, password } = credentials;
-      const data = await requestOauthToken(dispatch, {
+      const data = await requestOauthToken({
         client_id: process.env.CLIENT_ID,
         client_secret: process.env.CLIENT_SECRET,
         grant_type: 'password',
@@ -119,26 +108,24 @@ const store: Module<AuthState, unknown> = {
         password
       });
 
-      dispatch('setAuthTokens', data);
+      await this.setAuthTokens(data);
       (window as unknown as { token: Record<string, string> }).token = JSON.parse(atob(data.accessToken.split('.')[1]));
-      await dispatch('getSelf');
+      await this.getSelf();
     },
 
-    // TODO: This is a WET version of the above
-    async refreshOauthToken({ dispatch, getters }) {
-      const { refreshToken } = getters;
-      const data = await requestOauthToken(dispatch, {
+    async refreshOauthToken() {
+      const data = await requestOauthToken({
         grant_type: 'refresh_token',
-        refresh_token: refreshToken,
+        refresh_token: this.refreshToken,
         client_id: process.env.CLIENT_ID,
         client_secret: process.env.CLIENT_SECRET,
         scope: SCOPE
       });
 
-      dispatch('setAuthTokens', data);
+      await this.setAuthTokens(data);
     },
 
-    async setAuthTokens({ commit, dispatch }, data) {
+    async setAuthTokens(data: { accessToken: string; refreshToken: string; expiresIn: number }) {
       if (!data) {
         throw new Error('An unexpected error occurred after sign-in.');
       }
@@ -148,20 +135,23 @@ const store: Module<AuthState, unknown> = {
       await db.keyValue.put({ key: 'refreshToken', value: data.refreshToken });
       Storage.set('accessToken', data.accessToken);
       Storage.set('refreshToken', data.refreshToken);
-      commit('SET_ACCESS_TOKEN', data.accessToken);
-      commit('SET_REFRESH_TOKEN', data.refreshToken);
-      commit('SET_ACCESS_TOKEN_EXPIRY', data.expiresIn);
+      this.accessToken = data.accessToken;
+      this.refreshToken = data.refreshToken;
+      this.expiresIn = data.expiresIn;
 
-      dispatch('countDownTokenExpiry');
+      this.countDownTokenExpiry();
     },
 
-    async getSelf({ dispatch }) {
-      await dispatch('getCurrentUser');
-      await dispatch('getAccounts', true);
-      dispatch('fetchTransactionNames');
+    async getSelf() {
+      const userStore = useUserStore();
+      const accountsStore = useAccountsStore();
+      const transactionsStore = useTransactionsStore();
+      await userStore.getCurrentUser();
+      await accountsStore.getAccounts(true);
+      transactionsStore.fetchTransactionNames();
     },
 
-    async authenticate({ commit, dispatch }, accessToken) {
+    async authenticate(accessToken: string) {
       try {
         const { data } = await api.post('/authenticate', {
           token: accessToken
@@ -173,8 +163,8 @@ const store: Module<AuthState, unknown> = {
         }
         await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
         Storage.set('accessToken', data.accessToken);
-        commit('SET_ACCESS_TOKEN', data.accessToken);
-        dispatch('getCurrentUser');
+        this.accessToken = data.accessToken;
+        useUserStore().getCurrentUser();
         return data.accessToken;
       } catch (e) {
         const exception = <AxiosError<ErrorResponse>>e;
@@ -189,16 +179,16 @@ const store: Module<AuthState, unknown> = {
       }
     },
 
-    async registerUser(_context, form) {
+    async registerUser(form: unknown) {
       const response = await api.post('/register', form);
       return response.data;
     },
 
-    async logout({ commit }) {
-      commit('SET_ACCESS_TOKEN', null);
-      commit('SET_REFRESH_TOKEN', null);
-      commit('SET_USER_DATA', null);
-      commit('SET_ACCOUNTS', []);
+    async logout() {
+      this.accessToken = null;
+      this.refreshToken = null;
+      useUserStore().user = null;
+      useAccountsStore().accounts = [];
 
       Storage.remove('accessToken');
       Storage.remove('refreshToken');
@@ -214,12 +204,5 @@ const store: Module<AuthState, unknown> = {
 
       Router.replace('/signin');
     }
-  },
-  getters: {
-    isAuthenticated: (state) => state.accessToken != null,
-    token: (state) => state.accessToken,
-    refreshToken: (state) => state.refreshToken
   }
-};
-
-export default store;
+});

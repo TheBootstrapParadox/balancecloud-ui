@@ -1,25 +1,28 @@
 <script setup lang="ts">
 import { computed, ref, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
 import { useQuasar } from 'quasar';
+import { useToolbarStore } from 'src/stores/toolbarStore';
+import { useSyncStore } from 'src/stores/syncStore';
+import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
 import MainNavigation from 'src/views/Layout/MainNavigation.vue';
 import useOnlineStatus from 'src/composables/useOnlineStatus';
 
 const $router = useRouter();
-const $store = useStore();
+const toolbarStore = useToolbarStore();
+const syncStore = useSyncStore();
+const keyeventsStore = useKeyeventsStore();
 const $q = useQuasar();
 
 const isNavOpen = ref(false);
 const { isOnline } = useOnlineStatus();
 
 const title = computed(
-  () => `${process.env.DEV ? '' : ''}${$store.state.toolbar.title}`
+  () => `${process.env.DEV ? '' : ''}${toolbarStore.title}`
 );
 const isBigEnoughToShowNav = computed(() => $q.screen.width >= 700);
-const toolbar = computed(() => $store.state.toolbar);
-const isSyncing = computed(() => $store.getters.isSyncing);
+const isSyncing = computed(() => syncStore.isSyncing);
 const backArrowIcon = computed(
   () => `arrow_back${$q.platform.is.ios ? '_ios' : ''}`
 );
@@ -43,14 +46,14 @@ const doEmitKeyEvent = ($event: KeyboardEvent) => {
     $event.preventDefault();
     $event.stopPropagation();
   }
-  $store.dispatch('addKeyEvent', {
+  keyeventsStore.addKeyEvent({
     isTrusted,
     key,
     ctrlKey,
     metaKey,
     shiftKey,
     target
-  });
+  } as unknown as KeyboardEvent);
 };
 
 const doGoBack = () => {
@@ -79,7 +82,7 @@ onBeforeUnmount(() => {
 
       <q-bar v-if="$q.platform.is.electron" class="q-electron-drag">
         <q-btn
-          v-if="toolbar.isBackButtonVisible"
+          v-if="toolbarStore.isBackButtonVisible"
           flat
           dense
           round
@@ -109,7 +112,7 @@ onBeforeUnmount(() => {
         />
 
         <q-btn
-          v-for="(button, idx) in toolbar.actions"
+          v-for="(button, idx) in toolbarStore.actions"
           :key="idx"
           flat
           dense
@@ -122,7 +125,7 @@ onBeforeUnmount(() => {
 
       <q-toolbar v-else>
         <q-btn
-          v-if="toolbar.isBackButtonVisible"
+          v-if="toolbarStore.isBackButtonVisible"
           flat
           dense
           round
@@ -154,7 +157,7 @@ onBeforeUnmount(() => {
         />
 
         <q-btn
-          v-for="(button, idx) in toolbar.actions"
+          v-for="(button, idx) in toolbarStore.actions"
           :key="idx"
           flat
           dense

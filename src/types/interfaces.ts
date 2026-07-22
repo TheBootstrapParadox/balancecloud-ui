@@ -5,3 +5,10 @@ export interface FilterEventParameters {
     update: DoneFn;
     abort: AbortFn;
 }
+
+export interface ErrorResponse {
+  error: string;
+  code: number;
+  status: number;
+  message: string;
+}

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useQuasar } from 'quasar';
-import { useStore } from 'vuex';
 
 interface Props {
   modelValue: boolean; // true = deposit, false = withdrawal
@@ -11,7 +10,6 @@ const props = defineProps<Props>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
 const $q = useQuasar();
-const $store = useStore();
 
 const account = computed(() => {
   // This will be used to get the account-specific deposit/withdrawal labels

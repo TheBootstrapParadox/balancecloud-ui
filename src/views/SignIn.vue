@@ -2,15 +2,17 @@
 import {
   ref, reactive, computed, inject
 } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from 'src/stores/authStore';
+import { useAccountsStore } from 'src/stores/accountsStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import { useQuasar } from 'quasar';
 import type { Messages } from 'src/utils/messages';
 import InputPassword from 'src/components/InputPassword.vue';
 
 const $router = useRouter();
-const $store = useStore();
+const authStore = useAuthStore();
+const accountsStore = useAccountsStore();
 const settingsStore = useSettingsStore();
 const $messages = inject<Messages>('messages');
 const { screen } = useQuasar();
@@ -35,15 +37,15 @@ const formColumns = computed((): { borderCol: string, formCol: string } => {
 });
 
 const initialize = () => {
-  if ($store.getters.isAuthenticated) {
+  if (authStore.isAuthenticated) {
     $router.replace('/app/accounts');
     return;
   }
-  if ($store.getters.refreshToken) {
-    console.debug($store.getters.refreshToken);
-    $store
-      .dispatch('refreshOauthToken')
-      .then(() => $store.dispatch('getSelf'))
+  if (authStore.refreshToken) {
+    console.debug(authStore.refreshToken);
+    authStore
+      .refreshOauthToken()
+      .then(() => authStore.getSelf())
       .then(() => $router.replace('/app/accounts'))
       .catch((error) => {
         console.error(error);
@@ -61,7 +63,7 @@ const doRedirect = async () => {
   const settings = await settingsStore.fetchSettings(true);
   if (settings.defaultAccount && settings.defaultAccount !== '') {
     // go to default account
-    await $store.dispatch('getAccounts');
+    await accountsStore.getAccounts();
     $router.replace(`/app/accounts/${settings.defaultAccount}`);
   } else {
     // go to home
@@ -81,7 +83,7 @@ const doLogin = async ($evt: Event) => {
   }
   isSigningIn.value = true;
   try {
-    await $store.dispatch('getOauthToken', form);
+    await authStore.getOauthToken(form);
     doRedirect();
     isSigningIn.value = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

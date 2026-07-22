@@ -2,7 +2,9 @@
 import {
   ref, reactive, inject, computed, onMounted, onBeforeUnmount
 } from 'vue';
-import { useStore } from 'vuex';
+import { useUserStore } from 'src/stores/userStore';
+import { useToolbarStore } from 'src/stores/toolbarStore';
+import { useAppStore } from 'src/stores/appStore';
 import type { Messages } from 'src/utils/messages';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
@@ -19,7 +21,9 @@ type ContactForm = {
 };
 
 // INJECTIONS
-const $store = useStore();
+const userStore = useUserStore();
+const toolbarStore = useToolbarStore();
+const appStore = useAppStore();
 const $router = useRouter();
 const $q = useQuasar();
 const $messages = inject<Messages>('messages');
@@ -52,8 +56,8 @@ const messageSubjects = [
   'Bug Report'
 ];
 const shouldShowBugInstructions = computed(() => contactForm.subject?.includes('Bug'));
-const isNameDisabled = computed(() => !!$store.getters.currentUser?.name);
-const isEmailDisabled = computed(() => !!$store.getters.currentUser?.email);
+const isNameDisabled = computed(() => !!userStore.currentUser?.name);
+const isEmailDisabled = computed(() => !!userStore.currentUser?.email);
 
 // EVENT HANDLERS
 function doSendForm() {
@@ -91,7 +95,7 @@ async function addMetaData(): Promise<void> {
 }
 function addUser() {
   try {
-    const { name, email } = $store.getters.currentUser;
+    const { name, email } = userStore.currentUser;
     contactForm.name = name;
     contactForm.email = email;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -109,7 +113,7 @@ function validateForm(): boolean {
 
 // INITIALIZATION / LIFECYCLE HOOKS
 onMounted(() => {
-  $store.dispatch('addToolbarActionButton', {
+  toolbarStore.addToolbarActionButton({
     button: {
       name: 'Send',
       icon: 'send',
@@ -121,7 +125,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  $store.dispatch('removeToolbarActionButton', 'Send');
+  toolbarStore.removeToolbarActionButton('Send');
 });
 
 const initialize = () => {
@@ -133,7 +137,7 @@ initialize();
 </script>
 
 <template>
-  <q-scroll-area :style="`height:calc(100vh - ${$store.getters.appHeaderHeight}px);`">
+  <q-scroll-area :style="`height:calc(100vh - ${appStore.appHeaderHeight}px);`">
     <transition
       appear
       enter-active-class="animated backInDown"

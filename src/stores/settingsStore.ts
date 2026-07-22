@@ -5,6 +5,7 @@ import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import { db } from 'src/services/localDb';
 import { enqueue } from 'src/services/syncQueue';
+import { useSyncStore } from './syncStore';
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
@@ -73,19 +74,21 @@ export const useSettingsStore = defineStore('settings', {
       this.settings[key] = value;
       await db.keyValue.put({ key: 'settings', value: { ...this.settings, [key]: value } });
 
-      const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
-      if (isOnline) {
+      const syncStore = useSyncStore();
+      if (syncStore.isOnline) {
         try {
           await api.post(`/settings/${key}`, { value });
         } catch (e) {
           if (!(e as AxiosError).response) {
             await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } });
+            syncStore.updatePendingOpsCount();
           } else {
             throw e;
           }
         }
       } else {
         await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } });
+        syncStore.updatePendingOpsCount();
       }
     },
 

@@ -5,8 +5,8 @@ import type {
   AxiosError
 } from 'axios';
 import { Dialog, LoadingBar } from 'quasar';
-import store from 'src/store';
 import Router from 'src/router';
+import { useAuthStore } from 'src/stores/authStore';
 
 import type { FilterQueryData } from 'src/types/filter-data';
 
@@ -18,16 +18,16 @@ const service = axios.create({
 const shouldReturnToSignInView = () => {
   const { path } = Router.currentRoute.value;
   if (['/signin', '/signup', '/forgotpassword', '/contact'].includes(path)) {
-    store.dispatch('logout');
+    useAuthStore().logout();
   }
 };
 
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig<unknown>) => {
     LoadingBar.start();
-    const { token } = store.getters;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const { accessToken } = useAuthStore();
+    if (accessToken) {
+      config.headers.Authorization = `Bearer ${accessToken}`;
     }
     config.headers.Accept = 'application/json';
     config.headers['Content-Type'] = 'application/json';
@@ -63,12 +63,13 @@ service.interceptors.response.use(
       );
     } else if (error.response?.status === 401) {
       // This is untested.
-      if (store.getters.refreshToken) {
+      const authStore = useAuthStore();
+      if (authStore.refreshToken) {
         try {
-          await store.dispatch('refreshOauthToken');
+          await authStore.refreshOauthToken();
           // Retry the original request with the new token
           const originalRequest = error.config;
-          originalRequest.headers.Authorization = `Bearer ${store.getters.token}`;
+          originalRequest.headers.Authorization = `Bearer ${authStore.accessToken}`;
           return service(originalRequest);
         } catch (refreshError) {
           shouldReturnToSignInView();

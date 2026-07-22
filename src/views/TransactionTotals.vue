@@ -7,7 +7,6 @@ import {
   onMounted,
   onBeforeUnmount
 } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { DateTime } from 'luxon';
@@ -17,9 +16,12 @@ import api from 'src/api';
 import { FilterData } from 'src/types/filter-data';
 import { useStylePage } from 'src/composables/useStylePage';
 import { toCurrency, toMonth } from 'src/utils/filters';
+import { useToolbarStore } from 'src/stores/toolbarStore';
+import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
 // INJECTIONS
-const $store = useStore();
+const toolbarStore = useToolbarStore();
+const keyeventsStore = useKeyeventsStore();
 const $router = useRouter();
 const $route = useRoute();
 const $q = useQuasar();
@@ -58,7 +60,7 @@ const isLatest = computed(() => {
 });
 
 watch(
-  () => $store.getters.latestKey,
+  () => keyeventsStore.latestKey,
   (keyEvent) => {
     doKeyAction(keyEvent);
   }
@@ -193,7 +195,7 @@ const assignDates = (year: number = null, month: number = null) => {
 
 // INITIALIZATION / LIFECYCLE HOOKS
 onMounted(() => {
-  $store.dispatch('addToolbarActionButton', {
+  toolbarStore.addToolbarActionButton({
     button: {
       name: 'Close',
       icon: 'close',
@@ -209,7 +211,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  $store.dispatch('removeToolbarActionButton', 'Close');
+  toolbarStore.removeToolbarActionButton('Close');
   clearTimeout(apiDelay.value);
 });
 </script>

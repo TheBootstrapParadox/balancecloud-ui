@@ -39,8 +39,7 @@
     "register-service-worker": "^1.7.2",
     "v-money3": "^3.24.0",
     "vue": "^3.4.3",
-    "vue-router": "^4.2.5",
-    "vuex": "^4.1.0"
+    "vue-router": "^4.2.5"
   },
   "devDependencies": {
     "@quasar/app-vite": "^1.10.2",

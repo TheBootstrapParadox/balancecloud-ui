@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { nextTick, onMounted } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from 'src/stores/authStore';
 
-const $store = useStore();
+const authStore = useAuthStore();
 const $router = useRouter();
 
 onMounted(() => {
   nextTick(() => {
-    $router.push($store.getters.isAuthenticated ? '/app/accounts' : '/signin');
+    $router.push(authStore.isAuthenticated ? '/app/accounts' : '/signin');
   });
 });
 </script>

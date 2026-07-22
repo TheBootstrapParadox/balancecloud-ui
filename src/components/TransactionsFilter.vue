@@ -3,7 +3,7 @@ import {
   reactive, ref, computed, watch
 } from 'vue';
 import { useQuasar } from 'quasar';
-import { useStore } from 'vuex';
+import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
 import { FilterData } from 'src/types/filter-data';
 import InputText from './InputText.vue';
@@ -51,7 +51,7 @@ const doEmitFilter = () => {
 };
 
 defineExpose({ filterData: state.data });
-const $store = useStore();
+const keyeventsStore = useKeyeventsStore();
 const $q = useQuasar();
 
 watch(
@@ -62,7 +62,7 @@ watch(
 );
 
 watch(
-  () => $store.getters.latestKey,
+  () => keyeventsStore.latestKey,
   (keyEvent) => {
     const {
       key, ctrlKey, shiftKey, metaKey, altKey

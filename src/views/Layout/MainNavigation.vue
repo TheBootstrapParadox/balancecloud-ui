@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useStore } from 'vuex';
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useAuthStore } from 'src/stores/authStore';
 
 import type { Account } from 'src/types/models';
 
 import NavigationLink from 'src/components/NavigationLink.vue';
 
-const $store = useStore();
+const accountsStore = useAccountsStore();
+const authStore = useAuthStore();
 
 const getIcon = (param: string) => {
   switch (param) {
@@ -22,7 +24,7 @@ const getIcon = (param: string) => {
 };
 
 const accounts = computed(() => {
-  const results = <Account[]>$store.getters.accounts;
+  const results = <Account[]>accountsStore.accounts;
   const accountList = results.map((account) => (account ? {
     title: account.name,
     link: `/app/accounts/${account.id}`,
@@ -61,14 +63,12 @@ const routes = computed(() => [
     link: '/app/contact'
   }
 ]);
-
-// const latestWhatsNewAppVersion = computed(() => this.$store.getters.latestWhatsNewVersionCheck);
 </script>
 
 <template>
   <q-list>
     <navigation-link v-for="link in routes" :key="link.title" v-bind="link" />
-    <q-item clickable ripple @click="$store.dispatch('logout')">
+    <q-item clickable ripple @click="authStore.logout()">
       <q-item-section avatar>
         <q-icon name="logout" />
       </q-item-section>

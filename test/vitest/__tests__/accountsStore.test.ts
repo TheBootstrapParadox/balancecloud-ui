@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
+import { setActivePinia, createPinia } from 'pinia';
 import { db } from 'src/services/localDb';
 import type { Account, Transaction } from 'src/types/models';
 import { TransactionType } from 'src/types/models';
@@ -16,18 +17,8 @@ vi.mock('src/api/index', () => ({
 }));
 
 import api from 'src/api/index';
-import accountsModule from 'src/store/accounts';
-
-// Minimal Vuex action context mock
-function makeCtx(overrides = {}) {
-  return {
-    commit: vi.fn(),
-    dispatch: vi.fn(),
-    state: { lastUpdate: new Date('1970-01-01'), accounts: [], transactions: [] },
-    getters: { isOnline: true },
-    ...overrides
-  };
-}
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useSyncStore } from 'src/stores/syncStore';
 
 const makeTx = (partial: Partial<Transaction> = {}): Transaction => ({
   id: 'tx-1',
@@ -43,6 +34,7 @@ const makeTx = (partial: Partial<Transaction> = {}): Transaction => ({
 describe('accounts store – local-first behaviour', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
     await db.accounts.clear();
     await db.transactions.clear();
     await db.pendingOps.clear();
@@ -55,23 +47,18 @@ describe('accounts store – local-first behaviour', () => {
     ];
     await db.accounts.bulkPut(cached);
 
-    const ctx = makeCtx({
-      state: {
-        lastUpdate: new Date(), // fresh – within 5 minutes
-        accounts: [],
-        transactions: []
-      }
-    });
+    const accountsStore = useAccountsStore();
+    accountsStore.lastUpdate = new Date(); // fresh – within 5 minutes
 
-    const result = await accountsModule.actions.getAccounts(ctx, false);
+    const result = await accountsStore.getAccounts(false);
 
     // Should have populated from IndexedDB
-    expect(ctx.commit).toHaveBeenCalledWith('SET_ACCOUNTS', expect.arrayContaining([
+    expect(accountsStore.accounts).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'acc-1' })
     ]));
     // API should NOT have been called because data is fresh
     expect(api.getAccounts).not.toHaveBeenCalled();
-    expect(result).toEqual(ctx.state.accounts);
+    expect(result).toEqual(accountsStore.accounts);
   });
 
   it('fetches from API when data is stale and persists to IndexedDB', async () => {
@@ -80,12 +67,12 @@ describe('accounts store – local-first behaviour', () => {
     ];
     (api.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue({ data: fresh });
 
-    const ctx = makeCtx(); // lastUpdate = epoch → stale
+    const accountsStore = useAccountsStore(); // lastUpdate = epoch → stale
 
-    await accountsModule.actions.getAccounts(ctx, false);
+    await accountsStore.getAccounts(false);
 
     expect(api.getAccounts).toHaveBeenCalledOnce();
-    expect(ctx.commit).toHaveBeenCalledWith('SET_ACCOUNTS', expect.arrayContaining([
+    expect(accountsStore.accounts).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: 'acc-2' })
     ]));
 
@@ -97,18 +84,21 @@ describe('accounts store – local-first behaviour', () => {
 
   it('marks syncing state during API fetch', async () => {
     (api.getAccounts as ReturnType<typeof vi.fn>).mockResolvedValue({ data: [] });
-    const ctx = makeCtx();
+    const accountsStore = useAccountsStore();
+    const syncStore = useSyncStore();
+    const setSyncingSpy = vi.spyOn(syncStore, 'setSyncingState');
 
-    await accountsModule.actions.getAccounts(ctx, true);
+    await accountsStore.getAccounts(true);
 
-    const dispatchCalls = ctx.dispatch.mock.calls.map((c: string[]) => c[0]);
-    expect(dispatchCalls).toContain('setSyncingState');
+    expect(setSyncingSpy).toHaveBeenCalledWith(true);
+    expect(setSyncingSpy).toHaveBeenCalledWith(false);
   });
 });
 
 describe('accounts store – offline-first writes', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
     await db.transactions.clear();
     await db.pendingOps.clear();
   });
@@ -118,15 +108,16 @@ describe('accounts store – offline-first writes', () => {
     const serverTx = { ...tx, id: 'server-id-1' };
     (api.post as ReturnType<typeof vi.fn>).mockResolvedValue({ data: serverTx });
 
-    const ctx = makeCtx({ getters: { isOnline: true } });
-    await accountsModule.actions.createTransaction(ctx, tx);
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = true;
+    await accountsStore.createTransaction(tx);
 
     // Should call the API
     expect(api.post).toHaveBeenCalledWith('/transactions', expect.objectContaining({ accountId: 'acc-1' }));
-    // Should upsert server record into Vuex
-    expect(ctx.commit).toHaveBeenCalledWith('UPSERT_TRANSACTION', expect.objectContaining({
-      transaction: expect.objectContaining({ id: 'server-id-1' })
-    }));
+    // Should upsert server record into store state
+    expect(accountsStore.transactions('acc-1')?.transactions).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'server-id-1' })])
+    );
     // Should be in IndexedDB with server id
     const stored = await db.transactions.get('server-id-1');
     expect(stored).toBeDefined();
@@ -137,8 +128,9 @@ describe('accounts store – offline-first writes', () => {
   it('createTransaction: saves locally and enqueues when offline', async () => {
     const tx = makeTx({ id: 'local-tx-1' });
 
-    const ctx = makeCtx({ getters: { isOnline: false } });
-    const result = await accountsModule.actions.createTransaction(ctx, tx);
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = false;
+    const result = await accountsStore.createTransaction(tx);
 
     // API should NOT be called
     expect(api.post).not.toHaveBeenCalled();
@@ -160,8 +152,9 @@ describe('accounts store – offline-first writes', () => {
     // Simulate network error (no response property)
     (api.post as ReturnType<typeof vi.fn>).mockRejectedValue(networkError);
 
-    const ctx = makeCtx({ getters: { isOnline: true } });
-    const result = await accountsModule.actions.createTransaction(ctx, tx);
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = true;
+    const result = await accountsStore.createTransaction(tx);
 
     expect(result?.id).toBe('local-tx-2');
     expect(await db.pendingOps.count()).toBe(1);
@@ -172,8 +165,9 @@ describe('accounts store – offline-first writes', () => {
     const serverError = Object.assign(new Error('Bad request'), { response: { status: 422 } });
     (api.post as ReturnType<typeof vi.fn>).mockRejectedValue(serverError);
 
-    const ctx = makeCtx({ getters: { isOnline: true } });
-    await expect(accountsModule.actions.createTransaction(ctx, tx)).rejects.toThrow();
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = true;
+    await expect(accountsStore.createTransaction(tx)).rejects.toThrow();
 
     // Optimistic local write should be reverted
     expect(await db.transactions.get('bad-tx')).toBeUndefined();
@@ -186,8 +180,9 @@ describe('accounts store – offline-first writes', () => {
     (api.put as ReturnType<typeof vi.fn>).mockResolvedValue({ data: {} });
 
     const updated = makeTx({ id: 'tx-existing', amount: 99 });
-    const ctx = makeCtx({ getters: { isOnline: true } });
-    await accountsModule.actions.updateTransaction(ctx, updated);
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = true;
+    await accountsStore.updateTransaction(updated);
 
     expect(api.put).toHaveBeenCalledWith('/transactions/tx-existing', expect.objectContaining({ amount: 99 }));
     const stored = await db.transactions.get('tx-existing');
@@ -200,8 +195,9 @@ describe('accounts store – offline-first writes', () => {
     await db.transactions.put({ ...original, accountId: 'acc-1' });
 
     const updated = makeTx({ id: 'tx-offline', amount: 99 });
-    const ctx = makeCtx({ getters: { isOnline: false } });
-    await accountsModule.actions.updateTransaction(ctx, updated);
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = false;
+    await accountsStore.updateTransaction(updated);
 
     expect(api.put).not.toHaveBeenCalled();
     const stored = await db.transactions.get('tx-offline');
@@ -215,8 +211,9 @@ describe('accounts store – offline-first writes', () => {
     await db.transactions.put({ ...makeTx(), accountId: 'acc-1' });
     (api.delete as ReturnType<typeof vi.fn>).mockResolvedValue({});
 
-    const ctx = makeCtx({ getters: { isOnline: true } });
-    await accountsModule.actions.deleteTransaction(ctx, { accountId: 'acc-1', transactionId: 'tx-1' });
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = true;
+    await accountsStore.deleteTransaction({ accountId: 'acc-1', transactionId: 'tx-1' });
 
     expect(api.delete).toHaveBeenCalledWith('/transactions/tx-1');
     expect(await db.transactions.get('tx-1')).toBeUndefined();
@@ -226,8 +223,9 @@ describe('accounts store – offline-first writes', () => {
   it('deleteTransaction: removes locally and enqueues when offline', async () => {
     await db.transactions.put({ ...makeTx(), accountId: 'acc-1' });
 
-    const ctx = makeCtx({ getters: { isOnline: false } });
-    await accountsModule.actions.deleteTransaction(ctx, { accountId: 'acc-1', transactionId: 'tx-1' });
+    const accountsStore = useAccountsStore();
+    useSyncStore().isOnline = false;
+    await accountsStore.deleteTransaction({ accountId: 'acc-1', transactionId: 'tx-1' });
 
     expect(api.delete).not.toHaveBeenCalled();
     expect(await db.transactions.get('tx-1')).toBeUndefined();

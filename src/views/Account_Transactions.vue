@@ -9,7 +9,6 @@ import {
   reactive,
   watch
 } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter, useRoute, RouteLocationNormalizedLoaded } from 'vue-router';
 import {
   dom, QInfiniteScroll, QPage, QScrollArea, useQuasar
@@ -19,6 +18,9 @@ import { DateTime } from 'luxon';
 import Storage from 'src/utils/storage';
 
 import useStylePage from 'src/composables/useStylePage';
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useToolbarStore } from 'src/stores/toolbarStore';
+import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
 import SkeletonList from 'src/components/SkeletonList.vue';
 import StartingBalance from 'src/components/StartingBalance.vue';
@@ -36,7 +38,9 @@ interface TransactionsList {
 }
 
 // INJECTIONS
-const $store = useStore();
+const accountsStore = useAccountsStore();
+const toolbarStore = useToolbarStore();
+const keyeventsStore = useKeyeventsStore();
 const $router = useRouter();
 const $route = useRoute();
 const $q = useQuasar();
@@ -54,7 +58,7 @@ const infiniteScroller = ref<typeof QInfiniteScroll>(null);
 const scrollArea = ref<typeof QScrollArea>(null);
 
 const doingLoad = ref<boolean>(false);
-const account = computed<Account>(() => $store.getters.accounts?.find(
+const account = computed<Account>(() => accountsStore.accounts?.find(
   (a: { id: string | string[] }) => a.id === accountId.value
 ));
 
@@ -99,7 +103,7 @@ watch(
 );
 
 watch(
-  () => $store.getters.latestKey,
+  () => keyeventsStore.latestKey,
   (keyEvent) => {
     doKeyAction(keyEvent);
   }
@@ -133,7 +137,7 @@ const doFetchMoreTransactions = async (
 
   paging.skip++;
   const queryFilter = parseFilters();
-  const accountTransactions = await $store.dispatch('getAccountTransactions', {
+  const accountTransactions = await accountsStore.getAccountTransactions({
     accountId: account.value.id,
     params: queryFilter
   });
@@ -214,17 +218,17 @@ const doOpenHelp = () => {
 };
 
 const doSwitchAccounts = (direction: 'next' | 'prev') => {
-  const accountIndex = $store.getters.accounts.findIndex(
+  const accountIndex = accountsStore.accounts.findIndex(
     (a: { id: string }) => a.id === account.value.id
   );
   // eslint-disable-next-line no-nested-ternary
   const destinationIndex = direction === 'next'
-    ? (accountIndex + 1) % $store.getters.accounts.length
+    ? (accountIndex + 1) % accountsStore.accounts.length
     : accountIndex - 1 < 0
-      ? $store.getters.accounts.length - 1
+      ? accountsStore.accounts.length - 1
       : accountIndex - 1;
   $router.replace(
-    `/app/accounts/${$store.getters.accounts[destinationIndex].id}`
+    `/app/accounts/${accountsStore.accounts[destinationIndex].id}`
   );
 };
 
@@ -243,7 +247,7 @@ const doClearTransaction = async (id: string) => {
       (transaction) => transaction.id === id
     );
     transaction.cleared = !transaction.cleared;
-    await $store.dispatch('updateTransaction', transaction);
+    await accountsStore.updateTransaction(transaction);
     if (!filters.value.showCleared) {
       transactionsList.transactions.splice(
         transactionsList.transactions.findIndex(
@@ -261,7 +265,7 @@ const doClearTransaction = async (id: string) => {
 
 const doDeleteTransaction = async (id: Uuid) => {
   try {
-    await $store.dispatch('deleteTransaction', {
+    await accountsStore.deleteTransaction({
       accountId: accountId.value,
       transactionId: id
     });
@@ -352,11 +356,11 @@ const refreshPage = async (resetSkip = true) => {
   // Add these up front in case the account's already been fetched this session
   if (!account.value) await getAccount(true);
   if (account.value) {
-    $store.dispatch('setToolbarTitle', account.value.name);
+    toolbarStore.setToolbarTitle(account.value.name);
     if (resetSkip) paging.skip = 0;
     Object.assign(
       transactionsList,
-      $store.getters.transactions(account.value.id)
+      accountsStore.transactions(account.value.id)
     );
     await getAccountBalance();
     await getTransactions();
@@ -402,7 +406,7 @@ const parseFilters = () => {
 
 const getAccount = async (force: boolean) => {
   try {
-    await $store.dispatch('getAccounts', force);
+    await accountsStore.getAccounts(force);
     if (!account.value) {
       $router.go(-1);
     } else {
@@ -419,10 +423,7 @@ const getAccount = async (force: boolean) => {
 };
 
 const getAccountBalance = async () => {
-  const balanceData = await $store.dispatch(
-    'getAccountBalance',
-    accountId.value
-  );
+  const balanceData = await accountsStore.getAccountBalance(accountId.value);
   account.value.balance = balanceData;
 };
 
@@ -431,7 +432,7 @@ const getTransactions = async (doLoad?: boolean) => {
     doingLoad.value = true;
   }
   const queryFilter = parseFilters();
-  const accountTransactions = await $store.dispatch('getAccountTransactions', {
+  const accountTransactions = await accountsStore.getAccountTransactions({
     accountId: account.value.id,
     params: queryFilter
   });
@@ -447,7 +448,7 @@ onBeforeMount(() => {
   refreshPage();
 });
 onMounted(() => {
-  $store.dispatch('addToolbarActionButton', {
+  toolbarStore.addToolbarActionButton({
     button: {
       name: 'ClearTransactions',
       icon: 'clear_all',
@@ -459,7 +460,7 @@ onMounted(() => {
     },
     end: true
   });
-  $store.dispatch('addToolbarActionButton', {
+  toolbarStore.addToolbarActionButton({
     button: {
       name: 'TransactionsTotals',
       icon: 'timeline',
@@ -468,7 +469,7 @@ onMounted(() => {
     },
     end: true
   });
-  $store.dispatch('addToolbarActionButton', {
+  toolbarStore.addToolbarActionButton({
     button: {
       name: 'TransactionsFilter',
       icon: 'filter_alt',
@@ -492,9 +493,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  $store.dispatch('removeToolbarActionButton', 'ClearTransactions');
-  $store.dispatch('removeToolbarActionButton', 'TransactionsTotals');
-  $store.dispatch('removeToolbarActionButton', 'TransactionsFilter');
+  toolbarStore.removeToolbarActionButton('ClearTransactions');
+  toolbarStore.removeToolbarActionButton('TransactionsTotals');
+  toolbarStore.removeToolbarActionButton('TransactionsFilter');
 });
 </script>
 
@@ -533,7 +534,7 @@ onBeforeUnmount(() => {
           v-else-if="account"
           ref="currentBalance"
           :account="account"
-          :show-account-navigation="$store.getters.accounts?.length > 1"
+          :show-account-navigation="accountsStore.accounts?.length > 1"
           @navigate-to="doSwitchAccounts"
         />
 

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import {
-  nextTick, onBeforeUnmount, onMounted, ref, watch
+  nextTick, onMounted, ref, watch
 } from 'vue';
-import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
+import { useAccountsStore } from 'src/stores/accountsStore';
+import { useAppStore } from 'src/stores/appStore';
+import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
 import type { Account, CurrentBalance } from 'src/types/models';
 
@@ -13,22 +15,13 @@ import { toCurrency } from 'src/utils/filters';
 const isReady = ref(false);
 const accountsList = ref<Account[]>([]);
 const $router = useRouter();
-const $store = useStore();
+const accountsStore = useAccountsStore();
+const appStore = useAppStore();
+const keyeventsStore = useKeyeventsStore();
 const $q = useQuasar();
 
-let bannerTimer: Date = new Date();
-
-const showBanner = (force = false) => {
-  if (force || bannerTimer.valueOf() + (1000 * 60) < new Date().valueOf()) {
-    if ($q.platform.is.cordova) {
-      $store.dispatch('showBanner');
-    }
-    bannerTimer = new Date();
-  }
-};
-
 const getAccounts = async () => {
-  const accounts = await $store.dispatch('getAccounts');
+  const accounts = await accountsStore.getAccounts();
   accountsList.value = accounts;
 };
 
@@ -64,7 +57,7 @@ const doKeyAction = (event: KeyboardEvent) => {
 };
 
 watch(
-  () => $store.getters.keyEvents,
+  () => keyeventsStore.keyEvents,
   (keyEvents: KeyboardEvent[]) => {
     doKeyAction(keyEvents[0]);
   },
@@ -74,10 +67,9 @@ watch(
 );
 
 onMounted(() => {
-  if (window.history.length > 3) showBanner(true);
   nextTick(async () => {
     await nextTick();
-    $store.dispatch('calculateAppHeaderHeight');
+    appStore.calculateAppHeaderHeight();
   });
   getAccounts()
     .then(() => {
@@ -85,17 +77,6 @@ onMounted(() => {
         isReady.value = true;
       });
     });
-});
-
-onBeforeUnmount(() => {
-  // Hide Banner
-  if ($store.getters.isCordova) {
-    try {
-      $store.dispatch('hideBanner');
-    } catch (error) {
-      console.error(error);
-    }
-  }
 });
 </script>
 

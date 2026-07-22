@@ -4,8 +4,8 @@ import {
   onMounted,
   inject
 } from 'vue';
-import { useStore } from 'vuex';
 import { useQuasar } from 'quasar';
+import { useTransactionsStore } from 'src/stores/transactionsStore';
 import type { TransactionName } from 'src/types/models';
 import type { FilterEventParameters } from 'src/types/interfaces';
 import type { Messages } from 'src/utils/messages';
@@ -19,7 +19,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { autofocus: false });
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
-const $store = useStore();
+const transactionsStore = useTransactionsStore();
 const $q = useQuasar();
 const $messages = inject<Messages>('messages');
 
@@ -29,7 +29,7 @@ const _cleanList = ref<TransactionName[]>([]);
 
 async function fetchTransactionNames(search: string = null) {
   try {
-    const data = JSON.parse(JSON.stringify($store.getters.transactionNames));
+    const data = JSON.parse(JSON.stringify(transactionsStore.transactionNames));
     if (search) {
       transactionNamesList.value = data
         .filter((i: TransactionName) => i.name.toLowerCase().includes(search))

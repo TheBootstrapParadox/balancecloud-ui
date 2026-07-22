@@ -8,8 +8,9 @@ import {
 } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
-import { useStore } from 'vuex';
 import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsStore';
+import { useToolbarStore } from 'src/stores/toolbarStore';
+import { useAccountsStore } from 'src/stores/accountsStore';
 import { frequencyPhrase } from 'src/utils/frequency';
 import { toCurrency } from 'src/utils/filters';
 // import type { Messages } from 'src/utils/messages';
@@ -17,7 +18,8 @@ import { DateTime } from 'luxon';
 
 const $router = useRouter();
 const $q = useQuasar();
-const $store = useStore();
+const toolbarStore = useToolbarStore();
+const accountsStore = useAccountsStore();
 // const $messages = inject<Messages>('messages');
 const recurringStore = useRecurringTransactionsStore();
 
@@ -44,7 +46,7 @@ onMounted(async () => {
   }
 
   if ($q.screen.lt.md) {
-    $store.dispatch('addToolbarActionButton', {
+    toolbarStore.addToolbarActionButton({
       button: {
         name: 'Add',
         icon: 'add',
@@ -58,7 +60,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   if ($q.screen.lt.md) {
-    $store.dispatch('removeToolbarActionButton', 'Add');
+    toolbarStore.removeToolbarActionButton('Add');
   }
 });
 </script>
@@ -78,7 +80,7 @@ onBeforeUnmount(() => {
           <q-item-label caption>{{ rt.transactionName?.name }}</q-item-label>
           <q-item-label caption>{{ frequencyPhrase(rt.frequency, rt.iterator, rt.start) }}</q-item-label>
           <q-item-label caption>
-            {{ $store.getters.account(rt.accountId)?.name }} - {{ toCurrency(rt.amount) }}
+            {{ accountsStore.account(rt.accountId)?.name }} - {{ toCurrency(rt.amount) }}
           </q-item-label>
           <q-item-label caption v-if="rt.start || rt.end">
             {{ rt.start ? DateTime.fromISO(rt.start).toFormat('MMM d, yyyy') : '' }}

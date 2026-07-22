@@ -1,9 +1,10 @@
 import type { Router } from 'vue-router';
 import { createRouter, createWebHashHistory } from 'vue-router';
-import { Platform } from 'quasar';
 
-import store from 'src/store';
 import routes from 'src/router/routes';
+import { useToolbarStore } from 'src/stores/toolbarStore';
+import { useAppStore } from 'src/stores/appStore';
+import { useAuthStore } from 'src/stores/authStore';
 
 const router: Router = createRouter(
   {
@@ -13,13 +14,15 @@ const router: Router = createRouter(
 );
 
 router.beforeResolve((to, _, next) => {
-  const { dispatch, getters } = store;
-  if (Platform.is.cordova) store.dispatch('showInterstitialIfAtThreshold');
-  dispatch('setToolbarTitle', to.name || 'BalanceCloud');
-  dispatch('setToolbarBackButtonVisibility', !!to.matched.some((record) => record.meta.backButton));
-  dispatch('setFabVisibility', !!to.matched.some((record) => record.meta.fab));
+  const toolbarStore = useToolbarStore();
+  const appStore = useAppStore();
+  const authStore = useAuthStore();
+
+  toolbarStore.setToolbarTitle((to.name as string) || 'BalanceCloud');
+  toolbarStore.setToolbarBackButtonVisibility(!!to.matched.some((record) => record.meta.backButton));
+  appStore.setFabVisibility(!!to.matched.some((record) => record.meta.fab));
   if (to.matched.some((record) => record.meta.requiresAuth)) {
-    if (!getters.isAuthenticated) {
+    if (!authStore.isAuthenticated) {
       next({
         path: '/signin',
         query: { redirect: to.fullPath }
@@ -28,7 +31,7 @@ router.beforeResolve((to, _, next) => {
       next();
     }
   } else if (to.matched.some((record) => record.meta.requiresNoAuth)) {
-    if (getters.isAuthenticated) {
+    if (authStore.isAuthenticated) {
       next({ path: '/app/accounts' });
     } else {
       next();
