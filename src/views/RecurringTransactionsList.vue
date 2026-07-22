@@ -9,7 +9,7 @@ import {
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useStore } from 'vuex';
-import { useRecurringTransactionsStore } from 'src/stores/recurringTransactions';
+import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsStore';
 import { frequencyPhrase } from 'src/utils/frequency';
 import { toCurrency } from 'src/utils/filters';
 // import type { Messages } from 'src/utils/messages';

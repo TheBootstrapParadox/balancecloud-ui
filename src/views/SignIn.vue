@@ -4,7 +4,7 @@ import {
 } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter } from 'vue-router';
-import { useSettingsStore } from 'src/stores/settings';
+import { useSettingsStore } from 'src/stores/settingsStore';
 import { useQuasar } from 'quasar';
 import type { Messages } from 'src/utils/messages';
 import InputPassword from 'src/components/InputPassword.vue';

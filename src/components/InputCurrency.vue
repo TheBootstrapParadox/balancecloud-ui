@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import type { VMoneyOptions } from 'v-money3';
 import { Money3Component as Money } from 'v-money3';
-import { useSettingsStore } from 'src/stores/settings';
+import { useSettingsStore } from 'src/stores/settingsStore';
 
 const settingsStore = useSettingsStore();
 

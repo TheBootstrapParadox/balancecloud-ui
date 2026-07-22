@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { useSettingsStore } from 'src/stores/settings';
+import { useSettingsStore } from 'src/stores/settingsStore';
 
 window.DateTime = DateTime;
 

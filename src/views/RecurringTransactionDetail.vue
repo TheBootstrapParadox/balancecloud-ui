@@ -10,7 +10,7 @@ import {
 import { useRouter, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import { useStore } from 'vuex';
-import { useRecurringTransactionsStore } from 'src/stores/recurringTransactions';
+import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsStore';
 import { frequencyPhrase } from 'src/utils/frequency';
 import type { RecurringTransaction, IteratorType, TransactionName } from 'src/types/models';
 import { TransactionType, IteratorType as IteratorTypeEnum } from 'src/types/models';

@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue';
 import type { Account } from 'src/types/models';
 import { toCurrency } from 'src/utils/filters';
-import { useSettingsStore } from 'src/stores/settings';
+import { useSettingsStore } from 'src/stores/settingsStore';
 
 interface AccountProps {
   account: Account;

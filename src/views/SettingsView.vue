@@ -9,7 +9,7 @@ import type { QBtnProps } from 'quasar';
 
 import api from 'src/api';
 import useStylePage from 'src/composables/useStylePage';
-import { useSettingsStore } from 'src/stores/settings';
+import { useSettingsStore } from 'src/stores/settingsStore';
 
 import type { Account, User } from 'src/types/models';
 import { Messages } from 'src/utils/messages';
