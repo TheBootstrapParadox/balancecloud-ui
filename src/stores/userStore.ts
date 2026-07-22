@@ -96,13 +96,13 @@ export const useUserStore = defineStore('user', {
       const currentUser = { ...this.user } as User;
       if (currentUser[key as UserProp] !== value) {
         (this.user as unknown as Record<string, unknown>)[key] = value;
-        this.queueSaveUserValue(key);
+        this.queueSaveUserValue({ key, value });
       }
     },
 
-    queueSaveUserValue(key: string) {
+    queueSaveUserValue({ key, value }: { key: string; value: unknown }) {
       const stateHex = hex();
-      this.saveProps.push(key as unknown as Partial<SaveProps>);
+      this.saveProps.push({ [key]: value } as Partial<SaveProps>);
       this.saveState = stateHex;
       setTimeout(async () => {
         if (this.saveState === stateHex) {

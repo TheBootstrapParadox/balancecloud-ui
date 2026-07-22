@@ -24,21 +24,21 @@ async function requestOauthToken(tokenRequestData: Record<string, string>) {
     return data;
   } catch (e) {
     const { response } = <AxiosError<ErrorResponse>>e;
-    if (response.status) {
-      console.warn(`HTTP Error ${response.status} ${response.statusText}`);
-      if (
-        response.data?.error === 'invalid_grant'
-        || response.data?.code === 10
-        || response.data?.status === 401
-      ) {
-        throw new RangeError('Your username and/or password is incorrect.');
-      } else if (response.data?.message) {
-        throw new Error(response.data.message);
-      } else {
-        throw new Error('An unexpected error has occurred.');
-      }
+    if (!response) {
+      // Network error: no HTTP response was received at all
+      throw new Error('An unexpected error has occurred.');
+    }
+    console.warn(`HTTP Error ${response.status} ${response.statusText}`);
+    if (
+      response.data?.error === 'invalid_grant'
+      || response.data?.code === 10
+      || response.data?.status === 401
+    ) {
+      throw new RangeError('Your username and/or password is incorrect.');
+    } else if (response.data?.message) {
+      throw new Error(response.data.message);
     } else {
-      throw e;
+      throw new Error('An unexpected error has occurred.');
     }
   }
 }
