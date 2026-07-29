@@ -43,6 +43,10 @@ android-debug.sh
 android-release.sh
 android-install-release.sh
 AuthKey*
+*.keystore
+*.jks
+*.p12
+*.pfx
 electron.sh
 ios.sh
 release.sh
