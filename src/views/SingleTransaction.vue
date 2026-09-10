@@ -353,19 +353,11 @@ onBeforeUnmount(() => {
           </q-item-section>
         </q-item>
         <div v-if="$q.screen.gt.sm" class="row">
-          <q-item class="col-xs-6">
-            <q-item-section>
-              <q-item-label>
-                {{ account.accountType.depositName }}?
-              </q-item-label>
-            </q-item-section>
-            <q-item-section avatar>
-              <q-toggle
-                v-if="state.transaction"
-                v-model="state.transactionTypeDeposit"
-              />
-            </q-item-section>
-          </q-item>
+          <input-transaction-type
+            v-if="state.transaction"
+            v-model="state.transactionTypeDeposit"
+            :account-type="account.accountType"
+          />
           <q-item class="col-xs-6">
             <q-item-section>
               <q-item-label> Cleared? </q-item-label>
@@ -380,31 +372,11 @@ onBeforeUnmount(() => {
           </q-item>
         </div>
         <template v-else>
-          <q-item v-if="state.transaction">
-            <q-item-section>
-              <q-item-label class="text-caption q-pb-xs">Type of transaction</q-item-label>
-              <q-btn-group spread unelevated>
-                <q-btn
-                  dense
-                  rounded
-                  :color="state.transactionTypeDeposit ? 'primary' : 'info'"
-                  :label="account.accountType.depositName"
-                  @click="
-                    state.transactionTypeDeposit = true
-                  "
-                />
-                <q-btn
-                  dense
-                  rounded
-                  :color="state.transactionTypeDeposit ? 'info' : 'accent'"
-                  :label="account.accountType.withdrawalName"
-                  @click="
-                    state.transactionTypeDeposit = false
-                  "
-                />
-              </q-btn-group>
-            </q-item-section>
-          </q-item>
+          <input-transaction-type
+            v-if="state.transaction"
+            v-model="state.transactionTypeDeposit"
+            :account-type="account.accountType"
+          />
           <q-item  v-if="state.transaction && !isClearDisabled">
             <q-item-section>
               <q-item-label class="text-caption q-pb-xs">Cleared</q-item-label>

@@ -1,0 +1,16 @@
+# Local development image for app.balancecloud.app (Quasar/Vue PWA).
+# Dev only, run via docker-compose.yml.
+FROM node:20-bookworm
+
+WORKDIR /app
+
+COPY docker/entrypoint.dev.sh /usr/local/bin/entrypoint.dev.sh
+RUN chmod +x /usr/local/bin/entrypoint.dev.sh
+
+EXPOSE 8080
+
+ENTRYPOINT ["entrypoint.dev.sh"]
+# -H 0.0.0.0 so the dev server is reachable from outside the container.
+# Skips the "update-browserslist-db" step from `npm run dev` to avoid a
+# network call on every container start.
+CMD ["npx", "quasar", "dev", "-m", "pwa", "-H", "0.0.0.0"]

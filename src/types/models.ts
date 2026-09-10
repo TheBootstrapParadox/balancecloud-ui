@@ -32,13 +32,7 @@ export enum TransactionType {
   withdrawal = 'withdrawal'
 }
 
-// eslint-disable-next-line no-shadow
-export enum IteratorType {
-  daily = 1,
-  weekly = 2,
-  monthly = 3,
-  yearly = 4
-}
+export type IteratorType = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
 export interface Transaction {
   id: Uuid;

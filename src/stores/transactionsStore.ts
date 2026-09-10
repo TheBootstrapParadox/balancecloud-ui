@@ -14,9 +14,6 @@ export const useTransactionsStore = defineStore('transactions', {
   state: (): TransactionsState => ({
     transactionNames: []
   }),
-  getters: {
-    transactionNames: (state) => state.transactionNames
-  },
   actions: {
     initialize() {
       this.getTransactionNamesFromStorage();

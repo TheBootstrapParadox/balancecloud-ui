@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import { IteratorType } from 'src/types/models';
+import type { IteratorType } from 'src/types/models';
 
 function ordinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];
@@ -18,13 +18,13 @@ export function frequencyPhrase(
   const dayOfMonth = startDate.day;
 
   switch (iterator) {
-    case IteratorType.daily:
+    case 'daily':
       return n === 1 ? 'Every day' : `Every ${n} days`;
-    case IteratorType.weekly:
+    case 'weekly':
       return n === 1 ? `Every week on ${dayName}` : `Every ${n} weeks on ${dayName}`;
-    case IteratorType.monthly:
+    case 'monthly':
       return n === 1 ? `Every month on the ${ordinal(dayOfMonth)}` : `Every ${n} months on the ${ordinal(dayOfMonth)}`;
-    case IteratorType.yearly:
+    case 'yearly':
       return n === 1 ? 'Every year' : `Every ${n} years`;
     default:
       return '';

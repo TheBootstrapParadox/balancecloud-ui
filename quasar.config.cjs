@@ -32,7 +32,10 @@ function getApiHost(dev) {
     case 'prod':
       return 'https://balancecloud.app';
     default:
-      return 'http://localhost:8000';
+      // Allows overriding the dev API host (e.g. when it's published on a
+      // non-default port, as docker-compose.yml does) without touching this
+      // default for native, non-Docker dev.
+      return process.env.API_HOST_OVERRIDE || 'http://localhost:8000';
   }
 }
 

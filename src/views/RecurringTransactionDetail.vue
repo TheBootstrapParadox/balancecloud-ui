@@ -15,7 +15,7 @@ import { useAccountsStore } from 'src/stores/accountsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
 import { frequencyPhrase } from 'src/utils/frequency';
 import type { RecurringTransaction, IteratorType, TransactionName } from 'src/types/models';
-import { TransactionType, IteratorType as IteratorTypeEnum } from 'src/types/models';
+import { TransactionType } from 'src/types/models';
 import type { Messages } from 'src/utils/messages';
 import { AxiosError } from 'axios';
 import { DateTime } from 'luxon';
@@ -44,11 +44,15 @@ const state = reactive<FormState>({
 
 const isEditing = computed(() => !!state.form?.id);
 
+const selectedAccount = computed(() => (
+  state.form?.accountId ? accountsStore.account(state.form.accountId) : undefined
+));
+
 const iteratorOptions = computed(() => [
-  { label: 'day(s)', value: IteratorTypeEnum.daily },
-  { label: 'week(s)', value: IteratorTypeEnum.weekly },
-  { label: 'month(s)', value: IteratorTypeEnum.monthly },
-  { label: 'year(s)', value: IteratorTypeEnum.yearly }
+  { label: 'day(s)', value: 'daily' },
+  { label: 'week(s)', value: 'weekly' },
+  { label: 'month(s)', value: 'monthly' },
+  { label: 'year(s)', value: 'yearly' }
 ]);
 
 const frequencyPhraseText = computed(() => {
@@ -73,11 +77,9 @@ async function doSave() {
   );
   const transactionNameId = state.form.transactionNameId ?? matchedTransactionName?.id;
 
-  // If no id resolved, send transactionName as a string for the backend to convert
   const payload = {
     ...state.form,
     transactionNameId,
-    transactionName: transactionNameId ? undefined : state.form.name,
   } as RecurringTransaction;
 
   try {
@@ -132,7 +134,7 @@ onMounted(async () => {
         type: data.type,
         cleared: data.cleared,
         frequency: 1,
-        iterator: IteratorTypeEnum.monthly,
+        iterator: 'monthly',
         createPriorToIterator: 0,
         start: DateTime.now().toFormat("yyyy-MM-dd'T'HH:mm:ss"),
         end: null,
@@ -149,7 +151,7 @@ onMounted(async () => {
         type: TransactionType.withdrawal,
         cleared: false,
         frequency: 1,
-        iterator: IteratorTypeEnum.monthly,
+        iterator: 'monthly',
         createPriorToIterator: 0,
         start: DateTime.now().toFormat("yyyy-MM-dd'T'HH:mm:ss"),
         end: null,
@@ -185,17 +187,6 @@ onBeforeUnmount(() => {
   <q-page class="recurring-transaction-detail">
     <q-form v-if="state.form" @submit="doSave">
       <q-list>
-        <!-- Title -->
-        <q-item>
-          <q-item-section>
-            <input-text
-              v-model="state.form.name"
-              placeholder="Title"
-              class="form-item"
-            />
-          </q-item-section>
-        </q-item>
-
         <!-- Transaction Name -->
         <q-item>
           <q-item-section>
@@ -290,7 +281,10 @@ onBeforeUnmount(() => {
         </q-item>
 
         <!-- Type: Deposit or Withdrawal -->
-        <input-transaction-type v-model="state.isDeposit" />
+        <div v-if="$q.screen.gt.sm" class="row">
+          <input-transaction-type v-model="state.isDeposit" :account-type="selectedAccount?.accountType" />
+        </div>
+        <input-transaction-type v-else v-model="state.isDeposit" :account-type="selectedAccount?.accountType" />
       </q-list>
 
       <!-- Action Buttons -->
