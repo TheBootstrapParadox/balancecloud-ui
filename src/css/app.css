@@ -739,8 +739,8 @@
     align-items: center;
   }
 
-  .balance__side { width: 8.333%; font-size: 14px; }
-  .balance__side--end { text-align: right; }
+  .balance__side { width: 8.333%; font-size: 14px; display: flex; align-items: center; }
+  .balance__side--end { text-align: right; justify-content: flex-end; }
   .balance__body { flex: 1; min-width: 0; }
   .balance__amounts { display: flex; }
   .balance__amount { flex: 1; }
