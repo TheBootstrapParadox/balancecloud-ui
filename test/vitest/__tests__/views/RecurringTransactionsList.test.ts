@@ -70,7 +70,7 @@ describe('RecurringTransactionsList', () => {
   });
 
   // Ticket: BAL-19
-  it.fails('does not claim there are no recurring transactions when the list fails to load', async () => {
+  it('does not claim there are no recurring transactions when the list fails to load', async () => {
     // KNOWN DEFECT: onMounted catches the fetch error and only logs it, so
     // isReady becomes true with an empty list and the page reads as "none".
     networkError('get', 'recurring-transactions');

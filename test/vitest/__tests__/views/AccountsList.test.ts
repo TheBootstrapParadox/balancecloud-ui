@@ -101,7 +101,7 @@ describe('AccountsList', () => {
   // accountsStore.getAccounts and nothing catches it here, so the placeholder rows never go away
   // and the user gets no message.
   // Ticket: BAL-19
-  it.fails('KNOWN DEFECT: a server error while loading shows an error, not endless placeholders', async () => {
+  it('a server error while loading shows an error, not endless placeholders', async () => {
     absorbUnhandledRejections();
     reply('get', 'accounts', { message: 'Server error' }, 500);
     const { wrapper } = await mountList('/app/accounts', { waitUntilLoaded: false });
@@ -123,7 +123,7 @@ describe('AccountsList', () => {
   // KNOWN DEFECT: with no server and nothing saved on the device, the list shows the empty
   // state, which reads as "you have no accounts" rather than "could not load".
   // Ticket: BAL-19
-  it.fails('KNOWN DEFECT: offline with nothing saved says the accounts could not be loaded', async () => {
+  it('offline with nothing saved says the accounts could not be loaded', async () => {
     networkError('get', 'accounts');
     await mountList('/app/accounts', { waitUntilLoaded: false });
     await waitFor(() => {

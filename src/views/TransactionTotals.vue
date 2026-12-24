@@ -4,10 +4,13 @@ import {
   reactive,
   computed,
   watch,
+  inject,
   onMounted,
   onBeforeUnmount
 } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import type { AxiosError } from 'axios';
+import type { Messages } from 'src/utils/messages';
 import { DateTime } from 'luxon';
 import Card from 'primevue/card';
 import DatePicker from 'primevue/datepicker';
@@ -33,7 +36,9 @@ const $route = useRoute();
 const scrollArea = ref<HTMLElement>(null);
 
 // VM VARIABLES
+const $messages = inject<Messages>('messages');
 const isReady = ref(false);
+const loadFailed = ref(false);
 const totalsData = reactive([]);
 const minDate = ref();
 const maxDate = ref();
@@ -172,8 +177,13 @@ const debouncedGetTotals = () => {
       latestTransaction.value = headers['x-latest-transaction'];
       totalsData.splice(0);
       totalsData.push(...data);
+      loadFailed.value = false;
       isReady.value = true;
       scrollArea.value?.scrollTo?.({ top: 0, behavior: 'smooth' });
+    })
+    .catch((error: AxiosError) => {
+      loadFailed.value = true;
+      $messages.apiError(error);
     });
 };
 // The month picker works in local dates.
@@ -261,7 +271,7 @@ onBeforeUnmount(() => {
         />
       </Dialog>
       <!-- Skeleton -->
-      <div v-if="!isReady" class="list list--bordered">
+      <div v-if="!isReady && !loadFailed" class="list list--bordered">
         <div v-for="idx in 15" :key="idx" class="item item--tall">
           <div class="item__section">
             <Skeleton class="skeleton--text" />
@@ -292,7 +302,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <Card v-else>
+      <Card v-else-if="loadFailed">
+        <template #content>
+          <h2>Totals could not be loaded</h2>
+          <p>Check your connection and try again.</p>
+        </template>
+      </Card>
+
+      <Card v-else-if="isReady">
         <template #content>
           <h2>Whoops</h2>
           <p>

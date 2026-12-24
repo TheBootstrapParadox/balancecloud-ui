@@ -2,6 +2,7 @@
 import {
   nextTick, onMounted, ref, watch
 } from 'vue';
+import { inject } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useAppStore } from 'src/stores/appStore';
@@ -10,21 +11,30 @@ import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 import type { Account, CurrentBalance } from 'src/types/models';
 
 import { toCurrency } from 'src/utils/filters';
+import type { Messages } from 'src/utils/messages';
+import type { AxiosError } from 'axios';
 import Card from 'primevue/card';
 import Skeleton from 'primevue/skeleton';
 import AppButton from 'src/components/ui/AppButton.vue';
 import AppIcon from 'src/components/ui/AppIcon.vue';
 
 const isReady = ref(false);
+const loadFailed = ref(false);
 const accountsList = ref<Account[]>([]);
+const $messages = inject<Messages>('messages');
 const $router = useRouter();
 const accountsStore = useAccountsStore();
 const appStore = useAppStore();
 const keyeventsStore = useKeyeventsStore();
 
 const getAccounts = async () => {
-  const accounts = await accountsStore.getAccounts();
-  accountsList.value = accounts;
+  try {
+    accountsList.value = await accountsStore.getAccounts();
+    loadFailed.value = accountsStore.loadFailed && accountsList.value.length === 0;
+  } catch (error) {
+    loadFailed.value = true;
+    $messages.apiError(error as AxiosError);
+  }
 };
 
 const shouldShowFuture = (balance: CurrentBalance) => balance.amount !== balance.futureAmount;
@@ -123,6 +133,16 @@ onMounted(() => {
         </div>
       </div>
     </div>
+    <Card v-else-if="isReady && loadFailed" data-testid="accounts-load-error">
+      <template #content>
+        <div class="title">
+          Accounts could not be loaded
+        </div>
+        <div class="content">
+          Check your connection and try again.
+        </div>
+      </template>
+    </Card>
     <Card v-else-if="isReady && accountsList.length == 0" data-testid="no-accounts">
       <template #content>
         <div class="title">

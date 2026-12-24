@@ -61,7 +61,7 @@ describe('TransactionTotals', () => {
   });
 
   // Ticket: BAL-19
-  it.fails('does not say there is no data while totals are still loading', async () => {
+  it('does not say there is no data while totals are still loading', async () => {
     // KNOWN DEFECT: the "Whoops ... no data" card is the v-else of the totals list,
     // so it shows while the request is pending (isReady is still false).
     server.use(http.get(totalsUrl, () => new Promise(() => {})));
@@ -143,7 +143,7 @@ describe('TransactionTotals', () => {
   });
 
   // Ticket: BAL-19
-  it.fails('shows a message instead of loading forever when totals cannot be fetched', async () => {
+  it('shows a message instead of loading forever when totals cannot be fetched', async () => {
     // KNOWN DEFECT: debouncedGetTotals() in TransactionTotals.vue has no catch.
     // A failed request is an unhandled rejection and the skeleton stays on
     // screen with nothing telling the user what happened.

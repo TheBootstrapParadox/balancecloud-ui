@@ -183,7 +183,7 @@ describe('AccountDetails', () => {
 
   // KNOWN DEFECT: when the account cannot be loaded the page stays blank: no form, no message.
   // Ticket: BAL-19
-  it.fails('KNOWN DEFECT: an account that cannot be loaded says so', async () => {
+  it('an account that cannot be loaded says so', async () => {
     absorbUnhandledRejections();
     reply('get', 'accounts/acc-1', { message: 'Not found' }, 404);
     reply('get', 'accounttypes', TYPES);

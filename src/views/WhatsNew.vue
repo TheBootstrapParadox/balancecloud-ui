@@ -15,15 +15,20 @@ type WhatsNew = {
 const showClient = ref(true);
 const newStuff = reactive<WhatsNew[]>([]);
 const appVersionNumber = ref('');
+const loadFailed = ref(false);
 
 const latestClientVersion = computed(() => newStuff
   .filter(({ versionType }) => versionType === 'client')[0].version);
 const md = computed(() => new MarkdownIt());
 
 onMounted(async () => {
-  const response = await api.get('/new');
-  newStuff.push(...response.data);
-  appVersionNumber.value = import.meta.env.VITE_VERSION;
+  try {
+    const response = await api.get('/new');
+    newStuff.push(...response.data);
+    appVersionNumber.value = import.meta.env.VITE_VERSION;
+  } catch {
+    loadFailed.value = true;
+  }
 });
 </script>
 
@@ -34,6 +39,11 @@ onMounted(async () => {
       <div class="item">
         <div class="item__section item__label--body">
           If you do not see the latest updates, please try to clear your browser cache and then refresh the page.
+        </div>
+      </div>
+      <div v-if="loadFailed" class="item">
+        <div class="item__section">
+          The release list could not be loaded. Check your connection and try again.
         </div>
       </div>
       <div v-for="item in newStuff.filter(s => s.versionType == 'client')" :key="`${item.version}_${item.versionType}`" class="item">

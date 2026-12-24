@@ -2,10 +2,12 @@
 import {
   ref,
   computed,
+  inject,
   onMounted,
   onBeforeUnmount
 } from 'vue';
 import { useRouter } from 'vue-router';
+import type { AxiosError } from 'axios';
 import Card from 'primevue/card';
 import Skeleton from 'primevue/skeleton';
 import { Screen } from 'src/ui/screen';
@@ -15,16 +17,17 @@ import { useToolbarStore } from 'src/stores/toolbarStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { frequencyPhrase } from 'src/utils/frequency';
 import { toCurrency } from 'src/utils/filters';
-// import type { Messages } from 'src/utils/messages';
+import type { Messages } from 'src/utils/messages';
 import { DateTime } from 'luxon';
 
 const $router = useRouter();
 const toolbarStore = useToolbarStore();
 const accountsStore = useAccountsStore();
-// const $messages = inject<Messages>('messages');
+const $messages = inject<Messages>('messages');
 const recurringStore = useRecurringTransactionsStore();
 
 const isReady = ref(false);
+const loadFailed = ref(false);
 
 const recurringTransactions = computed(() => recurringStore.all);
 
@@ -40,8 +43,8 @@ onMounted(async () => {
   try {
     await recurringStore.fetchAll();
   } catch (error) {
-    // $messages.apiError(error);
-    console.error(error);
+    loadFailed.value = true;
+    $messages.apiError(error as AxiosError);
   } finally {
     isReady.value = true;
   }
@@ -94,7 +97,12 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <Card v-if="isReady && recurringTransactions.length === 0" class="empty">
+    <Card v-if="isReady && loadFailed" class="empty">
+      <template #content>
+        <div class="subtitle text-center">Recurring transactions could not be loaded</div>
+      </template>
+    </Card>
+    <Card v-else-if="isReady && recurringTransactions.length === 0" class="empty">
       <template #content>
         <div class="subtitle text-center">No recurring transactions</div>
       </template>

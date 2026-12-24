@@ -27,6 +27,7 @@ const accountsStore = useAccountsStore();
 const toolbarStore = useToolbarStore();
 const $messages = inject<Messages>('messages');
 const isReady = ref(false);
+const loadFailed = ref(false);
 const state = reactive<IAccountDetailsState>({
   account: null,
   accountTypes: []
@@ -104,9 +105,14 @@ onMounted(async () => {
     end: true
   });
 
-  await getAccountDetails();
+  try {
+    await getAccountDetails();
+    isReady.value = true;
+  } catch (error) {
+    loadFailed.value = true;
+    $messages.apiError(error as AxiosError);
+  }
   getAccountTypes();
-  isReady.value = true;
 });
 
 onBeforeUnmount(() => {
@@ -116,6 +122,9 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="page page--padded account">
+    <p v-if="loadFailed" class="content">
+      This account could not be loaded.
+    </p>
     <form
       v-if="isReady"
       data-testid="account-form"

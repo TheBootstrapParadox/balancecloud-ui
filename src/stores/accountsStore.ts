@@ -11,6 +11,8 @@ import { useSyncStore } from './syncStore';
 export const useAccountsStore = defineStore('accounts', {
   state: () => ({
     lastUpdate: new Date('1970-01-01'),
+    // True when the last getAccounts could not reach the server.
+    loadFailed: false,
     accounts: [] as Account[],
     transactionsByAccount: [] as { accountId: Uuid; transactions: Transaction[] }[]
   }),
@@ -53,6 +55,7 @@ export const useAccountsStore = defineStore('accounts', {
     },
 
     async getAccounts(forceUpdate = false) {
+      this.loadFailed = false;
       // Load from IndexedDB immediately so the UI has data right away
       const localAccounts = await db.accounts.toArray();
       if (localAccounts.length > 0 && !forceUpdate) {
@@ -91,6 +94,7 @@ export const useAccountsStore = defineStore('accounts', {
         syncStore.recordSync();
       } catch (e) {
         // Network error: local data already loaded above, silently continue
+        this.loadFailed = true;
         if ((e as AxiosError).response) throw e; // Re-throw server-side errors
       } finally {
         syncStore.setSyncingState(false);

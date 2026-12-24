@@ -158,7 +158,7 @@ describe('Account transactions', () => {
     // KNOWN DEFECT: a failed transaction load is swallowed (getTransactions has no catch), so the
     // user sees an empty list with no explanation.
     // Ticket: BAL-19
-    it.fails('KNOWN DEFECT: a failed transaction load tells the user', async () => {
+    it('a failed transaction load tells the user', async () => {
       absorbUnhandledRejections();
       reply('get', 'accounts', [makeAccount()]);
       reply('get', `accounts/${ACCOUNT_ID}`, makeAccount());
@@ -376,7 +376,7 @@ describe('Account transactions', () => {
     // KNOWN DEFECT: a failed clear is swallowed (doClearTransaction catches and ignores), so the
     // user gets no message.
     // Ticket: BAL-19
-    it.fails('KNOWN DEFECT: a failed clear tells the user', async () => {
+    it('a failed clear tells the user', async () => {
       reply('put', 'transactions/t-1', { message: 'Server error' }, 500);
       const { wrapper } = await mountTransactions({ transactions: [makeTransaction({ notes: null })] });
       await completeSwipe(wrapper, 'transaction-t-1', 'left');
@@ -408,7 +408,7 @@ describe('Account transactions', () => {
 
     // KNOWN DEFECT: a failed delete is swallowed by doDeleteTransaction with no message.
     // Ticket: BAL-19
-    it.fails('KNOWN DEFECT: a failed delete tells the user', async () => {
+    it('a failed delete tells the user', async () => {
       reply('delete', 'transactions/t-1', { message: 'Server error' }, 500);
       const { wrapper } = await mountTransactions({ transactions: [makeTransaction()] });
       await completeSwipe(wrapper, 'transaction-t-1', 'right');

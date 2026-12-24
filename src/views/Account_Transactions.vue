@@ -5,10 +5,12 @@ import {
   onMounted,
   onBeforeMount,
   onBeforeUnmount,
+  inject,
   ref,
   reactive,
   watch
 } from 'vue';
+import type { AxiosError } from 'axios';
 import { useRouter, useRoute, RouteLocationNormalizedLoaded } from 'vue-router';
 import { Dialog } from 'src/ui/dialog';
 import InfiniteScroll from 'src/components/ui/InfiniteScroll.vue';
@@ -18,6 +20,7 @@ import AppIcon from 'src/components/ui/AppIcon.vue';
 import { DateTime } from 'luxon';
 
 import Storage from 'src/utils/storage';
+import type { Messages } from 'src/utils/messages';
 
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
@@ -44,6 +47,7 @@ const toolbarStore = useToolbarStore();
 const keyeventsStore = useKeyeventsStore();
 const $router = useRouter();
 const $route = useRoute();
+const $messages = inject<Messages>('messages');
 
 // PROPS / EMITS
 
@@ -254,9 +258,8 @@ const doClearTransaction = async (id: string) => {
       );
     }
     doRefreshAccount();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (e) {
-    //
+  } catch (error) {
+    $messages.apiError(error as AxiosError);
   }
 };
 
@@ -273,9 +276,8 @@ const doDeleteTransaction = async (id: Uuid) => {
       1
     );
     doRefreshAccount();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (e) {
-    //
+  } catch (error) {
+    $messages.apiError(error as AxiosError);
   }
 };
 
@@ -428,14 +430,19 @@ const getTransactions = async (doLoad?: boolean) => {
   if (doLoad) {
     doingLoad.value = true;
   }
-  const queryFilter = parseFilters();
-  const accountTransactions = await accountsStore.getAccountTransactions({
-    accountId: account.value.id,
-    params: queryFilter
-  });
-  Object.assign(transactionsList, accountTransactions);
-  if (doLoad) {
-    doingLoad.value = false;
+  try {
+    const queryFilter = parseFilters();
+    const accountTransactions = await accountsStore.getAccountTransactions({
+      accountId: account.value.id,
+      params: queryFilter
+    });
+    Object.assign(transactionsList, accountTransactions);
+  } catch (error) {
+    $messages.apiError(error as AxiosError);
+  } finally {
+    if (doLoad) {
+      doingLoad.value = false;
+    }
   }
 };
 

@@ -55,7 +55,7 @@ describe('WhatsNew', () => {
   });
 
   // Ticket: BAL-19
-  it.fails('reports that the release list could not be loaded', async () => {
+  it('reports that the release list could not be loaded', async () => {
     // KNOWN DEFECT: onMounted in WhatsNew.vue awaits api.get with no try/catch.
     // A failed request is an unhandled rejection and the user is told nothing.
     networkError('get', 'new');
