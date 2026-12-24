@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  ref,
   reactive,
   computed,
   inject,
@@ -14,7 +13,7 @@ import { useTransactionsStore } from 'src/stores/transactionsStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
 import { frequencyPhrase } from 'src/utils/frequency';
-import type { RecurringTransaction, IteratorType, TransactionName } from 'src/types/models';
+import type { RecurringTransaction, TransactionName } from 'src/types/models';
 import { TransactionType } from 'src/types/models';
 import type { Messages } from 'src/utils/messages';
 import { AxiosError } from 'axios';
@@ -60,9 +59,7 @@ const frequencyPhraseText = computed(() => {
   return frequencyPhrase(state.form.frequency, state.form.iterator, state.form.start);
 });
 
-const saveButtonLabel = computed(() => {
-  return isEditing.value ? 'Save' : 'Save Recurring Transaction';
-});
+const saveButtonLabel = computed(() => (isEditing.value ? 'Save' : 'Save Recurring Transaction'));
 
 async function doSave() {
   if (state.doingNetworkActivity || !state.form) return;
@@ -79,7 +76,7 @@ async function doSave() {
 
   const payload = {
     ...state.form,
-    transactionNameId,
+    transactionNameId
   } as RecurringTransaction;
 
   try {

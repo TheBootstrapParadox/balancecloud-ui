@@ -3,8 +3,7 @@ import {
   ref,
   computed,
   onMounted,
-  onBeforeUnmount,
-  inject
+  onBeforeUnmount
 } from 'vue';
 import { useRouter } from 'vue-router';
 import { useQuasar } from 'quasar';

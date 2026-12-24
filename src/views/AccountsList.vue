@@ -3,7 +3,6 @@ import {
   nextTick, onMounted, ref, watch
 } from 'vue';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useAppStore } from 'src/stores/appStore';
 import { useKeyeventsStore } from 'src/stores/keyeventsStore';
@@ -18,7 +17,6 @@ const $router = useRouter();
 const accountsStore = useAccountsStore();
 const appStore = useAppStore();
 const keyeventsStore = useKeyeventsStore();
-const $q = useQuasar();
 
 const getAccounts = async () => {
   const accounts = await accountsStore.getAccounts();

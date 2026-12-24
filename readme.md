@@ -2,9 +2,13 @@
 
 The new BalanceCloud client app using Quasar!
 
+## Requirements
+
+- Node.js 22.22.2 or later, or 24.15 or later (production runs 24.24.0)
+
 ## Install the dependencies
 ```bash
-npm install
+npm ci
 ```
 
 ### Start the app in development mode (hot-code reloading, error reporting, etc.)
@@ -13,8 +17,14 @@ quasar dev
 ```
 
 ### Lint the files
+Checks `.js` and `.vue` files.
 ```bash
 npm run lint
+```
+
+### Run the unit tests
+```bash
+npm run test:unit:ci
 ```
 
 ### Build the app for production

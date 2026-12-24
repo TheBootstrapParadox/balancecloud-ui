@@ -1,20 +1,4 @@
 {
-  "@quasar/testing": {
-    "harnesses": [
-      "unit-vitest"
-    ]
-  },
-  "@quasar/testing-security": {
-    "options": [
-      "zap_local"
-    ],
-    "zapbrowser": "Chrome"
-  },
-  "@quasar/testing-unit-vitest": {
-    "options": [
-      "ui"
-    ]
-  },
   "@quasar/testing-e2e-cypress": {
     "port": "8090",
     "options": []

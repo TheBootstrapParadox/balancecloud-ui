@@ -1,10 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, nextTick } from 'vue';
-import { installQuasarPlugin } from '@quasar/quasar-app-extension-testing-unit-vitest';
 import useOnlineStatus from 'src/composables/useOnlineStatus';
-
-installQuasarPlugin();
 
 // Helper component to test the composable
 const TestComponent = defineComponent({

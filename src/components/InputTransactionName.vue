@@ -4,7 +4,6 @@ import {
   onMounted,
   inject
 } from 'vue';
-import { useQuasar } from 'quasar';
 import { useTransactionsStore } from 'src/stores/transactionsStore';
 import type { TransactionName } from 'src/types/models';
 import type { FilterEventParameters } from 'src/types/interfaces';
@@ -16,11 +15,10 @@ interface Props {
   autofocus?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { autofocus: false });
+withDefaults(defineProps<Props>(), { autofocus: false });
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
 const transactionsStore = useTransactionsStore();
-const $q = useQuasar();
 const $messages = inject<Messages>('messages');
 
 const inputField = ref<HTMLInputElement>();

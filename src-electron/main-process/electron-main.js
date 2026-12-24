@@ -1,10 +1,14 @@
 import { app, BrowserWindow, nativeTheme } from 'electron';
+import fs from 'fs';
+import path from 'path';
 
 try {
   if (process.platform === 'win32' && nativeTheme.shouldUseDarkColors === true) {
-    require('fs').unlinkSync(require('path').join(app.getPath('userData'), 'DevTools Extensions'));
+    fs.unlinkSync(path.join(app.getPath('userData'), 'DevTools Extensions'));
   }
-} catch (_) { }
+} catch {
+  // The DevTools extensions file is not there to remove.
+}
 
 /**
  * Set `__statics` path to static files in production;

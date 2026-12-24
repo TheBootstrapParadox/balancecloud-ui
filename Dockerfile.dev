@@ -1,6 +1,6 @@
 # Local development image for app.balancecloud.app (Quasar/Vue PWA).
 # Dev only, run via docker-compose.yml.
-FROM node:20-bookworm
+FROM node:24.24.0-bookworm
 
 WORKDIR /app
 
