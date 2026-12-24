@@ -198,7 +198,7 @@ describe('Account transactions', () => {
     // KNOWN DEFECT: the starting-balance input's ref shadows the component's ref of the same name,
     // so Number(newStartingBalance.value) is NaN, which is sent as null. The typed amount never saves.
     // Ticket: BAL-15
-    it.fails('KNOWN DEFECT: saving a starting balance sends the amount typed', async () => {
+    it('saving a starting balance sends the amount typed', async () => {
       reply('put', `accounts/${ACCOUNT_ID}`, makeAccount({ startingBalance: 10 }));
       const { wrapper } = await mountTransactions({
         accounts: [makeAccount({ startingBalance: null })]
@@ -213,7 +213,7 @@ describe('Account transactions', () => {
     // KNOWN DEFECT: Save is wired to both the button click and the form submit, so one press
     // sends the update twice.
     // Ticket: BAL-15
-    it.fails('KNOWN DEFECT: one press of Save sends the starting balance once', async () => {
+    it('one press of Save sends the starting balance once', async () => {
       reply('put', `accounts/${ACCOUNT_ID}`, makeAccount({ startingBalance: 10 }));
       const { wrapper } = await mountTransactions({
         accounts: [makeAccount({ startingBalance: null })]
@@ -226,7 +226,7 @@ describe('Account transactions', () => {
 
     // KNOWN DEFECT: StartingBalance catches a failed save and only logs it; the user is not told.
     // Ticket: BAL-15
-    it.fails('KNOWN DEFECT: a failed starting balance save tells the user', async () => {
+    it('a failed starting balance save tells the user', async () => {
       reply('put', `accounts/${ACCOUNT_ID}`, { message: 'Server error' }, 500);
       const { wrapper } = await mountTransactions({
         accounts: [makeAccount({ startingBalance: null })]

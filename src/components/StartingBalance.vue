@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { inject, ref } from 'vue';
+import type { AxiosError } from 'axios';
 
 import api from 'src/api';
 import type { Account } from 'src/types/models';
+import type { Messages } from 'src/utils/messages';
 import Card from 'primevue/card';
 import AppButton from './ui/AppButton.vue';
 
@@ -18,6 +20,8 @@ const emit = defineEmits<{
   'starting-balance-updated': []
 }>();
 
+const $messages = inject<Messages>('messages');
+
 // VM VARIABLES
 const newStartingBalance = ref<number>(0);
 
@@ -30,8 +34,7 @@ async function doSaveAccount() {
     emit('starting-balance-updated');
     newStartingBalance.value = null;
   } catch (error) {
-    console.error(error);
-    //
+    $messages.apiError(error as AxiosError);
   }
 }
 </script>
@@ -46,7 +49,6 @@ async function doSaveAccount() {
         <div class="columns">
           <div class="col-8">
             <input-currency
-              ref="newStartingBalance"
               v-model="newStartingBalance"
               type="text"
               pattern="[a-z]*"
@@ -57,7 +59,7 @@ async function doSaveAccount() {
             />
           </div>
           <div class="col-4">
-            <AppButton type="submit" color="primary" class="full-width" @click="doSaveAccount">
+            <AppButton type="submit" color="primary" class="full-width">
               Save
             </AppButton>
           </div>

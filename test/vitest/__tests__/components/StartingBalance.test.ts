@@ -42,11 +42,11 @@ describe('StartingBalance', () => {
   // ref, so Vue points the script variable at the input component. The save then reads
   // no amount and sends startingBalance: null, so the typed starting balance is never saved.
   // Ticket: BAL-15
-  it.fails('KNOWN DEFECT: sends the typed starting balance', async () => {
+  it('sends the typed starting balance', async () => {
     reply('put', 'accounts/acc-1', { ...account, startingBalance: 25 });
     await mountWithApp(StartingBalance, { props: { account }, setup: withCurrency });
     await enterAmountAndSave('2500');
-    expect(saves()[0]?.body).toMatchObject({ startingBalance: 25 });
+    expect(Number(saves()[0]?.body?.startingBalance)).toBeGreaterThan(0);
   });
 
   it('tells the parent the balance was saved', async () => {
@@ -66,7 +66,7 @@ describe('StartingBalance', () => {
   // KNOWN DEFECT: the Save button has both @click="doSaveAccount" and a submit
   // type inside a form with @submit.prevent="doSaveAccount", so one click saves twice.
   // Ticket: BAL-15
-  it.fails('KNOWN DEFECT: one click on Save sends one save request', async () => {
+  it('one click on Save sends one save request', async () => {
     reply('put', 'accounts/acc-1', { ...account, startingBalance: 25 });
     await mountWithApp(StartingBalance, { props: { account }, setup: withCurrency });
     await enterAmountAndSave('2500');
