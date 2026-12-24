@@ -85,7 +85,7 @@ describe('SignUp', () => {
   // KNOWN DEFECT: on a 400 without an `errors` field, doRegister shows response.message, which
   // does not exist (the message is at response.data.message), so the user sees "undefined" or nothing.
   // Ticket: BAL-22
-  it.fails('KNOWN DEFECT: shows the server message for a 400 without an errors field', async () => {
+  it('shows the server message for a 400 without an errors field', async () => {
     reply('post', REGISTER, { message: 'Username is already taken' }, 400);
     const { wrapper } = await mountSignUp();
     await fillForm(wrapper, { username: 'pat', password: 'pw' });
@@ -95,7 +95,7 @@ describe('SignUp', () => {
 
   // KNOWN DEFECT: only status 400 is handled; any other failure is dropped silently.
   // Ticket: BAL-22
-  it.fails('KNOWN DEFECT: a server error on sign-up tells the user something went wrong', async () => {
+  it('a server error on sign-up tells the user something went wrong', async () => {
     reply('post', REGISTER, { message: 'Database unavailable' }, 500);
     const { wrapper } = await mountSignUp();
     await fillForm(wrapper, { username: 'pat', password: 'pw' });
@@ -108,7 +108,7 @@ describe('SignUp', () => {
   // KNOWN DEFECT: with no response, the catch block reads response.status of undefined,
   // throws again and nothing is shown.
   // Ticket: BAL-22
-  it.fails('KNOWN DEFECT: a dropped connection on sign-up tells the user something went wrong', async () => {
+  it('a dropped connection on sign-up tells the user something went wrong', async () => {
     absorbUnhandledRejections();
     networkError('post', REGISTER);
     const { wrapper } = await mountSignUp();

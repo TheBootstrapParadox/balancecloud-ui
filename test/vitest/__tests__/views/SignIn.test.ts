@@ -105,7 +105,7 @@ describe('SignIn', () => {
   // KNOWN DEFECT: requestOauthToken throws Error(serverMessage), but doLogin only shows
   // thrown strings, so any Error falls through to the generic message and the server's text is lost.
   // Ticket: BAL-22
-  it.fails('KNOWN DEFECT: shows the server message when sign-in fails for another reason', async () => {
+  it('shows the server message when sign-in fails for another reason', async () => {
     reply('post', TOKEN, { message: 'Account locked for maintenance' }, 500);
     const { wrapper } = await mountSignIn();
     await typeInto(wrapper, 'username', 'pat');

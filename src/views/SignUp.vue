@@ -49,14 +49,10 @@ const doRegister = async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     const { response } = error;
-    if (response.status === 400) {
-      const { data } = response;
-      if (data.errors) {
-        // errors = data.errors;
-        $messages.warn(data.message);
-      } else {
-        $messages.warn(response.message);
-      }
+    if (response?.status === 400) {
+      $messages.warn(response.data?.message);
+    } else {
+      $messages.apiError(error);
     }
     isRegistering.value = false;
   }

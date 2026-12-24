@@ -89,6 +89,10 @@ const doLogin = async ($evt: Event) => {
         case 'RangeError':
           $messages.warn(error.message);
           break;
+        case 'Error':
+          // Messages from the server, or the fallback from requestOauthToken.
+          $messages.error(error.message);
+          break;
         case 'TypeError':
         default:
           console.error(error);

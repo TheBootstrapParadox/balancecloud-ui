@@ -39,7 +39,7 @@ async function requestOauthToken(tokenRequestData: Record<string, string>, refre
     const { response } = <AxiosError<ErrorResponse>>e;
     if (!response) {
       // Network error: no HTTP response was received at all
-      throw new Error('An unexpected error has occurred.');
+      throw new Error('An unexpected error has occurred. Please try again.');
     }
     console.warn(`HTTP Error ${response.status} ${response.statusText}`);
     if (
@@ -57,7 +57,7 @@ async function requestOauthToken(tokenRequestData: Record<string, string>, refre
     } else if (response.data?.message) {
       throw new Error(response.data.message);
     } else {
-      throw new Error('An unexpected error has occurred.');
+      throw new Error('An unexpected error has occurred. Please try again.');
     }
   }
 }
