@@ -171,7 +171,7 @@ describe('ContactUs', () => {
   // KNOWN DEFECT: messages.apiError is given the AxiosError itself, which has no status or
   // statusText, so the user is shown "An error has occurred during the request: undefined".
   // Ticket: BAL-18
-  it.fails('KNOWN DEFECT: a failed send shows a readable message, not "undefined"', async () => {
+  it('a failed send shows a readable message, not "undefined"', async () => {
     reply('post', CONTACT, { message: 'Server busy' }, 503);
     const { wrapper } = await mountContact();
     await fillMessage(wrapper);
@@ -184,7 +184,7 @@ describe('ContactUs', () => {
 
   // KNOWN DEFECT: same handler; with no response the message is again "...: undefined".
   // Ticket: BAL-18
-  it.fails('KNOWN DEFECT: a dropped connection while sending shows a readable message', async () => {
+  it('a dropped connection while sending shows a readable message', async () => {
     networkError('post', CONTACT);
     const { wrapper } = await mountContact();
     await fillMessage(wrapper);

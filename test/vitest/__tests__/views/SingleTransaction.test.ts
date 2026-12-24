@@ -115,7 +115,7 @@ describe('SingleTransaction', () => {
   });
 
   // Ticket: BAL-18
-  it.fails('the error notice for a failed load names the problem', async () => {
+  it('the error notice for a failed load names the problem', async () => {
     // KNOWN DEFECT: the notice reads "...during the request: undefined" because
     // $messages.apiError expects an AxiosResponse but is given an AxiosError.
     reply('get', 'transactions/t1', { message: 'Not found' }, 404);

@@ -17,15 +17,18 @@ export interface Messages {
   error: (error: MessageOptions | string) => void;
 }
 
-const apiError = ({ data, status, statusText }: AxiosResponse) => {
+const apiError = (error: AxiosError) => {
   const timeout = 5000;
+  const response: AxiosResponse | undefined = error?.response;
   let message;
-  if (status < 400) {
+  if (!response) {
+    message = 'Could not reach the server. Check your connection and try again.';
+  } else if (response.status < 400) {
     message = 'For some reason, there is no error';
   } else if (import.meta.env.MODE === 'development') {
-    message = data.message;
+    message = response.data?.message;
   } else {
-    message = `An error has occurred during the request: ${statusText}`;
+    message = `An error has occurred during the request: ${response.statusText}`;
   }
 
   Notify.create({ message, timeout, color: 'negative' });

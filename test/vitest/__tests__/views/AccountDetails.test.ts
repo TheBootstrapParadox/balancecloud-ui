@@ -118,7 +118,7 @@ describe('AccountDetails', () => {
   // KNOWN DEFECT: a failed save reaches messages.apiError with the AxiosError itself, which has no
   // status or statusText, so the user is shown "An error has occurred during the request: undefined".
   // Ticket: BAL-18
-  it.fails('KNOWN DEFECT: a failed save shows a readable message, not "undefined"', async () => {
+  it('a failed save shows a readable message, not "undefined"', async () => {
     reply('get', 'accounttypes', TYPES);
     reply('post', `${BASE}/accounts`, { message: 'Name is taken' }, 400);
     const { wrapper } = await mountDetails('/app/accounts/detail/');
