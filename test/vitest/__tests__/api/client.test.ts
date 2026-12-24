@@ -320,8 +320,8 @@ describe('query strings', () => {
     expect(requests[0]?.url.search).toBe('');
   });
 
-  // KNOWN DEFECT BAL-11: values are not URL-encoded, so "&" or "#" breaks the query.
-  it.fails('encodes values', async () => {
+  // BAL-11: values are not URL-encoded, so "&" or "#" breaks the query.
+  it('encodes values', async () => {
     reply('get', 'accounts', []);
     await api.getAccounts({ search: 'A&B' } as never);
     expect(requests[0]?.url.searchParams.get('search')).toBe('A&B');

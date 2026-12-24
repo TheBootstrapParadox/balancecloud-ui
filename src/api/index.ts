@@ -115,9 +115,12 @@ const parseQueryString = <T>(params: T) => {
       if (prop in params) {
         const param = prepareParam(params[prop]);
         if (param.some((item) => item !== null)) {
+          // Encode each value, so "&" or "#" stay inside it; list items stay comma-separated.
           queryArray.push({
             name: prop,
-            value: param.join(',')
+            value: param
+              .map((item) => (item === null || item === undefined ? '' : encodeURIComponent(String(item))))
+              .join(',')
           });
         }
       }
