@@ -51,14 +51,12 @@ watch(
     if (amount < 0) {
       emit('negative-pressed');
     }
-    if (!prevAmount) {
-      const trippy = false;
-      do {
-        const powerOf10 = 10 ** (amount.toString().replace(/\..*/, '').match(/0+$/)?.[0].length ?? 0);
-        if (amount / powerOf10 < 1) break;
-        amount = amount / 100 / powerOf10;
-        inputValue.value = amount;
-      } while (trippy);
+    if (!prevAmount && amount !== 0 && Number.isInteger(amount)) {
+      // The field counts typed digits as cents, so a whole number entered in one step
+      // is cents too: 2500 means 25.00, as it does when typed one digit at a time.
+      // Setting the value again runs this watcher once more, with the corrected amount.
+      inputValue.value = amount / 100;
+      return;
     }
     emit('update:modelValue', amount);
   }
