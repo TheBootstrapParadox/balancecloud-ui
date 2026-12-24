@@ -6,6 +6,7 @@ import Storage from 'src/utils/storage';
 import { db } from 'src/services/localDb';
 import { enqueue } from 'src/services/syncQueue';
 import { useSyncStore } from './syncStore';
+import { useAuthStore } from './authStore';
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
@@ -71,6 +72,8 @@ export const useSettingsStore = defineStore('settings', {
     },
 
     async saveSetting(key: string, value: unknown) {
+      // The user who makes the change owns it, whatever happens while the request is in flight.
+      const owner = useAuthStore().sessionUserId ?? undefined;
       this.settings[key] = value;
       await db.keyValue.put({ key: 'settings', value: { ...this.settings, [key]: value } });
 
@@ -80,14 +83,14 @@ export const useSettingsStore = defineStore('settings', {
           await api.post(`/settings/${key}`, { value });
         } catch (e) {
           if (!(e as AxiosError).response) {
-            await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } });
+            await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } }, owner);
             syncStore.updatePendingOpsCount();
           } else {
             throw e;
           }
         }
       } else {
-        await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } });
+        await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } }, owner);
         syncStore.updatePendingOpsCount();
       }
     },

@@ -44,6 +44,7 @@ beforeEach(async () => {
   setActivePinia(createPinia());
   LocalStorage.clear();
   LocalStorage.set('user', user);
+  useAuthStore().sessionUserId = 'u1';
   await Promise.all(db.tables.map((table) => table.clear()));
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -108,7 +109,7 @@ describe('auth store', () => {
 
   it('keeps queued changes on sign-out, and clears the in-memory caches', async () => {
     LocalStorage.set('user', user);
-    await enqueue({ method: 'DELETE', url: '/transactions/t1' });
+    await enqueue({ method: 'DELETE', url: '/transactions/t1' }, 'u1');
     useAccountsStore().transactionsByAccount = [{ accountId: 'a1', transactions: [tx] }];
 
     await useAuthStore().logout();
@@ -200,6 +201,30 @@ describe('user store', () => {
     LocalStorage.set('user', user);
     await expect(useUserStore().getCurrentUser()).resolves.toEqual(user);
     expect(requests).toEqual([]);
+  });
+
+  it('keeps a profile save made before sign-out, under its owner, and never sends it', async () => {
+    useAuthStore().sessionUserId = 'u1';
+    useUserStore().user = user as never;
+    useUserStore().saveDelayMs = 20;
+    useUserStore().saveUserValue({ key: 'name', value: 'Bo' });
+    await useAuthStore().logout();
+    await new Promise((r) => setTimeout(r, 60));
+
+    expect(sent().filter((s) => s.startsWith('PATCH'))).toEqual([]);
+    expect(await getPendingOps('u1')).toHaveLength(1);
+  });
+
+  it('discards a profile response when the session changed during the request', async () => {
+    LocalStorage.clear();
+    vi.spyOn(api, 'get').mockImplementation(async () => {
+      await useAuthStore().logout();
+      return { data: user } as never;
+    });
+
+    expect(await useUserStore().getCurrentUser()).toBeNull();
+    expect(LocalStorage.getItem('user')).toBeNull();
+    expect(useAuthStore().sessionUserId).toBeNull();
   });
 
   it('fails when the connection drops and no user is remembered', async () => {
@@ -444,6 +469,15 @@ describe('settings store', () => {
     expect(await getPendingOps('u1')).toHaveLength(2);
   });
 
+  it('records the owner from the session, not the stored user', async () => {
+    LocalStorage.set('user', { id: 'u2' });
+    useAuthStore().sessionUserId = 'u1';
+    networkError('post', 'settings/x');
+    await useSettingsStore().saveSetting('x', 1);
+    expect(await getPendingOps('u1')).toHaveLength(1);
+    expect(await getPendingOps('u2')).toEqual([]);
+  });
+
   it('reports a setting the server refuses', async () => {
     reply('post', 'settings/x', {}, 422);
     await expect(useSettingsStore().saveSetting('x', 1)).rejects.toThrow();
@@ -467,6 +501,7 @@ describe('sync store', () => {
 
   beforeEach(() => {
     LocalStorage.set('user', user);
+    useAuthStore().sessionUserId = 'u1';
   });
 
   it('sends queued changes in order, then reloads', async () => {
@@ -504,13 +539,14 @@ describe('sync store', () => {
 
   it('counts queued changes', async () => {
     LocalStorage.set('user', user);
-    await enqueue({ method: 'DELETE', url: '/x' });
+    await enqueue({ method: 'DELETE', url: '/x' }, 'u1');
     await useSyncStore().updatePendingOpsCount();
     expect(useSyncStore().pendingOpsCount).toBe(1);
   });
 
   it('sends nothing when no user is signed in', async () => {
     LocalStorage.clear();
+    useAuthStore().sessionUserId = null;
     await queueThree();
     await useSyncStore().flushPendingOps();
     expect(requests).toEqual([]);
@@ -535,7 +571,30 @@ describe('sync store', () => {
     LocalStorage.set('user', user);
     await queueThree();
     const post = vi.spyOn(api, 'post').mockImplementation(async () => {
-      LocalStorage.set('user', { id: 'u2' });
+      useAuthStore().sessionUserId = 'u2';
+      return { data: {} } as never;
+    });
+
+    await useSyncStore().flushPendingOps();
+
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(await db.pendingOps.where('ownerId').equals('u1').count()).toBe(2);
+  });
+
+  it('sends nothing when the session belongs to another user', async () => {
+    await queueThree();
+    useAuthStore().sessionUserId = 'u2';
+
+    await useSyncStore().flushPendingOps();
+
+    expect(requests).toEqual([]);
+    expect(await db.pendingOps.count()).toBe(3);
+  });
+
+  it('stops when the session changes during a send', async () => {
+    await queueThree();
+    const post = vi.spyOn(api, 'post').mockImplementation(async () => {
+      await useAuthStore().setAuthTokens({ accessToken: 'new', refreshToken: 'new', expiresIn: 3600 });
       return { data: {} } as never;
     });
 
@@ -560,6 +619,7 @@ describe('sync store', () => {
 
   it('sends the queue when the user loads, after a sign-in', async () => {
     LocalStorage.clear();
+    useAuthStore().sessionUserId = null;
     await queueThree();
     replySelf();
     reply('post', 'transactions');

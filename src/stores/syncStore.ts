@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia';
 import api from 'src/api/index';
-import {
-  getPendingOps, removePendingOp, getPendingCount, signedInUserId
-} from 'src/services/syncQueue';
+import { getPendingOps, removePendingOp, getPendingCount } from 'src/services/syncQueue';
+import { useAuthStore, currentSessionGeneration } from './authStore';
 import { useSettingsStore } from './settingsStore';
 import { useTransactionsStore } from './transactionsStore';
 import { useAccountsStore } from './accountsStore';
@@ -45,7 +44,7 @@ export const useSyncStore = defineStore('sync', {
       this.isOnline = value;
     },
     async updatePendingOpsCount() {
-      const count = await getPendingCount(signedInUserId());
+      const count = await getPendingCount(useAuthStore().sessionUserId ?? undefined);
       this.pendingOpsCount = count;
     },
 
@@ -53,13 +52,18 @@ export const useSyncStore = defineStore('sync', {
       await exclusive(() => this.sendPendingOps());
     },
 
-    // Sends the signed-in user's changes only, with that user's session.
+    // Sends the signed-in user's changes only, with that user's session. Stops if the
+    // session changes, so a change is never sent with another user's token.
     async sendPendingOps() {
-      const owner = signedInUserId();
+      const auth = useAuthStore();
+      const owner = auth.sessionUserId ?? undefined;
       if (!owner) {
         this.pendingOpsCount = 0;
         return;
       }
+      const generation = currentSessionGeneration();
+      const sessionIsCurrent = () => auth.sessionUserId === owner
+        && currentSessionGeneration() === generation;
       const ops = await getPendingOps(owner);
       if (ops.length === 0) {
         this.pendingOpsCount = 0;
@@ -71,8 +75,7 @@ export const useSyncStore = defineStore('sync', {
       try {
         /* eslint-disable no-restricted-syntax, no-await-in-loop */
         for (const op of ops) {
-          // Another user may have signed in while the earlier changes were sent.
-          if (signedInUserId() !== owner) break;
+          if (op.ownerId !== owner || !sessionIsCurrent()) break;
           try {
             switch (op.method) {
               case 'POST': await api.post(op.url, op.body); break;
@@ -91,14 +94,14 @@ export const useSyncStore = defineStore('sync', {
         this.isSyncing = false;
       }
 
-      if (flushed > 0 && signedInUserId() === owner) {
+      if (flushed > 0 && sessionIsCurrent()) {
         await useAccountsStore().getAccounts(true);
         useTransactionsStore().fetchTransactionNames().catch(() => { /* best-effort */ });
         useSettingsStore().fetchSettings().catch(() => { /* best-effort */ });
         this.recordSync();
       }
 
-      this.pendingOpsCount = await getPendingCount(signedInUserId());
+      this.pendingOpsCount = await getPendingCount(auth.sessionUserId ?? undefined);
     }
   },
 });

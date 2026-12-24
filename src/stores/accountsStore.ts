@@ -7,6 +7,7 @@ import { FilterQueryData } from 'src/types/filter-data';
 import { Account, Transaction, Uuid } from 'src/types/models';
 import { uuid4 } from 'src/utils/random';
 import { useSyncStore } from './syncStore';
+import { useAuthStore } from './authStore';
 
 export const useAccountsStore = defineStore('accounts', {
   state: () => ({
@@ -151,6 +152,8 @@ export const useAccountsStore = defineStore('accounts', {
     },
 
     async createTransaction(transaction: Transaction) {
+      // The user who makes the change owns it, whatever happens while the request is in flight.
+      const owner = useAuthStore().sessionUserId ?? undefined;
       // A plain copy: notes may be a Vue proxy, which IndexedDB cannot store.
       const t: Transaction = { ...JSON.parse(JSON.stringify(transaction)), id: transaction.id || uuid4() };
 
@@ -174,7 +177,7 @@ export const useAccountsStore = defineStore('accounts', {
         } catch (e) {
           if (!(e as AxiosError).response) {
             // Network failure: enqueue for later sync
-            await enqueue({ method: 'POST', url: '/transactions', body: t });
+            await enqueue({ method: 'POST', url: '/transactions', body: t }, owner);
             syncStore.updatePendingOpsCount();
           } else {
             // Server-side validation error: revert optimistic write
@@ -184,13 +187,14 @@ export const useAccountsStore = defineStore('accounts', {
           }
         }
       } else {
-        await enqueue({ method: 'POST', url: '/transactions', body: t });
+        await enqueue({ method: 'POST', url: '/transactions', body: t }, owner);
         syncStore.updatePendingOpsCount();
       }
       return t;
     },
 
     async updateTransaction(transaction: Transaction) {
+      const owner = useAuthStore().sessionUserId ?? undefined;
       // A plain copy: notes may be a Vue proxy, which IndexedDB cannot store.
       const t: Transaction = JSON.parse(JSON.stringify(transaction));
       const original = await db.transactions.get(t.id);
@@ -207,7 +211,7 @@ export const useAccountsStore = defineStore('accounts', {
         } catch (e) {
           if (!(e as AxiosError).response) {
             // Network failure: enqueue for later sync
-            await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t });
+            await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t }, owner);
             syncStore.updatePendingOpsCount();
           } else {
             // Server-side error: revert
@@ -219,13 +223,14 @@ export const useAccountsStore = defineStore('accounts', {
           }
         }
       } else {
-        await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t });
+        await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t }, owner);
         syncStore.updatePendingOpsCount();
       }
       return t;
     },
 
     async deleteTransaction({ accountId, transactionId }: { accountId: Uuid; transactionId: Uuid }) {
+      const owner = useAuthStore().sessionUserId ?? undefined;
       const original = await db.transactions.get(transactionId);
 
       // Optimistically remove locally
@@ -239,7 +244,7 @@ export const useAccountsStore = defineStore('accounts', {
         } catch (e) {
           if (!(e as AxiosError).response) {
             // Network failure: enqueue for later sync
-            await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` });
+            await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` }, owner);
             syncStore.updatePendingOpsCount();
           } else {
             // Server-side error: revert
@@ -251,7 +256,7 @@ export const useAccountsStore = defineStore('accounts', {
           }
         }
       } else {
-        await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` });
+        await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` }, owner);
         syncStore.updatePendingOpsCount();
       }
     }

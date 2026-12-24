@@ -6,6 +6,7 @@ import {
 import { describe, it, expect, vi } from 'vitest';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useUserStore } from 'src/stores/userStore';
+import { useAuthStore } from 'src/stores/authStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import SettingsView from 'src/views/SettingsView.vue';
 
@@ -42,6 +43,7 @@ const storedSettings = { currency: '$', defaultAccount: 'a1', darkTheme: 'System
 function seed() {
   useAccountsStore().accounts = accounts as never;
   useUserStore().user = { ...user } as never;
+  useAuthStore().sessionUserId = user.id;
 }
 
 function replySettingsSaves() {

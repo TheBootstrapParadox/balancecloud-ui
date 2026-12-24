@@ -67,6 +67,8 @@ async function requestOauthToken(tokenRequestData: Record<string, string>, refre
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     timeoutCountdown: null as ReturnType<typeof setTimeout> | null,
+    // The user the current session belongs to. Set once /me has answered for that session.
+    sessionUserId: null as string | null,
     accessToken: null as string | null,
     refreshToken: null as string | null,
     expiresIn: null as number | null
@@ -125,6 +127,7 @@ export const useAuthStore = defineStore('auth', {
     async getOauthToken(credentials: { username: string; password: string }) {
       const { username, password } = credentials;
       const generation = ++sessionGeneration;
+      this.sessionUserId = null;
       const data = await requestOauthToken({
         client_id: import.meta.env.VITE_CLIENT_ID,
         grant_type: 'password',
@@ -212,6 +215,7 @@ export const useAuthStore = defineStore('auth', {
 
     async authenticate(accessToken: string) {
       const generation = ++sessionGeneration;
+      this.sessionUserId = null;
       try {
         const { data } = await api.post('/authenticate', {
           token: accessToken
@@ -256,6 +260,9 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       sessionGeneration += 1;
       inFlightRefresh = null;
+      this.sessionUserId = null;
+      // A profile save still waiting for its delay is queued under the user who made it.
+      await useUserStore().cancelQueuedSave();
       this.pauseCountdownExpiry();
       this.accessToken = null;
       this.refreshToken = null;

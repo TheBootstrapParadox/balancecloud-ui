@@ -1,15 +1,15 @@
 import { db } from 'src/services/localDb';
 import type { PendingOperation } from 'src/services/localDb';
-import Storage from 'src/utils/storage';
 import { uuid4 } from 'src/utils/random';
 
-/** The id of the user whose session is stored on this device, if any. */
-export function signedInUserId(): string | undefined {
-  return Storage.getJSON<{ id?: string } | null>('user')?.id ?? undefined;
-}
-
-export async function enqueue(op: Omit<PendingOperation, 'id' | 'createdAt' | 'ownerId'>): Promise<void> {
-  const ownerId = signedInUserId();
+/**
+ * Queues a change for later sync. The owner is the user who made the change, captured when
+ * the change was made. Undefined when no user could be known: such a change is kept, never sent.
+ */
+export async function enqueue(
+  op: Omit<PendingOperation, 'id' | 'createdAt' | 'ownerId'>,
+  ownerId: string | undefined
+): Promise<void> {
   await db.pendingOps.add({
     ...op,
     id: uuid4(),

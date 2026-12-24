@@ -7,12 +7,16 @@ import Storage from 'src/utils/storage';
 import Router from 'src/router';
 import { hex } from 'src/utils/random';
 import { enqueue } from 'src/services/syncQueue';
-import { useAuthStore } from './authStore';
+import { useAuthStore, currentSessionGeneration } from './authStore';
 import { useSyncStore } from './syncStore';
 import { useSettingsStore } from './settingsStore';
 import { useTransactionsStore } from './transactionsStore';
 
 type UserProp = keyof User;
+
+// The profile save waiting for its delay, and the user who made it.
+let pendingSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingSaveOwner: string | undefined;
 
 interface SaveProps {
   id: Uuid;
@@ -38,6 +42,7 @@ export const useUserStore = defineStore('user', {
       const user = Storage.getJSON<User>('user');
       const authStore = useAuthStore();
       if (user && authStore.isAuthenticated) {
+        authStore.sessionUserId = user.id ?? null;
         this.user = user;
         this.getCurrentUser().then(() => {
           useSettingsStore().fetchSettings().then((settings) => {
@@ -52,6 +57,7 @@ export const useUserStore = defineStore('user', {
 
     async getCurrentUser() {
       const syncStore = useSyncStore();
+      const generation = currentSessionGeneration();
       if (!syncStore.isOnline) {
         // Offline: use locally stored user data
         if (this.user) return this.user;
@@ -65,9 +71,14 @@ export const useUserStore = defineStore('user', {
 
       try {
         const { data } = await api.get('/me');
+        if (generation !== currentSessionGeneration()) {
+          // Signed out or in again while this was in flight: this answer belongs to a session that has ended.
+          return null;
+        }
         if (!data) {
           return null;
         }
+        useAuthStore().sessionUserId = data.id;
         useTransactionsStore().fetchTransactionNames();
         this.user = data;
         Storage.setJSON('user', data);
@@ -103,41 +114,65 @@ export const useUserStore = defineStore('user', {
     },
 
     queueSaveUserValue({ key, value }: { key: string; value: unknown }) {
+      const owner = useAuthStore().sessionUserId ?? undefined;
+      if (this.saveProps.length > 0 && pendingSaveOwner !== owner) {
+        // Changes by another user are never merged into this save.
+        this.cancelQueuedSave();
+      }
+      pendingSaveOwner = owner;
       const stateHex = hex();
       this.saveProps.push({ [key]: value } as Partial<SaveProps>);
       this.saveState = stateHex;
-      setTimeout(async () => {
-        if (this.saveState === stateHex) {
-          const userData: Partial<User> = {};
-          this.saveProps.forEach((prop) => {
-            Object.keys(prop).forEach((k) => {
-              userData[k as keyof SaveProps] = prop[k as keyof SaveProps];
-            });
-          });
+      if (pendingSaveTimer) clearTimeout(pendingSaveTimer);
+      pendingSaveTimer = setTimeout(async () => {
+        pendingSaveTimer = null;
+        if (this.saveState !== stateHex) return;
+        const saveOwner = pendingSaveOwner;
+        const userData = this.takePendingSave();
 
-          const syncStore = useSyncStore();
-          if (syncStore.isOnline) {
-            try {
-              const response = await api.patch('/me', userData);
-              if (response.data) {
-                Storage.setJSON('user', response.data);
-                this.user = response.data;
-              }
-            } catch (e) {
-              if (!(e as AxiosError).response) {
-                await enqueue({ method: 'PUT', url: '/me', body: userData });
-                syncStore.updatePendingOpsCount();
-              }
+        const syncStore = useSyncStore();
+        const sessionUser = useAuthStore().sessionUserId;
+        if (syncStore.isOnline && saveOwner && sessionUser === saveOwner) {
+          try {
+            const response = await api.patch('/me', userData);
+            if (response.data) {
+              Storage.setJSON('user', response.data);
+              this.user = response.data;
             }
-          } else {
-            await enqueue({ method: 'PUT', url: '/me', body: userData });
-            syncStore.updatePendingOpsCount();
+          } catch (e) {
+            if (!(e as AxiosError).response) {
+              await enqueue({ method: 'PUT', url: '/me', body: userData }, saveOwner);
+              syncStore.updatePendingOpsCount();
+            }
           }
-
-          this.saveState = null;
-          this.saveProps = [];
+        } else {
+          await enqueue({ method: 'PUT', url: '/me', body: userData }, saveOwner);
+          syncStore.updatePendingOpsCount();
         }
       }, this.saveDelayMs);
+    },
+
+    // Sign-out: a save still waiting is queued under the user who made it, not sent with the next session.
+    async cancelQueuedSave() {
+      if (pendingSaveTimer) clearTimeout(pendingSaveTimer);
+      pendingSaveTimer = null;
+      if (this.saveProps.length === 0) return;
+      const owner = pendingSaveOwner;
+      const userData = this.takePendingSave();
+      await enqueue({ method: 'PUT', url: '/me', body: userData }, owner);
+      useSyncStore().updatePendingOpsCount();
+    },
+
+    takePendingSave(): Partial<User> {
+      const userData: Partial<User> = {};
+      this.saveProps.forEach((prop) => {
+        Object.keys(prop).forEach((k) => {
+          userData[k as keyof SaveProps] = prop[k as keyof SaveProps];
+        });
+      });
+      this.saveState = null;
+      this.saveProps = [];
+      return userData;
     }
   }
 });
