@@ -6,6 +6,7 @@ import {
 import { describe, it, expect, vi } from 'vitest';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useUserStore } from 'src/stores/userStore';
+import { useSettingsStore } from 'src/stores/settingsStore';
 import SettingsView from 'src/views/SettingsView.vue';
 
 // The app's Messages object is the default export of src/utils/messages, but the
@@ -76,6 +77,21 @@ describe('SettingsView', () => {
 
     expect(wrapper.text()).toContain('$');
     expect(wrapper.text()).toContain('Checking');
+  });
+
+  // Ticket: BAL-39
+  it('opens in dark mode without a loaded user and logs no error', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    reply('get', 'settings', { ...storedSettings, darkTheme: 'Dark' });
+    await mountWithApp(SettingsView, {
+      route: '/app/settings',
+      page: true,
+      setup: () => { useSettingsStore().settings.darkTheme = 'Dark'; }
+    });
+    await settle();
+
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 
   it('does not let the username be changed', async () => {

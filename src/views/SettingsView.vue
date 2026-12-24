@@ -73,7 +73,8 @@ const $messages = inject<Messages>('messages');
 const state = reactive<ViewState>({
   isReadyForThanks: false,
   settings: [],
-  user: JSON.parse(JSON.stringify(userStore.currentUser)),
+  // The user may not have loaded yet; the form then shows empty user fields.
+  user: JSON.parse(JSON.stringify(userStore.currentUser ?? {})),
   doingLoad: false,
   appVersionNumber: null,
   appVersionCode: null
