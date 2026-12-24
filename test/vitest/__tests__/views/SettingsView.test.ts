@@ -7,6 +7,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useUserStore } from 'src/stores/userStore';
 import { useAuthStore } from 'src/stores/authStore';
+import { db } from 'src/services/localDb';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import SettingsView from 'src/views/SettingsView.vue';
 
@@ -183,6 +184,40 @@ describe('SettingsView', () => {
       expect(bodyOf('POST', 'settings/currency')).toEqual({ value: '€' });
     });
     expect(notifications()).toContain('Settings saved.');
+  });
+
+  it('shows the changes the server refused, and retries them', async () => {
+    await db.pendingOps.add({ id: 'r1', method: 'POST', url: '/transactions', body: { id: 't9' }, createdAt: 1, ownerId: 'u1', refused: { status: 422, at: 1 } });
+    reply('get', 'settings', storedSettings);
+    reply('post', 'transactions');
+    reply('get', 'accounts', []);
+    reply('get', 'transaction-names', []);
+    await mountWithApp(SettingsView, { route: '/app/settings', page: true, setup: seed });
+    await settle();
+    expect(document.body.textContent).toContain('1 change could not be saved');
+
+    button('Retry').click();
+    await settle();
+    expect(await db.pendingOps.count()).toBe(0);
+    expect(requests.some((r) => r.method === 'POST' && r.url.pathname.endsWith('/transactions'))).toBe(true);
+  });
+
+  it('deletes a refused change only after the user confirms', async () => {
+    await db.pendingOps.add({ id: 'r1', method: 'POST', url: '/transactions', body: { id: 't9' }, createdAt: 1, ownerId: 'u1', refused: { status: 422, at: 1 } });
+    reply('get', 'settings', storedSettings);
+    await mountWithApp(SettingsView, { route: '/app/settings', page: true, setup: seed });
+    await settle();
+
+    button('Delete').click();
+    await settle();
+    await answerDialog('Cancel');
+    expect(await db.pendingOps.count()).toBe(1);
+
+    button('Delete').click();
+    await settle();
+    await answerDialog('OK');
+    await settle();
+    expect(await db.pendingOps.count()).toBe(0);
   });
 
   it('saves the default account and the future balance switch', async () => {

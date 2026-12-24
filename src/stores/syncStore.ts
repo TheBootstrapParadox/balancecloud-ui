@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia';
+import type { PendingOperation } from 'src/services/localDb';
 import api from 'src/api/index';
-import { getPendingOps, removePendingOp, getPendingCount } from 'src/services/syncQueue';
+import {
+  getPendingOps, removePendingOp, getPendingCount, isTemporaryFailure, markRefused, clearRefused, recordKey, refusalStatus
+} from 'src/services/syncQueue';
 import { useAuthStore, currentSessionGeneration } from './authStore';
 import { useSettingsStore } from './settingsStore';
 import { useTransactionsStore } from './transactionsStore';
@@ -24,6 +27,8 @@ interface SyncState {
   lastSync: Date | null;
   isOnline: boolean;
   pendingOpsCount: number;
+  stuckOpsCount: number;
+  stuckOps: PendingOperation[];
 }
 
 export const useSyncStore = defineStore('sync', {
@@ -32,6 +37,8 @@ export const useSyncStore = defineStore('sync', {
     lastSync: null,
     isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
     pendingOpsCount: 0,
+    stuckOpsCount: 0,
+    stuckOps: [],
   }),
   actions: {
     setSyncingState(value: boolean) {
@@ -44,21 +51,41 @@ export const useSyncStore = defineStore('sync', {
       this.isOnline = value;
     },
     async updatePendingOpsCount() {
-      const count = await getPendingCount(useAuthStore().sessionUserId ?? undefined);
-      this.pendingOpsCount = count;
+      const owner = useAuthStore().sessionUserId ?? undefined;
+      const ops = owner ? await getPendingOps(owner) : [];
+      this.pendingOpsCount = ops.length;
+      this.stuckOps = ops.filter((op) => op.refused);
+      this.stuckOpsCount = this.stuckOps.length;
     },
 
     async flushPendingOps() {
       await exclusive(() => this.sendPendingOps());
     },
 
-    // Sends the signed-in user's changes only, with that user's session. Stops if the
-    // session changes, so a change is never sent with another user's token.
+    // Retry the changes the server refused: clear their marks and send them again.
+    async retryStuckOps() {
+      const owner = useAuthStore().sessionUserId ?? undefined;
+      if (!owner) return;
+      await clearRefused(owner);
+      await this.flushPendingOps();
+    },
+
+    // Deletes one change the user has chosen to drop. Changes that depended on it may now be sent.
+    async deleteStuckOp(id: string) {
+      await removePendingOp(id);
+      await this.updatePendingOpsCount();
+    },
+
+    // Sends the signed-in user's changes only, with that user's session. Stops on a temporary
+    // failure or when the session changes. A change the server refuses is marked and kept, and
+    // the later changes for the same record wait with it.
     async sendPendingOps() {
       const auth = useAuthStore();
       const owner = auth.sessionUserId ?? undefined;
       if (!owner) {
         this.pendingOpsCount = 0;
+        this.stuckOpsCount = 0;
+        this.stuckOps = [];
         return;
       }
       const generation = currentSessionGeneration();
@@ -66,16 +93,19 @@ export const useSyncStore = defineStore('sync', {
         && currentSessionGeneration() === generation;
       const ops = await getPendingOps(owner);
       if (ops.length === 0) {
-        this.pendingOpsCount = 0;
+        await this.updatePendingOpsCount();
         return;
       }
 
+      const held = new Set(ops.filter((op) => op.refused).map(recordKey));
       this.isSyncing = true;
       let flushed = 0;
       try {
         /* eslint-disable no-restricted-syntax, no-await-in-loop */
         for (const op of ops) {
           if (op.ownerId !== owner || !sessionIsCurrent()) break;
+          const key = recordKey(op);
+          if (held.has(key)) continue;
           try {
             switch (op.method) {
               case 'POST': await api.post(op.url, op.body); break;
@@ -85,8 +115,10 @@ export const useSyncStore = defineStore('sync', {
             }
             await removePendingOp(op.id);
             flushed++;
-          } catch {
-            break; // stop on first failure to preserve ordering
+          } catch (error) {
+            if (isTemporaryFailure(error)) break; // retry later, in the same order
+            await markRefused(op.id, refusalStatus(error) ?? 0);
+            held.add(key);
           }
         }
         /* eslint-enable no-restricted-syntax, no-await-in-loop */
@@ -101,7 +133,7 @@ export const useSyncStore = defineStore('sync', {
         this.recordSync();
       }
 
-      this.pendingOpsCount = await getPendingCount(auth.sessionUserId ?? undefined);
+      await this.updatePendingOpsCount();
     }
   },
 });

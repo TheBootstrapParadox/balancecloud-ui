@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {
-  reactive, ref, inject, onMounted, onBeforeUnmount
+  computed, reactive, ref, inject, onMounted, onBeforeUnmount
 } from 'vue';
+import type { PendingOperation } from 'src/services/localDb';
 import { useRouter } from 'vue-router';
 import ButtonGroup from 'primevue/buttongroup';
 import ToggleSwitch from 'primevue/toggleswitch';
@@ -10,6 +11,7 @@ import AppButton from 'src/components/ui/AppButton.vue';
 
 import api from 'src/api';
 import { useSettingsStore } from 'src/stores/settingsStore';
+import { useSyncStore } from 'src/stores/syncStore';
 import { useUserStore } from 'src/stores/userStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
@@ -84,6 +86,37 @@ const state = reactive<ViewState>({
 // cannot write the form's defaults back.
 const isLoaded = ref(false);
 const loadFailed = ref(false);
+
+const syncStore = useSyncStore();
+syncStore.updatePendingOpsCount();
+
+const stuckLabel = computed(() => {
+  const n = syncStore.stuckOpsCount;
+  return n === 1
+    ? '1 change could not be saved. The server refused it, so it is kept. Retry it, or delete it.'
+    : `${n} changes could not be saved. The server refused them, so they are kept. Retry them, or delete one.`;
+});
+
+const verbs: Record<string, string> = { POST: 'Add', PUT: 'Change', DELETE: 'Delete' };
+
+function describeChange(op: PendingOperation) {
+  let what = op.url;
+  if (op.url.startsWith('/transactions')) what = 'a transaction';
+  else if (op.url.startsWith('/settings/')) what = `the setting ${op.url.split('/')[2]}`;
+  else if (op.url === '/me') what = 'your profile';
+  return `${verbs[op.method]} ${what}: refused by the server (${op.refused?.status ?? '?'})`;
+}
+
+async function retryStuckChanges() {
+  await syncStore.retryStuckOps();
+}
+
+async function deleteStuckChange(op: PendingOperation) {
+  const confirmed = await $messages.confirm({
+    message: 'Delete this change? It was refused and has not reached the server.'
+  });
+  if (confirmed) await syncStore.deleteStuckOp(op.id);
+}
 
 const currencySymbolList = ['$', '£', 'ƒ', 'R$', '¥', '₱', '€'];
 
@@ -399,6 +432,16 @@ buildSettingsView();
     <div v-if="loadFailed" class="empty" role="alert">
       <p>Settings could not be loaded, so Save is off. Check your connection and try again.</p>
       <AppButton flat color="primary" icon="refresh" label="Try again" @click="fetchSettings" />
+    </div>
+    <div v-if="syncStore.stuckOpsCount > 0" class="empty" role="alert" data-cy="stuck-changes">
+      <p>{{ stuckLabel }}</p>
+      <ul class="stuck__list">
+        <li v-for="op in syncStore.stuckOps" :key="op.id" class="stuck__item">
+          <span>{{ describeChange(op) }}</span>
+          <AppButton flat dense color="negative" icon="delete" label="Delete" @click="deleteStuckChange(op)" />
+        </li>
+      </ul>
+      <AppButton flat color="primary" icon="refresh" label="Retry" @click="retryStuckChanges" />
     </div>
     <div class="list">
       <div v-for="(setting, idx) in state.settings" :key="idx" class="item">

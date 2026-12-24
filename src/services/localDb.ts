@@ -15,6 +15,8 @@ export interface PendingOperation {
   createdAt: number;
   // The user signed in when the change was queued. Empty when no user could be known.
   ownerId?: string;
+  // Set when the server refused the change for good. Such a change is kept until the user retries or deletes it.
+  refused?: { status: number; at: number };
 }
 
 export class BalanceCloudDb extends Dexie {

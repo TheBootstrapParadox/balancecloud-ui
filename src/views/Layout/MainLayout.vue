@@ -89,6 +89,17 @@ onBeforeUnmount(() => {
         You are offline – showing locally cached data
       </div>
 
+      <div
+        v-if="syncStore.stuckOpsCount > 0"
+        class="offline-banner"
+        data-cy="stuck-banner"
+      >
+        <AppIcon name="error_outline" />
+        {{ syncStore.stuckOpsCount }} {{ syncStore.stuckOpsCount === 1 ? 'change' : 'changes' }}
+        could not be saved.
+        <router-link to="/app/settings">Review in Settings</router-link>
+      </div>
+
       <div class="toolbar">
         <AppButton
           v-if="toolbarStore.isBackButtonVisible"

@@ -110,3 +110,32 @@ describe('syncQueue', () => {
     expect(await getPendingCount('u2')).toBe(0);
   });
 });
+
+describe('sync failures', () => {
+  it('treats offline, timeouts, 401, 408, 429 and 5xx as temporary', async () => {
+    const { isTemporaryFailure } = await import('src/services/syncQueue');
+    const failure = (status?: number) => Object.assign(new Error('x'), {
+      isAxiosError: true,
+      response: status === undefined ? undefined : { status }
+    });
+    for (const e of [failure(), failure(401), failure(408), failure(429), failure(500), failure(503), new Error('timeout')]) {
+      expect(isTemporaryFailure(e)).toBe(true);
+    }
+  });
+
+  it('treats other 4xx answers as permanent refusals', async () => {
+    const { isTemporaryFailure } = await import('src/services/syncQueue');
+    for (const status of [400, 403, 404, 409, 422]) {
+      expect(isTemporaryFailure(Object.assign(new Error('x'), { isAxiosError: true, response: { status } }))).toBe(false);
+    }
+  });
+
+  it('keys a change by the record it changes', async () => {
+    const { recordKey } = await import('src/services/syncQueue');
+    expect(recordKey({ id: 'a', method: 'POST', url: '/transactions', body: { id: 't9' } })).toBe('transactions/t9');
+    expect(recordKey({ id: 'b', method: 'PUT', url: '/transactions/t9', body: {} })).toBe('transactions/t9');
+    expect(recordKey({ id: 'c', method: 'POST', url: '/transactions', body: {} })).toBe('c');
+    expect(recordKey({ id: 'd', method: 'POST', url: '/settings/currency', body: { value: '€' } })).toBe('settings/currency');
+    expect(recordKey({ id: 'e', method: 'PUT', url: '/me', body: {} })).toBe('me');
+  });
+});

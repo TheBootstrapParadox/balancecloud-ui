@@ -532,6 +532,81 @@ describe('sync store', () => {
     expect(useSyncStore().isSyncing).toBe(false);
   });
 
+  const refusal = (status?: number) => Object.assign(new Error(`HTTP `), {
+    isAxiosError: true,
+    response: status === undefined ? undefined : { status }
+  });
+  const writes = () => requests.map((r) => r.method).filter((m) => m !== 'GET');
+
+  it('keeps the queue and stops on a temporary failure, without marking anything', async () => {
+    for (const failure of [refusal(429), refusal(401), refusal(503), refusal(), new Error('timeout')]) {
+      await queueThree();
+      vi.spyOn(api, 'post').mockRejectedValueOnce(failure);
+      await useSyncStore().flushPendingOps();
+      expect(await getPendingOps('u1')).toHaveLength(3);
+      expect((await getPendingOps('u1')).filter((o) => o.refused)).toEqual([]);
+      await db.pendingOps.clear();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('marks a change the server refuses, skips its dependents, and sends the rest', async () => {
+    await db.pendingOps.bulkAdd([
+      { id: '1', method: 'POST', url: '/transactions', body: { id: 't9' }, createdAt: 1, ownerId: 'u1' },
+      { id: '2', method: 'PUT', url: '/transactions/t9', body: {}, createdAt: 2, ownerId: 'u1' },
+      { id: '3', method: 'PUT', url: '/transactions/t1', body: {}, createdAt: 3, ownerId: 'u1' },
+      { id: '4', method: 'DELETE', url: '/transactions/t2', createdAt: 4, ownerId: 'u1' }
+    ]);
+    vi.spyOn(api, 'post').mockRejectedValueOnce(refusal(422));
+    reply('put', 'transactions/t1');
+    reply('delete', 'transactions/t2');
+    replyReload();
+
+    await useSyncStore().flushPendingOps();
+
+    expect(writes()).toEqual(['PUT', 'DELETE']);
+    const left = await getPendingOps('u1');
+    expect(left.map((o) => o.id)).toEqual(['1', '2']);
+    expect(left[0]?.refused?.status).toBe(422);
+    expect(left[1]?.refused).toBeUndefined();
+    expect(useSyncStore().pendingOpsCount).toBe(2);
+    expect(useSyncStore().stuckOpsCount).toBe(1);
+  });
+
+  it('does not resend a marked change on a later flush', async () => {
+    await db.pendingOps.add({ id: '1', method: 'POST', url: '/transactions', body: { id: 't9' }, createdAt: 1, ownerId: 'u1', refused: { status: 422, at: 1 } });
+    await useSyncStore().flushPendingOps();
+    expect(requests).toEqual([]);
+  });
+
+  it('retries the marked changes when asked, and sends them once they are accepted', async () => {
+    await db.pendingOps.add({ id: '1', method: 'POST', url: '/transactions', body: { id: 't9' }, createdAt: 1, ownerId: 'u1', refused: { status: 422, at: 1 } });
+    reply('post', 'transactions');
+    replyReload();
+
+    await useSyncStore().retryStuckOps();
+
+    expect(writes()).toEqual(['POST']);
+    expect(await getPendingOps('u1')).toEqual([]);
+    expect(useSyncStore().stuckOpsCount).toBe(0);
+  });
+
+  it('deletes one marked change, which releases its dependents', async () => {
+    await db.pendingOps.bulkAdd([
+      { id: '1', method: 'POST', url: '/transactions', body: { id: 't9' }, createdAt: 1, ownerId: 'u1', refused: { status: 422, at: 1 } },
+      { id: '2', method: 'PUT', url: '/transactions/t9', body: {}, createdAt: 2, ownerId: 'u1' }
+    ]);
+    reply('put', 'transactions/t9');
+    replyReload();
+
+    await useSyncStore().deleteStuckOp('1');
+
+    expect(useSyncStore().stuckOpsCount).toBe(0);
+    expect(await getPendingOps('u1').then((ops) => ops.map((o) => o.id))).toEqual(['2']);
+    await useSyncStore().flushPendingOps();
+    expect(writes()).toEqual(['PUT']);
+  });
+
   it('does nothing with an empty queue', async () => {
     await useSyncStore().flushPendingOps();
     expect(requests).toEqual([]);
