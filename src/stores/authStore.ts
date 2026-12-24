@@ -122,7 +122,7 @@ export const useAuthStore = defineStore('auth', {
 
     async getOauthToken(credentials: { username: string; password: string }) {
       const { username, password } = credentials;
-      sessionGeneration += 1;
+      const generation = ++sessionGeneration;
       const data = await requestOauthToken({
         client_id: import.meta.env.VITE_CLIENT_ID,
         grant_type: 'password',
@@ -130,8 +130,11 @@ export const useAuthStore = defineStore('auth', {
         username,
         password
       });
+      if (generation !== sessionGeneration) {
+        throw new SessionChangedError('The session changed during sign-in.');
+      }
 
-      await this.setAuthTokens(data);
+      await this.setAuthTokens(data, generation);
       (window as unknown as { token: Record<string, string> }).token = JSON.parse(atob(data.accessToken.split('.')[1]));
       await this.getSelf();
     },
@@ -150,7 +153,7 @@ export const useAuthStore = defineStore('auth', {
             // Signed out or in again while this was in flight: drop the old tokens.
             throw new SessionChangedError('The session changed during the refresh.');
           }
-          await this.setAuthTokens(data);
+          await this.setAuthTokens(data, generation);
         })().finally(() => {
           if (inFlightRefresh === refresh) inFlightRefresh = null;
         });
@@ -159,21 +162,41 @@ export const useAuthStore = defineStore('auth', {
       return inFlightRefresh;
     },
 
-    async setAuthTokens(data: { accessToken: string; refreshToken: string; expiresIn: number }) {
+    async setAuthTokens(
+      data: { accessToken: string; refreshToken: string; expiresIn: number },
+      generation: number = sessionGeneration
+    ) {
       if (!data) {
         throw new Error('An unexpected error occurred after sign-in.');
       }
+      if (generation !== sessionGeneration) {
+        throw new SessionChangedError('The session changed before the tokens were saved.');
+      }
 
-      // Persist tokens to IndexedDB (primary) and keep localStorage for migration fallback
-      await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
-      await db.keyValue.put({ key: 'refreshToken', value: data.refreshToken });
-      Storage.set('accessToken', data.accessToken);
-      Storage.set('refreshToken', data.refreshToken);
+      // Install the tokens under a new generation, so work started with the old
+      // tokens (such as a refresh still in flight) can no longer write over them.
+      sessionGeneration += 1;
+      const installed = sessionGeneration;
+      inFlightRefresh = null;
       this.accessToken = data.accessToken;
       this.refreshToken = data.refreshToken;
       this.expiresIn = data.expiresIn;
-
+      // Memory and localStorage are written before the first await, so a sign-out
+      // cannot run between the check above and these writes.
+      Storage.set('accessToken', data.accessToken);
+      Storage.set('refreshToken', data.refreshToken);
+      this.pauseCountdownExpiry();
       this.countDownTokenExpiry();
+
+      // Persist tokens to IndexedDB (primary); localStorage is the migration fallback.
+      await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
+      await db.keyValue.put({ key: 'refreshToken', value: data.refreshToken });
+      if (installed !== sessionGeneration) {
+        // Signed out while the tokens were being saved: remove what was just written.
+        await db.keyValue.delete('accessToken');
+        await db.keyValue.delete('refreshToken');
+        throw new SessionChangedError('The session changed while the tokens were saved.');
+      }
     },
 
     async getSelf() {
@@ -186,7 +209,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async authenticate(accessToken: string) {
-      sessionGeneration += 1;
+      const generation = ++sessionGeneration;
       try {
         const { data } = await api.post('/authenticate', {
           token: accessToken
@@ -196,9 +219,18 @@ export const useAuthStore = defineStore('auth', {
             'An unexpected error occurred during authentication.'
           );
         }
-        await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
+        if (generation !== sessionGeneration) {
+          throw new SessionChangedError('The session changed during authentication.');
+        }
+        sessionGeneration += 1;
+        const installed = sessionGeneration;
         Storage.set('accessToken', data.accessToken);
         this.accessToken = data.accessToken;
+        await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
+        if (installed !== sessionGeneration) {
+          await db.keyValue.delete('accessToken');
+          throw new SessionChangedError('The session changed while the token was saved.');
+        }
         useUserStore().getCurrentUser();
         return data.accessToken;
       } catch (e) {

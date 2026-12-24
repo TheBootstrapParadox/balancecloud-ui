@@ -3,6 +3,8 @@ import 'fake-indexeddb/auto';
 import { setActivePinia, createPinia } from 'pinia';
 import { db } from 'src/services/localDb';
 import api from 'src/api/index';
+import Storage from 'src/utils/storage';
+import { useUserStore } from 'src/stores/userStore';
 
 vi.mock('src/api/index', () => ({
   default: {
@@ -105,5 +107,84 @@ describe('auth store – token IndexedDB persistence', () => {
     const [, body] = vi.mocked(api.post).mock.calls[0];
     expect(body).toMatchObject({ grant_type: 'refresh_token', refresh_token: 'refresh-789' });
     expect(body).not.toHaveProperty('client_secret');
+  });
+});
+
+// Ticket: BAL-8
+describe('auth store – session races (BAL-8)', () => {
+  const fakeJwt = `h.${btoa('{}')}.s`;
+  const deferred = <T>() => {
+    let resolve: (value: T) => void = () => {};
+    const promise = new Promise<T>((r) => { resolve = r; });
+    return { promise, resolve };
+  };
+  const flush = () => new Promise((r) => { setTimeout(r, 0); });
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    setActivePinia(createPinia());
+    await db.keyValue.clear();
+    localStorage.clear();
+  });
+
+  it('does not keep tokens from a sign-in that finishes after sign-out', async () => {
+    const authStore = useAuthStore();
+    vi.spyOn(authStore, 'getSelf').mockResolvedValue();
+    const token = deferred<{ data: unknown }>();
+    vi.mocked(api.post).mockReturnValueOnce(token.promise as never);
+
+    const signIn = authStore.getOauthToken({ username: 'pat', password: 'pw' }).catch((e) => e);
+    await flush();
+    await authStore.logout();
+    token.resolve({ data: { accessToken: fakeJwt, refreshToken: 'r-new', expiresIn: 3600 } });
+    await signIn;
+
+    expect(authStore.accessToken).toBeNull();
+    expect(authStore.refreshToken).toBeNull();
+    expect(await db.keyValue.get('accessToken')).toBeUndefined();
+    expect(await db.keyValue.get('refreshToken')).toBeUndefined();
+    expect(Storage.get('accessToken')).toBeNull();
+    expect(Storage.get('refreshToken')).toBeNull();
+  });
+
+  it('does not keep tokens from an authenticate that finishes after sign-out', async () => {
+    const authStore = useAuthStore();
+    vi.spyOn(useUserStore(), 'getCurrentUser').mockResolvedValue(undefined as never);
+    const response = deferred<{ data: unknown }>();
+    vi.mocked(api.post).mockReturnValueOnce(response.promise as never);
+
+    const auth = authStore.authenticate('external-token').catch((e) => e);
+    await flush();
+    await authStore.logout();
+    response.resolve({ data: { accessToken: fakeJwt } });
+    await auth;
+
+    expect(authStore.accessToken).toBeNull();
+    expect(await db.keyValue.get('accessToken')).toBeUndefined();
+    expect(Storage.get('accessToken')).toBeNull();
+  });
+
+  it('does not let a refresh started during a sign-in overwrite the new tokens', async () => {
+    const authStore = useAuthStore();
+    authStore.refreshToken = 'r-old';
+    vi.spyOn(authStore, 'getSelf').mockResolvedValue();
+    vi.spyOn(authStore, 'countDownTokenExpiry').mockImplementation(() => {});
+    const signInToken = deferred<{ data: unknown }>();
+    const oldRefresh = deferred<{ data: unknown }>();
+    vi.mocked(api.post)
+      .mockReturnValueOnce(signInToken.promise as never)
+      .mockReturnValueOnce(oldRefresh.promise as never);
+
+    const signIn = authStore.getOauthToken({ username: 'pat', password: 'pw' });
+    await flush();
+    const refresh = authStore.refreshOauthToken().catch((e) => e);
+    signInToken.resolve({ data: { accessToken: fakeJwt, refreshToken: 'r-new', expiresIn: 3600 } });
+    await signIn;
+    oldRefresh.resolve({ data: { accessToken: 'a-old', refreshToken: 'r-old-2', expiresIn: 3600 } });
+    await refresh;
+
+    expect(authStore.accessToken).toBe(fakeJwt);
+    expect(authStore.refreshToken).toBe('r-new');
+    expect((await db.keyValue.get('refreshToken'))?.value).toBe('r-new');
   });
 });
