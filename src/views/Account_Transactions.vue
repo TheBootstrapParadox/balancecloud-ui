@@ -161,10 +161,11 @@ const doKeyAction = (evt: KeyboardEvent) => {
   const {
     key, ctrlKey, shiftKey, metaKey, altKey
   } = evt;
-  if (filterVisible.value) return;
+  // While the filter is open only "/" is handled, so it can close the filter.
+  if (filterVisible.value && key !== '/') return;
 
   if (shiftKey && !ctrlKey && !metaKey && !altKey) {
-    switch (key) {
+    switch (key.toLowerCase()) {
       case 'n':
         doOpenTransaction(null);
         break;

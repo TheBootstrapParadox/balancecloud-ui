@@ -252,7 +252,7 @@ describe('Account transactions', () => {
     // KNOWN DEFECT: the view matches the raw key, so a real Shift+N (key "N") never opens a new
     // transaction, though the shortcut help lists "Shift + N - New transaction".
     // Ticket: BAL-25
-    it.fails('KNOWN DEFECT: Shift+N opens a new transaction', async () => {
+    it('Shift+N opens a new transaction', async () => {
       const { router } = await mountTransactions();
       await pressKey('N', { shift: true });
       expect(router.currentRoute.value.path).toBe(`/app/accounts/${ACCOUNT_ID}/transactions/`);
@@ -283,7 +283,7 @@ describe('Account transactions', () => {
     // KNOWN DEFECT: while the filter is open, doKeyAction returns before the "/" toggle, so "/"
     // cannot close the panel although the help says "Toggle filter".
     // Ticket: BAL-25
-    it.fails('KNOWN DEFECT: / closes the filter panel when it is open', async () => {
+    it('/ closes the filter panel when it is open', async () => {
       const { wrapper } = await mountTransactions();
       await pressKey('/');
       await pressKey('/');

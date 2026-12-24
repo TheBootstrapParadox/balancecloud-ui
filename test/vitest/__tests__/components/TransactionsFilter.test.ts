@@ -126,7 +126,7 @@ describe('TransactionsFilter', () => {
   // the filter on Enter even when the filter is closed, so pressing Enter anywhere on
   // the transactions page re-applies the filter. User effect: an unexpected refilter.
   // Ticket: BAL-25
-  it.fails('KNOWN DEFECT: Enter does not apply the filter while it is closed', async () => {
+  it('Enter does not apply the filter while it is closed', async () => {
     const { pinia, wrapper } = await mountFilter(false);
     useKeyeventsStore(pinia).addKeyEvent({ key: 'enter' } as KeyboardEvent);
     await ui.settle();

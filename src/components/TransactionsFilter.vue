@@ -74,7 +74,7 @@ watch(
     if (ctrlKey || shiftKey || metaKey || altKey) return;
     switch (key) {
       case 'enter':
-        doEmitFilter();
+        if (props.show) doEmitFilter();
         break;
       case 'escape':
         emit('cancel', true);
