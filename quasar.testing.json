@@ -1,5 +1,1 @@
-{
-  "unit-jest": {
-    "runnerCommand": "jest --ci"
-  }
-}
+{}

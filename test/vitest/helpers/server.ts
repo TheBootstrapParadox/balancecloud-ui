@@ -1,0 +1,63 @@
+// Mock HTTP server for API tests. No test reaches a real backend: a request
+// without a handler fails the test that made it, even if the code under test
+// swallows the error.
+import { setupServer } from 'msw/node';
+import { http, HttpResponse, type JsonBodyType } from 'msw';
+import {
+  afterAll, afterEach, beforeAll, expect
+} from 'vitest';
+
+export const HOST = 'http://api.test';
+export const BASE = `${HOST}/api/v1`;
+
+export const server = setupServer();
+
+let unhandled: string[] = [];
+export let requests: { method: string; url: URL; headers: Headers; body: unknown }[] = [];
+
+server.events.on('request:unhandled', ({ request }) => {
+  unhandled.push(`${request.method} ${request.url}`);
+});
+
+server.events.on('request:start', async ({ request }) => {
+  const entry = {
+    method: request.method,
+    url: new URL(request.url),
+    headers: request.headers,
+    body: undefined as unknown
+  };
+  requests.push(entry);
+  const text = await request.clone().text();
+  entry.body = text ? JSON.parse(text) : undefined;
+});
+
+/** Returns the unhandled requests seen so far and forgets them. */
+export function takeUnhandled() {
+  const seen = unhandled;
+  unhandled = [];
+  return seen;
+}
+
+export function useApiServer() {
+  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  afterEach(() => {
+    server.resetHandlers();
+    requests = [];
+    expect(takeUnhandled(), 'requests with no mock').toEqual([]);
+  });
+  afterAll(() => server.close());
+}
+
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
+
+/** Answer `method path` with a status and body. Paths are relative to the API base unless absolute. */
+export function reply(method: Method, path: string, body: JsonBodyType = {}, status = 200) {
+  const url = path.startsWith('http') ? path : `${BASE}/${path.replace(/^\//, '')}`;
+  server.use(http[method](url, () => HttpResponse.json(body, { status })));
+}
+
+/** Fail `method path` the way a dropped connection does: no response at all. */
+export function networkError(method: Method, path: string) {
+  const url = path.startsWith('http') ? path : `${BASE}/${path.replace(/^\//, '')}`;
+  server.use(http[method](url, () => HttpResponse.error()));
+}

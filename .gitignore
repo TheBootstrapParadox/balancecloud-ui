@@ -50,3 +50,5 @@ AuthKey*
 electron.sh
 ios.sh
 release.sh
+# Vitest coverage report
+coverage/

@@ -103,3 +103,21 @@ Ensure that components handle state changes correctly and update the UI accordin
 8. User searches for a specific transaction
 9. User views the current balance
 10. User logs out
+
+====================================
+
+# API layer tests
+
+```bash
+npm run test:unit:ci         # all unit tests, once
+npm run test:unit            # watch mode
+npm run test:unit:coverage   # with coverage of src/api, src/stores and src/services
+```
+
+The tests in `test/vitest/__tests__/api/` run against a mock server ([MSW](https://mswjs.io)). No backend is needed.
+
+- Call `useApiServer()` once in the file, then answer requests with `reply()` or `networkError()` from `test/vitest/helpers/server.ts`.
+- A request with no mock fails the test that made it, even if the code catches the error.
+- Wait for requests the code starts without awaiting (`vi.waitFor`), or they land in the next test.
+- Mock the UI library with `vi.mock('quasar', async () => (await import('../../helpers/quasar')).quasarMock());`.
+- A test for a known defect uses `it.fails` and names its ticket. When the defect is fixed the test starts failing: change it to `it`.

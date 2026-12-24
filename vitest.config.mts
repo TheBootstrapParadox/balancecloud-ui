@@ -8,6 +8,17 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     setupFiles: 'test/vitest/setup-file.ts',
+    env: {
+      API_HOST: 'http://api.test',
+      API_URL: '/api/v1',
+      CLIENT_ID: '2',
+      CLIENT_SECRET: 'test-secret'
+    },
+    coverage: {
+      provider: 'v8',
+      include: ['src/api/**', 'src/stores/**', 'src/services/**'],
+      reporter: ['text', 'html']
+    },
     include: [
       // Matches vitest tests in any subfolder of 'src' or into 'test/vitest/__tests__'
       // Matches all files with extension 'js', 'jsx', 'ts' and 'tsx'
