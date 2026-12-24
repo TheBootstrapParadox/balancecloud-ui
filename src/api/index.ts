@@ -6,7 +6,9 @@ import type {
 } from 'axios';
 import { Dialog } from 'src/ui/dialog';
 import { LoadingBar } from 'src/ui/loadingBar';
-import { useAuthStore, RefreshRefusedError, currentSessionGeneration } from 'src/stores/authStore';
+import {
+  useAuthStore, RefreshRefusedError, SessionEndedError, currentSessionEpoch
+} from 'src/stores/authStore';
 
 import type { FilterQueryData } from 'src/types/filter-data';
 
@@ -23,7 +25,8 @@ const shouldReturnToSignInView = () => {
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig<unknown>) => {
     LoadingBar.start();
-    (config as RetriableRequestConfig).sessionGeneration = currentSessionGeneration();
+    // The session this request belongs to. Its answer is checked against it below.
+    (config as RetriableRequestConfig).sessionEpoch = currentSessionEpoch();
     const { accessToken } = useAuthStore();
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
@@ -41,18 +44,29 @@ service.interceptors.request.use(
 
 // A 401 from the token endpoint means the refresh token itself was refused.
 // Those requests must not go through the refresh logic again.
-type RetriableRequestConfig = InternalAxiosRequestConfig & { retried?: boolean; sessionGeneration?: number };
+type RetriableRequestConfig = InternalAxiosRequestConfig & { retried?: boolean; sessionEpoch?: number };
 
 const isTokenRequest = (config?: InternalAxiosRequestConfig) =>
   config?.url?.endsWith('/oauth/token') ?? false;
 
+// The one check on every answer: a request sent in a session that has since ended
+// gets no data and no retry. A same-user refresh does not end the session.
+const sentInEndedSession = (config?: InternalAxiosRequestConfig) =>
+  (config as RetriableRequestConfig | undefined)?.sessionEpoch !== currentSessionEpoch();
+
 service.interceptors.response.use(
   async (response: AxiosResponse) => {
     LoadingBar.stop();
+    if (sentInEndedSession(response.config)) {
+      throw new SessionEndedError('The session ended while the request was in flight.');
+    }
     return response;
   },
   async (error: AxiosError) => {
     LoadingBar.stop();
+    if (sentInEndedSession(error.config)) {
+      throw new SessionEndedError('The session ended while the request was in flight.');
+    }
     if (error.message.startsWith('timeout')) {
       Dialog.create({
         message: 'An unexpected network error has occurred.',
@@ -72,10 +86,6 @@ service.interceptors.response.use(
       const originalRequest = error.config as RetriableRequestConfig;
       if (originalRequest.retried) {
         // The new token was refused too. Reject; only a refused refresh signs out.
-        throw error;
-      }
-      if (originalRequest.sessionGeneration !== currentSessionGeneration()) {
-        // Sent in an earlier session: never replay it with the current session's token.
         throw error;
       }
       if (!authStore.refreshToken) {

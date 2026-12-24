@@ -127,7 +127,8 @@ describe('SignUp', () => {
     const { wrapper, router } = await mountSignUp();
     await fillForm(wrapper, { username: 'pat', password: 'pw' });
     await clickButton(wrapper, 'Sign up');
-    await settle(5);
+    // The sign-in after sign-up also checks the cache owner in IndexedDB, which takes a few more steps.
+    await settle(12);
     expect(router.currentRoute.value.path).toBe('/app/accounts');
   });
 

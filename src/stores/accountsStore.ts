@@ -7,7 +7,7 @@ import { FilterQueryData } from 'src/types/filter-data';
 import { Account, Transaction, Uuid } from 'src/types/models';
 import { uuid4 } from 'src/utils/random';
 import { useSyncStore } from './syncStore';
-import { useAuthStore } from './authStore';
+import { useAuthStore, currentSessionEpoch } from './authStore';
 
 export const useAccountsStore = defineStore('accounts', {
   state: () => ({
@@ -57,8 +57,11 @@ export const useAccountsStore = defineStore('accounts', {
 
     async getAccounts(forceUpdate = false) {
       this.loadFailed = false;
+      const epoch = currentSessionEpoch();
       // Load from IndexedDB immediately so the UI has data right away
       const localAccounts = await db.accounts.toArray();
+      // The session ended while the cache was read: its accounts are not stored here.
+      if (epoch !== currentSessionEpoch()) return this.accounts;
       if (localAccounts.length > 0 && !forceUpdate) {
         this.accounts = localAccounts;
       }
@@ -117,11 +120,13 @@ export const useAccountsStore = defineStore('accounts', {
     async getAccountTransactions(
       { accountId, params }: { accountId: Uuid; params: FilterQueryData }
     ) {
+      const epoch = currentSessionEpoch();
       // Load cached transactions from IndexedDB first
       const localTransactions = await db.transactions
         .where('accountId')
         .equals(accountId)
         .toArray();
+      if (epoch !== currentSessionEpoch()) return { accountId, transactions: [], count: 0 };
       if (localTransactions.length > 0) {
         this.saveTransactionsList(accountId, localTransactions);
       }

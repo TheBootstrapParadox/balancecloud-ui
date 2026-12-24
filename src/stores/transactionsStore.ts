@@ -5,6 +5,7 @@ import Storage from 'src/utils/storage';
 import { db } from 'src/services/localDb';
 import { TransactionName } from 'src/types/models';
 import { useSyncStore } from './syncStore';
+import { currentSessionEpoch } from './authStore';
 
 interface TransactionsState {
   transactionNames: TransactionName[];
@@ -20,8 +21,10 @@ export const useTransactionsStore = defineStore('transactions', {
     },
 
     async getTransactionNamesFromStorage() {
+      const epoch = currentSessionEpoch();
       // Try IndexedDB first
       const localNames = await db.transactionNames.toArray();
+      if (epoch !== currentSessionEpoch()) return [];
       if (localNames.length > 0) {
         this.transactionNames = localNames;
         return localNames;
@@ -41,7 +44,9 @@ export const useTransactionsStore = defineStore('transactions', {
       const syncStore = useSyncStore();
       if (!syncStore.isOnline) {
         // Offline: load from IndexedDB instead
+        const epoch = currentSessionEpoch();
         const localNames = await db.transactionNames.toArray();
+        if (epoch !== currentSessionEpoch()) return [];
         if (localNames.length > 0) {
           this.transactionNames = localNames;
         }

@@ -25,7 +25,12 @@ export const useAppStore = defineStore('app', {
       const tokenEntry = await db.keyValue.get('accessToken');
       const accessToken = (tokenEntry?.value as string) || Storage.get<string>('accessToken');
       authStore.accessToken = accessToken;
+      // The identity is restored before any refresh: a refresh rewrites the stored session user
+      // with the new token, so it is restored first, then kept with the refreshed token.
+      authStore.restoreSessionUser();
       await authStore.fetchStoredToken();
+      // The cache belongs to one user. Check it before anything reads it, offline included.
+      await authStore.claimCache(authStore.sessionUserId);
       userStore.fetchStoredUser();
     },
 

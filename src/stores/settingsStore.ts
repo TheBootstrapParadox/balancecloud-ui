@@ -6,7 +6,7 @@ import Storage from 'src/utils/storage';
 import { db } from 'src/services/localDb';
 import { enqueue } from 'src/services/syncQueue';
 import { useSyncStore } from './syncStore';
-import { useAuthStore } from './authStore';
+import { useAuthStore, currentSessionEpoch } from './authStore';
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
@@ -31,6 +31,7 @@ export const useSettingsStore = defineStore('settings', {
 
     async fetchSettings(force = false) {
       let data: Record<string, unknown> | undefined;
+      const epoch = currentSessionEpoch();
 
       if (!force) {
         const entry = await db.keyValue.get('settings');
@@ -39,6 +40,8 @@ export const useSettingsStore = defineStore('settings', {
         } else if (Storage.has('settings')) {
           data = Storage.getJSON('settings') as Record<string, unknown>;
         }
+        // The session ended while the cache was read: these settings are not applied.
+        if (epoch !== currentSessionEpoch()) return {};
       }
 
       if (!data) {
@@ -46,6 +49,7 @@ export const useSettingsStore = defineStore('settings', {
           const response = await api.get('/settings');
           data = response.data;
         } catch (e) {
+          if (epoch !== currentSessionEpoch()) return {};
           const entry = await db.keyValue.get('settings');
           if (entry) {
             data = entry.value as Record<string, unknown>;

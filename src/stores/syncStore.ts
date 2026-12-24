@@ -4,7 +4,7 @@ import api from 'src/api/index';
 import {
   getPendingOps, removePendingOp, getPendingCount, isTemporaryFailure, markRefused, clearRefused, recordKey, refusalStatus
 } from 'src/services/syncQueue';
-import { useAuthStore, currentSessionGeneration } from './authStore';
+import { useAuthStore, currentSessionEpoch } from './authStore';
 import { useSettingsStore } from './settingsStore';
 import { useTransactionsStore } from './transactionsStore';
 import { useAccountsStore } from './accountsStore';
@@ -88,9 +88,9 @@ export const useSyncStore = defineStore('sync', {
         this.stuckOps = [];
         return;
       }
-      const generation = currentSessionGeneration();
+      const epoch = currentSessionEpoch();
       const sessionIsCurrent = () => auth.sessionUserId === owner
-        && currentSessionGeneration() === generation;
+        && currentSessionEpoch() === epoch;
       const ops = await getPendingOps(owner);
       if (ops.length === 0) {
         await this.updatePendingOpsCount();

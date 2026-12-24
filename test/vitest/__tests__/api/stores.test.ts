@@ -792,7 +792,8 @@ describe('sync store', () => {
   it('stops when the session changes during a send', async () => {
     await queueThree();
     const post = vi.spyOn(api, 'post').mockImplementation(async () => {
-      await useAuthStore().setAuthTokens({ accessToken: 'new', refreshToken: 'new', expiresIn: 3600 });
+      // Signing out ends the session. A token refresh alone keeps it (BAL-51).
+      await useAuthStore().logout();
       return { data: {} } as never;
     });
 

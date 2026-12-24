@@ -17,19 +17,64 @@ import { useSyncStore } from './syncStore';
 const COUNTDOWN_TIMEOUT = 30;
 const COUNTDOWN_REFRESH = 120;
 const SCOPE = 'me';
+// keyValue entry: the user whose cached data this device holds.
+const CACHE_OWNER = 'cacheOwner';
 
 // The server definitively refused the refresh token. Only this error signs the user out.
 export class RefreshRefusedError extends RangeError {}
 
+// Work that belonged to a session that has ended. Nothing it returns may be stored.
+export class SessionEndedError extends Error {}
+
 // One refresh at a time: requests that fail together share it.
 let inFlightRefresh: Promise<void> | null = null;
 
-// Bumped on every sign-in and sign-out. Work that started in an older session
-// must not write tokens into, or be retried in, a newer one.
-let sessionGeneration = 0;
-export const currentSessionGeneration = () => sessionGeneration;
+// SESSION EPOCH (see openspec/changes/bal-51-session-teardown/design.md).
+// Bumped when a session ends (sign-out, refused refresh, another tab's sign-out or switch)
+// and when a sign-in starts. A same-user token refresh does not bump it, so its
+// in-flight requests are still accepted. Every request is tagged with the epoch it was sent in.
+let sessionEpoch = 0;
+export const currentSessionEpoch = () => sessionEpoch;
 
-class SessionChangedError extends Error {}
+// TOKEN VERSION. Bumped each time tokens are installed. A refresh that started before an
+// install (such as a sign-in) must not write its tokens over the newer ones.
+let tokenVersion = 0;
+
+function endSession() {
+  sessionEpoch += 1;
+  inFlightRefresh = null;
+}
+
+/**
+ * Whether a storage event from another tab ends this tab's session. The event decides:
+ * the stored value is not read again, so a removal is a sign-out even if another write follows.
+ */
+export function otherTabEndsSession(
+  event: Pick<StorageEvent, 'key' | 'newValue'>,
+  mine: { accessToken: string | null; sessionUserId: string | null }
+): boolean {
+  // Storage cleared in another tab: nothing of this session is left there.
+  if (event.key === null) return true;
+  if (event.key === 'accessToken') {
+    // Signed out in the other tab. A refresh stores a new token instead.
+    if (event.newValue === null) return true;
+    // Without a confirmed identity, a different token is a different session.
+    return !mine.sessionUserId && event.newValue !== mine.accessToken;
+  }
+  if (event.key === 'sessionUser') {
+    if (event.newValue === null) return true;
+    let stored: { id?: string; accessToken?: string } | null = null;
+    try {
+      stored = JSON.parse(event.newValue);
+    } catch {
+      return true;
+    }
+    if (!stored?.id) return true;
+    if (mine.sessionUserId) return stored.id !== mine.sessionUserId;
+    return stored.accessToken !== mine.accessToken;
+  }
+  return false;
+}
 
 async function requestOauthToken(tokenRequestData: Record<string, string>, refresh = false) {
   try {
@@ -127,7 +172,8 @@ export const useAuthStore = defineStore('auth', {
 
     async getOauthToken(credentials: { username: string; password: string }) {
       const { username, password } = credentials;
-      const generation = ++sessionGeneration;
+      endSession();
+      const epoch = sessionEpoch;
       this.sessionUserId = null;
       const data = await requestOauthToken({
         client_id: import.meta.env.VITE_CLIENT_ID,
@@ -136,18 +182,16 @@ export const useAuthStore = defineStore('auth', {
         username,
         password
       });
-      if (generation !== sessionGeneration) {
-        throw new SessionChangedError('The session changed during sign-in.');
-      }
 
-      await this.setAuthTokens(data, generation);
+      await this.setAuthTokens(data, epoch);
       (window as unknown as { token: Record<string, string> }).token = JSON.parse(atob(data.accessToken.split('.')[1]));
       await this.getSelf();
     },
 
     refreshOauthToken() {
       if (!inFlightRefresh) {
-        const generation = sessionGeneration;
+        const epoch = sessionEpoch;
+        const version = tokenVersion;
         const refresh: Promise<void> = (async () => {
           const data = await requestOauthToken({
             grant_type: 'refresh_token',
@@ -155,11 +199,11 @@ export const useAuthStore = defineStore('auth', {
             client_id: import.meta.env.VITE_CLIENT_ID,
             scope: SCOPE
           }, true);
-          if (generation !== sessionGeneration) {
-            // Signed out or in again while this was in flight: drop the old tokens.
-            throw new SessionChangedError('The session changed during the refresh.');
+          if (epoch !== sessionEpoch || version !== tokenVersion) {
+            // The session ended, or other tokens were installed, while this was in flight.
+            throw new SessionEndedError('The session changed during the refresh.');
           }
-          await this.setAuthTokens(data, generation);
+          await this.setAuthTokens(data, epoch);
         })().finally(() => {
           if (inFlightRefresh === refresh) inFlightRefresh = null;
         });
@@ -170,19 +214,19 @@ export const useAuthStore = defineStore('auth', {
 
     async setAuthTokens(
       data: { accessToken: string; refreshToken: string; expiresIn: number },
-      generation: number = sessionGeneration
+      epoch: number = sessionEpoch
     ) {
       if (!data) {
         throw new Error('An unexpected error occurred after sign-in.');
       }
-      if (generation !== sessionGeneration) {
-        throw new SessionChangedError('The session changed before the tokens were saved.');
+      if (epoch !== sessionEpoch) {
+        throw new SessionEndedError('The session changed before the tokens were saved.');
       }
 
-      // Install the tokens under a new generation, so work started with the old
-      // tokens (such as a refresh still in flight) can no longer write over them.
-      sessionGeneration += 1;
-      const installed = sessionGeneration;
+      // Install the tokens. Work started with older tokens (a refresh still in flight)
+      // sees the new version and discards its result.
+      tokenVersion += 1;
+      const installed = tokenVersion;
       inFlightRefresh = null;
       this.accessToken = data.accessToken;
       this.refreshToken = data.refreshToken;
@@ -201,11 +245,11 @@ export const useAuthStore = defineStore('auth', {
       // Persist tokens to IndexedDB (primary); localStorage is the migration fallback.
       await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
       await db.keyValue.put({ key: 'refreshToken', value: data.refreshToken });
-      if (installed !== sessionGeneration) {
-        // Signed out while the tokens were being saved: remove what was just written.
+      if (epoch !== sessionEpoch || installed !== tokenVersion) {
+        // The session ended while the tokens were being saved: remove what was just written.
         await db.keyValue.delete('accessToken');
         await db.keyValue.delete('refreshToken');
-        throw new SessionChangedError('The session changed while the tokens were saved.');
+        throw new SessionEndedError('The session changed while the tokens were saved.');
       }
     },
 
@@ -219,9 +263,51 @@ export const useAuthStore = defineStore('auth', {
     // On start-up, the stored token's user is the one that was confirmed with that same token.
     restoreSessionUser() {
       const stored = Storage.getJSON<{ id?: string; accessToken?: string } | null>('sessionUser');
-      // The stored token is the one the identity was confirmed with; memory may hold another.
-      const token = Storage.get<string>('accessToken');
+      // Compare with the token in memory when there is one (IndexedDB is read first), else with storage.
+      const token = this.accessToken ?? Storage.get<string>('accessToken');
       this.sessionUserId = stored?.id && token && stored.accessToken === token ? stored.id : null;
+    },
+
+    /**
+     * The cached data on this device belongs to one user. When the confirmed user is not that
+     * owner, or no user can be confirmed, the cache is purged before anything reads it.
+     * Queued changes are never removed here: they belong to the user who made them.
+     */
+    async claimCache(userId: string | null) {
+      const epoch = sessionEpoch;
+      const owner = (await db.keyValue.get(CACHE_OWNER))?.value ?? null;
+      if (userId && owner === userId) return;
+      await this.purgeUserData();
+      if (userId && epoch === sessionEpoch) {
+        await db.keyValue.put({ key: CACHE_OWNER, value: userId });
+      }
+    },
+
+    // Removes what the previous user's session left in memory and in IndexedDB and localStorage.
+    // Tokens are not touched here; sign-out clears them.
+    async purgeUserData() {
+      this.resetUserMemory();
+      // One IndexedDB transaction: the cache is either purged whole or not at all.
+      await db.transaction('rw', [db.accounts, db.transactions, db.transactionNames, db.keyValue], async () => {
+        await db.accounts.clear();
+        await db.transactions.clear();
+        await db.transactionNames.clear();
+        await db.keyValue.delete('settings');
+        await db.keyValue.delete(CACHE_OWNER);
+      });
+      Storage.remove('user');
+      Storage.remove('settings');
+      Storage.remove('transactionNames');
+    },
+
+    // The screens' in-memory data for the user, not the session.
+    resetUserMemory() {
+      useUserStore().user = null;
+      useAccountsStore().accounts = [];
+      useAccountsStore().transactionsByAccount = [];
+      useTransactionsStore().transactionNames = [];
+      useSettingsStore().settings = {};
+      useRecurringTransactionsStore().recurringTransactions = [];
     },
 
     async getSelf() {
@@ -234,7 +320,8 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async authenticate(accessToken: string) {
-      const generation = ++sessionGeneration;
+      endSession();
+      const epoch = sessionEpoch;
       this.sessionUserId = null;
       try {
         const { data } = await api.post('/authenticate', {
@@ -245,17 +332,17 @@ export const useAuthStore = defineStore('auth', {
             'An unexpected error occurred during authentication.'
           );
         }
-        if (generation !== sessionGeneration) {
-          throw new SessionChangedError('The session changed during authentication.');
+        if (epoch !== sessionEpoch) {
+          throw new SessionEndedError('The session changed during authentication.');
         }
-        sessionGeneration += 1;
-        const installed = sessionGeneration;
+        tokenVersion += 1;
+        const installed = tokenVersion;
         Storage.set('accessToken', data.accessToken);
         this.accessToken = data.accessToken;
         await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
-        if (installed !== sessionGeneration) {
+        if (epoch !== sessionEpoch || installed !== tokenVersion) {
           await db.keyValue.delete('accessToken');
-          throw new SessionChangedError('The session changed while the token was saved.');
+          throw new SessionEndedError('The session changed while the token was saved.');
         }
         useUserStore().getCurrentUser();
         return data.accessToken;
@@ -278,20 +365,15 @@ export const useAuthStore = defineStore('auth', {
     },
 
     // Ends this tab's session without touching storage, which another tab has already handled.
+    // The other tab also purged the cache, so only this tab's memory is cleared.
     dropSession() {
-      sessionGeneration += 1;
-      inFlightRefresh = null;
+      endSession();
       this.pauseCountdownExpiry();
       this.sessionUserId = null;
       this.accessToken = null;
       this.refreshToken = null;
       this.expiresIn = null;
-      useUserStore().user = null;
-      useAccountsStore().accounts = [];
-      useAccountsStore().transactionsByAccount = [];
-      useTransactionsStore().transactionNames = [];
-      useSettingsStore().settings = {};
-      useRecurringTransactionsStore().recurringTransactions = [];
+      this.resetUserMemory();
       useSyncStore().updatePendingOpsCount();
       Router.replace('/signin');
     },
@@ -301,32 +383,26 @@ export const useAuthStore = defineStore('auth', {
     watchOtherTabs() {
       const onStorage = (event: StorageEvent) => {
         if (event.storageArea !== window.localStorage) return;
-        if (event.key !== 'accessToken' && event.key !== 'sessionUser') return;
         if (!this.accessToken && !this.sessionUserId) return;
-        const signedOut = !Storage.has('accessToken');
-        const stored = Storage.getJSON<{ id?: string } | null>('sessionUser');
-        const switched = Boolean(stored?.id) && Boolean(this.sessionUserId)
-          && stored?.id !== this.sessionUserId;
-        if (signedOut || switched) this.dropSession();
+        if (otherTabEndsSession(event, { accessToken: this.accessToken, sessionUserId: this.sessionUserId })) {
+          this.dropSession();
+        }
       };
       window.addEventListener('storage', onStorage);
       return () => window.removeEventListener('storage', onStorage);
     },
 
     async logout() {
-      sessionGeneration += 1;
-      inFlightRefresh = null;
+      endSession();
       this.pauseCountdownExpiry();
       this.sessionUserId = null;
       this.accessToken = null;
       this.refreshToken = null;
-      useUserStore().user = null;
-      useAccountsStore().accounts = [];
+      this.expiresIn = null;
+      this.resetUserMemory();
 
       Storage.remove('accessToken');
       Storage.remove('refreshToken');
-      Storage.remove('user');
-      Storage.remove('settings');
       Storage.remove('sessionUser');
 
       // A profile save still waiting is queued under the user who made it. A failure here
@@ -339,13 +415,8 @@ export const useAuthStore = defineStore('auth', {
 
       // Clear the cached data on sign-out. Queued changes are kept: they belong to the
       // user who made them and are sent when that user signs in again.
-      await db.accounts.clear();
-      await db.transactions.clear();
-      await db.transactionNames.clear();
+      await this.purgeUserData();
       await db.keyValue.clear();
-      useAccountsStore().transactionsByAccount = [];
-      useTransactionsStore().transactionNames = [];
-      useSettingsStore().settings = {};
       useRecurringTransactionsStore().recurringTransactions = [];
 
       Router.replace('/signin');

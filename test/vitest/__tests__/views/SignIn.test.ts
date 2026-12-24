@@ -43,7 +43,8 @@ describe('SignIn', () => {
     await typeInto(wrapper, 'username', 'pat');
     await typeInto(wrapper, 'password', 'correct horse');
     await clickButton(wrapper, 'Sign in');
-    await settle(5);
+    // The sign-in also checks the cache owner in IndexedDB, which takes a few more steps.
+    await settle(12);
 
     const [token] = sent('post', '/oauth/token');
     expect(token.body).toMatchObject({
@@ -60,7 +61,8 @@ describe('SignIn', () => {
     await typeInto(wrapper, 'username', 'pat');
     await typeInto(wrapper, 'password', 'pw');
     await clickButton(wrapper, 'Sign in');
-    await settle(5);
+    // The sign-in also checks the cache owner in IndexedDB, which takes a few more steps.
+    await settle(12);
     expect(router.currentRoute.value.path).toBe('/app/accounts/acc-9');
   });
 

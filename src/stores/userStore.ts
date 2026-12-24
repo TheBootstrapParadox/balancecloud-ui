@@ -7,7 +7,7 @@ import Storage from 'src/utils/storage';
 import Router from 'src/router';
 import { hex } from 'src/utils/random';
 import { enqueue } from 'src/services/syncQueue';
-import { useAuthStore, currentSessionGeneration } from './authStore';
+import { useAuthStore, currentSessionEpoch, SessionEndedError } from './authStore';
 import { useSyncStore } from './syncStore';
 import { useSettingsStore } from './settingsStore';
 import { useTransactionsStore } from './transactionsStore';
@@ -41,9 +41,10 @@ export const useUserStore = defineStore('user', {
     fetchStoredUser() {
       const user = Storage.getJSON<User>('user');
       const authStore = useAuthStore();
-      if (user && authStore.isAuthenticated) {
-        authStore.restoreSessionUser();
-        this.user = user;
+      // The stored user is shown only when the cache belongs to the signed-in user (see appStore).
+      // Without a stored user, /me still confirms the session and loads the user.
+      if (authStore.isAuthenticated) {
+        if (user) this.user = user;
         this.getCurrentUser().then(() => {
           useSettingsStore().fetchSettings().then((settings) => {
             if (settings.defaultAccount && settings.defaultAccount !== '') {
@@ -51,13 +52,13 @@ export const useUserStore = defineStore('user', {
               Router.replace(`/app/accounts/${settings.defaultAccount}`);
             }
           });
-        });
+        }).catch(() => { /* the sign-in view handles a session that cannot be confirmed */ });
       }
     },
 
     async getCurrentUser() {
       const syncStore = useSyncStore();
-      const generation = currentSessionGeneration();
+      const epoch = currentSessionEpoch();
       if (!syncStore.isOnline) {
         // Offline: use locally stored user data
         if (this.user) return this.user;
@@ -70,15 +71,16 @@ export const useUserStore = defineStore('user', {
       }
 
       try {
+        // A session that ended while this was in flight is rejected by the API client.
         const { data } = await api.get('/me');
-        if (generation !== currentSessionGeneration()) {
-          // Signed out or in again while this was in flight: this answer belongs to a session that has ended.
-          return null;
-        }
         if (!data) {
           return null;
         }
-        useAuthStore().confirmSessionUser(data.id);
+        // The cache is the confirmed user's, or is purged, before anything else is written.
+        const auth = useAuthStore();
+        await auth.claimCache(data.id);
+        if (epoch !== currentSessionEpoch()) return null;
+        auth.confirmSessionUser(data.id);
         useTransactionsStore().fetchTransactionNames();
         this.user = data;
         Storage.setJSON('user', data);
@@ -86,6 +88,7 @@ export const useUserStore = defineStore('user', {
         useSyncStore().flushPendingOps().catch(() => { /* retried on the next online event */ });
         return data;
       } catch (e) {
+        if (e instanceof SessionEndedError) return null;
         const { response } = e as AxiosError<ErrorResponse>;
         if (response) {
           console.warn(
