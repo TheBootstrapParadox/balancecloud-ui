@@ -44,8 +44,11 @@ beforeEach(async () => {
   setActivePinia(createPinia());
   LocalStorage.clear();
   LocalStorage.set('user', user);
+  LocalStorage.set('sessionUser', { id: 'u1', accessToken: 'tok-1' });
   useAuthStore().sessionUserId = 'u1';
   await Promise.all(db.tables.map((table) => table.clear()));
+  // The cache belongs to the signed-in user, as after a sign-in.
+  await db.keyValue.put({ key: 'cacheOwner', value: 'u1' });
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'debug').mockImplementation(() => {});
   vi.spyOn(useAuthStore(), 'countDownTokenExpiry').mockImplementation(() => {});

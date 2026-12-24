@@ -6,6 +6,8 @@ import AccountTransactions from 'src/views/Account_Transactions.vue';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
 import { db } from 'src/services/localDb';
+import Storage from 'src/utils/storage';
+import { useAuthStore } from 'src/stores/authStore';
 import {
   absorbUnhandledRejections, alertTexts, answerDialog, bodyText, button, clickButton, completeSwipe, dialogText,
   fieldByLabel, filterOpen, findByText, loadMore, makeAccount, makeTransaction, pressKey,
@@ -15,10 +17,24 @@ import {
 
 useApp();
 
+// Cached rows of u1 on this device, as a sign-in leaves them: the owner and a stored session.
+const seedSignedInCache = async () => {
+  const token = `h.${btoa('{"sub":"u1"}')}.s`;
+  Storage.set('accessToken', token);
+  Storage.setJSON('sessionUser', { id: 'u1', accessToken: token });
+  await db.keyValue.put({ key: 'cacheOwner', value: 'u1' });
+};
+// The session of u1 in memory, as the app holds it once signed in.
+const signedIn = () => {
+  useAuthStore().accessToken = Storage.get<string>('accessToken');
+  useAuthStore().sessionUserId = 'u1';
+};
+
 const ACCOUNT_ID = 'acc-1';
 const transactionsPath = (id = ACCOUNT_ID) => `accounts/${id}/transactions`;
 
 interface SetupOptions {
+  signedIn?: boolean;
   accounts?: ReturnType<typeof makeAccount>[];
   transactions?: ReturnType<typeof makeTransaction>[];
   route?: string;
@@ -52,6 +68,7 @@ async function mountTransactions(options: SetupOptions = {}) {
     page: true,
     viewport: options.viewport,
     setup: () => {
+      if (options.signedIn) signedIn();
       useSettingsStore().settings = { currency: '$', showFuture: options.showFuture ?? true };
     }
   });
@@ -147,8 +164,9 @@ describe('Account transactions', () => {
     });
 
     it('shows saved transactions when the server cannot be reached', async () => {
+      await seedSignedInCache();
       await db.transactions.bulkPut([{ ...makeTransaction({ id: 't-cached', name: 'Cached lunch', notes: null }), accountId: ACCOUNT_ID }]);
-      const { wrapper } = await mountTransactions({ offlineTransactions: true });
+      const { wrapper } = await mountTransactions({ offlineTransactions: true, signedIn: true });
       await waitFor(() => {
         if (!row(wrapper, 't-cached')) throw new Error('cached row not shown');
       });

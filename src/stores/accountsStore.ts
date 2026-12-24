@@ -3,6 +3,7 @@ import type { AxiosError } from 'axios';
 import api from 'src/api/index';
 import { db } from 'src/services/localDb';
 import { enqueue } from 'src/services/syncQueue';
+import { readOwnedCache, writeOwnedCache } from 'src/services/ownedCache';
 import { FilterQueryData } from 'src/types/filter-data';
 import { Account, Transaction, Uuid } from 'src/types/models';
 import { uuid4 } from 'src/utils/random';
@@ -58,8 +59,9 @@ export const useAccountsStore = defineStore('accounts', {
     async getAccounts(forceUpdate = false) {
       this.loadFailed = false;
       const epoch = currentSessionEpoch();
+      const owner = useAuthStore().sessionUserId;
       // Load from IndexedDB immediately so the UI has data right away
-      const localAccounts = await db.accounts.toArray();
+      const localAccounts = await readOwnedCache(owner, ['accounts'], () => db.accounts.toArray(), []);
       // The session ended while the cache was read: its accounts are not stored here.
       if (epoch !== currentSessionEpoch()) return this.accounts;
       if (localAccounts.length > 0 && !forceUpdate) {
@@ -90,8 +92,8 @@ export const useAccountsStore = defineStore('accounts', {
           }
         });
 
-        // Persist to IndexedDB
-        await db.accounts.bulkPut(accounts);
+        // Persist to IndexedDB, only into the cache of the user who asked
+        await writeOwnedCache(owner, ['accounts'], () => db.accounts.bulkPut(accounts));
 
         this.accounts = accounts;
         this.lastUpdate = new Date();
@@ -121,11 +123,12 @@ export const useAccountsStore = defineStore('accounts', {
       { accountId, params }: { accountId: Uuid; params: FilterQueryData }
     ) {
       const epoch = currentSessionEpoch();
+      const owner = useAuthStore().sessionUserId;
       // Load cached transactions from IndexedDB first
-      const localTransactions = await db.transactions
+      const localTransactions = await readOwnedCache(owner, ['transactions'], () => db.transactions
         .where('accountId')
         .equals(accountId)
-        .toArray();
+        .toArray(), []);
       if (epoch !== currentSessionEpoch()) return { accountId, transactions: [], count: 0 };
       if (localTransactions.length > 0) {
         this.saveTransactionsList(accountId, localTransactions);
@@ -138,10 +141,10 @@ export const useAccountsStore = defineStore('accounts', {
         const transactions: Transaction[] = response.data;
         const count = transactions.length;
 
-        // Persist to IndexedDB
-        await db.transactions.bulkPut(
+        // Persist to IndexedDB, only into the cache of the user who asked
+        await writeOwnedCache(owner, ['transactions'], () => db.transactions.bulkPut(
           transactions.map((t) => ({ ...t, accountId }))
-        );
+        ));
 
         this.saveTransactionsList(accountId, transactions);
         this.lastUpdate = new Date();
@@ -163,7 +166,7 @@ export const useAccountsStore = defineStore('accounts', {
       const t: Transaction = { ...JSON.parse(JSON.stringify(transaction)), id: transaction.id || uuid4() };
 
       // Optimistically persist to IndexedDB and store state
-      await db.transactions.put({ ...t, accountId: t.accountId });
+      await writeOwnedCache(owner, ['transactions'], () => db.transactions.put({ ...t, accountId: t.accountId }));
       this.upsertTransaction(t.accountId, t);
 
       const syncStore = useSyncStore();
@@ -173,10 +176,10 @@ export const useAccountsStore = defineStore('accounts', {
           const serverTx = { ...data, accountId: t.accountId };
           // If the server assigned a different id, remove the temp record
           if (data.id !== t.id) {
-            await db.transactions.delete(t.id);
+            await writeOwnedCache(owner, ['transactions'], () => db.transactions.delete(t.id));
             this.removeTransactionFromState(t.accountId, t.id);
           }
-          await db.transactions.put(serverTx);
+          await writeOwnedCache(owner, ['transactions'], () => db.transactions.put(serverTx));
           this.upsertTransaction(t.accountId, serverTx);
           return data;
         } catch (e) {
@@ -186,7 +189,7 @@ export const useAccountsStore = defineStore('accounts', {
             syncStore.updatePendingOpsCount();
           } else {
             // Server-side validation error: revert optimistic write
-            await db.transactions.delete(t.id);
+            await writeOwnedCache(owner, ['transactions'], () => db.transactions.delete(t.id));
             this.removeTransactionFromState(t.accountId, t.id);
             throw e;
           }
@@ -202,10 +205,10 @@ export const useAccountsStore = defineStore('accounts', {
       const owner = useAuthStore().sessionUserId ?? undefined;
       // A plain copy: notes may be a Vue proxy, which IndexedDB cannot store.
       const t: Transaction = JSON.parse(JSON.stringify(transaction));
-      const original = await db.transactions.get(t.id);
+      const original = await readOwnedCache(owner, ['transactions'], () => db.transactions.get(t.id), undefined);
 
       // Optimistically update locally
-      await db.transactions.put({ ...t, accountId: t.accountId });
+      await writeOwnedCache(owner, ['transactions'], () => db.transactions.put({ ...t, accountId: t.accountId }));
       this.upsertTransaction(t.accountId, t);
 
       const syncStore = useSyncStore();
@@ -221,7 +224,7 @@ export const useAccountsStore = defineStore('accounts', {
           } else {
             // Server-side error: revert
             if (original) {
-              await db.transactions.put(original);
+              await writeOwnedCache(owner, ['transactions'], () => db.transactions.put(original));
               this.upsertTransaction(t.accountId, original);
             }
             throw e;
@@ -236,10 +239,10 @@ export const useAccountsStore = defineStore('accounts', {
 
     async deleteTransaction({ accountId, transactionId }: { accountId: Uuid; transactionId: Uuid }) {
       const owner = useAuthStore().sessionUserId ?? undefined;
-      const original = await db.transactions.get(transactionId);
+      const original = await readOwnedCache(owner, ['transactions'], () => db.transactions.get(transactionId), undefined);
 
       // Optimistically remove locally
-      await db.transactions.delete(transactionId);
+      await writeOwnedCache(owner, ['transactions'], () => db.transactions.delete(transactionId));
       this.removeTransactionFromState(accountId, transactionId);
 
       const syncStore = useSyncStore();
@@ -254,7 +257,7 @@ export const useAccountsStore = defineStore('accounts', {
           } else {
             // Server-side error: revert
             if (original) {
-              await db.transactions.put(original);
+              await writeOwnedCache(owner, ['transactions'], () => db.transactions.put(original));
               this.upsertTransaction(accountId, original);
             }
             throw e;

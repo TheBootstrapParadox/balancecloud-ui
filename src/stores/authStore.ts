@@ -6,6 +6,7 @@ import Router from 'src/router/index';
 import parseJwt from 'src/utils/jwt';
 import type { ErrorResponse } from 'src/types/interfaces';
 import { db } from 'src/services/localDb';
+import { CACHE_OWNER } from 'src/services/ownedCache';
 import { useUserStore } from './userStore';
 import { useAccountsStore } from './accountsStore';
 import { useTransactionsStore } from './transactionsStore';
@@ -17,8 +18,6 @@ import { useSyncStore } from './syncStore';
 const COUNTDOWN_TIMEOUT = 30;
 const COUNTDOWN_REFRESH = 120;
 const SCOPE = 'me';
-// keyValue entry: the user whose cached data this device holds.
-const CACHE_OWNER = 'cacheOwner';
 
 // The server definitively refused the refresh token. Only this error signs the user out.
 export class RefreshRefusedError extends RangeError {}
@@ -173,6 +172,11 @@ export const useAuthStore = defineStore('auth', {
     async getOauthToken(credentials: { username: string; password: string }) {
       const { username, password } = credentials;
       endSession();
+      // Nothing sent from here on carries an earlier session's token, and no countdown refreshes it.
+      this.pauseCountdownExpiry();
+      this.accessToken = null;
+      this.refreshToken = null;
+      this.expiresIn = null;
       const epoch = sessionEpoch;
       this.sessionUserId = null;
       const data = await requestOauthToken({
@@ -221,6 +225,13 @@ export const useAuthStore = defineStore('auth', {
       }
       if (epoch !== sessionEpoch) {
         throw new SessionEndedError('The session changed before the tokens were saved.');
+      }
+      if (this.sessionUserId) {
+        // Another tab may have switched or ended the stored session. Its identity decides.
+        const stored = Storage.getJSON<{ id?: string } | null>('sessionUser');
+        if (stored?.id !== this.sessionUserId) {
+          throw new SessionEndedError('The stored session user changed.');
+        }
       }
 
       // Install the tokens. Work started with older tokens (a refresh still in flight)
@@ -279,6 +290,7 @@ export const useAuthStore = defineStore('auth', {
       if (userId && owner === userId) return;
       await this.purgeUserData();
       if (userId && epoch === sessionEpoch) {
+        // Set after the purge. Writes for the previous owner are refused while the owner differs.
         await db.keyValue.put({ key: CACHE_OWNER, value: userId });
       }
     },
@@ -321,6 +333,11 @@ export const useAuthStore = defineStore('auth', {
 
     async authenticate(accessToken: string) {
       endSession();
+      // Nothing sent from here on carries an earlier session's token, and no countdown refreshes it.
+      this.pauseCountdownExpiry();
+      this.accessToken = null;
+      this.refreshToken = null;
+      this.expiresIn = null;
       const epoch = sessionEpoch;
       this.sessionUserId = null;
       try {

@@ -7,6 +7,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { http } from 'msw';
 import { DateTime } from 'luxon';
 import { db } from 'src/services/localDb';
+import Storage from 'src/utils/storage';
+import { useAuthStore } from 'src/stores/authStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useSyncStore } from 'src/stores/syncStore';
 import SingleTransaction from 'src/views/SingleTransaction.vue';
@@ -30,6 +32,19 @@ vi.mock('src/utils/messages', async (importOriginal) => {
 });
 
 useApp();
+
+// Cached rows of u1 on this device, as a sign-in leaves them: the owner and a stored session.
+const seedSignedInCache = async () => {
+  const token = `h.${btoa('{"sub":"u1"}')}.s`;
+  Storage.set('accessToken', token);
+  Storage.setJSON('sessionUser', { id: 'u1', accessToken: token });
+  await db.keyValue.put({ key: 'cacheOwner', value: 'u1' });
+};
+// The session of u1 in memory, as the app holds it once signed in.
+const signedIn = () => {
+  useAuthStore().accessToken = Storage.get<string>('accessToken');
+  useAuthStore().sessionUserId = 'u1';
+};
 useNotifications();
 
 const accounts = [
@@ -146,10 +161,11 @@ describe('SingleTransaction', () => {
   });
 
   it('saves a new withdrawal and sends it to the server', async () => {
+    await seedSignedInCache();
     reply('post', 'transactions', { id: 'new-1', accountId: 'a1', name: 'Coffee', type: 'withdrawal', amount: 4.5, transactionDate: '2026-03-10T12:00:00', cleared: false });
     const seed = seedAccounts();
     await mountWithApp(SingleTransaction, {
-      route: '/app/accounts/a1/transactions', page: true, setup: seed
+      route: '/app/accounts/a1/transactions', page: true, setup: () => { signedIn(); seed(); }
     });
     await settle();
 

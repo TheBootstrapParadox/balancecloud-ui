@@ -44,7 +44,13 @@ export function takeUnhandled() {
 
 export function useApiServer() {
   beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-  afterEach(() => {
+  afterEach(async () => {
+    // Requests a finished test left running (a refresh, a cache read) are still answered by the
+    // handlers of that test, not the next one's. Let them finish before the handlers go.
+    for (let i = 0; i < 40; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => { setTimeout(resolve, 0); });
+    }
     server.resetHandlers();
     requests = [];
     expect(takeUnhandled(), 'requests with no mock').toEqual([]);

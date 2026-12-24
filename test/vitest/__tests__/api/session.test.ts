@@ -7,19 +7,20 @@ import 'fake-indexeddb/auto';
 import { setActivePinia, createPinia } from 'pinia';
 import { http, HttpResponse } from 'msw';
 import { LocalStorage } from '../../helpers/ui-api';
+import Storage from 'src/utils/storage';
 import {
-  useApiServer, server, reply, requests, HOST, BASE
+  useApiServer, server, reply, networkError, requests, HOST, BASE
 } from '../../helpers/server';
 import Router from 'src/router';
 import { db } from 'src/services/localDb';
 import { enqueue, getPendingOps } from 'src/services/syncQueue';
 import { useAuthStore } from 'src/stores/authStore';
-import { useUserStore } from 'src/stores/userStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import { useSyncStore } from 'src/stores/syncStore';
 import { useAppStore } from 'src/stores/appStore';
+import { useUserStore } from 'src/stores/userStore';
 
 vi.mock('src/ui/dark', async () => (await import('../../helpers/ui-api')).darkMock());
 vi.mock('src/ui/dialog', async () => (await import('../../helpers/ui-api')).dialogMock());
@@ -331,5 +332,106 @@ describe('refresh that ends with the session (BAL-51)', () => {
 
     expect(auth.accessToken).toBe(tokenB);
     expect((await db.keyValue.get('accessToken'))?.value).toBe(tokenB);
+  });
+});
+
+describe('sign-in start, owned writes and identity (BAL-51 review)', () => {
+  it('a sign-in clears the previous tokens and countdown before it sends anything', async () => {
+    const auth = await signedInAs('u1');
+    auth.timeoutCountdown = setTimeout(() => {}, 60_000);
+    const open = gate('post', `${HOST}/oauth/token`, tokensFor(tokenB));
+    reply('get', 'me', userOf('u2'));
+    reply('get', 'transaction-names', []);
+    reply('get', 'accounts', []);
+
+    const signingIn = auth.getOauthToken({ username: 'bea', password: 'pw' }).catch((e) => e);
+    await vi.waitFor(() => expect(sent()).toContain('POST /oauth/token'));
+
+    expect(auth.accessToken).toBeNull();
+    expect(auth.refreshToken).toBeNull();
+    expect(auth.timeoutCountdown).toBeNull();
+    expect(requests.find((r) => r.url.pathname.endsWith('/oauth/token'))?.headers.get('authorization')).toBeNull();
+    open();
+    await signingIn;
+  });
+
+  it('a refresh writes no tokens when the stored session user is no longer this tab\'s', async () => {
+    const auth = await signedInAs('u1');
+    LocalStorage.set('sessionUser', { id: 'u2', accessToken: tokenB });
+    server.use(http.post(`${HOST}/oauth/token`, () => HttpResponse.json(tokensFor(tokenA + 'z'))));
+
+    await auth.refreshOauthToken().catch(() => {});
+
+    expect(auth.accessToken).toBe(tokenA);
+    expect(LocalStorage.getItem('accessToken')).toBe(tokenA);
+  });
+
+  it('does not write the cache of a session whose user does not own it', async () => {
+    await signedInAs('u1');
+    await db.keyValue.put({ key: 'cacheOwner', value: 'u2' });
+    reply('get', 'accounts', [account('a1')]);
+
+    await useAccountsStore().getAccounts(true);
+
+    expect(await db.accounts.count()).toBe(0);
+  });
+
+  it('tells other tabs the new identity before the previous cache is purged', async () => {
+    await signedInAs('u1');
+    await cacheOfU1();
+    const order: string[] = [];
+    const setJSON = Storage.setJSON.bind(Storage);
+    vi.spyOn(Storage, 'setJSON').mockImplementation((key: string, value: object) => {
+      if (key === 'sessionUser') order.push('identity');
+      setJSON(key, value);
+    });
+    const clear = db.accounts.clear.bind(db.accounts);
+    vi.spyOn(db.accounts, 'clear').mockImplementation(async () => {
+      order.push('purge');
+      await clear();
+    });
+    reply('get', 'me', userOf('u2'));
+    reply('get', 'transaction-names', []);
+    reply('get', 'settings', {});
+
+    await useUserStore().getCurrentUser();
+
+    expect(order).toContain('purge');
+    expect(order.indexOf('identity')).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf('identity')).toBeLessThan(order.indexOf('purge'));
+  });
+
+  it('does not read a cached user when /me cannot confirm the identity of a sign-in', async () => {
+    await signedInAs('u1');
+    await db.accounts.put(account('a1') as never);
+    useAuthStore().sessionUserId = null;
+    networkError('get', 'me');
+
+    // With no stored user to fall back on, the failure is passed on, as before. No cache is read.
+    await expect(useUserStore().getCurrentUser()).rejects.toThrow();
+    expect(useUserStore().user).toBeNull();
+    expect(await db.accounts.count()).toBe(1);
+  });
+
+  it('offline, uses the stored user only while the cache belongs to the same user', async () => {
+    await signedInAs('u1');
+    useSyncStore().setOnlineState(false);
+    expect(await useUserStore().getCurrentUser()).toMatchObject({ id: 'u1' });
+
+    await db.keyValue.put({ key: 'cacheOwner', value: 'u2' });
+    useUserStore().user = null;
+    expect(await useUserStore().getCurrentUser()).toBeNull();
+  });
+
+  it('does not read cached accounts before the session user is confirmed', async () => {
+    const auth = await signedInAs('u1');
+    auth.sessionUserId = null;
+    await db.accounts.put(account('old-1') as never);
+    networkError('get', 'accounts');
+
+    const accounts = await useAccountsStore().getAccounts(false);
+
+    expect(accounts).toEqual([]);
+    expect(useAccountsStore().accounts).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@ import Storage from 'src/utils/storage';
 import Router from 'src/router';
 import { hex } from 'src/utils/random';
 import { enqueue } from 'src/services/syncQueue';
+import { cacheBelongsTo } from 'src/services/ownedCache';
 import { useAuthStore, currentSessionEpoch, SessionEndedError } from './authStore';
 import { useSyncStore } from './syncStore';
 import { useSettingsStore } from './settingsStore';
@@ -60,14 +61,8 @@ export const useUserStore = defineStore('user', {
       const syncStore = useSyncStore();
       const epoch = currentSessionEpoch();
       if (!syncStore.isOnline) {
-        // Offline: use locally stored user data
-        if (this.user) return this.user;
-        const stored = Storage.getJSON<User>('user');
-        if (stored) {
-          this.user = stored;
-          return stored;
-        }
-        return null;
+        // Offline: the stored user, only for the session's confirmed user (see storedUserForSession).
+        return this.storedUserForSession();
       }
 
       try {
@@ -76,11 +71,12 @@ export const useUserStore = defineStore('user', {
         if (!data) {
           return null;
         }
-        // The cache is the confirmed user's, or is purged, before anything else is written.
         const auth = useAuthStore();
-        await auth.claimCache(data.id);
+        // Other tabs learn the identity first; then the cache is purged or claimed for it.
         if (epoch !== currentSessionEpoch()) return null;
         auth.confirmSessionUser(data.id);
+        await auth.claimCache(data.id);
+        if (epoch !== currentSessionEpoch()) return null;
         useTransactionsStore().fetchTransactionNames();
         this.user = data;
         Storage.setJSON('user', data);
@@ -96,16 +92,28 @@ export const useUserStore = defineStore('user', {
           );
           throw response.data.message;
         } else {
-          // Network error: fall back to cached user
-          if (this.user) return this.user;
-          const stored = Storage.getJSON<User>('user');
-          if (stored) {
-            this.user = stored;
-            return stored;
-          }
+          // Network error: the stored user, if the session allows it; otherwise there is no user.
+          const stored = await this.storedUserForSession();
+          if (stored) return stored;
           throw e;
         }
       }
+    },
+
+    /**
+     * The stored user is shown only when /me confirmed this session's user, the stored user is the
+     * same user, and the cache on this device belongs to them. A sign-in whose /me has not answered
+     * reads no cache at all (BAL-51).
+     */
+    async storedUserForSession(): Promise<User | null> {
+      const owner = useAuthStore().sessionUserId;
+      if (!owner) return null;
+      if (this.user?.id === owner) return this.user;
+      const stored = Storage.getJSON<User>('user');
+      if (!stored || stored.id !== owner) return null;
+      if (!(await cacheBelongsTo(owner))) return null;
+      this.user = stored;
+      return stored;
     },
 
     saveUserValue({ key, value }: { key: string; value: unknown }) {

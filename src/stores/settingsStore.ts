@@ -5,6 +5,7 @@ import api from 'src/api/index';
 import Storage from 'src/utils/storage';
 import { db } from 'src/services/localDb';
 import { enqueue } from 'src/services/syncQueue';
+import { readOwnedCache, writeOwnedCache } from 'src/services/ownedCache';
 import { useSyncStore } from './syncStore';
 import { useAuthStore, currentSessionEpoch } from './authStore';
 
@@ -32,14 +33,16 @@ export const useSettingsStore = defineStore('settings', {
     async fetchSettings(force = false) {
       let data: Record<string, unknown> | undefined;
       const epoch = currentSessionEpoch();
+      const owner = useAuthStore().sessionUserId;
+      // The cached settings, only while the cache belongs to the session's user.
+      const readCache = () => readOwnedCache(owner, ['keyValue'], async () => {
+        const entry = await db.keyValue.get('settings');
+        if (entry) return entry.value as Record<string, unknown>;
+        return Storage.has('settings') ? Storage.getJSON('settings') as Record<string, unknown> : undefined;
+      }, undefined);
 
       if (!force) {
-        const entry = await db.keyValue.get('settings');
-        if (entry) {
-          data = entry.value as Record<string, unknown>;
-        } else if (Storage.has('settings')) {
-          data = Storage.getJSON('settings') as Record<string, unknown>;
-        }
+        data = await readCache();
         // The session ended while the cache was read: these settings are not applied.
         if (epoch !== currentSessionEpoch()) return {};
       }
@@ -50,12 +53,7 @@ export const useSettingsStore = defineStore('settings', {
           data = response.data;
         } catch (e) {
           if (epoch !== currentSessionEpoch()) return {};
-          const entry = await db.keyValue.get('settings');
-          if (entry) {
-            data = entry.value as Record<string, unknown>;
-          } else if (Storage.has('settings')) {
-            data = Storage.getJSON('settings') as Record<string, unknown>;
-          }
+          data = await readCache();
           if (!data) throw e;
         }
       }
@@ -70,7 +68,10 @@ export const useSettingsStore = defineStore('settings', {
         }
       }
 
-      await db.keyValue.put({ key: 'settings', value: JSON.parse(JSON.stringify(this.settings)) });
+      await writeOwnedCache(owner, ['keyValue'], () => db.keyValue.put({
+        key: 'settings',
+        value: JSON.parse(JSON.stringify(this.settings))
+      }));
       this.handleDarkTheme();
       return data;
     },
@@ -79,7 +80,10 @@ export const useSettingsStore = defineStore('settings', {
       // The user who makes the change owns it, whatever happens while the request is in flight.
       const owner = useAuthStore().sessionUserId ?? undefined;
       this.settings[key] = value;
-      await db.keyValue.put({ key: 'settings', value: { ...this.settings, [key]: value } });
+      await writeOwnedCache(owner, ['keyValue'], () => db.keyValue.put({
+        key: 'settings',
+        value: { ...this.settings, [key]: value }
+      }));
 
       const syncStore = useSyncStore();
       if (syncStore.isOnline) {

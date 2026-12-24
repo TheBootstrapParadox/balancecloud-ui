@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { setActivePinia, createPinia } from 'pinia';
 import { db } from 'src/services/localDb';
+import { useAuthStore } from 'src/stores/authStore';
 import type { Account, Transaction } from 'src/types/models';
 import { TransactionType } from 'src/types/models';
 
@@ -38,6 +39,9 @@ describe('accounts store – local-first behaviour', () => {
     await db.accounts.clear();
     await db.transactions.clear();
     await db.pendingOps.clear();
+    // Signed in as u1, with a cache that belongs to u1 (as after a sign-in).
+    useAuthStore().sessionUserId = 'u1';
+    await db.keyValue.put({ key: 'cacheOwner', value: 'u1' });
   });
 
   it('returns cached accounts from IndexedDB when data is fresh', async () => {
@@ -101,6 +105,9 @@ describe('accounts store – offline-first writes', () => {
     setActivePinia(createPinia());
     await db.transactions.clear();
     await db.pendingOps.clear();
+    // Signed in as u1, with a cache that belongs to u1 (as after a sign-in).
+    useAuthStore().sessionUserId = 'u1';
+    await db.keyValue.put({ key: 'cacheOwner', value: 'u1' });
   });
 
   it('createTransaction: writes to IndexedDB and calls API when online', async () => {

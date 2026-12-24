@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { setActivePinia, createPinia } from 'pinia';
 import { db } from 'src/services/localDb';
+import { useAuthStore } from 'src/stores/authStore';
 
 vi.mock('src/api/index', () => ({
   default: {
@@ -23,6 +24,9 @@ describe('settings store – local-first behaviour', () => {
     vi.clearAllMocks();
     setActivePinia(createPinia());
     await db.keyValue.clear();
+    // Signed in as u1, with a cache that belongs to u1 (as after a sign-in).
+    useAuthStore().sessionUserId = 'u1';
+    await db.keyValue.put({ key: 'cacheOwner', value: 'u1' });
   });
 
   it('reads settings from IndexedDB when available and skips API', async () => {

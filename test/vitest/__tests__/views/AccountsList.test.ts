@@ -4,17 +4,32 @@ import { http } from 'msw';
 import { BASE } from '../../helpers/server';
 import AccountsList from 'src/views/AccountsList.vue';
 import { db } from 'src/services/localDb';
+import Storage from 'src/utils/storage';
+import { useAuthStore } from 'src/stores/authStore';
 import {
   absorbUnhandledRejections, alertTexts, bodyText, findByText, makeAccount, pressKey, settle, waitFor
 } from '../../helpers/ui-accounts';
 
 useApp();
 
+// Cached rows of u1 on this device, as a sign-in leaves them: the owner and a stored session.
+const seedSignedInCache = async () => {
+  const token = `h.${btoa('{"sub":"u1"}')}.s`;
+  Storage.set('accessToken', token);
+  Storage.setJSON('sessionUser', { id: 'u1', accessToken: token });
+  await db.keyValue.put({ key: 'cacheOwner', value: 'u1' });
+};
+// The session of u1 in memory, as the app holds it once signed in.
+const signedIn = () => {
+  useAuthStore().accessToken = Storage.get<string>('accessToken');
+  useAuthStore().sessionUserId = 'u1';
+};
+
 const ACCOUNTS = `${BASE}/accounts`;
 
 /** Mount the list and wait until the accounts have arrived (or the placeholder is gone). */
-async function mountList(route = '/app/accounts', { waitUntilLoaded = true } = {}) {
-  const mounted = await mountWithApp(AccountsList, { route, page: true });
+async function mountList(route = '/app/accounts', { waitUntilLoaded = true, setup = undefined }: { waitUntilLoaded?: boolean; setup?: () => void } = {}) {
+  const mounted = await mountWithApp(AccountsList, { route, page: true, setup });
   if (waitUntilLoaded) {
     await waitFor(() => {
       if (mounted.wrapper.element.querySelector('[data-testid="accounts-loading"]')) {
@@ -92,9 +107,10 @@ describe('AccountsList', () => {
   });
 
   it('shows the accounts saved on this device when the server cannot be reached', async () => {
+    await seedSignedInCache();
     await db.accounts.bulkPut([makeAccount({ name: 'Cached Checking' })]);
     networkError('get', 'accounts');
-    const { wrapper } = await mountList();
+    const { wrapper } = await mountList('/app/accounts', { setup: signedIn });
     expect(row(wrapper, 'acc-1')?.textContent).toContain('Cached Checking');
     expect(bodyText()).not.toContain('No Accounts Yet');
   });
