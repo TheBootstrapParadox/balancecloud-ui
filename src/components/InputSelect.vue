@@ -158,6 +158,12 @@ watch(() => dataValue.value, () => {
   emit('update:modelValue', dataValue.value);
 });
 
+// Follow a value the parent changes later, not only the one it started with.
+watch(() => props.modelValue, (value) => {
+  dataValue.value = value;
+  text.value = String(value ?? '');
+});
+
 onMounted(() => {
   if (props.useInput && props.autofocus) {
     nextTick(() => {

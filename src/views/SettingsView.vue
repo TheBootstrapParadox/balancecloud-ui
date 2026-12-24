@@ -209,7 +209,8 @@ async function getAppVersions() {
 async function fetchSettings() {
   try {
     await settingsStore.fetchSettings(true);
-    state.settings.filter(({ saveDispatch }) => saveDispatch === 'saveSetting');
+    // The form copies the settings when it is built, so rebuild it with the loaded values.
+    buildSettingsView();
   } catch (error) {
     console.error(error);
   }

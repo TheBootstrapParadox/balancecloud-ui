@@ -65,7 +65,7 @@ describe('SettingsView', () => {
   });
 
   // Ticket: BAL-20
-  it.fails('shows the stored currency, default account and future balance setting', async () => {
+  it('shows the stored currency, default account and future balance setting', async () => {
     // KNOWN DEFECT: buildSettingsView() runs once, at setup, and copies the
     // settings then. fetchSettings() finishes later and the form is never
     // rebuilt, so a page opened before settings load shows the defaults. Saving
