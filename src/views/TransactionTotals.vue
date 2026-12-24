@@ -109,7 +109,6 @@ const doKeyAction = ({
   metaKey,
   key
 }: KeyboardEvent) => {
-  if (isLatest.value) return;
   if (ctrlKey || shiftKey || metaKey) {
     return;
   }
@@ -119,7 +118,7 @@ const doKeyAction = ({
       doGoPrevMonth();
       break;
     case 'arrowright':
-      doGoNextMonth();
+      if (!isLatest.value) doGoNextMonth();
       break;
     default:
       break;

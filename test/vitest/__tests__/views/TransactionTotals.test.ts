@@ -93,7 +93,7 @@ describe('TransactionTotals', () => {
   });
 
   // Ticket: BAL-24
-  it.fails('moves to the previous month with the left arrow key when viewing the latest month', async () => {
+  it('moves to the previous month with the left arrow key when viewing the latest month', async () => {
     // KNOWN DEFECT: doKeyAction() returns early when isLatest is true, so the
     // left arrow is ignored on the latest month, which is where the page opens.
     replyTotals(totals, { latest: thisMonth.toFormat('yyyy-MM-dd') });
