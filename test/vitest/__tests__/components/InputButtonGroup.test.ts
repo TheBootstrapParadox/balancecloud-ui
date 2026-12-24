@@ -49,7 +49,7 @@ describe('InputButtonGroup', () => {
   // so a value the parent sets later is not highlighted. No view uses it today, so the
   // user effect is latent.
   // Ticket: BAL-38
-  it.fails('KNOWN DEFECT: highlights a new modelValue set by the parent', async () => {
+  it('highlights a new modelValue set by the parent', async () => {
     const { wrapper } = await mountWithApp(InputButtonGroup, { props: { modelValue: 'weekly', options } });
     await wrapper.setProps({ modelValue: 'monthly' });
     expect(ui.isChosenButton('Monthly')).toBe(true);

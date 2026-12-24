@@ -37,6 +37,11 @@ const dataValue = ref<string>(props.modelValue);
 watch(() => dataValue.value, () => {
   emit('update:modelValue', dataValue.value);
 });
+
+// Follow a value the parent sets later, not only the one it started with.
+watch(() => props.modelValue, (value) => {
+  dataValue.value = value;
+});
 </script>
 
 <template>
