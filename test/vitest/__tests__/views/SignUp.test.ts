@@ -122,7 +122,7 @@ describe('SignUp', () => {
   // KNOWN DEFECT: the success path navigates to '/accounts', which is not a route (the accounts
   // list is /app/accounts), so a new user lands on the not-found catch-all.
   // Ticket: BAL-21
-  it.fails('KNOWN DEFECT: a new user lands on the accounts list after sign-up', async () => {
+  it('a new user lands on the accounts list after sign-up', async () => {
     signedUpReplies();
     const { wrapper, router } = await mountSignUp();
     await fillForm(wrapper, { username: 'pat', password: 'pw' });
@@ -172,7 +172,7 @@ describe('SignUp', () => {
 
   // KNOWN DEFECT: the signed-in redirect also targets '/accounts' instead of '/app/accounts'.
   // Ticket: BAL-21
-  it.fails('KNOWN DEFECT: a signed-in user who opens sign-up is sent to the accounts list', async () => {
+  it('a signed-in user who opens sign-up is sent to the accounts list', async () => {
     const { router } = await mountSignUp({
       setup: () => { useAuthStore().accessToken = 'already-signed-in'; }
     });

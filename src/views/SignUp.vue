@@ -44,7 +44,7 @@ const doRegister = async () => {
     await authStore.getOauthToken(form);
 
     $messages.show('New User created. You may now log in.');
-    $router.replace('/accounts');
+    $router.replace('/app/accounts');
     isRegistering.value = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
@@ -71,7 +71,7 @@ const doCancel = () => {
 
 onMounted(() => {
   if (authStore.isAuthenticated) {
-    $router.replace('/accounts');
+    $router.replace('/app/accounts');
   }
 });
 </script>
