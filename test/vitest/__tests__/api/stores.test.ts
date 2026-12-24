@@ -118,6 +118,58 @@ describe('auth store', () => {
     expect(useAccountsStore().transactionsByAccount).toEqual([]);
   });
 
+  // Another tab signs out or switches user: this tab must drop the session and its screens.
+  const otherTab = (key: string, newValue: string | null) => window.dispatchEvent(
+    new StorageEvent('storage', { key, newValue, storageArea: window.localStorage })
+  );
+
+  it('drops the session when another tab signs out', async () => {
+    LocalStorage.set('accessToken', 'tok-a');
+    LocalStorage.set('sessionUser', { id: 'u1', accessToken: 'tok-a' });
+    useAuthStore().accessToken = 'tok-a';
+    useAuthStore().sessionUserId = 'u1';
+    const stop = useAuthStore().watchOtherTabs();
+
+    window.localStorage.removeItem('accessToken');
+    window.localStorage.removeItem('sessionUser');
+    otherTab('accessToken', null);
+
+    expect(useAuthStore().accessToken).toBeNull();
+    expect(useAuthStore().sessionUserId).toBeNull();
+    expect(Router.replace).toHaveBeenCalledWith('/signin');
+    stop();
+  });
+
+  it('drops the session when another tab signs in as someone else', async () => {
+    useAuthStore().accessToken = 'tok-a';
+    useAuthStore().sessionUserId = 'u1';
+    const stop = useAuthStore().watchOtherTabs();
+
+    LocalStorage.set('accessToken', 'tok-b');
+    LocalStorage.set('sessionUser', { id: 'u2', accessToken: 'tok-b' });
+    otherTab('sessionUser', JSON.stringify({ id: 'u2', accessToken: 'tok-b' }));
+
+    expect(useAuthStore().accessToken).toBeNull();
+    expect(useAuthStore().sessionUserId).toBeNull();
+    stop();
+  });
+
+  it('keeps the session when another tab only refreshes the same user\'s token', async () => {
+    useAuthStore().accessToken = 'tok-a';
+    useAuthStore().sessionUserId = 'u1';
+    const stop = useAuthStore().watchOtherTabs();
+
+    LocalStorage.set('accessToken', 'tok-a2');
+    LocalStorage.set('sessionUser', { id: 'u1', accessToken: 'tok-a2' });
+    otherTab('accessToken', 'tok-a2');
+    otherTab('sessionUser', JSON.stringify({ id: 'u1', accessToken: 'tok-a2' }));
+
+    expect(useAuthStore().accessToken).toBe('tok-a');
+    expect(useAuthStore().sessionUserId).toBe('u1');
+    expect(Router.replace).not.toHaveBeenCalledWith('/signin');
+    stop();
+  });
+
   it('authenticates with an existing token', async () => {
     reply('post', 'authenticate', { accessToken: 'abc' });
     reply('get', 'me', user);

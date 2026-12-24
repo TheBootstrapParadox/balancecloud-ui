@@ -11,6 +11,7 @@ import { useAccountsStore } from './accountsStore';
 import { useTransactionsStore } from './transactionsStore';
 import { useSettingsStore } from './settingsStore';
 import { useRecurringTransactionsStore } from './recurringTransactionsStore';
+import { useSyncStore } from './syncStore';
 
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
@@ -274,6 +275,42 @@ export const useAuthStore = defineStore('auth', {
     async registerUser(form: unknown) {
       const response = await api.post('/register', form);
       return response.data;
+    },
+
+    // Ends this tab's session without touching storage, which another tab has already handled.
+    dropSession() {
+      sessionGeneration += 1;
+      inFlightRefresh = null;
+      this.pauseCountdownExpiry();
+      this.sessionUserId = null;
+      this.accessToken = null;
+      this.refreshToken = null;
+      this.expiresIn = null;
+      useUserStore().user = null;
+      useAccountsStore().accounts = [];
+      useAccountsStore().transactionsByAccount = [];
+      useTransactionsStore().transactionNames = [];
+      useSettingsStore().settings = {};
+      useRecurringTransactionsStore().recurringTransactions = [];
+      useSyncStore().updatePendingOpsCount();
+      Router.replace('/signin');
+    },
+
+    // Another tab signing out, or signing in as another user, ends this tab's session too.
+    // A refresh by the same user in another tab keeps it.
+    watchOtherTabs() {
+      const onStorage = (event: StorageEvent) => {
+        if (event.storageArea !== window.localStorage) return;
+        if (event.key !== 'accessToken' && event.key !== 'sessionUser') return;
+        if (!this.accessToken && !this.sessionUserId) return;
+        const signedOut = !Storage.has('accessToken');
+        const stored = Storage.getJSON<{ id?: string } | null>('sessionUser');
+        const switched = Boolean(stored?.id) && Boolean(this.sessionUserId)
+          && stored?.id !== this.sessionUserId;
+        if (signedOut || switched) this.dropSession();
+      };
+      window.addEventListener('storage', onStorage);
+      return () => window.removeEventListener('storage', onStorage);
     },
 
     async logout() {

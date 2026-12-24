@@ -4,6 +4,7 @@ import {
 } from 'vue';
 import { useAppStore } from 'src/stores/appStore';
 import { useSyncStore } from 'src/stores/syncStore';
+import { useAuthStore } from 'src/stores/authStore';
 import { Dark } from 'src/ui/dark';
 import { Screen } from 'src/ui/screen';
 import DialogHost from './components/ui/DialogHost.vue';
@@ -14,6 +15,7 @@ import SkeletonList from './components/SkeletonList.vue';
 const appStore = useAppStore();
 const syncStore = useSyncStore();
 const isReady = ref(false);
+const stopWatchingOtherTabs = useAuthStore().watchOtherTabs();
 
 const doResizeScreen = () => {
   if (Screen.gt.xs) {
@@ -56,6 +58,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('online', doFlushPendingOps);
   window.removeEventListener('offline', doSetOffline);
+  stopWatchingOtherTabs();
 });
 
 watch(() => Screen.name, doResizeScreen);
