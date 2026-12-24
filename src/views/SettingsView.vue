@@ -166,15 +166,17 @@ async function doSaveSettings() {
 function doAskToDeleteAccount() {
   setTimeout(() => {
     $messages
-      .confirm(
-        `
+      .confirm({
+        title: 'Delete your account?',
+        message: `
         Time to part ways? That's fine. Not everyone loves BalanceCloud.
         Deleting your account will remove all data,
         and you will no longer be able to sync your balance across devices.
         Deleting your account cannot be undone.
         Are you sure you want to?
-      `
-      )
+      `,
+        okLabel: 'Delete my account'
+      })
       .then(doConfirmDelete);
   }, 250);
 }

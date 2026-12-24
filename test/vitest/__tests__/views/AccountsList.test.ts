@@ -86,6 +86,8 @@ describe('AccountsList', () => {
     const { wrapper } = await mountList();
     expect(bodyText()).toContain('No Accounts Yet');
     expect(bodyText()).toContain("Why don't you begin by creating an account?");
+    // Ticket: BAL-6 - the empty state gives a next step, not just a hint.
+    expect(wrapper.element.querySelector('[data-testid="no-accounts"] [data-testid="create-first-account"]')?.textContent).toContain('Create an account');
     expect(wrapper.element.querySelector('[data-testid="accounts-loading"]')).toBeNull();
   });
 

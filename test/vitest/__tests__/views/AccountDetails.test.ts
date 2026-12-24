@@ -151,8 +151,10 @@ describe('AccountDetails', () => {
     await router.push('/app/accounts/acc-1');
     await router.push('/app/accounts/detail/acc-1');
     await clickButton(wrapper, 'Delete Account');
+    // Ticket: BAL-6 - the prompt names the account and the button names the action.
+    expect(dialogText()).toContain('Delete the account');
     expect(dialogText()).toContain('This cannot be undone.');
-    await answerDialog('OK');
+    await answerDialog('Delete account');
     await settle(5);
     expect(sent('delete', '/accounts/acc-1')).toHaveLength(1);
     expect(router.currentRoute.value.path).toBe('/app/accounts/acc-1');

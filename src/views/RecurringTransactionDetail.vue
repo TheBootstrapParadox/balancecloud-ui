@@ -99,7 +99,11 @@ function doDelete() {
   if (!isEditing.value || !state.form) return;
 
   state.doingNetworkActivity = true;
-  $messages.confirm('This cannot be undone.').then(async (confirmed) => {
+  $messages.confirm({
+    title: 'Delete recurring transaction?',
+    message: `Delete the recurring transaction "${state.form!.name ?? 'this recurring transaction'}"? This cannot be undone.`,
+    okLabel: 'Delete recurring transaction'
+  }).then(async (confirmed) => {
     if (confirmed) {
       try {
         await recurringStore.remove(state.form!.id);

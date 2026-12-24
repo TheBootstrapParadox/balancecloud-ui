@@ -56,6 +56,8 @@ describe('RecurringTransactionsList', () => {
     await settle();
 
     expect(wrapper.text()).toContain('No recurring transactions');
+    // Ticket: BAL-6 - the empty state gives a next step.
+    expect(wrapper.element.querySelector('[data-testid="create-first-recurring"]')?.textContent).toContain('Add a recurring transaction');
   });
 
   it('shows placeholders, not the empty message, while loading', async () => {

@@ -246,7 +246,7 @@ describe('SettingsView', () => {
 
     button('Delete my account').click();
     await eventually(() => expect(dialogText()).toContain('cannot be undone'));
-    await answerDialog('OK');
+    await answerDialog('Delete my account');
     await eventually(() => expect(dialogText()).toContain('Contact Page'));
     expect(requests.some((r) => r.method === 'DELETE' && r.url.pathname.endsWith('/me'))).toBe(true);
 

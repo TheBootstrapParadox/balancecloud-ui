@@ -5,6 +5,9 @@ import { Notify } from 'src/ui/notify';
 export interface MessageOptions {
   title: string;
   message: string;
+  /** Label of the confirm button, such as the action it performs. */
+  okLabel?: string;
+  cancelLabel?: string;
 }
 
 export interface Messages {
@@ -72,18 +75,15 @@ const alert = (message: MessageOptions | string) => {
 };
 
 const confirm = (message: MessageOptions | string) => {
-  let title = 'BalanceCloud';
-  if (typeof message === 'object') {
-    title = title ?? message.title;
-    // eslint-disable-next-line no-param-reassign
-    message = message.message;
-  }
+  const options = typeof message === 'string' ? { message } : message;
   return new Promise((resolve) => {
     Dialog.create({
-      title,
-      message: <string>message,
+      title: (typeof message === 'object' && message.title) || 'BalanceCloud',
+      message: options.message,
       cancel: true,
-      persistent: true
+      persistent: true,
+      okLabel: options.okLabel,
+      cancelLabel: options.cancelLabel
     })
       .onOk(() => {
         resolve(true);

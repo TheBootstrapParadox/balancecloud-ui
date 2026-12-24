@@ -111,7 +111,11 @@ async function doToggleDeposit() {
 
 function doDeleteTransaction() {
   state.doingNetworkActivity = true;
-  $messages.confirm('This cannot be undone.').then(async (confirmDelete) => {
+  $messages.confirm({
+    title: 'Delete transaction?',
+    message: `Delete the transaction "${state.transaction?.name ?? 'this transaction'}"? This cannot be undone.`,
+    okLabel: 'Delete transaction'
+  }).then(async (confirmDelete) => {
     if (confirmDelete) {
       try {
         await accountsStore.deleteTransaction({

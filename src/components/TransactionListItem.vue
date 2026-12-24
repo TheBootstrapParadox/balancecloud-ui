@@ -137,11 +137,13 @@ watch(() => props.clearMode, (v) => {
 
   &.current.cleared {
     background-color: var(--transaction-list-item-cleared-current);
-    & .withdrawal {
-      color: #c00;
-    }
+    /* White on the green row is 5.2:1; the black, red and grey text is not legible on it. */
+    color: #fff;
+    & .withdrawal,
+    & .deposit,
+    & .item__label--caption,
     & .transaction-date {
-      color: var(--text);
+      color: #fff;
     }
   }
 }

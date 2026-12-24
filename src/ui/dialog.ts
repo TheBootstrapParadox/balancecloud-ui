@@ -9,6 +9,8 @@ export interface DialogOptions {
   /** Escape and a click outside do not close it. */
   persistent?: boolean;
   prompt?: { model: string; type?: string };
+  okLabel?: string;
+  cancelLabel?: string;
 }
 
 type Handler = (data?: string) => void;

@@ -105,6 +105,15 @@ onBeforeUnmount(() => {
     <Card v-else-if="isReady && recurringTransactions.length === 0" class="empty">
       <template #content>
         <div class="subtitle text-center">No recurring transactions</div>
+        <div class="text-center">
+          <AppButton
+            data-testid="create-first-recurring"
+            color="primary"
+            icon="add"
+            label="Add a recurring transaction"
+            @click="doCreate"
+          />
+        </div>
       </template>
     </Card>
 

@@ -54,7 +54,11 @@ const getAccountTypes = async () => {
 };
 
 const doDeleteAccount = async () => {
-  const confirmDelete: boolean = await $messages.confirm('This cannot be undone.');
+  const confirmDelete: boolean = await $messages.confirm({
+    title: 'Delete account?',
+    message: `Delete the account "${state.account?.name ?? 'this account'}" and all of its transactions? This cannot be undone.`,
+    okLabel: 'Delete account'
+  });
 
   if (!confirmDelete) {
     return;

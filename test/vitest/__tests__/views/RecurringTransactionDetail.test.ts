@@ -222,8 +222,9 @@ describe('RecurringTransactionDetail', () => {
 
     button('Delete Recurring Transaction').click();
     await settle();
+    expect(dialogText()).toContain('Delete the recurring transaction');
     expect(dialogText()).toContain('This cannot be undone.');
-    await answerDialog('OK');
+    await answerDialog('Delete recurring transaction');
     await settle();
 
     expect(requests.some((r) => r.method === 'DELETE' && r.url.pathname.endsWith('/recurring-transactions/r1'))).toBe(true);

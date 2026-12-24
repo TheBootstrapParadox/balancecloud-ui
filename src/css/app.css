@@ -18,20 +18,21 @@
   --brand-primary: #0a7f01;
   --brand-secondary: #41553f;
   --brand-accent: #b46360;
-  --brand-negative: #e3342f;
+  --brand-negative: #d32f2f;
   --brand-info: #979797;
+  --brand-info-text: #6b6b6b;
   --brand-warning: #f6993f;
 
   --page-bg: #ffffff;
   --surface: #ffffff;
   --line: rgba(0, 0, 0, 0.12);
   --field-line: rgba(0, 0, 0, 0.24);
-  --muted: rgba(0, 0, 0, 0.54);
+  --muted: rgba(0, 0, 0, 0.6);
 
   --no-header-bg: #ffffff;
   --no-header-color: #121212;
   --balance-positive: #000000;
-  --balance-negative: #ff0000;
+  --balance-negative: #b00000;
   --link: #0a7f01;
   --text: #000000;
   --transaction-list-item-current: #ffffff;
@@ -42,6 +43,7 @@
 
 :root.app-dark {
   color-scheme: dark;
+  --brand-info-text: #979797;
   --page-bg: #121212;
   --surface: #1d1d1d;
   --line: rgba(255, 255, 255, 0.28);
@@ -51,7 +53,7 @@
   --no-header-bg: #121212;
   --no-header-color: #ffffff;
   --balance-positive: #f0f0f0;
-  --balance-negative: #f33;
+  --balance-negative: #ff8080;
   --link: #85bf80;
   --text: #f0f0f0;
   --transaction-list-item-current: #101010;
@@ -452,6 +454,7 @@
   .btn--negative { --btn-color: var(--brand-negative); }
   .btn--warning { --btn-color: var(--brand-warning); }
   .btn--info { --btn-color: var(--brand-info); }
+  .btn--flat.btn--info { --btn-color: var(--brand-info-text); }
 
   .btn--white {
     --btn-color: #ffffff;
@@ -771,7 +774,7 @@
   .small-print { margin: 8px 0; font-size: 12px; }
   .fine-print { font-size: 9px; margin-bottom: 24px; }
   .sign-up__title { margin-bottom: 16px; }
-  .revealed { text-align: left; margin-bottom: 16px; opacity: 0.5; }
+  .revealed { text-align: left; margin-bottom: 16px; opacity: 0.7; }
 
   .balance-footer {
     margin-top: auto;
@@ -793,7 +796,7 @@
 
   .not-found__title { font-size: 60px; font-weight: 300; line-height: 1; margin-bottom: 8px; }
   .not-found__subtitle { opacity: 0.75; }
-  .not-found__hint { opacity: 0.4; }
+  .not-found__hint { opacity: 0.7; }
   .not-found__reload { margin-top: 32px; }
 
   /* ---- Overlays ---- */

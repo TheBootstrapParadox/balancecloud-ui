@@ -151,6 +151,13 @@ onMounted(() => {
         <div class="content">
           Why don't you begin by creating an account?
         </div>
+        <AppButton
+          data-testid="create-first-account"
+          color="primary"
+          icon="add"
+          label="Create an account"
+          @click="doCreateAccount"
+        />
       </template>
     </Card>
     <div v-else class="list" data-testid="accounts-loading">

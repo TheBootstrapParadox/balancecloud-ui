@@ -156,7 +156,7 @@ export async function answerPrompt(value: string, buttonName: 'OK' | 'Cancel') {
   await flushPromises();
 }
 
-export async function answerDialog(buttonName: 'OK' | 'Cancel') {
+export async function answerDialog(buttonName: string) {
   button(buttonName, dialog()).click();
   await flushPromises();
 }

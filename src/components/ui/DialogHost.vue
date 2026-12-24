@@ -36,8 +36,8 @@ import AppButton from './AppButton.vue';
       </div>
     </div>
     <template #footer>
-      <AppButton v-if="entry.options.cancel" flat color="primary" label="Cancel" @click="closeDialog(entry.id, false)" />
-      <AppButton flat color="primary" label="OK" :autofocus="!entry.options.prompt" @click="closeDialog(entry.id, true)" />
+      <AppButton v-if="entry.options.cancel" flat color="primary" :label="entry.options.cancelLabel ?? 'Cancel'" @click="closeDialog(entry.id, false)" />
+      <AppButton flat color="primary" :label="entry.options.okLabel ?? 'OK'" :autofocus="!entry.options.prompt" @click="closeDialog(entry.id, true)" />
     </template>
   </Dialog>
 </template>

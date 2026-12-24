@@ -264,8 +264,9 @@ describe('SingleTransaction', () => {
 
     button('Delete Transaction').click();
     await settle();
+    expect(dialogText()).toContain('Delete the transaction');
     expect(dialogText()).toContain('This cannot be undone.');
-    await answerDialog('OK');
+    await answerDialog('Delete transaction');
     await settle();
 
     expect(requests.some((r) => r.method === 'DELETE' && r.url.pathname.endsWith('/transactions/t1'))).toBe(true);
