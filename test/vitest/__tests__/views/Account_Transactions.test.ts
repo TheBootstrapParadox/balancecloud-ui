@@ -319,6 +319,16 @@ describe('Account transactions', () => {
   });
 
   describe('clearing and deleting transactions', () => {
+    // Ticket: BAL-40
+    it('clear mode with no transactions logs no error', async () => {
+      const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await mountTransactions({ transactions: [] });
+      await runToolbarAction('ClearTransactions');
+      await settle();
+      expect(errors).not.toHaveBeenCalled();
+      errors.mockRestore();
+    });
+
     it('clears a transaction on a left swipe and takes it off the list', async () => {
       reply('put', 'transactions/t-1', makeTransaction({ cleared: true, notes: null }));
       const { wrapper } = await mountTransactions({ transactions: [makeTransaction({ notes: null })] });
