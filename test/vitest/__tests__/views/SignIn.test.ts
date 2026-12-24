@@ -79,11 +79,10 @@ describe('SignIn', () => {
     expect(button(wrapper.element, 'Sign in')?.hasAttribute('disabled')).toBe(false);
   });
 
-  // KNOWN DEFECT: a 401 from the token endpoint is swallowed by the API response interceptor
-  // (src/api/index.ts returns the error instead of rejecting), so sign-in gets undefined data
-  // and shows "An unexpected error has occurred" instead of the wrong-password message.
-  // Ticket: BAL-22
-  it.fails('KNOWN DEFECT: a 401 from the token endpoint shows the wrong-password message', async () => {
+  // A 401 from the token endpoint used to be swallowed by the API response interceptor,
+  // so sign-in showed "An unexpected error has occurred". Fixed with BAL-8 (the token
+  // endpoint's 401 now rejects); this part of BAL-22 is covered here.
+  it('a 401 from the token endpoint shows the wrong-password message', async () => {
     reply('post', TOKEN, { error: 'invalid_grant' }, 401);
     const { wrapper } = await mountSignIn();
     await typeInto(wrapper, 'username', 'pat');

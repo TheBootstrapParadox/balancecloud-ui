@@ -210,10 +210,22 @@ describe('expired access token (401)', () => {
     await expect(api.get('/me')).rejects.toBeDefined();
   });
 
-  // KNOWN DEFECT BAL-8: Passport answers an expired or revoked refresh token with 401.
+  it('refreshes at most once when the retried request is refused too', async () => {
+    signedIn();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    reply('get', 'me', {}, 401);
+    reply('post', `${HOST}/oauth/token`, tokens);
+
+    await api.get('/me').catch(() => {});
+
+    warn.mockRestore();
+    expect(requests.filter((r) => r.method === 'POST')).toHaveLength(1);
+  });
+
+  // BAL-8: Passport answers an expired or revoked refresh token with 401.
   // The interceptor treats that as another expired access token and refreshes
   // again, without end.
-  it.fails('asks for a new token only once when the refresh itself returns 401', async () => {
+  it('asks for a new token only once when the refresh itself returns 401', async () => {
     signedIn();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     let refreshes = 0;

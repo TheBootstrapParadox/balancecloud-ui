@@ -41,6 +41,11 @@ service.interceptors.request.use(
   }
 );
 
+// A 401 from the token endpoint means the refresh token itself was refused.
+// Those requests must not go through the refresh logic again.
+const isTokenRequest = (config?: InternalAxiosRequestConfig) =>
+  config?.url?.endsWith('/oauth/token') ?? false;
+
 service.interceptors.response.use(
   async (response: AxiosResponse) => {
     LoadingBar.stop();
@@ -62,14 +67,15 @@ service.interceptors.response.use(
       throw new Error(
         'Uh oh. The BalanceCloud server is unavailable right now.'
       );
-    } else if (error.response?.status === 401) {
-      // This is untested.
+    } else if (error.response?.status === 401 && !isTokenRequest(error.config)) {
       const authStore = useAuthStore();
-      if (authStore.refreshToken) {
+      const originalRequest = error.config as InternalAxiosRequestConfig & { retried?: boolean };
+      // Refresh once per original request. A retry that is refused again signs out.
+      if (authStore.refreshToken && !originalRequest.retried) {
         try {
           await authStore.refreshOauthToken();
           // Retry the original request with the new token
-          const originalRequest = error.config;
+          originalRequest.retried = true;
           originalRequest.headers.Authorization = `Bearer ${authStore.accessToken}`;
           return service(originalRequest);
         } catch (refreshError) {
