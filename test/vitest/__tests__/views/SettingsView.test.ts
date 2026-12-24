@@ -111,6 +111,35 @@ describe('SettingsView', () => {
     expect(wrapper.text()).toContain('Change Password');
   });
 
+  // Ticket: BAL-20
+  it('keeps Save off and says why when settings cannot be loaded, then retries', async () => {
+    networkError('get', 'settings');
+    await mountWithApp(SettingsView, { route: '/app/settings', page: true, setup: seed });
+    await settle();
+
+    expect(button('Save').hasAttribute('disabled')).toBe(true);
+    expect(document.body.textContent).toContain('Settings could not be loaded');
+    button('Save').click();
+    await settle();
+    expect(requests.some((r) => r.method === 'POST' || r.method === 'PATCH')).toBe(false);
+
+    reply('get', 'settings', storedSettings);
+    button('Try again').click();
+    await settle();
+
+    expect(button('Save').hasAttribute('disabled')).toBe(false);
+    expect(document.body.textContent).not.toContain('Settings could not be loaded');
+  });
+
+  // Ticket: BAL-20
+  it('enables Save once settings have loaded', async () => {
+    reply('get', 'settings', storedSettings);
+    await mountWithApp(SettingsView, { route: '/app/settings', page: true, setup: seed });
+    await settle();
+
+    expect(button('Save').hasAttribute('disabled')).toBe(false);
+  });
+
   it('shows the app version', async () => {
     const previous = import.meta.env.VITE_VERSION;
     import.meta.env.VITE_VERSION = '3.4.5';

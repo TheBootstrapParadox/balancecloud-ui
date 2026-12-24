@@ -7,6 +7,7 @@ export interface ToolbarButton {
   icon: string;
   clickHandler: (evt?: Event) => void;
   dataButtonType?: string;
+  disabled?: boolean;
 }
 
 /**

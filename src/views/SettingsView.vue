@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  reactive, inject, onMounted, onBeforeUnmount
+  reactive, ref, inject, onMounted, onBeforeUnmount
 } from 'vue';
 import { useRouter } from 'vue-router';
 import ButtonGroup from 'primevue/buttongroup';
@@ -80,6 +80,11 @@ const state = reactive<ViewState>({
   appVersionCode: null
 });
 
+// Save stays off until the stored settings have loaded, so a failed load
+// cannot write the form's defaults back.
+const isLoaded = ref(false);
+const loadFailed = ref(false);
+
 const currencySymbolList = ['$', '£', 'ƒ', 'R$', '¥', '₱', '€'];
 
 const futureList: FutureOption[] = [
@@ -127,6 +132,7 @@ function doChangePassword() {
 }
 
 async function doSaveSettings() {
+  if (!isLoaded.value) return;
   // For dark mode
   const storeDarkTheme = settingsStore.settings.darkTheme;
   state.doingLoad = true;
@@ -212,8 +218,12 @@ async function fetchSettings() {
     await settingsStore.fetchSettings(true);
     // The form copies the settings when it is built, so rebuild it with the loaded values.
     buildSettingsView();
+    isLoaded.value = true;
+    loadFailed.value = false;
   } catch (error) {
     console.error(error);
+    isLoaded.value = false;
+    loadFailed.value = true;
   }
 }
 
@@ -348,7 +358,10 @@ onMounted(() => {
       name: 'Save',
       icon: 'done',
       dataButtonType: 'toolbar-save-button',
-      clickHandler: doSaveSettings
+      clickHandler: doSaveSettings,
+      get disabled() {
+        return !isLoaded.value;
+      }
     },
     end: true
   });
@@ -376,9 +389,14 @@ buildSettingsView();
           color="primary"
           icon="check"
           label="Save"
+          :disabled="!isLoaded"
           @click="doSaveSettings"
         />
       </ButtonGroup>
+    </div>
+    <div v-if="loadFailed" class="empty" role="alert">
+      <p>Settings could not be loaded, so Save is off. Check your connection and try again.</p>
+      <AppButton flat color="primary" icon="refresh" label="Try again" @click="fetchSettings" />
     </div>
     <div class="list">
       <div v-for="(setting, idx) in state.settings" :key="idx" class="item">

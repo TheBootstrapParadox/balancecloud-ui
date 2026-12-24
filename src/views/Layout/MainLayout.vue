@@ -127,6 +127,7 @@ onBeforeUnmount(() => {
           round
           :icon="button.icon"
           :aria-label="button.name"
+          :disabled="button.disabled"
           @click="button.clickHandler"
         />
       </div>
