@@ -1,8 +1,15 @@
 name: Deploy app
 
 # Started by hand from the Actions tab. Only master can be deployed.
+# Leave dry_run on (the default) for the first run: it connects and lists what
+# rsync would change on the server, without copying anything.
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report what would be copied; do not change the site"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -11,25 +18,21 @@ concurrency:
   group: deploy-app-production
   cancel-in-progress: false
 
-env:
-  DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-  DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-  DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-  DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-  DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-
 jobs:
   test:
-    name: Test and build
+    # No production secrets are available to this job.
+    name: Lint and unit tests
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node 24.24.0
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24.24.0"
           cache: npm
@@ -43,25 +46,8 @@ jobs:
       - name: Unit tests
         run: npm run test:unit:ci
 
-      - name: Build
-        env:
-          VITE_PRIMEUI_LICENSE: ${{ secrets.PRIMEUI_LICENSE_KEY }}
-        run: |
-          if [ -z "$VITE_PRIMEUI_LICENSE" ]; then
-            echo "Missing GitHub secret: PRIMEUI_LICENSE_KEY"
-            exit 1
-          fi
-          npm run build
-
-      - name: Save build output
-        uses: actions/upload-artifact@v4
-        with:
-          name: pwa-build
-          path: dist/pwa
-          retention-days: 1
-
   deploy:
-    name: Deploy to production
+    name: Build and deploy to production
     needs: test
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
@@ -69,9 +55,16 @@ jobs:
     environment: production
     steps:
       - name: Check required secrets
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          PRIMEUI_LICENSE_KEY: ${{ secrets.PRIMEUI_LICENSE_KEY }}
         run: |
           missing=0
-          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS PRIMEUI_LICENSE_KEY; do
             if [ -z "${!name}" ]; then
               echo "Missing GitHub secret: $name"
               missing=1
@@ -79,13 +72,29 @@ jobs:
           done
           exit $missing
 
-      - name: Download build output
-        uses: actions/download-artifact@v4
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          name: pwa-build
-          path: dist/pwa
+          persist-credentials: false
+
+      - name: Set up Node 24.24.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.24.0"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          VITE_PRIMEUI_LICENSE: ${{ secrets.PRIMEUI_LICENSE_KEY }}
+        run: npm run build
 
       - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           key_file="$RUNNER_TEMP/deploy_key"
@@ -93,10 +102,26 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > "$key_file"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$known_hosts_file"
           chmod 600 "$key_file" "$known_hosts_file"
+          echo "DEPLOY_KEY_FILE=$key_file" >> "$GITHUB_ENV"
+          echo "DEPLOY_KNOWN_HOSTS_FILE=$known_hosts_file" >> "$GITHUB_ENV"
           echo "DEPLOY_SSH_OPTS=-i $key_file -o UserKnownHostsFile=$known_hosts_file -o StrictHostKeyChecking=yes -o BatchMode=yes" >> "$GITHUB_ENV"
 
       - name: Copy build to server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          rsync -avr \
+          # No --delete: anything else already in the production directory stays.
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            dry_flags="--dry-run --itemize-changes"
+          else
+            dry_flags=""
+          fi
+          rsync -avr $dry_flags \
             -e "ssh $DEPLOY_SSH_OPTS" \
             dist/pwa/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f "$DEPLOY_KEY_FILE" "$DEPLOY_KNOWN_HOSTS_FILE"
