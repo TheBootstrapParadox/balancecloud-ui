@@ -48,7 +48,7 @@ describe('InputButtonGroup', () => {
   // KNOWN DEFECT: InputButtonGroup copies modelValue once at setup and never watches the prop,
   // so a value the parent sets later is not highlighted. No view uses it today, so the
   // user effect is latent.
-  // Ticket: no ticket: unused component, removed in BAL-5
+  // Ticket: BAL-38
   it.fails('KNOWN DEFECT: highlights a new modelValue set by the parent', async () => {
     const { wrapper } = await mountWithApp(InputButtonGroup, { props: { modelValue: 'weekly', options } });
     await wrapper.setProps({ modelValue: 'monthly' });
