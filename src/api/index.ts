@@ -81,10 +81,10 @@ service.interceptors.response.use(
         }
       }
       shouldReturnToSignInView();
+      throw error;
     } else {
       throw error;
     }
-    return error;
   }
 );
 

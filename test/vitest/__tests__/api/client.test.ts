@@ -199,13 +199,12 @@ describe('expired access token (401)', () => {
     const logout = vi.spyOn(useAuthStore(), 'logout').mockResolvedValue();
     onRoute('/signin');
     reply('get', 'me', {}, 401);
-    await api.get('/me');
+    await expect(api.get('/me')).rejects.toThrow();
     expect(logout).toHaveBeenCalledOnce();
   });
 
-  // KNOWN DEFECT BAL-10: with no refresh token the error object is returned as if it
-  // were a response, so callers cannot tell the request failed.
-  it.fails('rejects when there is no refresh token', async () => {
+  // BAL-10: with no refresh token the 401 must reject, not resolve as a response.
+  it('rejects when there is no refresh token', async () => {
     reply('get', 'me', {}, 401);
     await expect(api.get('/me')).rejects.toBeDefined();
   });
