@@ -76,7 +76,7 @@ watch(
 );
 
 watch(
-  () => isClearDisabled,
+  () => isClearDisabled.value,
   () => {
     if (isClearDisabled.value && state.transaction?.cleared) {
       state.transaction.cleared = false;

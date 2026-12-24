@@ -304,7 +304,7 @@ describe('SingleTransaction', () => {
   });
 
   // Ticket: BAL-17
-  it.fails('does not let a future-dated transaction stay cleared', async () => {
+  it('does not let a future-dated transaction stay cleared', async () => {
     // KNOWN DEFECT: the watch in SingleTransaction.vue is on the computed ref
     // itself (`() => isClearDisabled`), so it never fires and a future-dated
     // transaction keeps cleared: true.
