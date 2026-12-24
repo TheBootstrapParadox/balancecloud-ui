@@ -42,7 +42,7 @@ export const useUserStore = defineStore('user', {
       const user = Storage.getJSON<User>('user');
       const authStore = useAuthStore();
       if (user && authStore.isAuthenticated) {
-        authStore.sessionUserId = user.id ?? null;
+        authStore.restoreSessionUser();
         this.user = user;
         this.getCurrentUser().then(() => {
           useSettingsStore().fetchSettings().then((settings) => {
@@ -78,7 +78,7 @@ export const useUserStore = defineStore('user', {
         if (!data) {
           return null;
         }
-        useAuthStore().sessionUserId = data.id;
+        useAuthStore().confirmSessionUser(data.id);
         useTransactionsStore().fetchTransactionNames();
         this.user = data;
         Storage.setJSON('user', data);
@@ -135,7 +135,8 @@ export const useUserStore = defineStore('user', {
         if (syncStore.isOnline && saveOwner && sessionUser === saveOwner) {
           try {
             const response = await api.patch('/me', userData);
-            if (response.data) {
+            // Store the answer only if it is this user's and the session is still theirs.
+            if (response.data && response.data.id === saveOwner && useAuthStore().sessionUserId === saveOwner) {
               Storage.setJSON('user', response.data);
               this.user = response.data;
             }

@@ -215,6 +215,77 @@ describe('user store', () => {
     expect(await getPendingOps('u1')).toHaveLength(1);
   });
 
+  it('keeps a profile answer for another user out of storage', async () => {
+    LocalStorage.set('user', { ...user, name: 'Ann' });
+    useAuthStore().sessionUserId = 'u1';
+    useUserStore().user = { ...user, name: 'Ann' } as never;
+    useUserStore().saveDelayMs = 5;
+    reply('patch', 'me', { ...user, id: 'u2', name: 'X' });
+    useUserStore().saveUserValue({ key: 'name', value: 'X' });
+    await new Promise((r) => setTimeout(r, 60));
+
+    expect((LocalStorage.getItem('user') as { name: string }).name).toBe('Ann');
+  });
+
+  it('drops a profile answer that arrives after sign-out', async () => {
+    useAuthStore().sessionUserId = 'u1';
+    useUserStore().user = { ...user } as never;
+    useUserStore().saveDelayMs = 5;
+    vi.spyOn(api, 'patch').mockImplementation(async () => {
+      await useAuthStore().logout();
+      return { data: { ...user, name: 'X' } } as never;
+    });
+    useUserStore().saveUserValue({ key: 'name', value: 'X' });
+    await new Promise((r) => setTimeout(r, 60));
+
+    expect(LocalStorage.getItem('user')).toBeNull();
+  });
+
+  it('confirms the session user with the token that /me answered for', async () => {
+    reply('get', 'me', user);
+    reply('get', 'accounts', []);
+    reply('get', 'transaction-names', []);
+    useAuthStore().accessToken = 'tok-1';
+    useAuthStore().sessionUserId = null;
+
+    await useUserStore().getCurrentUser();
+    await namesFetched();
+
+    expect(useAuthStore().sessionUserId).toBe('u1');
+    expect(LocalStorage.getItem('sessionUser')).toEqual({ id: 'u1', accessToken: 'tok-1' });
+  });
+
+  it('restores the session user only when the stored token is the one it was confirmed with', async () => {
+    LocalStorage.set('accessToken', 'restore-a');
+    LocalStorage.set('sessionUser', { id: 'u1', accessToken: 'restore-a' });
+    useAuthStore().sessionUserId = null;
+    useAuthStore().restoreSessionUser();
+    expect(useAuthStore().sessionUserId).toBe('u1');
+
+    LocalStorage.set('accessToken', 'restore-b');
+    useAuthStore().sessionUserId = null;
+    useAuthStore().restoreSessionUser();
+    expect(useAuthStore().sessionUserId).toBeNull();
+  });
+
+  it('clears the session before a waiting profile save is kept', async () => {
+    useAuthStore().sessionUserId = 'u1';
+    useAuthStore().accessToken = 'tok';
+    const pending = useAuthStore().logout();
+    expect(useAuthStore().accessToken).toBeNull();
+    expect(useAuthStore().sessionUserId).toBeNull();
+    await pending;
+  });
+
+  it('signs out even when a waiting profile save cannot be kept', async () => {
+    useAuthStore().accessToken = 'tok';
+    vi.spyOn(useUserStore(), 'cancelQueuedSave').mockRejectedValue(new Error('disk full'));
+
+    await expect(useAuthStore().logout()).resolves.toBeUndefined();
+    expect(useAuthStore().accessToken).toBeNull();
+    expect(Router.replace).toHaveBeenCalledWith('/signin');
+  });
+
   it('discards a profile response when the session changed during the request', async () => {
     LocalStorage.clear();
     vi.spyOn(api, 'get').mockImplementation(async () => {
@@ -694,6 +765,7 @@ describe('sync store', () => {
 
   it('sends the queue when the user loads, after a sign-in', async () => {
     LocalStorage.clear();
+    useAuthStore().accessToken = 'tok-1';
     useAuthStore().sessionUserId = null;
     await queueThree();
     replySelf();

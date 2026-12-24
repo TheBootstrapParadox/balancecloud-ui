@@ -190,6 +190,10 @@ export const useAuthStore = defineStore('auth', {
       // cannot run between the check above and these writes.
       Storage.set('accessToken', data.accessToken);
       Storage.set('refreshToken', data.refreshToken);
+      if (this.sessionUserId) {
+        // Keep the confirmed identity with the token it belongs to, so it survives a reload.
+        Storage.setJSON('sessionUser', { id: this.sessionUserId, accessToken: data.accessToken });
+      }
       this.pauseCountdownExpiry();
       this.countDownTokenExpiry();
 
@@ -202,6 +206,21 @@ export const useAuthStore = defineStore('auth', {
         await db.keyValue.delete('refreshToken');
         throw new SessionChangedError('The session changed while the tokens were saved.');
       }
+    },
+
+    // Records the user that /me confirmed for the current token. Only that token's session is theirs.
+    confirmSessionUser(id: string) {
+      if (!id || !this.accessToken) return;
+      this.sessionUserId = id;
+      Storage.setJSON('sessionUser', { id, accessToken: this.accessToken });
+    },
+
+    // On start-up, the stored token's user is the one that was confirmed with that same token.
+    restoreSessionUser() {
+      const stored = Storage.getJSON<{ id?: string; accessToken?: string } | null>('sessionUser');
+      // The stored token is the one the identity was confirmed with; memory may hold another.
+      const token = Storage.get<string>('accessToken');
+      this.sessionUserId = stored?.id && token && stored.accessToken === token ? stored.id : null;
     },
 
     async getSelf() {
@@ -260,10 +279,8 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       sessionGeneration += 1;
       inFlightRefresh = null;
-      this.sessionUserId = null;
-      // A profile save still waiting for its delay is queued under the user who made it.
-      await useUserStore().cancelQueuedSave();
       this.pauseCountdownExpiry();
+      this.sessionUserId = null;
       this.accessToken = null;
       this.refreshToken = null;
       useUserStore().user = null;
@@ -273,6 +290,15 @@ export const useAuthStore = defineStore('auth', {
       Storage.remove('refreshToken');
       Storage.remove('user');
       Storage.remove('settings');
+      Storage.remove('sessionUser');
+
+      // A profile save still waiting is queued under the user who made it. A failure here
+      // must not stop the sign-out.
+      try {
+        await useUserStore().cancelQueuedSave();
+      } catch (e) {
+        console.warn('A waiting profile save could not be kept', e);
+      }
 
       // Clear the cached data on sign-out. Queued changes are kept: they belong to the
       // user who made them and are sent when that user signs in again.
