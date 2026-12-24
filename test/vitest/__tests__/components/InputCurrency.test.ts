@@ -84,6 +84,19 @@ describe('InputCurrency', () => {
     });
   });
 
+  // BAL-43: a value the parent sets after mounting is shown, and is not sent back as a user change.
+  it('shows an amount the parent sets after mounting', async () => {
+    const { wrapper } = await mountWithApp(InputCurrency, { props: { modelValue: 3, placeholder: 'Amount' }, setup: withCurrency });
+    await wrapper.setProps({ modelValue: 42.5 });
+    expect(ui.getByLabel('Amount').value).toBe('42.50');
+  });
+
+  it('does not emit an update for an amount the parent set', async () => {
+    const { wrapper } = await mountWithApp(InputCurrency, { props: { modelValue: 3, placeholder: 'Amount' }, setup: withCurrency });
+    await wrapper.setProps({ modelValue: 42.5 });
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+  });
+
   // KNOWN DEFECT: disabled is passed to q-field as readonly, but the money input inside it
   // is not readonly, so a disabled amount still accepts typing and emits the new value.
   // Ticket: BAL-26

@@ -40,9 +40,25 @@ const inputValue = ref(props.modelValue);
 
 const currency = computed(() => settingsStore.settings.currency);
 
+// True while the field is being set from the parent, so that change is not sent back.
+let showingParentValue = false;
+
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (value === inputValue.value) return;
+    showingParentValue = true;
+    inputValue.value = value;
+  }
+);
+
 watch(
   () => inputValue.value,
   (amount, prevAmount) => {
+    if (showingParentValue) {
+      showingParentValue = false;
+      return;
+    }
     if (props.disabled) {
       // A disabled amount keeps its value, even if the input received a change.
       inputValue.value = props.modelValue;
