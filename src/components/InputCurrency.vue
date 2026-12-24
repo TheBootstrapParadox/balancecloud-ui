@@ -43,6 +43,11 @@ const currency = computed(() => settingsStore.settings.currency);
 watch(
   () => inputValue.value,
   (amount, prevAmount) => {
+    if (props.disabled) {
+      // A disabled amount keeps its value, even if the input received a change.
+      inputValue.value = props.modelValue;
+      return;
+    }
     if (amount < 0) {
       emit('negative-pressed');
     }
@@ -68,6 +73,8 @@ watch(
       v-model.number="inputValue"
       class="field__input"
       :aria-label="placeholder"
+      :disabled="disabled"
+      :readonly="disabled"
       v-bind="moneyFormat"
     />
   </AppField>

@@ -37,7 +37,7 @@ describe('InputCurrency', () => {
   // KNOWN DEFECT: disabled is passed to q-field as readonly, but the money input inside it
   // is not readonly, so a disabled amount still accepts typing and emits the new value.
   // Ticket: BAL-26
-  it.fails('KNOWN DEFECT: does not accept typing when disabled', async () => {
+  it('does not accept typing when disabled', async () => {
     const { wrapper } = await mountWithApp(InputCurrency, { props: { modelValue: 3, placeholder: 'Amount', disabled: true }, setup: withCurrency });
     await ui.typeInto(ui.getByLabel('Amount') as HTMLInputElement, '500');
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toBeUndefined();
