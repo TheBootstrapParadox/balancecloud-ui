@@ -275,7 +275,7 @@ const buildSettingsView = () => {
       optionValue: 'value'
     },
     {
-      label: 'Theme (Requires restart)',
+      title: 'Theme (Requires restart)',
       labelFor: 'theme',
       component: 'InputButtonGroup',
       saveDispatch: 'saveSetting',

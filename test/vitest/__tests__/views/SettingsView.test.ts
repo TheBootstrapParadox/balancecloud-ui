@@ -111,7 +111,7 @@ describe('SettingsView', () => {
   });
 
   // Ticket: BAL-27
-  it.fails('shows a label for the theme choice', async () => {
+  it('shows a label for the theme choice', async () => {
     // KNOWN DEFECT: the theme setting is given `label`, but the view passes
     // `title` as the placeholder, so the theme buttons have no visible heading.
     reply('get', 'settings', storedSettings);
