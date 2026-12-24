@@ -15,7 +15,13 @@ const COUNTDOWN_TIMEOUT = 30;
 const COUNTDOWN_REFRESH = 120;
 const SCOPE = 'me';
 
-async function requestOauthToken(tokenRequestData: Record<string, string>) {
+// The server definitively refused the refresh token. Only this error signs the user out.
+export class RefreshRefusedError extends RangeError {}
+
+// One refresh at a time: requests that fail together share it.
+let inFlightRefresh: Promise<void> | null = null;
+
+async function requestOauthToken(tokenRequestData: Record<string, string>, refresh = false) {
   try {
     const { data } = await api.post(
       `${import.meta.env.VITE_API_HOST}/oauth/token`,
@@ -29,6 +35,12 @@ async function requestOauthToken(tokenRequestData: Record<string, string>) {
       throw new Error('An unexpected error has occurred.');
     }
     console.warn(`HTTP Error ${response.status} ${response.statusText}`);
+    if (
+      refresh
+      && (response.status === 401 || (response.status === 400 && response.data?.error === 'invalid_grant'))
+    ) {
+      throw new RefreshRefusedError('Your username and/or password is incorrect.');
+    }
     if (
       response.data?.error === 'invalid_grant'
       || response.data?.code === 10
@@ -72,9 +84,13 @@ export const useAuthStore = defineStore('auth', {
         this.refreshToken = refreshToken;
         try {
           await this.refreshOauthToken();
-        } catch {
-          console.debug('Stored token no longer valid');
-          this.logout();
+        } catch (e) {
+          if (e instanceof RefreshRefusedError) {
+            console.debug('Stored token no longer valid');
+            this.logout();
+          } else {
+            console.warn('Could not refresh the stored token; keeping the session');
+          }
         }
       }
     },
@@ -112,15 +128,21 @@ export const useAuthStore = defineStore('auth', {
       await this.getSelf();
     },
 
-    async refreshOauthToken() {
-      const data = await requestOauthToken({
-        grant_type: 'refresh_token',
-        refresh_token: this.refreshToken,
-        client_id: import.meta.env.VITE_CLIENT_ID,
-        scope: SCOPE
-      });
-
-      await this.setAuthTokens(data);
+    refreshOauthToken() {
+      if (!inFlightRefresh) {
+        inFlightRefresh = (async () => {
+          const data = await requestOauthToken({
+            grant_type: 'refresh_token',
+            refresh_token: this.refreshToken,
+            client_id: import.meta.env.VITE_CLIENT_ID,
+            scope: SCOPE
+          }, true);
+          await this.setAuthTokens(data);
+        })().finally(() => {
+          inFlightRefresh = null;
+        });
+      }
+      return inFlightRefresh;
     },
 
     async setAuthTokens(data: { accessToken: string; refreshToken: string; expiresIn: number }) {

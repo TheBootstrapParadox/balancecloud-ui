@@ -221,6 +221,71 @@ describe('expired access token (401)', () => {
     expect(requests.filter((r) => r.method === 'POST')).toHaveLength(1);
   });
 
+  it.each([
+    ['a dropped connection', () => networkError('post', `${HOST}/oauth/token`)],
+    ['a 500 from the token endpoint', () => reply('post', `${HOST}/oauth/token`, {}, 500)],
+    ['a 429 from the token endpoint', () => reply('post', `${HOST}/oauth/token`, {}, 429)]
+  ])('keeps the session when the refresh fails with %s', async (_, setup) => {
+    const auth = signedIn();
+    const logout = vi.spyOn(auth, 'logout').mockResolvedValue();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    reply('get', 'me', {}, 401);
+    setup();
+
+    await expect(api.get('/me')).rejects.toThrow();
+
+    expect(logout).not.toHaveBeenCalled();
+    expect(auth.accessToken).toBe('old-token');
+    warn.mockRestore();
+  });
+
+  it('signs out when the token endpoint refuses the refresh token with 401', async () => {
+    const auth = signedIn();
+    const logout = vi.spyOn(auth, 'logout').mockResolvedValue();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    reply('get', 'me', {}, 401);
+    reply('post', `${HOST}/oauth/token`, { error: 'invalid_grant' }, 401);
+
+    await expect(api.get('/me')).rejects.toThrow();
+
+    expect(logout).toHaveBeenCalledOnce();
+    warn.mockRestore();
+  });
+
+  it('shares one refresh between requests that fail together', async () => {
+    signedIn();
+    server.use(http.get(`${BASE}/me`, ({ request }) => (
+      request.headers.get('authorization') === 'Bearer new-token'
+        ? HttpResponse.json({ id: 'u1' })
+        : HttpResponse.json({}, { status: 401 })
+    )));
+    reply('post', `${HOST}/oauth/token`, tokens);
+
+    const [first, second] = await Promise.all([api.get('/me'), api.get('/me')]);
+
+    expect(first.data).toEqual({ id: 'u1' });
+    expect(second.data).toEqual({ id: 'u1' });
+    expect(requests.filter((r) => r.method === 'POST')).toHaveLength(1);
+  });
+
+  it('retries with the new access token when it changed while the request was in flight', async () => {
+    const auth = signedIn();
+    const refresh = vi.spyOn(auth, 'refreshOauthToken');
+    server.use(http.get(`${BASE}/me`, ({ request }) => {
+      if (request.headers.get('authorization') === 'Bearer old-token') {
+        auth.accessToken = 'new-token';
+        return HttpResponse.json({}, { status: 401 });
+      }
+      return HttpResponse.json({ id: 'u1' });
+    }));
+
+    const response = await api.get('/me');
+
+    expect(response.data).toEqual({ id: 'u1' });
+    expect(refresh).not.toHaveBeenCalled();
+    expect(requests.filter((r) => r.method === 'POST')).toHaveLength(0);
+  });
+
   // BAL-8: Passport answers an expired or revoked refresh token with 401.
   // The interceptor treats that as another expired access token and refreshes
   // again, without end.

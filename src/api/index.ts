@@ -6,7 +6,7 @@ import type {
 } from 'axios';
 import { Dialog } from 'src/ui/dialog';
 import { LoadingBar } from 'src/ui/loadingBar';
-import { useAuthStore } from 'src/stores/authStore';
+import { useAuthStore, RefreshRefusedError } from 'src/stores/authStore';
 
 import type { FilterQueryData } from 'src/types/filter-data';
 
@@ -40,6 +40,8 @@ service.interceptors.request.use(
 
 // A 401 from the token endpoint means the refresh token itself was refused.
 // Those requests must not go through the refresh logic again.
+type RetriableRequestConfig = InternalAxiosRequestConfig & { retried?: boolean };
+
 const isTokenRequest = (config?: InternalAxiosRequestConfig) =>
   config?.url?.endsWith('/oauth/token') ?? false;
 
@@ -66,22 +68,31 @@ service.interceptors.response.use(
       );
     } else if (error.response?.status === 401 && !isTokenRequest(error.config)) {
       const authStore = useAuthStore();
-      const originalRequest = error.config as InternalAxiosRequestConfig & { retried?: boolean };
-      // Refresh once per original request. A retry that is refused again signs out.
-      if (authStore.refreshToken && !originalRequest.retried) {
-        try {
-          await authStore.refreshOauthToken();
-          // Retry the original request with the new token
-          originalRequest.retried = true;
-          originalRequest.headers.Authorization = `Bearer ${authStore.accessToken}`;
-          return service(originalRequest);
-        } catch (refreshError) {
-          shouldReturnToSignInView();
-          throw refreshError;
-        }
+      const originalRequest = error.config as RetriableRequestConfig;
+      if (originalRequest.retried) {
+        // The new token was refused too. Reject; only a refused refresh signs out.
+        throw error;
       }
-      shouldReturnToSignInView();
-      throw error;
+      if (!authStore.refreshToken) {
+        shouldReturnToSignInView();
+        throw error;
+      }
+      try {
+        // A request that failed with an older token just needs the current one.
+        const tokenChanged = Boolean(authStore.accessToken)
+          && originalRequest.headers.Authorization !== `Bearer ${authStore.accessToken}`;
+        if (!tokenChanged) {
+          await authStore.refreshOauthToken();
+        }
+        originalRequest.retried = true;
+        originalRequest.headers.Authorization = `Bearer ${authStore.accessToken}`;
+        return service(originalRequest);
+      } catch (refreshError) {
+        if (refreshError instanceof RefreshRefusedError) {
+          shouldReturnToSignInView();
+        }
+        throw refreshError;
+      }
     } else {
       throw error;
     }
