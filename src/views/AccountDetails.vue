@@ -77,6 +77,10 @@ const doSaveAccount = async ($evt: Event | undefined) => {
   }
   let response;
   const account = { ...state.account };
+  if (!account.name) {
+    $messages.warn('Enter an account name.');
+    return;
+  }
 
   try {
     if (account.id) {

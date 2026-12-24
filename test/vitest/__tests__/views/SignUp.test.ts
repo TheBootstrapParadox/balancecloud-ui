@@ -133,7 +133,7 @@ describe('SignUp', () => {
 
   // KNOWN DEFECT: an empty form is sent to the server; the view has no check and shows no message.
   // Ticket: BAL-23
-  it.fails('KNOWN DEFECT: an empty sign-up form is not sent and the user is told what is missing', async () => {
+  it('an empty sign-up form is not sent and the user is told what is missing', async () => {
     reply('post', REGISTER, { message: 'Username is required' }, 400);
     const { wrapper } = await mountSignUp();
     await clickButton(wrapper, 'Sign up');

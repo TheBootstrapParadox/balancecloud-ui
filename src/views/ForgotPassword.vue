@@ -41,6 +41,10 @@ const doGoBack = () => {
 };
 
 const doSendPasswordResetRequest = () => {
+  if (hasSignedUpWithEmail.value ? !form.email : !form.username) {
+    $messages.warn(hasSignedUpWithEmail.value ? 'Enter your email.' : 'Enter your username.');
+    return;
+  }
   api
     .post('/forgotpassword', form)
     .then(({ data }) => {

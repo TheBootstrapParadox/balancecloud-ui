@@ -133,7 +133,7 @@ describe('AccountDetails', () => {
   // KNOWN DEFECT: no check on the name, so an account with no name is sent to the server and the
   // user is told nothing before it is saved.
   // Ticket: BAL-23
-  it.fails('KNOWN DEFECT: an account without a name is not saved and the user is asked for one', async () => {
+  it('an account without a name is not saved and the user is asked for one', async () => {
     reply('get', 'accounttypes', TYPES);
     const { wrapper } = await mountDetails('/app/accounts/detail/');
     await clickButton(wrapper, 'Add');

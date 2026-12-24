@@ -38,6 +38,10 @@ const isShowingPassword = ref<boolean>(false);
 // EVENT HANDLERS
 
 const doRegister = async () => {
+  if (!form.username || !form.password) {
+    $messages.warn('Enter a username and password.');
+    return;
+  }
   isRegistering.value = true;
   try {
     await authStore.registerUser(form);

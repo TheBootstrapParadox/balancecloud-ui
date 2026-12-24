@@ -97,7 +97,7 @@ describe('ForgotPassword', () => {
   // KNOWN DEFECT: the form has no check, so an empty submit is posted with null values and no
   // message tells the user what is missing.
   // Ticket: BAL-23
-  it.fails('KNOWN DEFECT: an empty request is not sent and the user is told an email or username is needed', async () => {
+  it('an empty request is not sent and the user is told an email or username is needed', async () => {
     reply('post', FORGOT, { message: 'Email is required' }, 400);
     const { wrapper } = await mountForgot();
     await clickButton(wrapper, 'Submit');
