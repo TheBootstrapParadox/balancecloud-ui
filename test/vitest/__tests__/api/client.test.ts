@@ -164,8 +164,8 @@ describe('expired access token (401)', () => {
     warn.mockRestore();
   });
 
-  // KNOWN DEFECT BAL-9: only the public pages sign the user out.
-  it.fails('signs out when the refresh is rejected on a signed-in page', async () => {
+  // BAL-9: a refused refresh must sign the user out on any page, not only public ones.
+  it('signs out when the refresh is rejected on a signed-in page', async () => {
     const auth = signedIn();
     const logout = vi.spyOn(auth, 'logout').mockResolvedValue();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

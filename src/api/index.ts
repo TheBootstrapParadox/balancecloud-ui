@@ -6,7 +6,6 @@ import type {
 } from 'axios';
 import { Dialog } from 'src/ui/dialog';
 import { LoadingBar } from 'src/ui/loadingBar';
-import Router from 'src/router';
 import { useAuthStore } from 'src/stores/authStore';
 
 import type { FilterQueryData } from 'src/types/filter-data';
@@ -16,11 +15,9 @@ const service = axios.create({
   timeout: 10000
 });
 
+// A session that cannot be refreshed ends at the sign-in screen, whatever page is open.
 const shouldReturnToSignInView = () => {
-  const { path } = Router.currentRoute.value;
-  if (['/signin', '/signup', '/forgotpassword', '/contact'].includes(path)) {
-    useAuthStore().logout();
-  }
+  useAuthStore().logout();
 };
 
 service.interceptors.request.use(
