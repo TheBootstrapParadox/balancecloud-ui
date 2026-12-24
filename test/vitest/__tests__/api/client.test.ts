@@ -13,6 +13,7 @@ import {
 import api from 'src/api/index';
 import Router from 'src/router';
 import { useAuthStore } from 'src/stores/authStore';
+import { useUserStore } from 'src/stores/userStore';
 
 vi.mock('src/ui/dialog', async () => (await import('../../helpers/ui-api')).dialogMock());
 vi.mock('src/ui/loadingBar', async () => (await import('../../helpers/ui-api')).loadingBarMock());
@@ -284,6 +285,102 @@ describe('expired access token (401)', () => {
     expect(response.data).toEqual({ id: 'u1' });
     expect(refresh).not.toHaveBeenCalled();
     expect(requests.filter((r) => r.method === 'POST')).toHaveLength(0);
+  });
+
+  it('discards a refresh that finishes after sign-out', async () => {
+    const auth = signedIn();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    server.use(http.post(`${HOST}/oauth/token`, async () => {
+      await gate;
+      return HttpResponse.json(tokens);
+    }));
+
+    const refreshing = auth.refreshOauthToken();
+    await auth.logout();
+    release();
+
+    await expect(refreshing).rejects.toThrow();
+    expect(auth.accessToken).toBeNull();
+    expect(auth.refreshToken).toBeNull();
+  });
+
+  it('starts a new refresh after sign-out instead of joining the old one', async () => {
+    const auth = signedIn();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    let posts = 0;
+    server.use(http.post(`${HOST}/oauth/token`, async () => {
+      posts += 1;
+      if (posts === 1) await gate;
+      return HttpResponse.json(tokens);
+    }));
+
+    auth.refreshOauthToken().catch(() => {});
+    await vi.waitFor(() => expect(posts).toBe(1));
+    await auth.logout();
+    release();
+    auth.refreshToken = 'new-refresh';
+    await auth.refreshOauthToken();
+
+    expect(posts).toBe(2);
+    expect(auth.accessToken).toBe('new-token');
+  });
+
+  it('does not let a refresh that finishes during a sign-in overwrite the new session', async () => {
+    const auth = signedIn();
+    vi.spyOn(useUserStore(), 'getCurrentUser').mockResolvedValue();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    server.use(http.post(`${HOST}/oauth/token`, async () => {
+      await gate;
+      return HttpResponse.json(tokens);
+    }));
+    reply('post', 'authenticate', { accessToken: 'signed-in-token' });
+
+    const refreshing = auth.refreshOauthToken().catch(() => {});
+    await auth.authenticate('provider-token');
+    release();
+    await refreshing;
+
+    expect(auth.accessToken).toBe('signed-in-token');
+  });
+
+  it('stops the refresh countdown on sign-out', async () => {
+    const auth = signedIn();
+    auth.timeoutCountdown = setTimeout(() => {}, 60_000);
+
+    await auth.logout();
+
+    expect(auth.timeoutCountdown).toBeNull();
+  });
+
+  it('rejects a request sent before a sign-out instead of retrying it with the next session token', async () => {
+    const auth = signedIn();
+    let seen!: () => void;
+    const sent = new Promise<void>((resolve) => { seen = resolve; });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    server.use(http.get(`${BASE}/me`, async ({ request }) => {
+      if (request.headers.get('authorization') === 'Bearer old-token') {
+        seen();
+        await gate;
+        return HttpResponse.json({}, { status: 401 });
+      }
+      return HttpResponse.json({ id: 'other' });
+    }));
+    vi.spyOn(useUserStore(), 'getCurrentUser').mockResolvedValue();
+    reply('post', 'authenticate', { accessToken: 'other-user-token' });
+
+    const pending = api.get('/me');
+    await sent;
+    await auth.logout();
+    await auth.authenticate('provider-token');
+    auth.refreshToken = 'other-refresh';
+    release();
+
+    await expect(pending).rejects.toThrow();
+    expect(requests.some((r) => r.url.pathname === '/oauth/token')).toBe(false);
   });
 
   // BAL-8: Passport answers an expired or revoked refresh token with 401.

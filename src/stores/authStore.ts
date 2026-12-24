@@ -21,6 +21,13 @@ export class RefreshRefusedError extends RangeError {}
 // One refresh at a time: requests that fail together share it.
 let inFlightRefresh: Promise<void> | null = null;
 
+// Bumped on every sign-in and sign-out. Work that started in an older session
+// must not write tokens into, or be retried in, a newer one.
+let sessionGeneration = 0;
+export const currentSessionGeneration = () => sessionGeneration;
+
+class SessionChangedError extends Error {}
+
 async function requestOauthToken(tokenRequestData: Record<string, string>, refresh = false) {
   try {
     const { data } = await api.post(
@@ -115,6 +122,7 @@ export const useAuthStore = defineStore('auth', {
 
     async getOauthToken(credentials: { username: string; password: string }) {
       const { username, password } = credentials;
+      sessionGeneration += 1;
       const data = await requestOauthToken({
         client_id: import.meta.env.VITE_CLIENT_ID,
         grant_type: 'password',
@@ -130,17 +138,23 @@ export const useAuthStore = defineStore('auth', {
 
     refreshOauthToken() {
       if (!inFlightRefresh) {
-        inFlightRefresh = (async () => {
+        const generation = sessionGeneration;
+        const refresh: Promise<void> = (async () => {
           const data = await requestOauthToken({
             grant_type: 'refresh_token',
             refresh_token: this.refreshToken,
             client_id: import.meta.env.VITE_CLIENT_ID,
             scope: SCOPE
           }, true);
+          if (generation !== sessionGeneration) {
+            // Signed out or in again while this was in flight: drop the old tokens.
+            throw new SessionChangedError('The session changed during the refresh.');
+          }
           await this.setAuthTokens(data);
         })().finally(() => {
-          inFlightRefresh = null;
+          if (inFlightRefresh === refresh) inFlightRefresh = null;
         });
+        inFlightRefresh = refresh;
       }
       return inFlightRefresh;
     },
@@ -172,6 +186,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async authenticate(accessToken: string) {
+      sessionGeneration += 1;
       try {
         const { data } = await api.post('/authenticate', {
           token: accessToken
@@ -205,6 +220,9 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async logout() {
+      sessionGeneration += 1;
+      inFlightRefresh = null;
+      this.pauseCountdownExpiry();
       this.accessToken = null;
       this.refreshToken = null;
       useUserStore().user = null;

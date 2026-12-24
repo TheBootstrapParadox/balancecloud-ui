@@ -6,7 +6,7 @@ import type {
 } from 'axios';
 import { Dialog } from 'src/ui/dialog';
 import { LoadingBar } from 'src/ui/loadingBar';
-import { useAuthStore, RefreshRefusedError } from 'src/stores/authStore';
+import { useAuthStore, RefreshRefusedError, currentSessionGeneration } from 'src/stores/authStore';
 
 import type { FilterQueryData } from 'src/types/filter-data';
 
@@ -23,6 +23,7 @@ const shouldReturnToSignInView = () => {
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig<unknown>) => {
     LoadingBar.start();
+    (config as RetriableRequestConfig).sessionGeneration = currentSessionGeneration();
     const { accessToken } = useAuthStore();
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
@@ -40,7 +41,7 @@ service.interceptors.request.use(
 
 // A 401 from the token endpoint means the refresh token itself was refused.
 // Those requests must not go through the refresh logic again.
-type RetriableRequestConfig = InternalAxiosRequestConfig & { retried?: boolean };
+type RetriableRequestConfig = InternalAxiosRequestConfig & { retried?: boolean; sessionGeneration?: number };
 
 const isTokenRequest = (config?: InternalAxiosRequestConfig) =>
   config?.url?.endsWith('/oauth/token') ?? false;
@@ -71,6 +72,10 @@ service.interceptors.response.use(
       const originalRequest = error.config as RetriableRequestConfig;
       if (originalRequest.retried) {
         // The new token was refused too. Reject; only a refused refresh signs out.
+        throw error;
+      }
+      if (originalRequest.sessionGeneration !== currentSessionGeneration()) {
+        // Sent in an earlier session: never replay it with the current session's token.
         throw error;
       }
       if (!authStore.refreshToken) {
