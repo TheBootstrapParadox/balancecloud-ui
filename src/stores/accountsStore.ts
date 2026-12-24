@@ -4,11 +4,16 @@ import api from 'src/api/index';
 import { db } from 'src/services/localDb';
 import { enqueue } from 'src/services/syncQueue';
 import { readOwnedCache, writeOwnedCache } from 'src/services/ownedCache';
+import { sessionScope } from 'src/services/session';
 import { FilterQueryData } from 'src/types/filter-data';
 import { Account, Transaction, Uuid } from 'src/types/models';
 import { uuid4 } from 'src/utils/random';
 import { useSyncStore } from './syncStore';
-import { useAuthStore, currentSessionEpoch } from './authStore';
+import { useAuthStore } from './authStore';
+
+// Every store action follows one rule (see services/session.ts): the scope is taken when the
+// action starts, and `scope.live()` is checked after each await, before state is written or a
+// change is sent. An ended session never reaches the screen or the server, and its changes stay queued.
 
 export const useAccountsStore = defineStore('accounts', {
   state: () => ({
@@ -58,12 +63,10 @@ export const useAccountsStore = defineStore('accounts', {
 
     async getAccounts(forceUpdate = false) {
       this.loadFailed = false;
-      const epoch = currentSessionEpoch();
-      const owner = useAuthStore().sessionUserId;
+      const scope = sessionScope(useAuthStore().sessionUserId);
       // Load from IndexedDB immediately so the UI has data right away
-      const localAccounts = await readOwnedCache(owner, ['accounts'], () => db.accounts.toArray(), []);
-      // The session ended while the cache was read: its accounts are not stored here.
-      if (epoch !== currentSessionEpoch()) return this.accounts;
+      const localAccounts = await readOwnedCache(scope, ['accounts'], () => db.accounts.toArray(), []);
+      if (!scope.live()) return this.accounts;
       if (localAccounts.length > 0 && !forceUpdate) {
         this.accounts = localAccounts;
       }
@@ -93,7 +96,8 @@ export const useAccountsStore = defineStore('accounts', {
         });
 
         // Persist to IndexedDB, only into the cache of the user who asked
-        await writeOwnedCache(owner, ['accounts'], () => db.accounts.bulkPut(accounts));
+        await writeOwnedCache(scope, ['accounts'], () => db.accounts.bulkPut(accounts));
+        if (!scope.live()) return this.accounts;
 
         this.accounts = accounts;
         this.lastUpdate = new Date();
@@ -110,8 +114,10 @@ export const useAccountsStore = defineStore('accounts', {
     },
 
     async getAccountBalance(accountId: Uuid) {
+      const scope = sessionScope(useAuthStore().sessionUserId);
       const response = await api.getAccountBalance(accountId);
       const { data } = response;
+      if (!scope.live()) return data;
       const account = this.accounts.find((a) => a.id === data.accountId);
       if (account) {
         account.balance = data;
@@ -122,14 +128,13 @@ export const useAccountsStore = defineStore('accounts', {
     async getAccountTransactions(
       { accountId, params }: { accountId: Uuid; params: FilterQueryData }
     ) {
-      const epoch = currentSessionEpoch();
-      const owner = useAuthStore().sessionUserId;
+      const scope = sessionScope(useAuthStore().sessionUserId);
       // Load cached transactions from IndexedDB first
-      const localTransactions = await readOwnedCache(owner, ['transactions'], () => db.transactions
+      const localTransactions = await readOwnedCache(scope, ['transactions'], () => db.transactions
         .where('accountId')
         .equals(accountId)
         .toArray(), []);
-      if (epoch !== currentSessionEpoch()) return { accountId, transactions: [], count: 0 };
+      if (!scope.live()) return { accountId, transactions: [], count: 0 };
       if (localTransactions.length > 0) {
         this.saveTransactionsList(accountId, localTransactions);
       }
@@ -142,9 +147,10 @@ export const useAccountsStore = defineStore('accounts', {
         const count = transactions.length;
 
         // Persist to IndexedDB, only into the cache of the user who asked
-        await writeOwnedCache(owner, ['transactions'], () => db.transactions.bulkPut(
+        await writeOwnedCache(scope, ['transactions'], () => db.transactions.bulkPut(
           transactions.map((t) => ({ ...t, accountId }))
         ));
+        if (!scope.live()) return { accountId, transactions: [], count: 0 };
 
         this.saveTransactionsList(accountId, transactions);
         this.lastUpdate = new Date();
@@ -161,111 +167,115 @@ export const useAccountsStore = defineStore('accounts', {
 
     async createTransaction(transaction: Transaction) {
       // The user who makes the change owns it, whatever happens while the request is in flight.
-      const owner = useAuthStore().sessionUserId ?? undefined;
+      const scope = sessionScope(useAuthStore().sessionUserId);
       // A plain copy: notes may be a Vue proxy, which IndexedDB cannot store.
       const t: Transaction = { ...JSON.parse(JSON.stringify(transaction)), id: transaction.id || uuid4() };
+      const syncStore = useSyncStore();
 
       // Optimistically persist to IndexedDB and store state
-      await writeOwnedCache(owner, ['transactions'], () => db.transactions.put({ ...t, accountId: t.accountId }));
+      await writeOwnedCache(scope, ['transactions'], () => db.transactions.put({ ...t, accountId: t.accountId }));
+      if (!scope.live() || !syncStore.isOnline) {
+        // The session ended, or the device is offline: the change waits for its user.
+        await enqueue({ method: 'POST', url: '/transactions', body: t }, scope.owner);
+        syncStore.updatePendingOpsCount();
+        if (scope.live()) this.upsertTransaction(t.accountId, t);
+        return t;
+      }
       this.upsertTransaction(t.accountId, t);
 
-      const syncStore = useSyncStore();
-      if (syncStore.isOnline) {
-        try {
-          const { data } = await api.post('/transactions', t);
-          const serverTx = { ...data, accountId: t.accountId };
-          // If the server assigned a different id, remove the temp record
-          if (data.id !== t.id) {
-            await writeOwnedCache(owner, ['transactions'], () => db.transactions.delete(t.id));
-            this.removeTransactionFromState(t.accountId, t.id);
-          }
-          await writeOwnedCache(owner, ['transactions'], () => db.transactions.put(serverTx));
-          this.upsertTransaction(t.accountId, serverTx);
-          return data;
-        } catch (e) {
-          if (!(e as AxiosError).response) {
-            // Network failure: enqueue for later sync
-            await enqueue({ method: 'POST', url: '/transactions', body: t }, owner);
-            syncStore.updatePendingOpsCount();
-          } else {
-            // Server-side validation error: revert optimistic write
-            await writeOwnedCache(owner, ['transactions'], () => db.transactions.delete(t.id));
-            this.removeTransactionFromState(t.accountId, t.id);
-            throw e;
-          }
+      try {
+        const { data } = await api.post('/transactions', t);
+        const serverTx = { ...data, accountId: t.accountId };
+        // If the server assigned a different id, remove the temp record
+        if (data.id !== t.id) {
+          await writeOwnedCache(scope, ['transactions'], () => db.transactions.delete(t.id));
+          if (scope.live()) this.removeTransactionFromState(t.accountId, t.id);
         }
-      } else {
-        await enqueue({ method: 'POST', url: '/transactions', body: t }, owner);
-        syncStore.updatePendingOpsCount();
+        await writeOwnedCache(scope, ['transactions'], () => db.transactions.put(serverTx));
+        if (scope.live()) this.upsertTransaction(t.accountId, serverTx);
+        return data;
+      } catch (e) {
+        if (!(e as AxiosError).response) {
+          // Network failure: enqueue for later sync
+          await enqueue({ method: 'POST', url: '/transactions', body: t }, scope.owner);
+          syncStore.updatePendingOpsCount();
+        } else {
+          // Server-side validation error: revert optimistic write
+          await writeOwnedCache(scope, ['transactions'], () => db.transactions.delete(t.id));
+          if (scope.live()) this.removeTransactionFromState(t.accountId, t.id);
+          throw e;
+        }
       }
       return t;
     },
 
     async updateTransaction(transaction: Transaction) {
-      const owner = useAuthStore().sessionUserId ?? undefined;
+      const scope = sessionScope(useAuthStore().sessionUserId);
       // A plain copy: notes may be a Vue proxy, which IndexedDB cannot store.
       const t: Transaction = JSON.parse(JSON.stringify(transaction));
-      const original = await readOwnedCache(owner, ['transactions'], () => db.transactions.get(t.id), undefined);
+      const original = await readOwnedCache(scope, ['transactions'], () => db.transactions.get(t.id), undefined);
 
       // Optimistically update locally
-      await writeOwnedCache(owner, ['transactions'], () => db.transactions.put({ ...t, accountId: t.accountId }));
+      await writeOwnedCache(scope, ['transactions'], () => db.transactions.put({ ...t, accountId: t.accountId }));
+      const syncStore = useSyncStore();
+      if (!scope.live() || !syncStore.isOnline) {
+        await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t }, scope.owner);
+        syncStore.updatePendingOpsCount();
+        if (scope.live()) this.upsertTransaction(t.accountId, t);
+        return t;
+      }
       this.upsertTransaction(t.accountId, t);
 
-      const syncStore = useSyncStore();
-      if (syncStore.isOnline) {
-        try {
-          await api.put(`/transactions/${t.id}`, t);
-          return t;
-        } catch (e) {
-          if (!(e as AxiosError).response) {
-            // Network failure: enqueue for later sync
-            await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t }, owner);
-            syncStore.updatePendingOpsCount();
-          } else {
-            // Server-side error: revert
-            if (original) {
-              await writeOwnedCache(owner, ['transactions'], () => db.transactions.put(original));
-              this.upsertTransaction(t.accountId, original);
-            }
-            throw e;
+      try {
+        await api.put(`/transactions/${t.id}`, t);
+        return t;
+      } catch (e) {
+        if (!(e as AxiosError).response) {
+          // Network failure: enqueue for later sync
+          await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t }, scope.owner);
+          syncStore.updatePendingOpsCount();
+        } else {
+          // Server-side error: revert
+          if (original) {
+            await writeOwnedCache(scope, ['transactions'], () => db.transactions.put(original));
+            if (scope.live()) this.upsertTransaction(t.accountId, original);
           }
+          throw e;
         }
-      } else {
-        await enqueue({ method: 'PUT', url: `/transactions/${t.id}`, body: t }, owner);
-        syncStore.updatePendingOpsCount();
       }
       return t;
     },
 
     async deleteTransaction({ accountId, transactionId }: { accountId: Uuid; transactionId: Uuid }) {
-      const owner = useAuthStore().sessionUserId ?? undefined;
-      const original = await readOwnedCache(owner, ['transactions'], () => db.transactions.get(transactionId), undefined);
+      const scope = sessionScope(useAuthStore().sessionUserId);
+      const original = await readOwnedCache(scope, ['transactions'], () => db.transactions.get(transactionId), undefined);
 
       // Optimistically remove locally
-      await writeOwnedCache(owner, ['transactions'], () => db.transactions.delete(transactionId));
+      await writeOwnedCache(scope, ['transactions'], () => db.transactions.delete(transactionId));
+      const syncStore = useSyncStore();
+      if (!scope.live() || !syncStore.isOnline) {
+        await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` }, scope.owner);
+        syncStore.updatePendingOpsCount();
+        if (scope.live()) this.removeTransactionFromState(accountId, transactionId);
+        return;
+      }
       this.removeTransactionFromState(accountId, transactionId);
 
-      const syncStore = useSyncStore();
-      if (syncStore.isOnline) {
-        try {
-          await api.delete(`/transactions/${transactionId}`);
-        } catch (e) {
-          if (!(e as AxiosError).response) {
-            // Network failure: enqueue for later sync
-            await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` }, owner);
-            syncStore.updatePendingOpsCount();
-          } else {
-            // Server-side error: revert
-            if (original) {
-              await writeOwnedCache(owner, ['transactions'], () => db.transactions.put(original));
-              this.upsertTransaction(accountId, original);
-            }
-            throw e;
+      try {
+        await api.delete(`/transactions/${transactionId}`);
+      } catch (e) {
+        if (!(e as AxiosError).response) {
+          // Network failure: enqueue for later sync
+          await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` }, scope.owner);
+          syncStore.updatePendingOpsCount();
+        } else {
+          // Server-side error: revert
+          if (original) {
+            await writeOwnedCache(scope, ['transactions'], () => db.transactions.put(original));
+            if (scope.live()) this.upsertTransaction(accountId, original);
           }
+          throw e;
         }
-      } else {
-        await enqueue({ method: 'DELETE', url: `/transactions/${transactionId}` }, owner);
-        syncStore.updatePendingOpsCount();
       }
     }
   }

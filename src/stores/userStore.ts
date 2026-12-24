@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { currentSessionEpoch } from 'src/services/session';
 import type { AxiosError } from 'axios';
 import type { ErrorResponse } from 'src/types/interfaces';
 import type { User, Uuid } from 'src/types/models';
@@ -8,7 +9,7 @@ import Router from 'src/router';
 import { hex } from 'src/utils/random';
 import { enqueue } from 'src/services/syncQueue';
 import { cacheBelongsTo } from 'src/services/ownedCache';
-import { useAuthStore, currentSessionEpoch, SessionEndedError } from './authStore';
+import { useAuthStore, SessionEndedError } from './authStore';
 import { useSyncStore } from './syncStore';
 import { useSettingsStore } from './settingsStore';
 import { useTransactionsStore } from './transactionsStore';

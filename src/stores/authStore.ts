@@ -7,6 +7,7 @@ import parseJwt from 'src/utils/jwt';
 import type { ErrorResponse } from 'src/types/interfaces';
 import { db } from 'src/services/localDb';
 import { CACHE_OWNER } from 'src/services/ownedCache';
+import { currentSessionEpoch, endSessionEpoch } from 'src/services/session';
 import { useUserStore } from './userStore';
 import { useAccountsStore } from './accountsStore';
 import { useTransactionsStore } from './transactionsStore';
@@ -32,15 +33,13 @@ let inFlightRefresh: Promise<void> | null = null;
 // Bumped when a session ends (sign-out, refused refresh, another tab's sign-out or switch)
 // and when a sign-in starts. A same-user token refresh does not bump it, so its
 // in-flight requests are still accepted. Every request is tagged with the epoch it was sent in.
-let sessionEpoch = 0;
-export const currentSessionEpoch = () => sessionEpoch;
 
 // TOKEN VERSION. Bumped each time tokens are installed. A refresh that started before an
 // install (such as a sign-in) must not write its tokens over the newer ones.
 let tokenVersion = 0;
 
 function endSession() {
-  sessionEpoch += 1;
+  endSessionEpoch();
   inFlightRefresh = null;
 }
 
@@ -177,7 +176,7 @@ export const useAuthStore = defineStore('auth', {
       this.accessToken = null;
       this.refreshToken = null;
       this.expiresIn = null;
-      const epoch = sessionEpoch;
+      const epoch = currentSessionEpoch();
       this.sessionUserId = null;
       const data = await requestOauthToken({
         client_id: import.meta.env.VITE_CLIENT_ID,
@@ -194,7 +193,7 @@ export const useAuthStore = defineStore('auth', {
 
     refreshOauthToken() {
       if (!inFlightRefresh) {
-        const epoch = sessionEpoch;
+        const epoch = currentSessionEpoch();
         const version = tokenVersion;
         const refresh: Promise<void> = (async () => {
           const data = await requestOauthToken({
@@ -203,7 +202,7 @@ export const useAuthStore = defineStore('auth', {
             client_id: import.meta.env.VITE_CLIENT_ID,
             scope: SCOPE
           }, true);
-          if (epoch !== sessionEpoch || version !== tokenVersion) {
+          if (epoch !== currentSessionEpoch() || version !== tokenVersion) {
             // The session ended, or other tokens were installed, while this was in flight.
             throw new SessionEndedError('The session changed during the refresh.');
           }
@@ -218,12 +217,12 @@ export const useAuthStore = defineStore('auth', {
 
     async setAuthTokens(
       data: { accessToken: string; refreshToken: string; expiresIn: number },
-      epoch: number = sessionEpoch
+      epoch: number = currentSessionEpoch()
     ) {
       if (!data) {
         throw new Error('An unexpected error occurred after sign-in.');
       }
-      if (epoch !== sessionEpoch) {
+      if (epoch !== currentSessionEpoch()) {
         throw new SessionEndedError('The session changed before the tokens were saved.');
       }
       if (this.sessionUserId) {
@@ -256,7 +255,7 @@ export const useAuthStore = defineStore('auth', {
       // Persist tokens to IndexedDB (primary); localStorage is the migration fallback.
       await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
       await db.keyValue.put({ key: 'refreshToken', value: data.refreshToken });
-      if (epoch !== sessionEpoch || installed !== tokenVersion) {
+      if (epoch !== currentSessionEpoch() || installed !== tokenVersion) {
         // The session ended while the tokens were being saved: remove what was just written.
         await db.keyValue.delete('accessToken');
         await db.keyValue.delete('refreshToken');
@@ -285,11 +284,11 @@ export const useAuthStore = defineStore('auth', {
      * Queued changes are never removed here: they belong to the user who made them.
      */
     async claimCache(userId: string | null) {
-      const epoch = sessionEpoch;
+      const epoch = currentSessionEpoch();
       const owner = (await db.keyValue.get(CACHE_OWNER))?.value ?? null;
       if (userId && owner === userId) return;
       await this.purgeUserData();
-      if (userId && epoch === sessionEpoch) {
+      if (userId && epoch === currentSessionEpoch()) {
         // Set after the purge. Writes for the previous owner are refused while the owner differs.
         await db.keyValue.put({ key: CACHE_OWNER, value: userId });
       }
@@ -338,7 +337,7 @@ export const useAuthStore = defineStore('auth', {
       this.accessToken = null;
       this.refreshToken = null;
       this.expiresIn = null;
-      const epoch = sessionEpoch;
+      const epoch = currentSessionEpoch();
       this.sessionUserId = null;
       try {
         const { data } = await api.post('/authenticate', {
@@ -349,7 +348,7 @@ export const useAuthStore = defineStore('auth', {
             'An unexpected error occurred during authentication.'
           );
         }
-        if (epoch !== sessionEpoch) {
+        if (epoch !== currentSessionEpoch()) {
           throw new SessionEndedError('The session changed during authentication.');
         }
         tokenVersion += 1;
@@ -357,7 +356,7 @@ export const useAuthStore = defineStore('auth', {
         Storage.set('accessToken', data.accessToken);
         this.accessToken = data.accessToken;
         await db.keyValue.put({ key: 'accessToken', value: data.accessToken });
-        if (epoch !== sessionEpoch || installed !== tokenVersion) {
+        if (epoch !== currentSessionEpoch() || installed !== tokenVersion) {
           await db.keyValue.delete('accessToken');
           throw new SessionEndedError('The session changed while the token was saved.');
         }

@@ -21,6 +21,7 @@ import { useSettingsStore } from 'src/stores/settingsStore';
 import { useSyncStore } from 'src/stores/syncStore';
 import { useAppStore } from 'src/stores/appStore';
 import { useUserStore } from 'src/stores/userStore';
+import { useTransactionsStore } from 'src/stores/transactionsStore';
 
 vi.mock('src/ui/dark', async () => (await import('../../helpers/ui-api')).darkMock());
 vi.mock('src/ui/dialog', async () => (await import('../../helpers/ui-api')).dialogMock());
@@ -433,5 +434,84 @@ describe('sign-in start, owned writes and identity (BAL-51 review)', () => {
 
     expect(accounts).toEqual([]);
     expect(useAccountsStore().accounts).toEqual([]);
+  });
+});
+
+describe('state after a session ends during a cache write (BAL-51 review)', () => {
+  // Holds the n-th cache transaction until the test lets it start, so the session can end while
+  // the store waits for its cache write. (Holding inside the IndexedDB transaction would end it.)
+  function holdTransaction(n: number) {
+    const original = db.transaction.bind(db) as (...args: unknown[]) => Promise<unknown>;
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    let reached!: () => void;
+    const atWrite = new Promise<void>((resolve) => { reached = resolve; });
+    let calls = 0;
+    vi.spyOn(db, 'transaction').mockImplementation((async (...args: unknown[]) => {
+      calls += 1;
+      if (calls === n) {
+        reached();
+        await held;
+      }
+      return original(...args);
+    }) as never);
+    return { atWrite, release };
+  }
+
+  it('getAccounts does not set the accounts of a session that ended during the cache write', async () => {
+    await signedInAs('u1');
+    reply('get', 'accounts', [account('a1')]);
+    const write = holdTransaction(2);
+
+    const loading = useAccountsStore().getAccounts(true);
+    await write.atWrite;
+    await useAuthStore().logout();
+    write.release();
+    await loading;
+
+    expect(useAccountsStore().accounts).toEqual([]);
+  });
+
+  it('getAccountTransactions does not set transactions of a session that ended during the cache write', async () => {
+    await signedInAs('u1');
+    reply('get', 'accounts/a1/transactions', [{ id: 't1', accountId: 'a1' }]);
+    const write = holdTransaction(2);
+
+    const loading = useAccountsStore().getAccountTransactions({ accountId: 'a1', params: {} as never });
+    await write.atWrite;
+    await useAuthStore().logout();
+    write.release();
+    await loading;
+
+    expect(useAccountsStore().transactionsByAccount).toEqual([]);
+  });
+
+  it('createTransaction keeps the change queued for its user and sends nothing when the session ended during the optimistic write', async () => {
+    await signedInAs('u1');
+    const write = holdTransaction(1);
+
+    const creating = useAccountsStore().createTransaction({ id: 't7', accountId: 'a1', amount: 5 } as never);
+    await write.atWrite;
+    await useAuthStore().logout();
+    write.release();
+    await creating;
+
+    expect(useAccountsStore().transactionsByAccount).toEqual([]);
+    expect(sent().filter((r) => r === 'POST /transactions')).toEqual([]);
+    expect(await getPendingOps('u1')).toHaveLength(1);
+  });
+
+  it('fetchTransactionNames does not set names of a session that ended during the cache write', async () => {
+    await signedInAs('u1');
+    reply('get', 'transaction-names', [{ id: 'n1', name: 'Rent' }]);
+    const write = holdTransaction(1);
+
+    const loading = useTransactionsStore().fetchTransactionNames();
+    await write.atWrite;
+    await useAuthStore().logout();
+    write.release();
+    await loading;
+
+    expect(useTransactionsStore().transactionNames).toEqual([]);
   });
 });

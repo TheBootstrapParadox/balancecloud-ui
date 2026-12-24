@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia';
+import { currentSessionEpoch } from 'src/services/session';
 import type { PendingOperation } from 'src/services/localDb';
 import api from 'src/api/index';
 import {
   getPendingOps, removePendingOp, getPendingCount, isTemporaryFailure, markRefused, clearRefused, recordKey, refusalStatus
 } from 'src/services/syncQueue';
-import { useAuthStore, currentSessionEpoch } from './authStore';
+import { useAuthStore } from './authStore';
 import { useSettingsStore } from './settingsStore';
 import { useTransactionsStore } from './transactionsStore';
 import { useAccountsStore } from './accountsStore';

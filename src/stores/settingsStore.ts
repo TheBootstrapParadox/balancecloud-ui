@@ -6,8 +6,9 @@ import Storage from 'src/utils/storage';
 import { db } from 'src/services/localDb';
 import { enqueue } from 'src/services/syncQueue';
 import { readOwnedCache, writeOwnedCache } from 'src/services/ownedCache';
+import { sessionScope } from 'src/services/session';
 import { useSyncStore } from './syncStore';
-import { useAuthStore, currentSessionEpoch } from './authStore';
+import { useAuthStore } from './authStore';
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
@@ -32,10 +33,9 @@ export const useSettingsStore = defineStore('settings', {
 
     async fetchSettings(force = false) {
       let data: Record<string, unknown> | undefined;
-      const epoch = currentSessionEpoch();
-      const owner = useAuthStore().sessionUserId;
+      const scope = sessionScope(useAuthStore().sessionUserId);
       // The cached settings, only while the cache belongs to the session's user.
-      const readCache = () => readOwnedCache(owner, ['keyValue'], async () => {
+      const readCache = () => readOwnedCache(scope, ['keyValue'], async () => {
         const entry = await db.keyValue.get('settings');
         if (entry) return entry.value as Record<string, unknown>;
         return Storage.has('settings') ? Storage.getJSON('settings') as Record<string, unknown> : undefined;
@@ -44,7 +44,7 @@ export const useSettingsStore = defineStore('settings', {
       if (!force) {
         data = await readCache();
         // The session ended while the cache was read: these settings are not applied.
-        if (epoch !== currentSessionEpoch()) return {};
+        if (!scope.live()) return {};
       }
 
       if (!data) {
@@ -52,11 +52,13 @@ export const useSettingsStore = defineStore('settings', {
           const response = await api.get('/settings');
           data = response.data;
         } catch (e) {
-          if (epoch !== currentSessionEpoch()) return {};
+          if (!scope.live()) return {};
           data = await readCache();
+          if (!scope.live()) return {};
           if (!data) throw e;
         }
       }
+      if (!scope.live()) return {};
 
       for (const key in data) {
         if (Object.prototype.hasOwnProperty.call(data, key)) {
@@ -68,7 +70,7 @@ export const useSettingsStore = defineStore('settings', {
         }
       }
 
-      await writeOwnedCache(owner, ['keyValue'], () => db.keyValue.put({
+      await writeOwnedCache(scope, ['keyValue'], () => db.keyValue.put({
         key: 'settings',
         value: JSON.parse(JSON.stringify(this.settings))
       }));
@@ -78,27 +80,27 @@ export const useSettingsStore = defineStore('settings', {
 
     async saveSetting(key: string, value: unknown) {
       // The user who makes the change owns it, whatever happens while the request is in flight.
-      const owner = useAuthStore().sessionUserId ?? undefined;
+      const scope = sessionScope(useAuthStore().sessionUserId);
       this.settings[key] = value;
-      await writeOwnedCache(owner, ['keyValue'], () => db.keyValue.put({
+      await writeOwnedCache(scope, ['keyValue'], () => db.keyValue.put({
         key: 'settings',
         value: { ...this.settings, [key]: value }
       }));
 
       const syncStore = useSyncStore();
-      if (syncStore.isOnline) {
+      if (scope.live() && syncStore.isOnline) {
         try {
           await api.post(`/settings/${key}`, { value });
         } catch (e) {
           if (!(e as AxiosError).response) {
-            await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } }, owner);
+            await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } }, scope.owner);
             syncStore.updatePendingOpsCount();
           } else {
             throw e;
           }
         }
       } else {
-        await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } }, owner);
+        await enqueue({ method: 'POST', url: `/settings/${key}`, body: { value } }, scope.owner);
         syncStore.updatePendingOpsCount();
       }
     },

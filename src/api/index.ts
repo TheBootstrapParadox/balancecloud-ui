@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { currentSessionEpoch } from 'src/services/session';
 import type {
   InternalAxiosRequestConfig,
   AxiosResponse,
@@ -6,9 +7,7 @@ import type {
 } from 'axios';
 import { Dialog } from 'src/ui/dialog';
 import { LoadingBar } from 'src/ui/loadingBar';
-import {
-  useAuthStore, RefreshRefusedError, SessionEndedError, currentSessionEpoch
-} from 'src/stores/authStore';
+import { useAuthStore, RefreshRefusedError, SessionEndedError } from 'src/stores/authStore';
 
 import type { FilterQueryData } from 'src/types/filter-data';
 
