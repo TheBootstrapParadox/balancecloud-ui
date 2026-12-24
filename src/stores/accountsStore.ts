@@ -147,7 +147,8 @@ export const useAccountsStore = defineStore('accounts', {
     },
 
     async createTransaction(transaction: Transaction) {
-      const t = { ...transaction, id: transaction.id || uuid4() };
+      // A plain copy: notes may be a Vue proxy, which IndexedDB cannot store.
+      const t: Transaction = { ...JSON.parse(JSON.stringify(transaction)), id: transaction.id || uuid4() };
 
       // Optimistically persist to IndexedDB and store state
       await db.transactions.put({ ...t, accountId: t.accountId });
@@ -186,7 +187,8 @@ export const useAccountsStore = defineStore('accounts', {
     },
 
     async updateTransaction(transaction: Transaction) {
-      const t = { ...transaction };
+      // A plain copy: notes may be a Vue proxy, which IndexedDB cannot store.
+      const t: Transaction = JSON.parse(JSON.stringify(transaction));
       const original = await db.transactions.get(t.id);
 
       // Optimistically update locally

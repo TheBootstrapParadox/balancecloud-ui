@@ -389,7 +389,7 @@ describe('Account transactions', () => {
     // with a nested notes object, which IndexedDB cannot store, so the save throws, the error is
     // swallowed, and no request is sent. Confirm in a browser before fixing.
     // Ticket: BAL-16
-    it.fails('KNOWN DEFECT: clearing a transaction that has a note sends the change', async () => {
+    it('clearing a transaction that has a note sends the change', async () => {
       reply('put', 'transactions/t-1', makeTransaction({ cleared: true }));
       const { wrapper } = await mountTransactions({ transactions: [makeTransaction()] });
       await completeSwipe(wrapper, 'transaction-t-1', 'left');

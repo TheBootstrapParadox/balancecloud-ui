@@ -215,7 +215,7 @@ describe('SingleTransaction', () => {
   });
 
   // Ticket: BAL-16
-  it.fails('saves an edited transaction that already has a note', async () => {
+  it('saves an edited transaction that already has a note', async () => {
     // KNOWN DEFECT: state.transaction.notes is a Vue reactive proxy, and the
     // save spreads it into the object written to IndexedDB, which cannot clone
     // proxies (DataCloneError). The user sees the generic request error and the
