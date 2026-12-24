@@ -95,6 +95,7 @@ onMounted(() => {
                   <div class="col">
                     <q-input
                       v-model="form.username"
+                      data-testid="username"
                       name="username"
                       dense
                       required
@@ -108,6 +109,7 @@ onMounted(() => {
                     />
                     <input-password
                       v-model="form.password"
+                      data-testid="password"
                       name="password"
                       dense
                       class="form-control"
@@ -169,6 +171,7 @@ onMounted(() => {
                     </p>
                     <q-input
                       v-model="form.name"
+                      data-testid="name"
                       name="name"
                       autocomplete="first-name"
                       class="form-control"
@@ -181,6 +184,7 @@ onMounted(() => {
 
                     <q-input
                       v-model="form.email"
+                      data-testid="email"
                       name="email"
                       required
                       autocomplete="email"

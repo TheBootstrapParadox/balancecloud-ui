@@ -157,6 +157,7 @@ initialize();
                     <div class="col">
                       <q-input
                         v-model="form.username"
+                        data-testid="username"
                         dense
                         class="form-control"
                         type="text"
@@ -168,6 +169,7 @@ initialize();
                       />
                       <input-password
                         v-model="form.password"
+                        data-testid="password"
                         dense
                         class="form-control"
                         autocomplete="current-password"
@@ -242,7 +244,7 @@ initialize();
                   </div>
                 </form>
               </section>
-              <section v-else>
+              <section v-else data-testid="sign-in-loading">
                 <q-linear-progress indeterminate size="md" color="primary" />
               </section>
             </div>

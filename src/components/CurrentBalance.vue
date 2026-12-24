@@ -78,6 +78,7 @@ const doHandleSwipe = (e: QuasarSwipeEvent) => {
         <div class="col-1">
           <q-icon
             v-if="showAccountNavigation"
+            data-testid="balance-previous"
             class="chevy previous cursor-pointer"
             name="chevron_left"
             size="sm"
@@ -116,6 +117,7 @@ const doHandleSwipe = (e: QuasarSwipeEvent) => {
         <div class="col-1 text-right">
           <q-icon
             v-if="showAccountNavigation"
+            data-testid="balance-next"
             class="chevy next cursor-pointer"
             name="chevron_right"
             size="sm"

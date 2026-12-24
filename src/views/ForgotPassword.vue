@@ -84,7 +84,7 @@ const doSendPasswordResetRequest = () => {
               <section>
                 <div style="margin-bottom: 1rem">
                   Do we have your email address?
-                  <q-toggle v-model="hasSignedUpWithEmail" left-label />
+                  <q-toggle v-model="hasSignedUpWithEmail" left-label data-testid="email-or-username" />
                 </div>
                 <form novalidate @submit="doSendPasswordResetRequest">
                   <div class="row">
@@ -92,6 +92,7 @@ const doSendPasswordResetRequest = () => {
                       <q-input
                         v-if="!hasSignedUpWithEmail"
                         v-model="form.username"
+                        data-testid="username"
                         dense
                         class="form-control"
                         type="text"
@@ -104,6 +105,7 @@ const doSendPasswordResetRequest = () => {
                       <q-input
                         v-else
                         v-model="form.email"
+                        data-testid="email"
                         dense
                         class="form-control"
                         type="email"

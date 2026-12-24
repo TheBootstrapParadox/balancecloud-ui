@@ -121,3 +121,19 @@ The tests in `test/vitest/__tests__/api/` run against a mock server ([MSW](https
 - Wait for requests the code starts without awaiting (`vi.waitFor`), or they land in the next test.
 - Mock the UI library with `vi.mock('quasar', async () => (await import('../../helpers/quasar')).quasarMock());`.
 - A test for a known defect uses `it.fails` and names its ticket. When the defect is fixed the test starts failing: change it to `it`.
+
+# UI component tests
+
+Tests for every component, view and layout are in `test/vitest/__tests__/components/` and `views/`. Mount with `mountWithApp()` from `test/vitest/helpers/mount.ts`. Do not import the UI library or select its classes in a test file; put library-specific interactions in a `helpers/ui-*.ts` file.
+
+## Check these by hand
+
+The test DOM cannot do these, so check them in a browser and on a phone, before and after the PrimeVue migration:
+
+- Swipe a transaction left to clear and right to delete
+- Pull to refresh and infinite scroll on the transaction list
+- Masking in the amount fields
+- Password reveal, toasts and keyboard shortcuts
+- The date picker on totals, the phone drawer, the theme change and reload
+- "Change Password" and "Delete my account" in settings
+- Renaming an existing transaction with the name picker

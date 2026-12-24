@@ -257,6 +257,7 @@ onBeforeUnmount(() => {
               />
               <input-select
                 v-model="state.form.iterator"
+                data-testid="frequency-unit"
                 :options="iteratorOptions"
                 :option-label="'label'"
                 :option-value="'value'"

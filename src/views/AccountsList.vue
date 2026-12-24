@@ -87,12 +87,13 @@ onMounted(() => {
       <q-item
         v-for="account in accountsList"
         :key="account.id"
+        :data-testid="`account-${account.id}`"
         v-ripple
         clickable
         :class="[account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
         style="height: 80px"
         @click="doOpenAccount(account)">
-        <q-item-section avatar @click.prevent.stop="doOpenAccountSettings(account)">
+        <q-item-section avatar :data-testid="`account-settings-${account.id}`" @click.prevent.stop="doOpenAccountSettings(account)">
           <q-icon name="settings" />
         </q-item-section>
         <q-item-section>
@@ -118,7 +119,7 @@ onMounted(() => {
         </q-item-section>
       </q-item>
     </q-list>
-    <q-card v-else-if="isReady && accountsList.length == 0">
+    <q-card v-else-if="isReady && accountsList.length == 0" data-testid="no-accounts">
       <div class="title">
         No Accounts Yet
       </div>
@@ -126,7 +127,7 @@ onMounted(() => {
         Why don't you begin by creating an account?
       </div>
     </q-card>
-    <q-list v-else separator dense>
+    <q-list v-else separator dense data-testid="accounts-loading">
       <q-item v-for="item in [0, 1, 2, 3]" :key="item">
         <q-item-section avatar>
           <q-icon name="settings" />
@@ -147,7 +148,7 @@ onMounted(() => {
       </q-item>
     </q-list>
     <q-page-sticky position="bottom-right" :offset="[18, 18]">
-      <q-btn fab icon="add" color="primary" data-action="new-account" @click="doCreateAccount" />
+      <q-btn fab icon="add" color="primary" data-testid="new-account" data-action="new-account" @click="doCreateAccount" />
     </q-page-sticky>
 
   </q-page>

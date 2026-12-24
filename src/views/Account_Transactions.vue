@@ -509,7 +509,7 @@ onBeforeUnmount(() => {
       @cancel="doCancelTransactionFilter"
     />
 
-    <skeleton-list v-if="!isReady" :length="15" />
+    <skeleton-list v-if="!isReady" :length="15" data-testid="transactions-loading" />
 
     <q-scroll-area
       ref="scrollArea"
@@ -526,6 +526,7 @@ onBeforeUnmount(() => {
         <starting-balance
           v-if="isReady && account.startingBalance === null"
           ref="startingBalance"
+          data-testid="starting-balance"
           :account="account"
           @starting-balance-updated="doRefreshAccount"
         />
@@ -540,6 +541,7 @@ onBeforeUnmount(() => {
 
         <q-btn
           v-if="clearTransactionsMode"
+          data-testid="clear-selected"
           :disable="!transactionsToClear.size"
           ripple
           :color="!transactionsToClear.size ? 'secondary' : 'primary'"
@@ -550,7 +552,7 @@ onBeforeUnmount(() => {
         <q-pull-to-refresh @refresh="doRefreshPage">
           <q-list v-if="account.balance" bordered separator>
             <!-- Filter info -->
-            <q-item v-if="filters.name" class="transaction-filter-name-header">
+            <q-item v-if="filters.name" class="transaction-filter-name-header" data-testid="name-filter-header">
               <q-item-section>
                 <q-item-label :lines="1" class="text-body1">
                   <div class="row">
@@ -563,6 +565,7 @@ onBeforeUnmount(() => {
                     <div class="col text-right">
                       <q-icon
                         :name="'close'"
+                        data-testid="clear-name-filter"
                         @click="doRemoveTransactionNameFilter"
                       />
                     </div>
@@ -575,6 +578,7 @@ onBeforeUnmount(() => {
             <transaction-list-item
               v-for="(transaction, idx) in transactions"
               :key="`${transaction.id}_${idx}`"
+              :data-testid="`transaction-${transaction.id}`"
               :transaction="transaction"
               :clear-mode="clearTransactionsMode"
               :clear-set="transactionsToClear.has(transaction.id)"
@@ -604,7 +608,7 @@ onBeforeUnmount(() => {
         fab
         icon="add"
         color="primary"
-        data-action="new-transaction"
+        data-testid="new-transaction" data-action="new-transaction"
         @click="doOpenTransaction(null)"
       >
       </q-btn>

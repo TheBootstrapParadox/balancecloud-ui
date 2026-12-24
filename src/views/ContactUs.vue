@@ -159,6 +159,7 @@ initialize();
                 <q-item-section>
                   <input-text
                     v-model="contactForm.name"
+                    data-testid="contact-name"
                     type="text"
                     placeholder="Name"
                     :autocapitalize="'words'"
@@ -175,6 +176,7 @@ initialize();
                 <q-item-section>
                   <input-text
                     v-model="contactForm.email"
+                    data-testid="contact-email"
                     type="email"
                     placeholder="E-mail"
                     :autocomplete="'email'"
@@ -189,6 +191,7 @@ initialize();
                 <q-item-section>
                   <input-select
                     v-model="contactForm.subject"
+                    data-testid="contact-subject"
                     :options="messageSubjects"
                     :input-id="`input-subject`"
                     placeholder="Subject"
@@ -200,13 +203,14 @@ initialize();
                 <q-item-section>
                   <input-text
                     v-model="contactForm.message"
+                    data-testid="contact-message"
                     filled
                     type="textarea"
                   />
                 </q-item-section>
               </q-item>
 
-              <q-item v-if="shouldShowBugInstructions">
+              <q-item v-if="shouldShowBugInstructions" data-testid="bug-instructions">
                 <div class="center" style="display:block;">
                   <p>
                     <strong>Reporting a bug</strong>

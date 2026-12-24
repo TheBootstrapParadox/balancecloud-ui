@@ -116,11 +116,13 @@ onBeforeUnmount(() => {
   <q-page class="account" padding>
     <q-form
       v-if="isReady"
+      data-testid="account-form"
       class="q-gutter-md"
       @submit.prevent="doSaveAccount"
     >
       <input-text
         v-model="state.account.name"
+        data-testid="account-name"
         type="text"
         :autocapitalize="autocapitalizeSetting"
         spellcheck="true"
@@ -129,6 +131,7 @@ onBeforeUnmount(() => {
 
       <input-select
         v-model="state.account.accountTypeId"
+        data-testid="account-type"
         placeholder="Account Type"
         :options="state.accountTypes"
         option-value="id"
@@ -137,6 +140,7 @@ onBeforeUnmount(() => {
 
       <input-currency
         v-model="state.account.startingBalance"
+        data-testid="starting-balance"
         placeholder="Starting Balance"
       />
 
