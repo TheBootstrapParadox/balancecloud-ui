@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { setActivePinia, createPinia } from 'pinia';
 import { db } from 'src/services/localDb';
+import api from 'src/api/index';
 
 vi.mock('src/api/index', () => ({
   default: {
@@ -89,5 +90,20 @@ describe('auth store – token IndexedDB persistence', () => {
 
     await expect(authStore.setAuthTokens(null))
       .rejects.toThrow('An unexpected error occurred after sign-in.');
+  });
+
+  it('refreshes the token without sending a client_secret (public client)', async () => {
+    const authStore = useAuthStore();
+    authStore.refreshToken = 'refresh-789';
+    vi.spyOn(authStore, 'countDownTokenExpiry').mockImplementation(() => {});
+    vi.mocked(api.post).mockResolvedValue({
+      data: { accessToken: 'access-new', refreshToken: 'refresh-new', expiresIn: 3600 }
+    });
+
+    await authStore.refreshOauthToken();
+
+    const [, body] = vi.mocked(api.post).mock.calls[0];
+    expect(body).toMatchObject({ grant_type: 'refresh_token', refresh_token: 'refresh-789' });
+    expect(body).not.toHaveProperty('client_secret');
   });
 });

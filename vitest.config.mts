@@ -17,8 +17,7 @@ export default defineConfig({
     env: {
       VITE_API_HOST: 'http://api.test',
       VITE_API_URL: '/api/v1',
-      VITE_CLIENT_ID: '2',
-      VITE_CLIENT_SECRET: 'test-secret'
+      VITE_CLIENT_ID: '2'
     },
     coverage: {
       provider: 'v8',

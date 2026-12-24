@@ -32,10 +32,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
     VITE_VERSION: pkg.version,
     VITE_API_HOST: apiHost(environment),
     VITE_API_URL: '/api/v1',
-    VITE_CLIENT_ID: environment === 'dev' ? '2' : '1',
-    VITE_CLIENT_SECRET: environment === 'dev'
-      ? 'XXSJXO7qhyW9hTAKQl5J8CfiDNWruzHtJyX4SVkU'
-      : '2bKBd5mgvKsotLPR6HVuKmW9RGbwgr4TfIAeqH64'
+    // A public OAuth client: the id is not a secret, and the app sends no client_secret.
+    VITE_CLIENT_ID: environment === 'dev' ? '2' : '1'
   };
 
   return {

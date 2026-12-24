@@ -128,7 +128,7 @@ Set by `vite.config.ts` and read as `import.meta.env.*`:
 - `VITE_VERSION` - From package.json
 - `VITE_API_HOST` - API base URL
 - `VITE_API_URL` - API path prefix (/api/v1)
-- `VITE_CLIENT_ID` & `VITE_CLIENT_SECRET` - OAuth credentials
+- `VITE_CLIENT_ID` - OAuth client id (a public client: the app sends no secret)
 
 From `.env.local` or the environment:
 
