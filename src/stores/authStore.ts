@@ -18,7 +18,7 @@ const SCOPE = 'me';
 async function requestOauthToken(tokenRequestData: Record<string, string>) {
   try {
     const { data } = await api.post(
-      `${process.env.API_HOST}/oauth/token`,
+      `${import.meta.env.VITE_API_HOST}/oauth/token`,
       tokenRequestData
     );
     return data;
@@ -100,8 +100,8 @@ export const useAuthStore = defineStore('auth', {
     async getOauthToken(credentials: { username: string; password: string }) {
       const { username, password } = credentials;
       const data = await requestOauthToken({
-        client_id: process.env.CLIENT_ID,
-        client_secret: process.env.CLIENT_SECRET,
+        client_id: import.meta.env.VITE_CLIENT_ID,
+        client_secret: import.meta.env.VITE_CLIENT_SECRET,
         grant_type: 'password',
         scope: SCOPE,
         username,
@@ -117,8 +117,8 @@ export const useAuthStore = defineStore('auth', {
       const data = await requestOauthToken({
         grant_type: 'refresh_token',
         refresh_token: this.refreshToken,
-        client_id: process.env.CLIENT_ID,
-        client_secret: process.env.CLIENT_SECRET,
+        client_id: import.meta.env.VITE_CLIENT_ID,
+        client_secret: import.meta.env.VITE_CLIENT_SECRET,
         scope: SCOPE
       });
 

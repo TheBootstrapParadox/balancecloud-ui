@@ -5,7 +5,10 @@ import {
 
 import api from 'src/api';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
+import ButtonGroup from 'primevue/buttongroup';
+import { Platform } from 'src/ui/platform';
+import { Screen } from 'src/ui/screen';
+import AppButton from 'src/components/ui/AppButton.vue';
 import type { AxiosError } from 'axios';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
@@ -22,7 +25,6 @@ const $router = useRouter();
 const $route = $router.currentRoute.value;
 const accountsStore = useAccountsStore();
 const toolbarStore = useToolbarStore();
-const $q = useQuasar();
 const $messages = inject<Messages>('messages');
 const isReady = ref(false);
 const state = reactive<IAccountDetailsState>({
@@ -30,7 +32,7 @@ const state = reactive<IAccountDetailsState>({
   accountTypes: []
 });
 
-const autocapitalizeSetting = computed(() => ($q.platform.is.android ? 'words' : 'on'));
+const autocapitalizeSetting = computed(() => (Platform.is.android ? 'words' : 'on'));
 const existingAccount = computed(() => (Boolean(state.account?.id)));
 
 const getAccountDetails = async () => {
@@ -113,11 +115,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <q-page class="account" padding>
-    <q-form
+  <div class="page page--padded account">
+    <form
       v-if="isReady"
       data-testid="account-form"
-      class="q-gutter-md"
+      class="stack"
       @submit.prevent="doSaveAccount"
     >
       <input-text
@@ -144,46 +146,38 @@ onBeforeUnmount(() => {
         placeholder="Starting Balance"
       />
 
-      <template v-if="$q.screen.gt.sm">
-      <div class="row">
-        <div class="col-4"></div>
-        <div class="col-8 text-right">
-          <q-btn-group
-            unelevated
-            class="q-mb-lg q-mx-md"
-          >
-            <q-btn
-              flat
-              color="info"
-              icon="close"
-              label="cancel"
-              @click="$router.go(-1)"
-            />
-            <q-btn
-              flat
-              color="primary"
-              :icon="`${!existingAccount ? 'add' : 'done'}`"
-              :label="`${(!existingAccount) ? 'Add' : 'Save'}`"
-              @click="doSaveAccount"
-            />
-          </q-btn-group>
-        </div>
+      <div v-if="Screen.gt.sm" class="actions">
+        <ButtonGroup class="button-group">
+          <AppButton
+            flat
+            color="info"
+            icon="close"
+            label="cancel"
+            @click="$router.go(-1)"
+          />
+          <AppButton
+            flat
+            color="primary"
+            :icon="`${!existingAccount ? 'add' : 'done'}`"
+            :label="`${(!existingAccount) ? 'Add' : 'Save'}`"
+            @click="doSaveAccount"
+          />
+        </ButtonGroup>
       </div>
-    </template>
-    <q-btn
-      v-if="existingAccount"
-      flat
-      color="negative"
-      class="full-width q-mt-lg"
-      icon="delete"
-      label="Delete Account"
-      @click="doDeleteAccount"
-    />
-    </q-form>
-  </q-page>
+      <AppButton
+        v-if="existingAccount"
+        flat
+        color="negative"
+        class="full-width"
+        icon="delete"
+        label="Delete Account"
+        @click="doDeleteAccount"
+      />
+    </form>
+  </div>
 </template>
 
-<style lang="scss">
+<style>
   .account {
     .loader {
       margin:auto;

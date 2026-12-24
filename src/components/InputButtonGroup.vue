@@ -1,6 +1,9 @@
-<script setup lang="ts" type="module">
+<script setup lang="ts">
 import { ref, watch } from 'vue';
-import type { QBtn, QBtnGroup } from 'quasar';
+import ButtonGroup from 'primevue/buttongroup';
+import AppButton from './ui/AppButton.vue';
+
+defineOptions({ inheritAttrs: false });
 
 interface ButtonOptions {
   value: string
@@ -14,9 +17,7 @@ interface InputButtonGroupProps {
   disabled?: boolean
   flat?: boolean
   rounded?: boolean
-  ripple?: boolean
   dense?: boolean
-  unelevated?: boolean
   inactiveColor?: string
   options: ButtonOptions[]
 }
@@ -39,33 +40,25 @@ watch(() => dataValue.value, () => {
 </script>
 
 <template>
-  <div>
-    <q-item-label class="text-caption q-pb-xs">
+  <div class="button-field">
+    <div class="caption">
       {{ props.placeholder }}
-    </q-item-label>
+    </div>
 
-    <q-btn-group
-      v-if="options?.length"
-      ref="buttonGroup"
-      :dense="props.dense"
-      :rounded="props.rounded"
-      :unelevated="props.unelevated"
-      :flat="props.flat"
-      spread
-    >
-      <q-btn
+    <ButtonGroup v-if="options?.length" class="button-group button-group--spread">
+      <AppButton
         v-for="(button, idx) in options"
         :key="idx"
-        v-bind="button"
+        :label="button.label"
         :disabled="props.disabled"
         :dense="props.dense"
         :rounded="props.rounded"
         :flat="props.flat"
-        :ripple="props.ripple"
+        :aria-pressed="dataValue == button.value"
         :color="dataValue == button.value ? button.color ?? 'primary' : button.inactiveColor || inactiveColor"
         :text-color="dataValue == button.value ? null : 'dark'"
         @click="dataValue = button.value"
       />
-    </q-btn-group>
+    </ButtonGroup>
   </div>
 </template>

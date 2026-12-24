@@ -1,18 +1,24 @@
+import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import vue from '@vitejs/plugin-vue';
-import { quasar, transformAssetUrls } from '@quasar/vite-plugin';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  resolve: {
+    alias: { src: fileURLToPath(new URL('./src', import.meta.url)) }
+  },
   test: {
     environment: 'happy-dom',
+    // The mock server sees the requests themselves, so the DOM need not send CORS preflights.
+    environmentOptions: {
+      happyDOM: { settings: { fetch: { disableSameOriginPolicy: true } } }
+    },
     setupFiles: 'test/vitest/setup-file.ts',
     env: {
-      API_HOST: 'http://api.test',
-      API_URL: '/api/v1',
-      CLIENT_ID: '2',
-      CLIENT_SECRET: 'test-secret'
+      VITE_API_HOST: 'http://api.test',
+      VITE_API_URL: '/api/v1',
+      VITE_CLIENT_ID: '2',
+      VITE_CLIENT_SECRET: 'test-secret'
     },
     coverage: {
       provider: 'v8',
@@ -26,13 +32,5 @@ export default defineConfig({
       'test/vitest/__tests__/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
     ],
   },
-  plugins: [
-    vue({
-      template: { transformAssetUrls },
-    }),
-    quasar({
-      sassVariables: 'src/quasar-variables.scss',
-    }),
-    tsconfigPaths(),
-  ],
+  plugins: [vue()]
 });

@@ -10,14 +10,15 @@ import {
   watch
 } from 'vue';
 import { useRouter, useRoute, RouteLocationNormalizedLoaded } from 'vue-router';
-import {
-  dom, QInfiniteScroll, QPage, QScrollArea, useQuasar
-} from 'quasar';
+import { Dialog } from 'src/ui/dialog';
+import InfiniteScroll from 'src/components/ui/InfiniteScroll.vue';
+import PullToRefresh from 'src/components/ui/PullToRefresh.vue';
+import AppButton from 'src/components/ui/AppButton.vue';
+import AppIcon from 'src/components/ui/AppIcon.vue';
 import { DateTime } from 'luxon';
 
 import Storage from 'src/utils/storage';
 
-import useStylePage from 'src/composables/useStylePage';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
 import { useKeyeventsStore } from 'src/stores/keyeventsStore';
@@ -43,19 +44,15 @@ const toolbarStore = useToolbarStore();
 const keyeventsStore = useKeyeventsStore();
 const $router = useRouter();
 const $route = useRoute();
-const $q = useQuasar();
-
-const { height } = dom;
-const { stylePage, pageHeight } = useStylePage();
 
 // PROPS / EMITS
 
 // VM VARIABLES
-const root = ref<typeof QPage>(null);
+const root = ref<HTMLElement>(null);
 const currentBalance = ref<typeof CurrentBalance>(null);
 const transactionsFilter = ref<typeof TransactionsFilter>(null);
-const infiniteScroller = ref<typeof QInfiniteScroll>(null);
-const scrollArea = ref<typeof QScrollArea>(null);
+const infiniteScroller = ref<InstanceType<typeof InfiniteScroll>>(null);
+const scrollArea = ref<HTMLElement>(null);
 
 const doingLoad = ref<boolean>(false);
 const account = computed<Account>(() => accountsStore.accounts?.find(
@@ -86,7 +83,7 @@ const paging = reactive<{ take: number; skip: number }>({
 const isReady = computed(() => !!account.value);
 // const shouldShowRewardLink = computed(
 //   () => $store.getters.rewardExpired
-//     && ($q.platform.is.cordova || process.env.NODE_ENV === 'development')
+//     && import.meta.env.MODE === 'development'
 // );
 const transactions = computed(() => transactionsList?.transactions ?? []);
 const accountId = computed(() => $route.params.accountId);
@@ -96,7 +93,7 @@ const transactionsToClear = ref<Set<Uuid>>(new Set());
 watch(
   () => root.value,
   (r) => {
-    const viewHeight = r ? height(r.$el) : 0;
+    const viewHeight = r ? r.offsetHeight : 0;
     const transactionHeight = 70;
     paging.take = Math.floor((viewHeight / transactionHeight) * 2);
   }
@@ -201,7 +198,7 @@ const doKeyAction = (evt: KeyboardEvent) => {
 };
 
 const doOpenHelp = () => {
-  $q.dialog({
+  Dialog.create({
     title: 'Keyboard Shortcuts',
     message: `
       <div class="text-left">
@@ -314,7 +311,7 @@ const doApplyFilters = (newFilters: FilterData) => {
   filters.value = newFilters;
   filterVisible.value = false;
   paging.skip = 0;
-  scrollArea.value.setScrollPosition('vertical', 120);
+  scrollArea.value.scrollTop = 120;
   setTimeout(() => {
     getTransactions(true);
     if (infiniteScroller.value) {
@@ -500,7 +497,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <q-page ref="root" class="accounts-transactions" :style-fn="stylePage">
+  <div ref="root" class="page page--fill accounts-transactions">
     <transactions-filter
       ref="transactionsFilter"
       v-model="filters"
@@ -511,12 +508,12 @@ onBeforeUnmount(() => {
 
     <skeleton-list v-if="!isReady" :length="15" data-testid="transactions-loading" />
 
-    <q-scroll-area
+    <div
       ref="scrollArea"
+      class="scroll-area"
       :class="{ dimmed: filterVisible }"
-      :style="`height: ${pageHeight}px`"
     >
-      <q-infinite-scroll
+      <InfiniteScroll
         v-if="isReady"
         ref="infiniteScroller"
         :initial-index="-1"
@@ -539,40 +536,38 @@ onBeforeUnmount(() => {
           @navigate-to="doSwitchAccounts"
         />
 
-        <q-btn
+        <AppButton
           v-if="clearTransactionsMode"
           data-testid="clear-selected"
-          :disable="!transactionsToClear.size"
-          ripple
+          :disabled="!transactionsToClear.size"
           :color="!transactionsToClear.size ? 'secondary' : 'primary'"
           label="Clear Selected Transactions"
-          style="width: 100%; position: sticky; z-index: 60; top: 4.5rem"
+          class="clear-selected"
           @click="doClearSelectedTransactions"
         />
-        <q-pull-to-refresh @refresh="doRefreshPage">
-          <q-list v-if="account.balance" bordered separator>
+        <PullToRefresh @refresh="doRefreshPage">
+          <div v-if="account.balance" class="list list--bordered">
             <!-- Filter info -->
-            <q-item v-if="filters.name" class="transaction-filter-name-header" data-testid="name-filter-header">
-              <q-item-section>
-                <q-item-label :lines="1" class="text-body1">
-                  <div class="row">
-                    <div class="col">
-                      Searching for
-                      <strong>
-                        {{ filters.name }}
-                      </strong>
-                    </div>
-                    <div class="col text-right">
-                      <q-icon
-                        :name="'close'"
-                        data-testid="clear-name-filter"
-                        @click="doRemoveTransactionNameFilter"
-                      />
-                    </div>
+            <div v-if="filters.name" class="item transaction-filter-name-header" data-testid="name-filter-header">
+              <div class="item__section">
+                <div class="item__label item__label--body columns">
+                  <div class="col">
+                    Searching for
+                    <strong>
+                      {{ filters.name }}
+                    </strong>
                   </div>
-                </q-item-label>
-              </q-item-section>
-            </q-item>
+                  <div class="col text-right">
+                    <AppIcon
+                      name="close"
+                      class="cursor-pointer"
+                      data-testid="clear-name-filter"
+                      @click="doRemoveTransactionNameFilter"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <!-- Transactions list -->
             <transaction-list-item
@@ -587,36 +582,26 @@ onBeforeUnmount(() => {
               @transaction-cleared="doClearTransaction"
               @transaction-deleted="doDeleteTransaction"
             />
-            <q-item :class="['transaction', 'no-border']" class="q-py-md">
-              <q-item-section>
-                <q-item-label :lines="6" class="text-body" />
-              </q-item-section>
+            <!-- Padding element, so the add button does not cover the last row -->
+            <div class="list__spacer" />
+          </div>
+        </PullToRefresh>
+      </InfiniteScroll>
+    </div>
 
-              <q-item-section side>
-                <span></span>
-              </q-item-section>
-            </q-item>
-            <!--/Padding element -->
-          </q-list>
-        </q-pull-to-refresh>
-      </q-infinite-scroll>
-    </q-scroll-area>
-
-    <q-page-sticky position="bottom-right" :offset="[18, 18]">
-      <q-btn
-        v-if="!clearTransactionsMode"
-        fab
-        icon="add"
-        color="primary"
-        data-testid="new-transaction" data-action="new-transaction"
-        @click="doOpenTransaction(null)"
-      >
-      </q-btn>
-    </q-page-sticky>
-  </q-page>
+    <AppButton
+      v-if="!clearTransactionsMode"
+      fab
+      icon="add"
+      color="primary"
+      aria-label="New transaction"
+      data-testid="new-transaction" data-action="new-transaction"
+      @click="doOpenTransaction(null)"
+    />
+  </div>
 </template>
 
-<style lang="scss">
+<style>
 .accounts-transactions {
   .black {
     color: var(--balance-positive);
@@ -646,8 +631,10 @@ onBeforeUnmount(() => {
     font-size: 0.75rem;
   }
 
-  .q-list {
+  /* No line under the space left for the add button. */
+  .list {
     border-bottom: none;
   }
+
 }
 </style>

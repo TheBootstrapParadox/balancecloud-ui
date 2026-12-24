@@ -3,7 +3,7 @@ import {
   ref, reactive, computed, onMounted
 } from 'vue';
 import MarkdownIt from 'markdown-it';
-import { useQuasar } from 'quasar';
+import { Platform } from 'src/ui/platform';
 import api from 'src/api';
 
 type WhatsNew = {
@@ -12,7 +12,6 @@ type WhatsNew = {
   updates: string
 }
 
-const $q = useQuasar();
 const showClient = ref(true);
 const newStuff = reactive<WhatsNew[]>([]);
 const appVersionNumber = ref('');
@@ -24,55 +23,55 @@ const md = computed(() => new MarkdownIt());
 onMounted(async () => {
   const response = await api.get('/new');
   newStuff.push(...response.data);
-  appVersionNumber.value = process.env.VERSION;
+  appVersionNumber.value = import.meta.env.VITE_VERSION;
 });
 </script>
 
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <div class="page__content whats-new">
-    <q-list separator bordered>
-      <q-item>
-        <div class="block q-py-md text-body1 ">
+  <div class="page whats-new">
+    <div class="list list--bordered">
+      <div class="item">
+        <div class="item__section item__label--body">
           If you do not see the latest updates, please try to clear your browser cache and then refresh the page.
         </div>
-      </q-item>
-      <q-item v-for="item in newStuff.filter(s => s.versionType == 'client')" :key="`${item.version}_${item.versionType}`">
-        <div style="display: block;">
-          <div class="text-body2 text-bold">Version {{ item.version }}</div>
-          <div class="q-pl-md" v-html="md.render(item.updates)" />
+      </div>
+      <div v-for="item in newStuff.filter(s => s.versionType == 'client')" :key="`${item.version}_${item.versionType}`" class="item">
+        <div class="item__section">
+          <div class="text-bold">Version {{ item.version }}</div>
+          <div class="indented" v-html="md.render(item.updates)" />
         </div>
-      </q-item>
-      <q-item v-for="item in newStuff.filter(s => s.versionType == 'server')" :key="`${item.version}_${item.versionType}`">
-        <div style="display: block;">
-          <div class="text-body2 text-bold">Version {{ item.version }}</div>
-          <div class="q-pl-md" v-html="md.render(item.updates)" />
+      </div>
+      <div v-for="item in newStuff.filter(s => s.versionType == 'server')" :key="`${item.version}_${item.versionType}`" class="item">
+        <div class="item__section">
+          <div class="text-bold">Version {{ item.version }}</div>
+          <div class="indented" v-html="md.render(item.updates)" />
         </div>
-      </q-item>
-      <q-item v-if="false && showClient && appVersionNumber">
-        <div class="center">
+      </div>
+      <div v-if="false && showClient && appVersionNumber" class="item">
+        <div class="item__section">
           <span>
             Your app version is {{ appVersionNumber }}.
           </span>
           <span v-if="appVersionNumber !== latestClientVersion">
             Please check the {{
-              $q.platform.is.android
+              Platform.is.android
                 ? 'Google Play Store'
                 : 'App Store'
             }} to see if the latest version is available.
           </span>
         </div>
-      </q-item>
-      <q-item>
-        <div class="center">
+      </div>
+      <div class="item">
+        <div>
           Feedback? <a href="#/app/contact">Email us</a>!
         </div>
-      </q-item>
-    </q-list>
+      </div>
+    </div>
   </div>
 </template>
 
-<style lang="scss">
+<style>
 .whats-new {
   ul {
     padding-left: 1rem;

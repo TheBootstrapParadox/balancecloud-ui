@@ -7,7 +7,10 @@ import {
   onBeforeUnmount
 } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useQuasar } from 'quasar';
+import ButtonGroup from 'primevue/buttongroup';
+import Skeleton from 'primevue/skeleton';
+import { Screen } from 'src/ui/screen';
+import AppButton from 'src/components/ui/AppButton.vue';
 import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsStore';
 import { useTransactionsStore } from 'src/stores/transactionsStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
@@ -28,7 +31,6 @@ type FormState = {
 
 const $router = useRouter();
 const $route = useRoute();
-const $q = useQuasar();
 const transactionsStore = useTransactionsStore();
 const accountsStore = useAccountsStore();
 const toolbarStore = useToolbarStore();
@@ -157,7 +159,7 @@ onMounted(async () => {
       state.isDeposit = false;
     }
 
-    if ($q.screen.lt.md) {
+    if (Screen.lt.md) {
       toolbarStore.addToolbarActionButton({
         button: {
           name: 'Save',
@@ -174,29 +176,29 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  if ($q.screen.lt.md) {
+  if (Screen.lt.md) {
     toolbarStore.removeToolbarActionButton('Save');
   }
 });
 </script>
 
 <template>
-  <q-page class="recurring-transaction-detail">
-    <q-form v-if="state.form" @submit="doSave">
-      <q-list>
+  <div class="page recurring-transaction-detail">
+    <form v-if="state.form" @submit.prevent="doSave">
+      <div class="list">
         <!-- Transaction Name -->
-        <q-item>
-          <q-item-section>
+        <div class="item">
+          <div class="item__section">
             <input-transaction-name
               v-model="state.form.name"
               :autofocus="!isEditing"
             />
-          </q-item-section>
-        </q-item>
+          </div>
+        </div>
 
         <!-- Account -->
-        <q-item>
-          <q-item-section>
+        <div class="item">
+          <div class="item__section">
             <input-select
               v-model="state.form.accountId"
               :options="accountsStore.accounts"
@@ -204,53 +206,52 @@ onBeforeUnmount(() => {
               :option-value="'id'"
               placeholder="Account"
             />
-          </q-item-section>
-        </q-item>
+          </div>
+        </div>
 
         <!-- Amount -->
-        <q-item>
-          <q-item-section>
+        <div class="item">
+          <div class="item__section">
             <input-currency
               v-model="state.form.amount"
               placeholder="Amount"
             />
-          </q-item-section>
-        </q-item>
+          </div>
+        </div>
 
         <!-- Start -->
-        <q-item>
-          <q-item-section>
+        <div class="item">
+          <div class="item__section">
             <input-date
               v-model="state.form.start"
               placeholder="Start"
               class="form-item"
             />
-          </q-item-section>
-        </q-item>
+          </div>
+        </div>
 
         <!-- End -->
-        <q-item>
-          <q-item-section>
+        <div class="item">
+          <div class="item__section">
             <input-date
               v-model="state.form.end"
               placeholder="End"
               class="form-item"
               clearable
             />
-          </q-item-section>
-        </q-item>
+          </div>
+        </div>
 
         <!-- Frequency -->
-        <q-item>
-          <q-item-section>
-            <q-item-label>Frequency</q-item-label>
-            <div class="row q-gutter-md q-mt-xs">
+        <div class="item">
+          <div class="item__section">
+            <div class="item__label">Frequency</div>
+            <div class="columns columns--gap">
               <input-number
                 v-model="state.form.frequency"
                 :min="1"
                 placeholder="Every"
-                class="col-xs-6"
-                dense
+                class="col"
               />
               <input-select
                 v-model="state.form.iterator"
@@ -258,84 +259,73 @@ onBeforeUnmount(() => {
                 :options="iteratorOptions"
                 :option-label="'label'"
                 :option-value="'value'"
-                class="col-xs-6"
-                dense
+                class="col"
               />
             </div>
-            <q-item-label caption class="q-mt-md">{{ frequencyPhraseText }}</q-item-label>
-          </q-item-section>
-        </q-item>
+            <div class="item__label item__label--caption">{{ frequencyPhraseText }}</div>
+          </div>
+        </div>
 
         <!-- Days Before Date -->
-        <q-item>
-          <q-item-section>
+        <div class="item">
+          <div class="item__section">
             <input-number
               v-model="state.form.createPriorToIterator"
               :min="0"
               placeholder="Days before date to create transaction"
               class="form-item"
             />
-          </q-item-section>
-        </q-item>
+          </div>
+        </div>
 
         <!-- Type: Deposit or Withdrawal -->
-        <div v-if="$q.screen.gt.sm" class="row">
-          <input-transaction-type v-model="state.isDeposit" :account-type="selectedAccount?.accountType" />
-        </div>
-        <input-transaction-type v-else v-model="state.isDeposit" :account-type="selectedAccount?.accountType" />
-      </q-list>
+        <input-transaction-type v-model="state.isDeposit" :account-type="selectedAccount?.accountType" />
+      </div>
 
       <!-- Action Buttons -->
-      <div class="row">
-        <div class="col-4 col-xs-0"></div>
-        <div class="col-8 col-xs-12 col-8-md text-right">
-          <q-btn-group
-            :spread="$q.screen.lt.md"
-            unelevated
-            class="q-mt-md q-mx-md"
-          >
-            <q-btn
-              flat
-              color="info"
-              icon="close"
-              label="cancel"
-              @click="$router.back()"
-            />
-            <q-btn
-              flat
-              color="primary"
-              :icon="isEditing ? 'done' : 'add'"
-              :label="saveButtonLabel"
-              type="submit"
-            />
-          </q-btn-group>
-        </div>
+      <div class="actions">
+        <ButtonGroup :class="['button-group', { 'button-group--spread': Screen.lt.md }]">
+          <AppButton
+            flat
+            color="info"
+            icon="close"
+            label="cancel"
+            @click="$router.back()"
+          />
+          <AppButton
+            flat
+            color="primary"
+            :icon="isEditing ? 'done' : 'add'"
+            :label="saveButtonLabel"
+            type="submit"
+          />
+        </ButtonGroup>
       </div>
 
       <!-- Delete Button (Edit only) -->
-      <q-btn
+      <AppButton
         v-if="isEditing"
         flat
         color="negative"
-        class="full-width q-mt-lg"
+        class="full-width delete-button"
         icon="delete"
         label="Delete Recurring Transaction"
         @click="doDelete"
       />
-    </q-form>
+    </form>
 
     <!-- Loading State -->
-    <q-list v-else>
-      <q-item v-for="n in 8" :key="n">
-        <q-item-section>
-          <q-skeleton />
-        </q-item-section>
-      </q-item>
-    </q-list>
-  </q-page>
+    <div v-else class="list">
+      <div v-for="n in 8" :key="n" class="item">
+        <div class="item__section">
+          <Skeleton class="skeleton--text" />
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
-<style lang="scss">
+<style>
 .recurring-transaction-detail {
   .form-item {
     width: 100%;

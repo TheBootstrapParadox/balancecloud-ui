@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import InputText from './InputText.vue';
 
 type DateInputType = 'date' | 'time' | 'datetime-local' | 'month' | 'week';
 
@@ -35,12 +36,11 @@ defineExpose({ focus: () => input.value?.focus() });
 </script>
 
 <template>
-  <q-input
+  <InputText
     ref="input"
     v-model="inputValue"
-    :label="placeholder"
+    :placeholder="placeholder"
     :type="type"
-    v-bind="$attrs"
-    :readonly="disabled"
+    :disabled="disabled"
   />
 </template>

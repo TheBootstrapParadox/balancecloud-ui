@@ -6,7 +6,10 @@ import {
   onBeforeUnmount
 } from 'vue';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
+import Card from 'primevue/card';
+import Skeleton from 'primevue/skeleton';
+import { Screen } from 'src/ui/screen';
+import AppButton from 'src/components/ui/AppButton.vue';
 import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsStore';
 import { useToolbarStore } from 'src/stores/toolbarStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
@@ -16,7 +19,6 @@ import { toCurrency } from 'src/utils/filters';
 import { DateTime } from 'luxon';
 
 const $router = useRouter();
-const $q = useQuasar();
 const toolbarStore = useToolbarStore();
 const accountsStore = useAccountsStore();
 // const $messages = inject<Messages>('messages');
@@ -44,7 +46,7 @@ onMounted(async () => {
     isReady.value = true;
   }
 
-  if ($q.screen.lt.md) {
+  if (Screen.lt.md) {
     toolbarStore.addToolbarActionButton({
       button: {
         name: 'Add',
@@ -58,58 +60,61 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  if ($q.screen.lt.md) {
+  if (Screen.lt.md) {
     toolbarStore.removeToolbarActionButton('Add');
   }
 });
 </script>
 
 <template>
-  <q-page class="recurring-transactions-list">
-    <q-list v-if="isReady && recurringTransactions.length > 0">
-      <q-item
+  <div class="page recurring-transactions-list">
+    <div v-if="isReady && recurringTransactions.length > 0" class="list">
+      <div
         v-for="rt in recurringTransactions"
         :key="rt.id"
-        clickable
         v-ripple
+        class="item item--clickable"
+        role="button"
+        tabindex="0"
         @click="doEdit(rt.id)"
+        @keyup.enter="doEdit(rt.id)"
       >
-        <q-item-section>
-          <q-item-label class="text-weight-bold">{{ rt.name }}</q-item-label>
-          <q-item-label caption>{{ rt.transactionName?.name }}</q-item-label>
-          <q-item-label caption>{{ frequencyPhrase(rt.frequency, rt.iterator, rt.start) }}</q-item-label>
-          <q-item-label caption>
+        <div class="item__section">
+          <div class="item__label text-bold">{{ rt.name }}</div>
+          <div class="item__label item__label--caption">{{ rt.transactionName?.name }}</div>
+          <div class="item__label item__label--caption">{{ frequencyPhrase(rt.frequency, rt.iterator, rt.start) }}</div>
+          <div class="item__label item__label--caption">
             {{ accountsStore.account(rt.accountId)?.name }} - {{ toCurrency(rt.amount) }}
-          </q-item-label>
-          <q-item-label caption v-if="rt.start || rt.end">
+          </div>
+          <div v-if="rt.start || rt.end" class="item__label item__label--caption">
             {{ rt.start ? DateTime.fromISO(rt.start).toFormat('MMM d, yyyy') : '' }}
             <span v-if="rt.end">– {{ DateTime.fromISO(rt.end).toFormat('MMM d, yyyy') }}</span>
-          </q-item-label>
-        </q-item-section>
-      </q-item>
-    </q-list>
+          </div>
+        </div>
+      </div>
+    </div>
 
-    <q-card v-if="isReady && recurringTransactions.length === 0" flat bordered class="q-ma-md">
-      <q-card-section class="text-center q-pa-lg">
-        <div class="text-subtitle1">No recurring transactions</div>
-      </q-card-section>
-    </q-card>
+    <Card v-if="isReady && recurringTransactions.length === 0" class="empty">
+      <template #content>
+        <div class="subtitle text-center">No recurring transactions</div>
+      </template>
+    </Card>
 
-    <q-list v-if="!isReady">
-      <q-item v-for="n in 5" :key="n">
-        <q-item-section>
-          <q-skeleton />
-        </q-item-section>
-      </q-item>
-    </q-list>
+    <div v-if="!isReady" class="list">
+      <div v-for="n in 5" :key="n" class="item">
+        <div class="item__section">
+          <Skeleton class="skeleton--text" />
+        </div>
+      </div>
+    </div>
 
-    <q-page-sticky v-if="isReady" position="bottom-right" :offset="[18, 18]">
-      <q-btn
-        fab
-        icon="add"
-        color="primary"
-        @click="doCreate"
-      />
-    </q-page-sticky>
-  </q-page>
+    <AppButton
+      v-if="isReady"
+      fab
+      icon="add"
+      color="primary"
+      aria-label="New recurring transaction"
+      @click="doCreate"
+    />
+  </div>
 </template>

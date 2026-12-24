@@ -10,13 +10,9 @@ vi.mock('src/api/index', () => ({
   }
 }));
 
-vi.mock('quasar', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('quasar')>();
-  return {
-    ...actual,
-    Dark: { set: vi.fn() }
-  };
-});
+vi.mock('src/ui/dark', () => ({
+  Dark: { set: vi.fn() }
+}));
 
 import api from 'src/api/index';
 import { useSettingsStore } from 'src/stores/settingsStore';

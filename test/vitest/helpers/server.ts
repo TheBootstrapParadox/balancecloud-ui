@@ -19,7 +19,10 @@ server.events.on('request:unhandled', ({ request }) => {
   unhandled.push(`${request.method} ${request.url}`);
 });
 
-server.events.on('request:start', async ({ request }) => {
+// Reading a body takes a moment, and event listeners are not awaited: the handler waits.
+const bodyReads = new Map<string, Promise<void>>();
+
+server.events.on('request:start', ({ request, requestId }) => {
   const entry = {
     method: request.method,
     url: new URL(request.url),
@@ -27,8 +30,9 @@ server.events.on('request:start', async ({ request }) => {
     body: undefined as unknown
   };
   requests.push(entry);
-  const text = await request.clone().text();
-  entry.body = text ? JSON.parse(text) : undefined;
+  bodyReads.set(requestId, request.clone().text().then((text) => {
+    entry.body = text ? JSON.parse(text) : undefined;
+  }));
 });
 
 /** Returns the unhandled requests seen so far and forgets them. */
@@ -39,7 +43,7 @@ export function takeUnhandled() {
 }
 
 export function useApiServer() {
-  beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+  beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
   afterEach(() => {
     server.resetHandlers();
     requests = [];
@@ -53,7 +57,10 @@ type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 /** Answer `method path` with a status and body. Paths are relative to the API base unless absolute. */
 export function reply(method: Method, path: string, body: JsonBodyType = {}, status = 200) {
   const url = path.startsWith('http') ? path : `${BASE}/${path.replace(/^\//, '')}`;
-  server.use(http[method](url, () => HttpResponse.json(body, { status })));
+  server.use(http[method](url, async ({ requestId }) => {
+    await bodyReads.get(requestId);
+    return HttpResponse.json(body, { status });
+  }));
 }
 
 /** Fail `method path` the way a dropped connection does: no response at all. */

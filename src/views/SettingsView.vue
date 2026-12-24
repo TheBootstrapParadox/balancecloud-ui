@@ -3,11 +3,12 @@ import {
   reactive, inject, onMounted, onBeforeUnmount
 } from 'vue';
 import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
-import type { QBtnProps } from 'quasar';
+import ButtonGroup from 'primevue/buttongroup';
+import ToggleSwitch from 'primevue/toggleswitch';
+import { Screen } from 'src/ui/screen';
+import AppButton from 'src/components/ui/AppButton.vue';
 
 import api from 'src/api';
-import useStylePage from 'src/composables/useStylePage';
 import { useSettingsStore } from 'src/stores/settingsStore';
 import { useUserStore } from 'src/stores/userStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
@@ -47,7 +48,7 @@ type Setting = {
   events?: {
     [key: string]: () => void;
   };
-} & QBtnProps;
+};
 
 type ViewState = {
   isReadyForThanks: boolean;
@@ -59,13 +60,11 @@ type ViewState = {
 };
 
 // INJECTIONS
-const $q = useQuasar();
 const $router = useRouter();
 const settingsStore = useSettingsStore();
 const userStore = useUserStore();
 const accountsStore = useAccountsStore();
 const toolbarStore = useToolbarStore();
-const { stylePage, pageHeight } = useStylePage();
 const $messages = inject<Messages>('messages');
 
 // PROPS / EMITS
@@ -203,7 +202,7 @@ function doShowDeleteConfirmationMessage(showEmailSentence: boolean) {
 
 // OTHER FUNCTIONS
 async function getAppVersions() {
-  state.appVersionNumber = process.env.VERSION;
+  state.appVersionNumber = import.meta.env.VITE_VERSION;
   state.appVersionCode = 'PWA-Web';
 }
 
@@ -311,7 +310,7 @@ const buildSettingsView = () => {
     {
       label: 'Change Password',
       labelFor: 'change-password',
-      component: 'QBtn',
+      component: 'AppButton',
       color: 'primary',
       flat: true,
       type: 'button',
@@ -324,7 +323,7 @@ const buildSettingsView = () => {
     {
       label: 'Delete my account',
       labelFor: 'delete-account',
-      component: 'QBtn',
+      component: 'AppButton',
       color: 'negative',
       icon: 'delete',
 
@@ -360,72 +359,68 @@ buildSettingsView();
 </script>
 
 <template>
-  <q-page class="settings" :style-fn="stylePage">
-    <q-scroll-area :style="`height:${pageHeight}px;`">
-      <div v-if="$q.screen.gt.sm" class="row q-mt-md">
-        <div class="col text-right">
-          <q-btn-group spread flat>
-            <q-btn
-              flat
-              color="info"
-              icon="close"
-              label="Cancel"
-              @click="$router.back()"
+  <div class="page settings">
+    <div v-if="Screen.gt.sm" class="actions">
+      <ButtonGroup class="button-group button-group--spread">
+        <AppButton
+          flat
+          color="info"
+          icon="close"
+          label="Cancel"
+          @click="$router.back()"
+        />
+        <AppButton
+          flat
+          color="primary"
+          icon="check"
+          label="Save"
+          @click="doSaveSettings"
+        />
+      </ButtonGroup>
+    </div>
+    <div class="list">
+      <div v-for="(setting, idx) in state.settings" :key="idx" class="item">
+        <template v-if="setting.component == 'InputSwitch'">
+          <div class="item__section">
+            <div class="item__label">
+              {{ setting.title }}
+            </div>
+          </div>
+          <div class="item__section item__section--side">
+            <ToggleSwitch v-model="(setting.value as boolean)" :disabled="setting.disabled" :aria-label="setting.title" />
+          </div>
+        </template>
+        <template v-else>
+          <div class="item__section">
+            <component
+              :is="setting.component === 'AppButton' ? AppButton : setting.component"
+              v-bind="setting"
+              v-model="setting.value"
+              :placeholder="setting.title"
+              v-on="setting?.events ?? {}"
+              @input="doUpdateSetting(setting, $event)"
             />
-            <q-btn
-              flat
-              color="primary"
-              icon="check"
-              label="Save"
-              @click="doSaveSettings"
-            />
-          </q-btn-group>
+          </div>
+        </template>
+      </div>
+      <div v-if="state.appVersionNumber" class="item app-version">
+        <div class="item__section">
+          <div class="item__label"> App Version </div>
+        </div>
+        <div class="item__section">
+          <div class="item__label text-right">
+            {{ state.appVersionNumber }}
+            <template v-if="state.appVersionCode">
+              ({{ state.appVersionCode }})
+            </template>
+          </div>
         </div>
       </div>
-      <q-list>
-        <q-item v-for="(setting, idx) in state.settings" :key="idx">
-          <template v-if="setting.component == 'InputSwitch'">
-            <q-item-section>
-              <q-item-label>
-                {{ setting.title }}
-              </q-item-label>
-            </q-item-section>
-            <q-item-section avatar>
-              <q-toggle v-model="setting.value" :disable="setting.disabled" />
-            </q-item-section>
-          </template>
-          <template v-else>
-            <q-item-section>
-              <component
-                :is="setting.component"
-                v-bind="setting"
-                v-model="setting.value"
-                :placeholder="setting.title"
-                v-on="setting?.events ?? {}"
-                @input="doUpdateSetting(setting, $event)"
-              />
-            </q-item-section>
-          </template>
-        </q-item>
-        <q-item v-if="state.appVersionNumber" class="q-mt-md">
-          <q-item-section>
-            <q-item-label> App Version </q-item-label>
-          </q-item-section>
-          <q-item-section>
-            <q-item-label class="text-right">
-              {{ state.appVersionNumber }}
-              <template v-if="state.appVersionCode">
-                ({{ state.appVersionCode }})
-              </template>
-            </q-item-label>
-          </q-item-section>
-        </q-item>
-      </q-list>
-    </q-scroll-area>
-  </q-page>
+    </div>
+  </div>
 </template>
 
-<style lang="scss">
+<style>
 .settings {
   .small-label {
     font-size: 0.875rem;

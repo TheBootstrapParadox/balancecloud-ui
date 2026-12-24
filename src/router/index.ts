@@ -9,7 +9,7 @@ import { useAuthStore } from 'src/stores/authStore';
 const router: Router = createRouter(
   {
     routes,
-    history: createWebHashHistory(process.env.VUE_ROUTER_BASE)
+    history: createWebHashHistory()
   }
 );
 

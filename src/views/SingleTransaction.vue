@@ -10,7 +10,11 @@ import {
   nextTick
 } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useQuasar } from 'quasar';
+import ButtonGroup from 'primevue/buttongroup';
+import Skeleton from 'primevue/skeleton';
+import ToggleSwitch from 'primevue/toggleswitch';
+import { Screen } from 'src/ui/screen';
+import AppButton from 'src/components/ui/AppButton.vue';
 import { DateTime } from 'luxon';
 
 import type { Transaction } from 'src/types/models';
@@ -40,7 +44,6 @@ const toolbarStore = useToolbarStore();
 const keyeventsStore = useKeyeventsStore();
 const $router = useRouter();
 const $route = useRoute();
-const $q = useQuasar();
 const $messages = inject<Messages>('messages');
 
 // PROPS / EMITS
@@ -242,7 +245,7 @@ async function getTransaction() {
         .toLocal()
         .toFormat("yyyy-MM-dd'T'HH:mm:ss");
       state.transaction.accountId = <string>$route.params.accountId;
-      if ($q.screen.lt.md) {
+      if (Screen.lt.md) {
         toolbarStore.addToolbarActionButton({
           button: {
             name: 'Save',
@@ -264,7 +267,7 @@ async function getTransaction() {
         notes: null,
         cleared: false
       };
-      if ($q.screen.lt.md) {
+      if (Screen.lt.md) {
         toolbarStore.addToolbarActionButton({
           button: {
             name: 'Save',
@@ -296,16 +299,16 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  if ($q.screen.lt.md) toolbarStore.removeToolbarActionButton('Save');
+  if (Screen.lt.md) toolbarStore.removeToolbarActionButton('Save');
 });
 </script>
 
 <template>
-  <q-page class="transactions">
-    <q-form @submit="doSaveTransaction">
-      <q-list v-if="state.transaction">
-        <q-item v-if="accountsStore.accounts.length > 1">
-          <q-item-section>
+  <div class="page transactions">
+    <form @submit.prevent="doSaveTransaction">
+      <div v-if="state.transaction" class="list">
+        <div v-if="accountsStore.accounts.length > 1" class="item">
+          <div class="item__section">
             <input-select
               ref="transactionAccount"
               v-model="state.transaction.accountId"
@@ -317,18 +320,18 @@ onBeforeUnmount(() => {
               :option-value="'id'"
               :placeholder="'Account'"
             />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
+          </div>
+        </div>
+        <div class="item">
+          <div class="item__section">
             <input-transaction-name
               v-model="state.transaction.name"
               :autofocus="shouldAutofocus"
             />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
+          </div>
+        </div>
+        <div class="item">
+          <div class="item__section">
             <input-currency
               ref="transactionAmount"
               v-model="state.transaction.amount"
@@ -340,36 +343,37 @@ onBeforeUnmount(() => {
               placeholder="Amount"
               @negative-pressed="doToggleDeposit"
             />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
+          </div>
+        </div>
+        <div class="item">
+          <div class="item__section">
             <input-date
               v-model="state.transaction.transactionDate"
               class="form-item"
               :input-id="`input-date`"
               placeholder="Date of transaction"
             />
-          </q-item-section>
-        </q-item>
-        <div v-if="$q.screen.gt.sm" class="row">
+          </div>
+        </div>
+        <div v-if="Screen.gt.sm" class="columns">
           <input-transaction-type
             v-if="state.transaction"
             v-model="state.transactionTypeDeposit"
             :account-type="account.accountType"
           />
-          <q-item class="col-xs-6">
-            <q-item-section>
-              <q-item-label> Cleared? </q-item-label>
-            </q-item-section>
-            <q-item-section avatar>
-              <q-toggle
+          <div class="item half">
+            <div class="item__section">
+              <div class="item__label"> Cleared? </div>
+            </div>
+            <div class="item__section item__section--side">
+              <ToggleSwitch
                 v-if="state.transaction"
                 v-model="state.transaction.cleared"
-                :disable="isClearDisabled"
+                :disabled="isClearDisabled"
+                aria-label="Cleared?"
               />
-            </q-item-section>
-          </q-item>
+            </div>
+          </div>
         </div>
         <template v-else>
           <input-transaction-type
@@ -377,121 +381,89 @@ onBeforeUnmount(() => {
             v-model="state.transactionTypeDeposit"
             :account-type="account.accountType"
           />
-          <q-item  v-if="state.transaction && !isClearDisabled">
-            <q-item-section>
-              <q-item-label class="text-caption q-pb-xs">Cleared</q-item-label>
-              <q-btn-group spread unelevated>
-                <q-btn
+          <div v-if="state.transaction && !isClearDisabled" class="item">
+            <div class="item__section">
+              <div class="caption">Cleared</div>
+              <ButtonGroup class="button-group button-group--spread">
+                <AppButton
                   dense
                   rounded
                   :color="!state.transaction.cleared ? 'warning' : 'info'"
                   label="Pending"
+                  :aria-pressed="!state.transaction.cleared"
                   @click="
                     state.transaction.cleared = false
                   "
                 />
-                <q-btn
+                <AppButton
                   dense
                   rounded
                   :color="state.transaction.cleared ? 'primary' : 'info'"
                   label="Cleared"
+                  :aria-pressed="state.transaction.cleared"
                   @click="
                     state.transaction.cleared = true
                   "
                 />
-              </q-btn-group>
-            </q-item-section>
-          </q-item>
+              </ButtonGroup>
+            </div>
+          </div>
         </template>
 
-        <q-item>
-          <q-item-section>
+        <div class="item">
+          <div class="item__section">
             <input-text
               v-if="state.transaction && state.transaction.notes"
               ref="transactionNotes"
               v-model="state.transaction.notes.note"
               filled
-              clickable
-              ripple
               :input-id="`input-notes`"
               placeholder="Notes"
               type="textarea"
             />
-          </q-item-section>
-        </q-item>
-      </q-list>
-      <q-list v-else>
-        <q-item>
-          <q-item-section>
-            <q-skeleton square style="height: 6vh" />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-            <q-skeleton square style="height: 6vh" />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-            <q-skeleton square style="height: 6vh" />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-            <q-skeleton square style="height: 6vh" />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-            <q-skeleton square style="height: 6vh" />
-          </q-item-section>
-        </q-item>
-        <q-item>
-          <q-item-section>
-            <q-skeleton square style="height: 12vh" />
-          </q-item-section>
-        </q-item>
-      </q-list>
-    </q-form>
-    <div v-if="state.transaction" class="row">
-      <div class="col-4 col-xs-0"></div>
-      <div class="col-8 col-xs-12 col-8-md text-right">
-        <q-btn-group
-          :spread="$q.screen.lt.md"
-          unelevated
-          class="q-mt-md q-mx-md"
-        >
-          <q-btn
-            flat
-            color="info"
-            icon="close"
-            label="cancel"
-            @click="$router.back()"
-          />
-          <q-btn
-            flat
-            color="primary"
-            :icon="existingTransaction ? 'done' : 'add'"
-            :label="existingTransaction ? 'Save' : 'Add'"
-            type="submit"
-            @click="doSaveTransaction"
-          />
-        </q-btn-group>
+          </div>
+        </div>
       </div>
+      <div v-else class="list">
+        <div v-for="(height, idx) in ['6vh', '6vh', '6vh', '6vh', '6vh', '12vh']" :key="idx" class="item">
+          <div class="item__section">
+            <Skeleton :height="height" />
+          </div>
+        </div>
+      </div>
+    </form>
+    <div v-if="state.transaction" class="actions">
+      <ButtonGroup :class="['button-group', { 'button-group--spread': Screen.lt.md }]">
+        <AppButton
+          flat
+          color="info"
+          icon="close"
+          label="cancel"
+          @click="$router.back()"
+        />
+        <AppButton
+          flat
+          color="primary"
+          :icon="existingTransaction ? 'done' : 'add'"
+          :label="existingTransaction ? 'Save' : 'Add'"
+          type="submit"
+          @click="doSaveTransaction"
+        />
+      </ButtonGroup>
     </div>
-    <q-btn
+    <AppButton
       v-if="existingTransaction"
       flat
       color="negative"
-      class="full-width q-mt-lg"
+      class="full-width delete-button"
       icon="delete"
       label="Delete Transaction"
       @click="doDeleteTransaction"
     />
-  </q-page>
+  </div>
 </template>
 
-<style lang="scss">
+<style>
 .transactions {
   .form-item {
     width: 100%;

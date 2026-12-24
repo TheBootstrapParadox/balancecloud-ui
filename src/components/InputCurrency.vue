@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import {
+  computed, ref, useId, watch
+} from 'vue';
 import type { VMoneyOptions } from 'v-money3';
 import { Money3Component as Money } from 'v-money3';
 import { useSettingsStore } from 'src/stores/settingsStore';
+import AppField from './ui/AppField.vue';
 
 const settingsStore = useSettingsStore();
 
@@ -32,6 +35,7 @@ const props = withDefaults(
   }
 );
 
+const id = useId();
 const inputValue = ref(props.modelValue);
 
 const currency = computed(() => settingsStore.settings.currency);
@@ -57,25 +61,14 @@ watch(
 </script>
 
 <template>
-  <q-field
-    v-model="inputValue"
-    :prefix="currency"
-    mask="###.##"
-    fill-mask="0"
-    :label="placeholder"
-    :readonly="disabled"
-    type="text"
-    reverse-fill-mask
-  >
-    <!-- eslint-disable-next-line vue/no-template-shadow -->
-    <template #control="{ id, floatingLabel }">
-      <money
-        v-show="floatingLabel"
-        :id="id"
-        v-model.number="inputValue"
-        class="q-field__input"
-        v-bind="moneyFormat"
-      />
-    </template>
-  </q-field>
+  <AppField :label="placeholder" :for-id="id" float :readonly="disabled">
+    <span class="field__prefix">{{ currency }}</span>
+    <money
+      :id="id"
+      v-model.number="inputValue"
+      class="field__input"
+      :aria-label="placeholder"
+      v-bind="moneyFormat"
+    />
+  </AppField>
 </template>

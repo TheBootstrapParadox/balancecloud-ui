@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { Dark } from 'quasar';
+import { Dark } from 'src/ui/dark';
 import type { AxiosError } from 'axios';
 import api from 'src/api/index';
 import Storage from 'src/utils/storage';

@@ -13,7 +13,7 @@ export const useAppStore = defineStore('app', {
 
   actions: {
     calculateAppHeaderHeight() {
-      const height = (document.querySelector('.q-header') as HTMLElement).offsetHeight;
+      const height = (document.querySelector('.app-header') as HTMLElement).offsetHeight;
       this.appHeaderHeight = height;
     },
 

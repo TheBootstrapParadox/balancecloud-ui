@@ -20,7 +20,7 @@ const props = withDefaults(
 </div>
 </template>
 
-<style lang="scss">
+<style>
 .errors {
   padding:0.25rem 1rem;
   border: 1px solid #f92122;

@@ -1,49 +1,43 @@
 # BalanceCloud (balance-cloud)
 
-The new BalanceCloud client app using Quasar!
+The BalanceCloud client app: Vue 3, PrimeVue and Vite, installed as a PWA.
 
 ## Requirements
 
-- Node.js 22.22.2 or later, or 24.15 or later (production runs 24.24.0)
+- Node.js 22.22.2 or later, or 24.15 or later (production runs 24.24.0, see `../.nvmrc`)
+- A PrimeUI license key (the free Community license qualifies)
 
 ## Install the dependencies
 ```bash
 npm ci
 ```
 
-### Start the app in development mode (hot-code reloading, error reporting, etc.)
-```bash
-quasar dev
-```
+## License key
 
-### Lint the files
+Copy `.env.example` to `.env.local` and set `VITE_PRIMEUI_LICENSE`. The key ships inside the
+built app, but never commit it: the repository is public.
+
+## Start the app in development mode
+```bash
+npm run dev
+```
+The app is at http://localhost:8080 and talks to the API at http://localhost:8000. Without a
+license key it runs with a license notice.
+
+## Lint the files
 Checks `.js` and `.vue` files.
 ```bash
 npm run lint
 ```
 
-### Run the unit tests
+## Run the unit tests
 ```bash
 npm run test:unit:ci
 ```
 
-### Build the app for production
+## Build the app for production
 ```bash
-quasar build
+npm run build
 ```
-
-### Customize the configuration
-See [Configuring quasar.conf.js](https://v1.quasar.dev/quasar-cli/quasar-conf-js).
-
-### ?
-Uhh, this was removed from quasar.extensions.json to get it to work today. idk.
-
-  "@quasar/testing-unit-jest": {
-    "babel": "babelrc",
-    "options": [
-      "scripts",
-      "SFC",
-      "wallabyjs",
-      "majestic"
-    ]
-  },
+The result is in `dist/pwa`. The build fails if `VITE_PRIMEUI_LICENSE` is not set. It talks to
+the production API; `API=staging npm run build` builds for staging.

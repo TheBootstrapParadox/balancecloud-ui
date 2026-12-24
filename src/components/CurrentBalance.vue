@@ -3,22 +3,14 @@ import { ref, computed } from 'vue';
 import type { Account } from 'src/types/models';
 import { toCurrency } from 'src/utils/filters';
 import { useSettingsStore } from 'src/stores/settingsStore';
+import Card from 'primevue/card';
+import Skeleton from 'primevue/skeleton';
+import vSwipe, { type SwipeDirection } from 'src/composables/swipe';
+import AppIcon from './ui/AppIcon.vue';
 
 interface AccountProps {
   account: Account;
   showAccountNavigation: boolean;
-}
-
-interface QuasarSwipeEvent {
-  evt?: Event;
-  touch?: boolean;
-  mouse?: boolean;
-  direction?: 'up' | 'down' | 'left' | 'right';
-  duration?: number;
-  distance?: {
-    x?: number;
-    y?: number
-  };
 }
 
 const settingsStore = useSettingsStore();
@@ -62,41 +54,40 @@ const futureBalance = computed(
 );
 const allowFuture = computed(() => showFuture.value && futureBalance.value);
 
-const doHandleSwipe = (e: QuasarSwipeEvent) => {
-  if (e.direction === 'left') {
+const doHandleSwipe = (direction: SwipeDirection) => {
+  if (direction === 'left') {
     emit('navigateTo', 'next');
-  } else if (e.direction === 'right') {
+  } else if (direction === 'right') {
     emit('navigateTo', 'prev');
   }
 };
 </script>
 
 <template>
-  <q-card v-touch-swipe="doHandleSwipe" class="current-balance non-selectable">
-    <q-card-section>
-      <div class="row items-center">
-        <div class="col-1">
-          <q-icon
+  <Card v-swipe="doHandleSwipe" class="current-balance non-selectable">
+    <template #content>
+      <div class="balance">
+        <div class="balance__side">
+          <AppIcon
             v-if="showAccountNavigation"
             data-testid="balance-previous"
             class="chevy previous cursor-pointer"
             name="chevron_left"
-            size="sm"
             @click="emit('navigateTo', 'prev')"
           />
         </div>
-        <div class="col-10">
+        <div class="balance__body">
           <template v-if="account && account.balance">
-            <div class="text-caption">Balance</div>
-            <div ref="root" class="row">
-              <div class="col">
+            <div class="caption">Balance</div>
+            <div ref="root" class="balance__amounts">
+              <div class="balance__amount">
                 <span v-if="allowFuture">Current:</span>
                 <span :class="amountClass">{{
                   toCurrency(account.balance.amount)
                 }}</span>
               </div>
               <template v-if="allowFuture">
-                <div class="col">
+                <div class="balance__amount">
                   <span>Future:</span>
                   <template v-if="account && account.balance">
                     <span :class="futureAmountClass">{{
@@ -104,32 +95,31 @@ const doHandleSwipe = (e: QuasarSwipeEvent) => {
                     }}</span>
                   </template>
                   <template v-else>
-                    <q-skeleton type="rect" />
+                    <Skeleton />
                   </template>
                 </div>
               </template>
             </div>
           </template>
           <template v-else>
-            <q-skeleton type="rect" />
+            <Skeleton height="2rem" />
           </template>
         </div>
-        <div class="col-1 text-right">
-          <q-icon
+        <div class="balance__side balance__side--end">
+          <AppIcon
             v-if="showAccountNavigation"
             data-testid="balance-next"
             class="chevy next cursor-pointer"
             name="chevron_right"
-            size="sm"
             @click="emit('navigateTo', 'next')"
           />
         </div>
       </div>
-    </q-card-section>
-  </q-card>
+    </template>
+  </Card>
 </template>
 
-<style lang="scss">
+<style>
 .current-balance {
   position: sticky;
   top: 0;

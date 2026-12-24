@@ -1,36 +1,28 @@
-<template>
-  <div
-    class="
-      fullscreen
-      bg-primary
-      text-white text-center
-      q-pa-md
-      flex flex-center
-    "
-  >
-    <transition
-      appear
-      enter-active-class="animated bounceIn"
-      leave-active-class="animated bounceOut"
-    >
-      <div>
-        <div class="text-h2 font-weight-bold">Error</div>
+<script setup lang="ts">
+import { useRouter } from 'vue-router';
+import AppButton from 'src/components/ui/AppButton.vue';
 
-        <div class="text-subtitle" style="opacity: 0.75">View Not Found</div>
-        <div class="text-subtitle2" style="opacity: 0.4">
+const $router = useRouter();
+</script>
+
+<template>
+  <div class="not-found">
+    <Transition appear name="rise">
+      <div>
+        <div class="not-found__title">Error</div>
+
+        <div class="not-found__subtitle">View Not Found</div>
+        <div class="not-found__hint">
           Oops. How did you even get here?
         </div>
 
-        <q-btn
-          class="q-mt-xl"
+        <AppButton
+          class="not-found__reload"
           color="white"
-          text-color="primary"
-          unelevated
-          to="/"
           label="Reload"
-          no-caps
+          @click="$router.push('/')"
         />
       </div>
-    </transition>
+    </Transition>
   </div>
 </template>

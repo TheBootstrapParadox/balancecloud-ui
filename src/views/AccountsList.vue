@@ -10,6 +10,10 @@ import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 import type { Account, CurrentBalance } from 'src/types/models';
 
 import { toCurrency } from 'src/utils/filters';
+import Card from 'primevue/card';
+import Skeleton from 'primevue/skeleton';
+import AppButton from 'src/components/ui/AppButton.vue';
+import AppIcon from 'src/components/ui/AppIcon.vue';
 
 const isReady = ref(false);
 const accountsList = ref<Account[]>([]);
@@ -79,26 +83,28 @@ onMounted(() => {
 </script>
 
 <template>
-  <q-page class="accounts">
+  <div class="page accounts">
 
-    <q-list v-if="isReady && accountsList.length" bordered separator dense>
-      <q-item
+    <div v-if="isReady && accountsList.length" class="list list--bordered">
+      <div
         v-for="account in accountsList"
         :key="account.id"
-        :data-testid="`account-${account.id}`"
         v-ripple
-        clickable
-        :class="[account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
+        :data-testid="`account-${account.id}`"
+        :class="['item', 'item--clickable', account.balance.amount < 0 ? 'withdrawal' : 'deposit']"
         style="height: 80px"
-        @click="doOpenAccount(account)">
-        <q-item-section avatar :data-testid="`account-settings-${account.id}`" @click.prevent.stop="doOpenAccountSettings(account)">
-          <q-icon name="settings" />
-        </q-item-section>
-        <q-item-section>
-          <q-item-label class="text-body1">
+        role="button"
+        tabindex="0"
+        @click="doOpenAccount(account)"
+        @keyup.enter="doOpenAccount(account)">
+        <div class="item__section item__section--avatar" :data-testid="`account-settings-${account.id}`" @click.prevent.stop="doOpenAccountSettings(account)">
+          <AppIcon name="settings" />
+        </div>
+        <div class="item__section">
+          <div class="item__label item__label--body">
             {{ account.name }}
-          </q-item-label>
-          <q-item-label caption>
+          </div>
+          <div class="item__label item__label--caption">
             <span v-if="account.accountType">
               {{ account.accountType.name }}<br />
             </span>
@@ -113,46 +119,38 @@ onMounted(() => {
                 {{ toCurrency(account.balance.futureAmount) }}
               </span>
             </template>
-          </q-item-label>
-        </q-item-section>
-      </q-item>
-    </q-list>
-    <q-card v-else-if="isReady && accountsList.length == 0" data-testid="no-accounts">
-      <div class="title">
-        No Accounts Yet
+          </div>
+        </div>
       </div>
-      <div class="content">
-        Why don't you begin by creating an account?
+    </div>
+    <Card v-else-if="isReady && accountsList.length == 0" data-testid="no-accounts">
+      <template #content>
+        <div class="title">
+          No Accounts Yet
+        </div>
+        <div class="content">
+          Why don't you begin by creating an account?
+        </div>
+      </template>
+    </Card>
+    <div v-else class="list" data-testid="accounts-loading">
+      <div v-for="item in [0, 1, 2, 3]" :key="item" class="item">
+        <div class="item__section item__section--avatar">
+          <AppIcon name="settings" />
+        </div>
+        <div class="item__section">
+          <Skeleton class="skeleton--text" />
+          <Skeleton class="skeleton--caption" />
+          <Skeleton class="skeleton--caption" />
+        </div>
       </div>
-    </q-card>
-    <q-list v-else separator dense data-testid="accounts-loading">
-      <q-item v-for="item in [0, 1, 2, 3]" :key="item">
-        <q-item-section avatar>
-          <q-icon name="settings" />
-        </q-item-section>
-        <q-item-section>
-          <q-item-label>
-            <q-skeleton type="text" />
-          </q-item-label>
-          <q-item-label caption>
-            <span>
-              <q-skeleton type="text" />
-            </span>
-            <span>
-              <q-skeleton type="text" />
-            </span>
-          </q-item-label>
-        </q-item-section>
-      </q-item>
-    </q-list>
-    <q-page-sticky position="bottom-right" :offset="[18, 18]">
-      <q-btn fab icon="add" color="primary" data-testid="new-account" data-action="new-account" @click="doCreateAccount" />
-    </q-page-sticky>
+    </div>
+    <AppButton fab icon="add" color="primary" aria-label="New account" data-testid="new-account" data-action="new-account" @click="doCreateAccount" />
 
-  </q-page>
+  </div>
 </template>
 
-<style lang="scss">
+<style>
 .accounts {
   .black {
     color: var(--balance-positive);

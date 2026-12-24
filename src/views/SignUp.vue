@@ -6,6 +6,8 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from 'src/stores/authStore';
 
 import { Messages } from 'src/utils/messages';
+import PInputText from 'primevue/inputtext';
+import AppButton from 'src/components/ui/AppButton.vue';
 
 // TYPE DEFINITIONS
 interface SignUpForm {
@@ -75,147 +77,124 @@ onMounted(() => {
 </script>
 
 <template>
-  <q-layout>
-    <q-page-container>
-      <transition
-        appear
-        enter-active-class="animated slideInUp"
-        leave-active-class="animated slideOutDown"
-      >
-        <q-page padding class="sign-up">
-          <div class="row" style="height: 50%">
-            <div class="col-1" />
-            <div class="col-10" style="text-align: center">
-              <div style="margin-bottom: 1rem; margin-top: 2rem">
-                <h2 class="q-my-md">BalanceCloud</h2>
+  <div class="screen">
+    <Transition appear name="rise">
+      <div class="page page--padded page--screen sign-up">
+        <div class="narrow text-center">
+          <h2 class="brand">BalanceCloud</h2>
+          <div class="sign-up__title">Sign Up</div>
+          <form novalidate @submit.prevent.stop="doRegister">
+            <div :loading="isRegistering">
+              <div class="field form-control">
+                <div class="field__control">
+                  <PInputText
+                    v-model="form.username"
+                    data-testid="username"
+                    name="username"
+                    class="field__input"
+                    required
+                    autocomplete="username"
+                    type="text"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="Username (used to sign in)"
+                  />
+                </div>
               </div>
-              <div style="margin-bottom: 1rem">Sign Up</div>
-              <form novalidate @submit.prevent.stop="doRegister">
-                <div class="row" :loading="isRegistering">
-                  <div class="col">
-                    <q-input
-                      v-model="form.username"
-                      data-testid="username"
-                      name="username"
-                      dense
-                      required
-                      autocomplete="username"
-                      class="form-control"
-                      type="text"
-                      autocorrect="off"
-                      autocapitalize="off"
-                      spellcheck="false"
-                      placeholder="Username (used to sign in)"
-                    />
-                    <input-password
-                      v-model="form.password"
-                      data-testid="password"
-                      name="password"
-                      dense
-                      class="form-control"
-                      required
-                      autocomplete="new-password"
-                      type="password"
-                      placeholder="Password"
-                      :password-visibility="isShowingPassword"
-                      @keyup.enter="doRegister"
-                      @toggle-password="isShowingPassword = !isShowingPassword"
-                    />
-                    <div v-if="isShowingPassword" class="row">
-                      <div
-                        class="text-left col"
-                        style="margin-bottom: 1rem; opacity: 0.5"
-                      >
-                        {{ form.password }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col">
-                    <p class="fine-print">
-                      <!--
-                        By registering for this early bird app,
-                        you agree to basic privacy information.
-                      -->
-                    </p>
-                    <input type="submit" style="display: none" />
-                    <q-btn
-                      color="primary"
-                      class="form-control full-width"
-                      @click="doRegister"
-                    >
-                      Sign up
-                    </q-btn>
-                    <q-btn
-                      flat
-                      color="primary"
-                      class="form-control full-width"
-                      @click="doCancel"
-                    >
-                      Cancel
-                    </q-btn>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col">
-                    <p>
-                      <strong>Optional Information</strong>
-                    </p>
-
-                    <p class="fine-print">
-                      The following fields are optional. Filling them in does
-                      allow BalanceCloud to contact you if the need arises (for
-                      example, if you forgot your password), and all of your
-                      personal information is kept private.
-                    </p>
-                    <q-input
-                      v-model="form.name"
-                      data-testid="name"
-                      name="name"
-                      autocomplete="first-name"
-                      class="form-control"
-                      type="text"
-                      autocorrect="yes"
-                      autocapitalize="word"
-                      spellcheck="false"
-                      placeholder="Your name (optional)"
-                    />
-
-                    <q-input
-                      v-model="form.email"
-                      data-testid="email"
-                      name="email"
-                      required
-                      autocomplete="email"
-                      class="form-control"
-                      type="email"
-                      placeholder="Email (optional)"
-                    />
-                  </div>
-                </div>
-              </form>
-            </div>
-            <div class="col-1" />
-          </div>
-          <div class="row balance-footer">
-            <div class="col">
-              <div style="font-size: 0.875rem; text-align: center">
-                Need help?<br />
-                <router-link to="contact"> Tap here to contact us </router-link>
+              <input-password
+                v-model="form.password"
+                data-testid="password"
+                name="password"
+                required
+                autocomplete="new-password"
+                type="password"
+                placeholder="Password"
+                :password-visibility="isShowingPassword"
+                @keyup.enter="doRegister"
+                @toggle-password="isShowingPassword = !isShowingPassword"
+              />
+              <div v-if="isShowingPassword" class="revealed">
+                {{ form.password }}
               </div>
             </div>
-          </div>
-        </q-page>
-      </transition>
-    </q-page-container>
-  </q-layout>
+            <p class="fine-print">
+              <!--
+                By registering for this early bird app,
+                you agree to basic privacy information.
+              -->
+            </p>
+            <AppButton
+              color="primary"
+              class="form-control full-width"
+              @click="doRegister"
+            >
+              Sign up
+            </AppButton>
+            <AppButton
+              flat
+              color="primary"
+              class="form-control full-width"
+              @click="doCancel"
+            >
+              Cancel
+            </AppButton>
+            <p>
+              <strong>Optional Information</strong>
+            </p>
+
+            <p class="fine-print">
+              The following fields are optional. Filling them in does
+              allow BalanceCloud to contact you if the need arises (for
+              example, if you forgot your password), and all of your
+              personal information is kept private.
+            </p>
+              <div class="field form-control">
+                <div class="field__control">
+                  <PInputText
+                    v-model="form.name"
+                    data-testid="name"
+                    name="name"
+                    class="field__input"
+                    autocomplete="first-name"
+                    type="text"
+                    autocorrect="yes"
+                    autocapitalize="word"
+                    spellcheck="false"
+                    placeholder="Your name (optional)"
+                  />
+                </div>
+              </div>
+
+              <div class="field form-control">
+                <div class="field__control">
+                  <PInputText
+                    v-model="form.email"
+                    data-testid="email"
+                    name="email"
+                    class="field__input"
+                    required
+                    autocomplete="email"
+                    type="email"
+                    placeholder="Email (optional)"
+                  />
+                </div>
+              </div>
+          </form>
+        </div>
+        <div class="balance-footer">
+          Need help?<br />
+          <router-link to="contact"> Tap here to contact us </router-link>
+        </div>
+      </div>
+    </Transition>
+  </div>
 </template>
 
-<style lang="scss">
+<style>
 .sign-up {
   h2 {
-    color: $secondary;
+    color: var(--brand-secondary);
   }
   .form-control {
     margin-bottom: 0.5rem;

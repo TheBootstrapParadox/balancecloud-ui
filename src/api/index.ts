@@ -4,14 +4,15 @@ import type {
   AxiosResponse,
   AxiosError
 } from 'axios';
-import { Dialog, LoadingBar } from 'quasar';
+import { Dialog } from 'src/ui/dialog';
+import { LoadingBar } from 'src/ui/loadingBar';
 import Router from 'src/router';
 import { useAuthStore } from 'src/stores/authStore';
 
 import type { FilterQueryData } from 'src/types/filter-data';
 
 const service = axios.create({
-  baseURL: `${process.env.API_HOST}${process.env.API_URL}`,
+  baseURL: `${import.meta.env.VITE_API_HOST}${import.meta.env.VITE_API_URL}`,
   timeout: 10000
 });
 

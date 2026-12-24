@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import Skeleton from 'primevue/skeleton';
 
 interface SkeletonListDefaults {
   length?: number;
@@ -12,22 +13,12 @@ const list = computed(() => new Array(props.length));
 </script>
 
 <template>
-    <!-- Skeleton -->
-    <q-list bordered separator>
-    <q-item
-      v-for="idx in list"
-      :key="idx"
-      class="q-py-md"
-    >
-      <q-item-section>
-        <q-item-label :lines="1" class="text-body1">
-          <q-skeleton type="text" />
-        </q-item-label>
-        <q-item-label caption>
-          <q-skeleton type="text" />
-        </q-item-label>
-      </q-item-section>
-    </q-item>
-  </q-list>
-  <!--/Skeleton -->
+  <div class="list list--bordered" role="list">
+    <div v-for="(_, idx) in list" :key="idx" class="item item--tall" role="listitem">
+      <div class="item__section">
+        <Skeleton class="skeleton--text" />
+        <Skeleton class="skeleton--caption" />
+      </div>
+    </div>
+  </div>
 </template>

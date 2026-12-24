@@ -3,45 +3,16 @@
 // UI library (select menus, dialogs, swipe, infinite scroll, password reveal) live here,
 // so the tests themselves only use text, roles, labels and data-testid.
 import { afterEach, beforeEach, vi } from 'vitest';
-import { Notify } from 'quasar';
 import { flushPromises, type VueWrapper } from '@vue/test-utils';
 import { useToolbarStore } from 'src/stores/toolbarStore';
 import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
-// Quasar builds its notification host against the app of the first mount in a file, and
-// useApp() empties document.body after each test, so later notifications are not drawn.
-// Every Notify.create call is therefore mirrored into a role="alert" region on the page,
-// with the same text Quasar receives. Assertions read that region through bodyText().
-// Quasar sets Notify.create when the plugin installs, so the mirror is installed through a
-// setter: whatever Quasar assigns is wrapped.
-let installedCreate: ((options: { message?: unknown }) => unknown) | undefined;
-Object.defineProperty(Notify, 'create', {
-  configurable: true,
-  enumerable: true,
-  get: () => (options: { message?: unknown }) => {
-    let host = document.querySelector<HTMLElement>('[data-test-notices]');
-    if (!host) {
-      host = document.createElement('div');
-      host.setAttribute('data-test-notices', '');
-      document.body.appendChild(host);
-    }
-    const item = document.createElement('div');
-    item.setAttribute('role', 'alert');
-    item.textContent = String(options?.message);
-    host.appendChild(item);
-    return installedCreate?.(options);
-  },
-  set: (value: (options: { message?: unknown }) => unknown) => {
-    installedCreate = value;
-  }
-});
-
 // The app's header height is read from the page header, which the harness does not draw.
 // An empty header keeps that read from failing.
 beforeEach(() => {
-  if (!document.querySelector('.q-header')) {
+  if (!document.querySelector('.app-header')) {
     const header = document.createElement('header');
-    header.className = 'q-header';
+    header.className = 'app-header';
     document.body.appendChild(header);
   }
 });
@@ -87,18 +58,18 @@ export function findByText(root: ParentNode, text: string | RegExp, selector = '
   return candidates.find((el) => !Array.from(el.children).some(matches)) ?? null;
 }
 
-/** Visible name of a button: its text without icon ligatures (Quasar renders icons as text). */
+/** Visible name of a button: its text without icon ligatures (icons are drawn as text). */
 export function buttonName(el: Element): string {
   const clone = el.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('[aria-hidden="true"], .q-icon, .q-focus-helper, .q-ripple').forEach((n) => n.remove());
+  clone.querySelectorAll('[aria-hidden="true"], .material-icons, .p-ink').forEach((n) => n.remove());
   return norm(clone.textContent);
 }
 
-/** A button (native or Quasar) by its visible name. */
+/** A button (native or role="button") by its visible name. */
 export function button(root: ParentNode, name: string | RegExp): HTMLElement | null {
   // Icons are drawn as text ligatures ("cancel"), so decorative icons are never buttons.
   const buttons = Array.from(root.querySelectorAll<HTMLElement>('button, [role="button"]'))
-    .filter((b) => !b.matches('.q-icon, [aria-hidden="true"]'));
+    .filter((b) => !b.matches('.material-icons, [aria-hidden="true"]'));
   return buttons.find((b) => {
     const t = buttonName(b);
     return typeof name === 'string' ? t === name : name.test(t);
@@ -116,7 +87,7 @@ export async function clickButton(wrapper: VueWrapper, name: string | RegExp) {
 /** Visible text of every button in the wrapper, for asserting which actions exist. */
 export const buttonNames = (wrapper: VueWrapper) => Array.from(
   wrapper.element.querySelectorAll('button, [role="button"]')
-).filter((b) => !b.matches('.q-icon, [aria-hidden="true"]')).map((b) => buttonName(b)).filter(Boolean);
+).filter((b) => !b.matches('.material-icons, [aria-hidden="true"]')).map((b) => buttonName(b)).filter(Boolean);
 
 /** Let pending promises, timers of length 0 and Vue watchers settle. */
 export async function settle(times = 3) {
@@ -149,57 +120,36 @@ export async function waitFor(check: () => void, tries = 40) {
 /** The eye icon that toggles password visibility. The input is found by its data-testid. */
 export function togglePasswordVisibility(root: ParentNode, testid = 'password') {
   const input = root.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
-  const field = input?.closest('.q-field');
-  const icon = field?.querySelector<HTMLElement>('.q-field__append .q-icon');
+  const field = input?.closest('.field');
+  const icon = field?.querySelector<HTMLElement>('.field__eye');
   if (!icon) throw new Error(`No visibility toggle for ${testid}`);
   icon.click();
 }
 
 // ---- Select menus ---------------------------------------------------------
-// Menus are virtual lists, which draw no rows in a DOM without layout. Options are therefore
-// read from the select's props and chosen through the select's exposed toggleOption, which is
-// what a click on that row does.
 
-type SelectVm = {
-  $props: { options: unknown[]; optionLabel?: unknown };
-  toggleOption: (option: unknown) => void;
-};
-let activeSelect: SelectVm | null = null;
-
-const labelOf = (option: unknown, labelProp: unknown): string => {
-  if (typeof labelProp === 'function') return norm(String(labelProp(option)));
-  if (typeof labelProp === 'string' && option && typeof option === 'object') {
-    return norm(String((option as Record<string, unknown>)[labelProp]));
-  }
-  return norm(String(option));
-};
-
-/** Open the select that carries this data-testid, and make it the target of openMenuOptions/pickOption. */
+/** Open the select that carries this data-testid. Its menu is drawn on the page. */
 export async function openSelect(wrapper: VueWrapper, testid: string) {
   const el = wrapper.element.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   if (!el) throw new Error(`No select ${testid}`);
-  const found = wrapper.findAllComponents({ name: 'QSelect' })
-    .find((c) => c.element.contains(el) || c.element === el);
-  if (!found) throw new Error(`No QSelect for ${testid}`);
-  activeSelect = found.vm as unknown as SelectVm;
-  el.click();
+  const combobox = el.matches('[role="combobox"]') ? el : el.querySelector<HTMLElement>('[role="combobox"]');
+  if (!combobox) throw new Error(`No combobox for ${testid}`);
+  combobox.click();
   await settle();
 }
 
-/** Labels of the options in the select opened last. */
+const options = () => Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+
+/** Labels of the options in the open menu. */
 export function openMenuOptions(): string[] {
-  if (!activeSelect) throw new Error('No select opened');
-  const { options, optionLabel } = activeSelect.$props;
-  return options.map((o) => labelOf(o, optionLabel));
+  return options().map((o) => norm(o.textContent));
 }
 
-/** Choose an option by its label in the select opened last. */
+/** Choose an option by its label in the open menu. */
 export async function pickOption(text: string) {
-  if (!activeSelect) throw new Error('No select opened');
-  const { options, optionLabel } = activeSelect.$props;
-  const option = options.find((o) => labelOf(o, optionLabel) === text);
-  if (option === undefined) throw new Error(`No option "${text}"`);
-  activeSelect.toggleOption(option);
+  const option = options().find((o) => norm(o.textContent) === text);
+  if (!option) throw new Error(`No option "${text}"`);
+  option.click();
   await settle();
 }
 
@@ -207,13 +157,13 @@ export async function pickOption(text: string) {
 
 /** Text of the open dialog, or '' when none is open. */
 export function dialogText(): string {
-  const dialog = document.querySelector('[role="dialog"], .q-dialog');
+  const dialog = document.querySelector('[role="dialog"]');
   return norm(dialog?.textContent);
 }
 
 /** Click OK or Cancel on the open dialog and let it close. */
 export async function answerDialog(label: 'OK' | 'Cancel' | 'Ok') {
-  const dialog = document.querySelector<HTMLElement>('[role="dialog"], .q-dialog');
+  const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
   if (!dialog) throw new Error('No dialog open');
   const target = button(dialog, new RegExp(`^${label}$`, 'i'));
   if (!target) throw new Error(`No ${label} button in dialog`);
@@ -229,7 +179,7 @@ export async function answerDialog(label: 'OK' | 'Cancel' | 'Ok') {
  * row emits after a completed swipe.
  */
 export async function completeSwipe(wrapper: VueWrapper, rowTestId: string, direction: 'left' | 'right') {
-  const row = wrapper.findAllComponents({ name: 'QSlideItem' })
+  const row = wrapper.findAllComponents({ name: 'SwipeItem' })
     .find((item) => item.element.closest(`[data-testid="${rowTestId}"]`) !== null
       || item.element.matches(`[data-testid="${rowTestId}"]`));
   if (!row) throw new Error(`No swipe row ${rowTestId}`);
@@ -239,7 +189,7 @@ export async function completeSwipe(wrapper: VueWrapper, rowTestId: string, dire
 
 /** Ask the infinite scroller for the next page; returns the `done` callback spy. */
 export async function loadMore(wrapper: VueWrapper, index = 1) {
-  const scroller = wrapper.findComponent({ name: 'QInfiniteScroll' });
+  const scroller = wrapper.findComponent({ name: 'InfiniteScroll' });
   if (!scroller.exists()) throw new Error('No infinite scroller rendered');
   const done = vi.fn();
   scroller.vm.$emit('load', index, done);
@@ -348,7 +298,7 @@ export async function expectMessage(text: string) {
   });
 }
 
-/** Type into a text field found by its data-testid (works for q-input and the app's input wrappers). */
+/** Type into a text field found by its data-testid (works for the field itself and the app's input wrappers). */
 export async function typeInto(root: { element: Element }, testid: string, value: string) {
   const host = root.element.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   const input = host?.matches('input, textarea')
@@ -365,8 +315,8 @@ export const alertTexts = () => Array.from(document.querySelectorAll('[role="ale
   .map((el) => norm(el.textContent));
 
 /**
- * Put the page at a phone or desktop size before mounting. Quasar's screen state only catches up
- * with a resize after a short delay, and a view's `$q.screen` checks read that state.
+ * Put the page at a phone or desktop size before mounting; a view's screen checks follow the
+ * resize event.
  */
 export async function resizeTo(size: 'phone' | 'desktop') {
   const [width, height] = size === 'phone' ? [390, 800] : [1440, 900];
@@ -393,8 +343,8 @@ export function fieldByLabel(root: ParentNode, label: string): HTMLInputElement 
 }
 
 /**
- * Whether the transactions filter panel is open. Quasar's slide transition keeps the panel in the
- * DOM when closed, so the open state is read from the panel component.
+ * Whether the transactions filter panel is open. The panel stays in the DOM when closed, so the
+ * open state is read from the panel component.
  */
 export function filterOpen(root: VueWrapper): boolean {
   return !!root.findComponent({ name: 'TransactionsFilter' }).props('show');

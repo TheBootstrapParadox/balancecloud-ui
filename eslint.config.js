@@ -9,8 +9,8 @@ import tseslint from 'typescript-eslint';
 export default [
   {
     ignores: [
-      'dist/', 'coverage/', '.quasar/', 'node_modules/', 'public/', 'resources/', 'platforms/', 'plugins/',
-      'src-bex/', 'src-capacitor/', 'src-cordova/', 'test/cypress/videos/',
+      'dist/', 'coverage/', 'node_modules/', 'public/', 'resources/', 'platforms/', 'plugins/',
+      'test/cypress/videos/',
       // Only .js and .vue files are linted, as before the move to flat config.
       '**/*.ts', '**/*.mts'
     ]
@@ -30,14 +30,7 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.es2021,
-        StatusBar: 'readonly',
-        __statics: 'readonly',
-        ga: 'readonly', // Google Analytics
-        cordova: 'readonly',
-        process: 'readonly',
-        chrome: 'readonly',
-        admob: 'readonly',
-        device: 'readonly'
+        process: 'readonly'
       }
     },
     rules: {
@@ -56,8 +49,8 @@ export default [
     }
   },
   {
-    files: ['*.config.{js,cjs}', 'quasar.config.cjs', 'src-electron/**', 'src-pwa/**'],
-    languageOptions: { globals: { ...globals.node, ...globals.serviceworker } }
+    files: ['*.config.{js,cjs}'],
+    languageOptions: { globals: globals.node }
   },
   { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs' } },
   { ...cypress.configs.recommended, files: ['test/cypress/**/*.{js,ts}', 'src/**/*.cy.{js,ts}'] },

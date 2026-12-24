@@ -1,8 +1,7 @@
 import { useApp, mountWithApp, reply, networkError, requests, BASE } from '../../helpers/mount';
 import {
   button, field, fieldValue, setField, chooseOption, setToggle, isOn, answerPrompt, answerDialog,
-  dialogText, expectNoDialog, notifications, settle, useNotifications, eventually,
-  registerNamedLibraryComponents
+  dialogText, expectNoDialog, notifications, settle, useNotifications, eventually
 } from '../../helpers/ui-views';
 import { describe, it, expect, vi } from 'vitest';
 import { useAccountsStore } from 'src/stores/accountsStore';
@@ -29,7 +28,6 @@ vi.mock('src/utils/messages', async (importOriginal) => {
 
 useApp();
 useNotifications();
-registerNamedLibraryComponents();
 
 const accounts = [
   { id: 'a1', name: 'Checking', accountType: { name: 'Checking' } },
@@ -98,8 +96,8 @@ describe('SettingsView', () => {
   });
 
   it('shows the app version', async () => {
-    const previous = process.env.VERSION;
-    process.env.VERSION = '3.4.5';
+    const previous = import.meta.env.VITE_VERSION;
+    import.meta.env.VITE_VERSION = '3.4.5';
     try {
       reply('get', 'settings', storedSettings);
       const { wrapper } = await mountWithApp(SettingsView, { route: '/app/settings', page: true, setup: seed });
@@ -108,7 +106,7 @@ describe('SettingsView', () => {
       expect(wrapper.text()).toContain('App Version');
       expect(wrapper.text()).toContain('3.4.5');
     } finally {
-      process.env.VERSION = previous;
+      import.meta.env.VITE_VERSION = previous;
     }
   });
 

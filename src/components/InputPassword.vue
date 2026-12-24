@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import PInputText from 'primevue/inputtext';
+
+defineOptions({ inheritAttrs: false });
 
 const emit = defineEmits<{
   'update:modelValue': [value: string];
@@ -29,20 +32,20 @@ watch(
 </script>
 
 <template>
-  <q-input
-    v-model="inputValue"
-    class="form-control"
-    type="password"
-    :placeholder="placeholder"
-  >
-    <template #append>
-      <q-icon
-        :name="passwordVisibility ? 'visibility_off' : 'visibility'"
-        data-testid="toggle-password-visibility"
-        class="cursor-pointer"
-        size="xs"
-        @click="emit('toggle-password')"
+  <div class="field form-control">
+    <div class="field__control">
+      <PInputText
+        v-model="inputValue"
+        class="field__input"
+        type="password"
+        :placeholder="placeholder"
+        v-bind="{ ...$attrs, class: undefined, dense: undefined }"
       />
-    </template>
-  </q-input>
+      <span
+        class="material-icons icon field__eye"
+        data-testid="toggle-password-visibility"
+        @click="emit('toggle-password')"
+      >{{ passwordVisibility ? 'visibility_off' : 'visibility' }}</span>
+    </div>
+  </div>
 </template>

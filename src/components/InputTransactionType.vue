@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useQuasar } from 'quasar';
+import ButtonGroup from 'primevue/buttongroup';
+import ToggleSwitch from 'primevue/toggleswitch';
+import { Screen } from 'src/ui/screen';
 import type { AccountType } from 'src/types/models';
+import AppButton from './ui/AppButton.vue';
 
 interface Props {
   modelValue: boolean; // true = deposit, false = withdrawal
@@ -10,8 +13,6 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), { accountType: null });
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
-
-const $q = useQuasar();
 
 const depositLabel = computed(() => props.accountType?.depositName || 'Deposit');
 const withdrawalLabel = computed(() => props.accountType?.withdrawalName || 'Withdrawal');
@@ -23,37 +24,37 @@ const isDeposit = computed({
 </script>
 
 <template>
-  <q-item v-if="$q.screen.gt.sm" class="col-xs-6">
-    <q-item-section>
-      <q-item-label>
+  <div v-if="Screen.gt.sm" class="item half">
+    <div class="item__section">
+      <div class="item__label">
         {{ depositLabel }}?
-      </q-item-label>
-    </q-item-section>
-    <q-item-section avatar>
-      <q-toggle
-        v-model="isDeposit"
-      />
-    </q-item-section>
-  </q-item>
-  <q-item v-else>
-    <q-item-section>
-      <q-item-label class="text-caption q-pb-xs">Type of transaction</q-item-label>
-      <q-btn-group spread unelevated>
-        <q-btn
+      </div>
+    </div>
+    <div class="item__section item__section--side">
+      <ToggleSwitch v-model="isDeposit" :aria-label="`${depositLabel}?`" />
+    </div>
+  </div>
+  <div v-else class="item">
+    <div class="item__section">
+      <div class="caption">Type of transaction</div>
+      <ButtonGroup class="button-group button-group--spread">
+        <AppButton
           dense
           rounded
           :color="isDeposit ? 'primary' : 'info'"
           :label="depositLabel"
+          :aria-pressed="isDeposit"
           @click="isDeposit = true"
         />
-        <q-btn
+        <AppButton
           dense
           rounded
           :color="isDeposit ? 'info' : 'accent'"
           :label="withdrawalLabel"
+          :aria-pressed="!isDeposit"
           @click="isDeposit = false"
         />
-      </q-btn-group>
-    </q-item-section>
-  </q-item>
+      </ButtonGroup>
+    </div>
+  </div>
 </template>

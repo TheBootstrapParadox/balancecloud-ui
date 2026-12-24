@@ -3,7 +3,8 @@ import {
 } from 'vitest';
 import 'fake-indexeddb/auto';
 import { setActivePinia, createPinia } from 'pinia';
-import { Dialog, LoadingBar } from 'quasar';
+import { Dialog } from 'src/ui/dialog';
+import { LoadingBar } from 'src/ui/loadingBar';
 import { http, HttpResponse } from 'msw';
 import { AxiosError, type AxiosDefaults } from 'axios';
 import {
@@ -13,7 +14,8 @@ import api from 'src/api/index';
 import Router from 'src/router';
 import { useAuthStore } from 'src/stores/authStore';
 
-vi.mock('quasar', async () => (await import('../../helpers/quasar')).quasarMock());
+vi.mock('src/ui/dialog', async () => (await import('../../helpers/ui-api')).dialogMock());
+vi.mock('src/ui/loadingBar', async () => (await import('../../helpers/ui-api')).loadingBarMock());
 vi.mock('src/router', () => ({ default: { replace: vi.fn(), currentRoute: { value: { path: '/' } } } }));
 vi.mock('src/router/index', () => ({ default: { replace: vi.fn(), currentRoute: { value: { path: '/' } } } }));
 

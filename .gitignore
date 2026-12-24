@@ -1,29 +1,16 @@
 .DS_Store
 .thumbs.db
 node_modules
-platforms
-plugins
-resources/android
 
-# Quasar core related directories
-.quasar
+# Build output
 /dist
 
+# Local settings, including the PrimeUI license key
+.env
+.env.*
+!.env.example
+
 resources/
-
-# Cordova related directories and files
-/src-cordova/node_modules
-/src-cordova/platforms
-/src-cordova/plugins
-/src-cordova/www
-
-# Capacitor related directories and files
-/src-capacitor/www
-/src-capacitor/node_modules
-
-# BEX related directories and files
-/src-bex/www
-/src-bex/js/core
 
 # Log files
 npm-debug.log*

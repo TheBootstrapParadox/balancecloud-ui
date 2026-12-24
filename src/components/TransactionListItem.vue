@@ -4,6 +4,9 @@ import { isInFuture } from 'src/utils/isfuture';
 import { toDate, toCurrency } from 'src/utils/filters';
 
 import type { Uuid, Transaction } from 'src/types/models';
+import Checkbox from 'primevue/checkbox';
+import SwipeItem from './ui/SwipeItem.vue';
+import AppIcon from './ui/AppIcon.vue';
 
 interface SlideEvent {
   reset: () => void;
@@ -62,57 +65,53 @@ watch(() => props.clearMode, (v) => {
 </script>
 
 <template>
-  <q-slide-item
-    :left-color="transaction.cleared ? 'warning' : 'green'"
-    :right-color="'red'"
+  <SwipeItem
+    :left-color="transaction.cleared ? 'warning' : 'positive'"
+    right-color="negative"
     @click="doHandleClick"
     @left="doClearTransaction"
     @right="doDeleteTransaction"
   >
     <template v-if="!isFutureTransaction" #left>
-      <q-icon :name="transaction.cleared ? 'block' : 'done'" />
+      <AppIcon :name="transaction.cleared ? 'block' : 'done'" />
     </template>
     <template #right>
-      <q-icon :name="'delete'" />
+      <AppIcon name="delete" />
     </template>
 
-    <q-item
-      :class="['transaction', currentOrFuture, clearedOrNot]"
-      class="q-py-md"
-    >
-      <q-slide-transition appear>
-        <q-item-section v-show="clearMode" thumbnail top>
-          <q-checkbox
+    <div :class="['item', 'item--clickable', 'item--tall', 'transaction', currentOrFuture, clearedOrNot]">
+      <Transition name="expand">
+        <div v-show="clearMode" class="item__section item__section--thumbnail" @click.stop>
+          <Checkbox
             v-model="checked"
-            :val="transaction.id"
-            color="primary"
-            dense
-            class="q-ml-sm"
+            binary
+            :pt="{ input: { 'aria-checked': String(checked), role: 'checkbox' } }"
+            :aria-label="`Select ${transaction.name}`"
           />
-        </q-item-section>
-      </q-slide-transition>
-      <q-item-section>
-        <q-item-label :lines="1" class="text-body1">
+        </div>
+      </Transition>
+      <div class="item__section">
+        <div class="item__label item__label--line item__label--body">
           {{ transaction.name }}
-        </q-item-label>
-        <q-item-label :lines="1" caption>
+        </div>
+        <div class="item__label item__label--line item__label--caption">
           {{ transactionNote }}
-        </q-item-label>
-      </q-item-section>
+        </div>
+      </div>
 
-      <q-item-section side>
+      <div class="item__section item__section--side">
         <span :class="[transaction.type]">{{
           toCurrency(transaction.amount)
         }}</span>
         <span class="transaction-date">{{
           toDate(transaction.transactionDate)
         }}</span>
-      </q-item-section>
-    </q-item>
-  </q-slide-item>
+      </div>
+    </div>
+  </SwipeItem>
 </template>
 
-<style lang="scss">
+<style>
 .transaction {
   /*
   --transaction-list-item-current: #ffffff;
@@ -122,6 +121,11 @@ watch(() => props.clearMode, (v) => {
 */
   overflow: hidden;
   text-overflow: ellipsis;
+
+  & .transaction-date {
+    font-size: 12px;
+    color: var(--muted);
+  }
 
   &.future {
     background-color: var(--transaction-list-item-future);

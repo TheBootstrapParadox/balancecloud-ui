@@ -4,7 +4,8 @@ import {
 } from 'vitest';
 import 'fake-indexeddb/auto';
 import { setActivePinia, createPinia } from 'pinia';
-import { LocalStorage, Dark } from 'quasar';
+import { Dark } from 'src/ui/dark';
+import { LocalStorage } from '../../helpers/ui-api';
 import {
   useApiServer, reply, networkError, requests, HOST
 } from '../../helpers/server';
@@ -19,7 +20,9 @@ import { useRecurringTransactionsStore } from 'src/stores/recurringTransactionsS
 import { useSettingsStore } from 'src/stores/settingsStore';
 import { useSyncStore } from 'src/stores/syncStore';
 
-vi.mock('quasar', async () => (await import('../../helpers/quasar')).quasarMock());
+vi.mock('src/ui/dark', async () => (await import('../../helpers/ui-api')).darkMock());
+vi.mock('src/ui/dialog', async () => (await import('../../helpers/ui-api')).dialogMock());
+vi.mock('src/ui/loadingBar', async () => (await import('../../helpers/ui-api')).loadingBarMock());
 vi.mock('src/router', () => ({ default: { replace: vi.fn(), currentRoute: { value: { path: '/' } } } }));
 vi.mock('src/router/index', () => ({ default: { replace: vi.fn(), currentRoute: { value: { path: '/' } } } }));
 

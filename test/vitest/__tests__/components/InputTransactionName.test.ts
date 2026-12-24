@@ -36,7 +36,7 @@ describe('InputTransactionName', () => {
   it('does not narrow the suggestions to one letter', async () => {
     await mountWithApp(InputTransactionName, { props: { modelValue: 'Gas' }, setup: withNames });
     await ui.filterSelect(ui.getByLabel('Transaction name') as HTMLInputElement, 'R');
-    // Quasar aborts the filter below two letters, which closes the menu rather than
+    // The component aborts the filter below two letters, which closes the menu rather than
     // showing a one-letter match; either way the list is not narrowed to 'Rent'.
     const shown = ui.openOptions().map(ui.textOf);
     expect(shown).not.toEqual(['Rent']);

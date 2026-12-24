@@ -1,7 +1,6 @@
 import { AxiosError, AxiosResponse } from 'axios';
-import {
-  Dialog, Notify, QDialogOptions
-} from 'quasar';
+import { Dialog } from 'src/ui/dialog';
+import { Notify } from 'src/ui/notify';
 
 export interface MessageOptions {
   title: string;
@@ -23,7 +22,7 @@ const apiError = ({ data, status, statusText }: AxiosResponse) => {
   let message;
   if (status < 400) {
     message = 'For some reason, there is no error';
-  } else if (process.env.NODE_ENV === 'development') {
+  } else if (import.meta.env.MODE === 'development') {
     message = data.message;
   } else {
     message = `An error has occurred during the request: ${statusText}`;
@@ -56,7 +55,7 @@ const alert = (message: MessageOptions | string) => {
     Dialog.create({
       title,
       message: <string>message
-    } as QDialogOptions)
+    })
       .onOk(() => {
         resolve(null);
       })

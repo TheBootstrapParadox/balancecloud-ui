@@ -2,7 +2,12 @@
 import {
   reactive, ref, computed, watch
 } from 'vue';
-import { useQuasar } from 'quasar';
+import Card from 'primevue/card';
+import ButtonGroup from 'primevue/buttongroup';
+import Slider from 'primevue/slider';
+import ToggleSwitch from 'primevue/toggleswitch';
+import { Screen } from 'src/ui/screen';
+import AppButton from './ui/AppButton.vue';
 import { useKeyeventsStore } from 'src/stores/keyeventsStore';
 
 import { FilterData } from 'src/types/filter-data';
@@ -52,7 +57,6 @@ const doEmitFilter = () => {
 
 defineExpose({ filterData: state.data });
 const keyeventsStore = useKeyeventsStore();
-const $q = useQuasar();
 
 watch(
   () => state.data.daysBack,
@@ -104,12 +108,12 @@ watch(
 </script>
 
 <template>
-  <q-slide-transition v-show="show" appear>
-    <q-card bordered class="tf shadow-1" @keyup.escape="emit('cancel', true)">
-      <q-card-section>
-        <q-list dense>
-          <q-item>
-            <q-item-section>
+  <Transition name="slide">
+    <Card v-show="show" class="tf" @keyup.escape="emit('cancel', true)">
+      <template #content>
+        <div class="list">
+          <div class="item">
+            <div class="item__section">
               <input-text
                 ref="transactionName"
                 v-model="state.data.name"
@@ -121,92 +125,89 @@ watch(
                 :clearable="true"
                 placeholder="Filter by Transaction Name"
               />
-            </q-item-section>
-          </q-item>
-          <q-item>
-            <q-item-section> Days Back: {{ daysBack }} </q-item-section>
-            <q-item-section>
-              <q-slider
+            </div>
+          </div>
+          <div class="item">
+            <div class="item__section"> Days Back: {{ daysBack }} </div>
+            <div class="item__section">
+              <Slider
                 v-model="state.data.daysBack"
                 :min="state.daysBackMin"
                 :max="state.daysBackMax"
                 :step="30"
+                aria-label="Days back"
+                :pt="{ input: { role: 'slider' } }"
               />
-            </q-item-section>
-          </q-item>
-          <q-item v-if="$q.screen.lt.md" class="q-mt-sm overflow-none">
-            <q-item-section>
-              <q-item-label class="q-mb-xs text-caption"> Show </q-item-label>
-              <q-btn-group unelevated spread>
-                <q-btn
+            </div>
+          </div>
+          <div v-if="Screen.lt.md" class="item">
+            <div class="item__section">
+              <div class="caption"> Show </div>
+              <ButtonGroup class="button-group button-group--spread">
+                <AppButton
                   :color="state.data.showCleared ? 'primary' : 'info'"
-                  ripple
                   rounded
                   dense
                   label="Cleared"
+                  :aria-pressed="state.data.showCleared"
                   @click="state.data.showCleared = !state.data.showCleared"
                 />
-                <q-btn
+                <AppButton
                   :color="state.data.showFuture ? 'primary' : 'info'"
-                  ripple
                   rounded
                   dense
                   label="Future"
+                  :aria-pressed="state.data.showFuture"
                   @click="state.data.showFuture = !state.data.showFuture"
                 />
-              </q-btn-group>
-            </q-item-section>
-          </q-item>
-          <template v-if="$q.screen.gt.sm">
-            <q-item>
-              <q-item-section>
-                <q-item-label> Show Cleared Transactions </q-item-label>
-              </q-item-section>
-              <q-item-section avatar>
-                <q-toggle v-model="state.data.showCleared" />
-              </q-item-section>
-            </q-item>
-            <q-item>
-              <q-item-section>
-                <q-item-label> Show Future Transactions </q-item-label>
-              </q-item-section>
-              <q-item-section avatar>
-                <q-toggle v-model="state.data.showFuture" />
-              </q-item-section>
-            </q-item>
+              </ButtonGroup>
+            </div>
+          </div>
+          <template v-if="Screen.gt.sm">
+            <div class="item">
+              <div class="item__section">
+                <div class="item__label"> Show Cleared Transactions </div>
+              </div>
+              <div class="item__section item__section--side">
+                <ToggleSwitch v-model="state.data.showCleared" aria-label="Show Cleared Transactions" />
+              </div>
+            </div>
+            <div class="item">
+              <div class="item__section">
+                <div class="item__label"> Show Future Transactions </div>
+              </div>
+              <div class="item__section item__section--side">
+                <ToggleSwitch v-model="state.data.showFuture" aria-label="Show Future Transactions" />
+              </div>
+            </div>
           </template>
-        </q-list>
-      </q-card-section>
-      <q-card-actions align="right">
-        <q-btn-group flat>
-          <q-btn
+        </div>
+        <div class="actions">
+          <AppButton
             flat
             icon="close"
             color="info"
             label="Cancel"
             @click="emit('cancel', true)"
           />
-          <q-btn
+          <AppButton
             flat
             color="primary"
             icon="check"
             label="Filter"
             @click="doEmitFilter"
           />
-        </q-btn-group>
-      </q-card-actions>
-    </q-card>
-  </q-slide-transition>
+        </div>
+      </template>
+    </Card>
+  </Transition>
 </template>
 
-<style lang="scss">
+<style>
 .tf {
   position: absolute;
   top: 00px;
   z-index: 10;
   width: 100%;
-}
-.electron .tf {
-  top: 0px;
 }
 </style>

@@ -66,7 +66,7 @@ For E2E Tests:
 26. WhatsNew.vue _(deprecated)_
 27. ZIndex.vue
 
-Mock store data for components that rely on Vuex state management, such as CurrentBalance, TransactionListItem, and TransactionsFilter.
+Mock store data for components that rely on store state, such as CurrentBalance, TransactionListItem, and TransactionsFilter.
 Ensure that components handle state changes correctly and update the UI accordingly.
 
 ====================================
@@ -89,7 +89,7 @@ Ensure that components handle state changes correctly and update the UI accordin
 9. Test the application's performance under various conditions (e.g., large number of transactions)
 10. Validate that the application meets accessibility standards (e.g., ARIA roles, labels)
 11. Ensure that the application is compatible with different browsers and devices
-12. Test the application's state management (e.g., Vuex store updates)
+12. Test the application's state management (e.g., Pinia store updates)
 
 ## Example user flow
 
@@ -119,7 +119,8 @@ The tests in `test/vitest/__tests__/api/` run against a mock server ([MSW](https
 - Call `useApiServer()` once in the file, then answer requests with `reply()` or `networkError()` from `test/vitest/helpers/server.ts`.
 - A request with no mock fails the test that made it, even if the code catches the error.
 - Wait for requests the code starts without awaiting (`vi.waitFor`), or they land in the next test.
-- Mock the UI library with `vi.mock('quasar', async () => (await import('../../helpers/quasar')).quasarMock());`.
+- Mock the app's UI pieces with `vi.mock('src/ui/dialog', async () => (await import('../../helpers/ui-api')).dialogMock());`
+  (likewise `loadingBarMock` and `darkMock`).
 - A test for a known defect uses `it.fails` and names its ticket. When the defect is fixed the test starts failing: change it to `it`.
 
 # UI component tests

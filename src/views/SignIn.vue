@@ -6,7 +6,10 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from 'src/stores/authStore';
 import { useAccountsStore } from 'src/stores/accountsStore';
 import { useSettingsStore } from 'src/stores/settingsStore';
-import { useQuasar } from 'quasar';
+import PInputText from 'primevue/inputtext';
+import ProgressBar from 'primevue/progressbar';
+import { Screen as screen } from 'src/ui/screen';
+import AppButton from 'src/components/ui/AppButton.vue';
 import type { Messages } from 'src/utils/messages';
 import InputPassword from 'src/components/InputPassword.vue';
 
@@ -15,7 +18,6 @@ const authStore = useAuthStore();
 const accountsStore = useAccountsStore();
 const settingsStore = useSettingsStore();
 const $messages = inject<Messages>('messages');
-const { screen } = useQuasar();
 
 const isReady = ref(false);
 const isSigningIn = ref(false);
@@ -30,12 +32,6 @@ const iconStyle = computed((): { padding: string; width: string } => {
   if (screen.height < 1000) return { padding: '1rem', width: '256px' };
   return { padding: '1rem', width: '30%' };
 });
-const formColumns = computed((): { borderCol: string, formCol: string } => {
-  if (screen.width < 500) return { borderCol: 'col-0', formCol: 'col-12' };
-  if (screen.width < 700) return { borderCol: 'col-1', formCol: 'col-10' };
-  return { borderCol: 'col-3', formCol: 'col-6' };
-});
-
 const initialize = () => {
   if (authStore.isAuthenticated) {
     $router.replace('/app/accounts');
@@ -96,7 +92,7 @@ const doLogin = async ($evt: Event) => {
         case 'TypeError':
         default:
           console.error(error);
-          if (process.env.NODE_ENV === 'development') {
+          if (import.meta.env.MODE === 'development') {
             $messages.error(
               `An unexpected error has occurred. Please try again.
                   Error: ${error.message} (${error.name}) at ${error.fileName}:${error.lineNumber}`
@@ -118,153 +114,96 @@ initialize();
 </script>
 
 <template>
-  <q-layout>
-    <q-header>
-      <q-toolbar class="no-header">
-        <q-toolbar-title></q-toolbar-title>
-      </q-toolbar>
-    </q-header>
-    <q-page-container>
-      <transition
-        appear
-        enter-active-class="animated
-        slideInUp"
-        leave-active-class="animated slideOutDown"
-      >
-        <q-page padding class="login">
-          <div
-            :style="`padding-top: ${iconStyle.padding}; padding-bottom: ${iconStyle.padding}`"
-          >
-            <center>
-              <q-img
-                src="/bc.png"
-                :ratio="1"
-                :width="iconStyle.width"
-                alt="BalanceCloud"
-              />
-            </center>
-          </div>
-          <div class="row">
-            <div :class="`${formColumns.borderCol}`" />
-            <div
-              vertical-align="center"
-              :class="`${formColumns.formCol}`"
-              style="text-align: center"
-            >
-              <section v-if="isReady">
-                <form novalidate @submit="doLogin">
-                  <div class="row">
-                    <div class="col">
-                      <q-input
-                        v-model="form.username"
-                        data-testid="username"
-                        dense
-                        class="form-control"
-                        type="text"
-                        autocomplete="username"
-                        autocorrect="off"
-                        autocapitalize="off"
-                        spellcheck="false"
-                        placeholder="Username"
-                      />
-                      <input-password
-                        v-model="form.password"
-                        data-testid="password"
-                        dense
-                        class="form-control"
-                        autocomplete="current-password"
-                        autocorrect="off"
-                        autocapitalize="off"
-                        :type="isShowingPassword ? 'text' : 'password'"
-                        placeholder="Password"
-                        :password-visibility="isShowingPassword"
-                        @toggle-password="
-                          isShowingPassword = !isShowingPassword
-                        "
-                      />
-                      <!-- <div v-if="isShowingPassword" class="row">
-                        <div
-                          class="text-left col"
-                          style="margin-bottom: 1rem; opacity: 0.5"
-                        >
-                          {{ form.password }}
-                        </div>
-                      </div> -->
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="col">
-                      <input type="submit" style="display: none" />
-                      <q-btn
-                        ripple
-                        color="primary"
-                        class="form-control full-width"
-                        type="submit"
-                        :disabled="isSigningIn"
-                        @click="doLogin"
-                      >
-                        Sign in
-                      </q-btn>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="col">
-                      <q-btn
-                        outline
-                        ripple
-                        color="primary"
-                        class="form-control no-margin full-width"
-                        @click="doSendPasswordReset"
-                      >
-                        Forgot password?
-                      </q-btn>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="col">
-                      <div
-                        style="
-                          margin-top: 0.5rem;
-                          margin-bottom: 0.5rem;
-                          font-size: 0.75rem;
-                        "
-                      >
-                        Not signed up yet?
-                      </div>
-                      <q-btn
-                        flat
-                        ripple
-                        color="primary"
-                        class="form-control no-margin"
-                        @click="$router.push('signup')"
-                      >
-                        Sign up now for free
-                      </q-btn>
-                    </div>
-                  </div>
-                </form>
-              </section>
-              <section v-else data-testid="sign-in-loading">
-                <q-linear-progress indeterminate size="md" color="primary" />
-              </section>
-            </div>
-            <div :class="`${formColumns.borderCol}`" />
-          </div>
-          <div v-if="screen.height > 500" class="row balance-footer">
-            <div class="col">
-              <div style="font-size: 0.875rem; text-align: center">
-                Need help?<br />
-                <router-link to="contact"> Tap here to contact us </router-link>
+  <div class="screen">
+    <div class="toolbar toolbar--spacer" />
+    <Transition appear name="rise">
+      <div class="page page--padded login">
+        <div
+          class="text-center"
+          :style="`padding-top: ${iconStyle.padding}; padding-bottom: ${iconStyle.padding}`"
+        >
+          <img
+            src="/bc.png"
+            class="logo"
+            :style="{ width: iconStyle.width }"
+            alt="BalanceCloud"
+          />
+        </div>
+        <div class="narrow narrow--form text-center">
+          <section v-if="isReady">
+            <form novalidate @submit="doLogin">
+              <div class="field form-control">
+                <div class="field__control">
+                  <PInputText
+                    v-model="form.username"
+                    data-testid="username"
+                    class="field__input"
+                    type="text"
+                    autocomplete="username"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="Username"
+                  />
+                </div>
               </div>
-            </div>
-          </div>
-        </q-page>
-      </transition>
-    </q-page-container>
-  </q-layout>
+              <input-password
+                v-model="form.password"
+                data-testid="password"
+                autocomplete="current-password"
+                autocorrect="off"
+                autocapitalize="off"
+                :type="isShowingPassword ? 'text' : 'password'"
+                placeholder="Password"
+                :password-visibility="isShowingPassword"
+                @toggle-password="
+                  isShowingPassword = !isShowingPassword
+                "
+              />
+              <AppButton
+                color="primary"
+                class="form-control full-width"
+                type="submit"
+                :disabled="isSigningIn"
+                @click="doLogin"
+              >
+                Sign in
+              </AppButton>
+              <AppButton
+                outline
+                color="primary"
+                class="form-control full-width"
+                @click="doSendPasswordReset"
+              >
+                Forgot password?
+              </AppButton>
+              <div class="small-print">
+                Not signed up yet?
+              </div>
+              <AppButton
+                flat
+                color="primary"
+                class="form-control"
+                @click="$router.push('signup')"
+              >
+                Sign up now for free
+              </AppButton>
+            </form>
+          </section>
+          <section v-else data-testid="sign-in-loading">
+            <ProgressBar mode="indeterminate" aria-label="Signing in" />
+          </section>
+        </div>
+        <div v-if="screen.height > 500" class="balance-footer">
+          Need help?<br />
+          <router-link to="contact"> Tap here to contact us </router-link>
+        </div>
+      </div>
+    </Transition>
+  </div>
 </template>
 
-<style lang="scss">
+<style>
 .login {
   .form-control {
     margin-bottom: 0.5rem;

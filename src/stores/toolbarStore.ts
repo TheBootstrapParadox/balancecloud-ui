@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
-import { Platform, Screen } from 'quasar';
+import { Platform } from 'src/ui/platform';
+import { Screen } from 'src/ui/screen';
 
 export interface ToolbarButton {
   name: string;

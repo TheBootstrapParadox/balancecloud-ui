@@ -6,6 +6,7 @@ import { useAuthStore } from 'src/stores/authStore';
 import type { Account } from 'src/types/models';
 
 import NavigationLink from 'src/components/NavigationLink.vue';
+import AppIcon from 'src/components/ui/AppIcon.vue';
 
 const accountsStore = useAccountsStore();
 const authStore = useAuthStore();
@@ -45,7 +46,6 @@ const routes = computed(() => [
   //   title: "What's New?",
   //   icon: 'rss_feed',
   //   link: '/app/whats-new',
-  //   badge: $q.platform.is.cordova && false
   // },
   {
     title: 'Recurring Transactions',
@@ -66,44 +66,15 @@ const routes = computed(() => [
 </script>
 
 <template>
-  <q-list>
+  <nav class="list">
     <navigation-link v-for="link in routes" :key="link.title" v-bind="link" />
-    <q-item clickable ripple @click="authStore.logout()">
-      <q-item-section avatar>
-        <q-icon name="logout" />
-      </q-item-section>
-      <q-item-section>
-        <q-item-label>Sign Out</q-item-label>
-      </q-item-section>
-    </q-item>
-  </q-list>
+    <div v-ripple class="item item--clickable" role="button" tabindex="0" @click="authStore.logout()" @keyup.enter="authStore.logout()">
+      <div class="item__section item__section--avatar">
+        <AppIcon name="logout" />
+      </div>
+      <div class="item__section">
+        <div class="item__label">Sign Out</div>
+      </div>
+    </div>
+  </nav>
 </template>
-
-<style lang="scss">
-.navigation {
-  .profile-section {
-    background-color: rgba(0, 0, 0, 0.1);
-
-    &.user {
-      height: 250px;
-
-      .avatar {
-        width: 250px;
-        height: 250px;
-        background-color: rgba(00, 40, 00, 1);
-        border-radius: 50%;
-        color: rgba(0, 255, 0, 1);
-        font-size: 80px;
-        line-height: 250px;
-        text-align: center;
-      }
-    }
-  }
-
-  .list {
-    .inset {
-      padding-left: 2rem;
-    }
-  }
-}
-</style>

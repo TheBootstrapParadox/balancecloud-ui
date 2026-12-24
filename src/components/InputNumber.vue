@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import InputText from './InputText.vue';
 
 interface InputNumberProps {
   modelValue: number;
@@ -33,13 +34,12 @@ defineExpose({ focus: () => input.value?.focus() });
 </script>
 
 <template>
-  <q-input
+  <InputText
     ref="input"
-    v-model.number="inputValue"
-    :label="placeholder"
+    v-model.number="(inputValue as any)"
+    :placeholder="placeholder"
     :min="min"
     type="number"
-    v-bind="$attrs"
-    :readonly="disabled"
+    :disabled="disabled"
   />
 </template>

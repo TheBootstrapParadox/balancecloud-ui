@@ -1,35 +1,40 @@
 <script setup lang="ts">
-import { computed, ref, onBeforeUnmount } from 'vue';
-import { useRouter } from 'vue-router';
-import { useQuasar } from 'quasar';
+import {
+  computed, ref, watch, onBeforeUnmount
+} from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import Drawer from 'primevue/drawer';
+import ProgressSpinner from 'primevue/progressspinner';
 import { useToolbarStore } from 'src/stores/toolbarStore';
 import { useSyncStore } from 'src/stores/syncStore';
 import { useKeyeventsStore } from 'src/stores/keyeventsStore';
+import { Platform } from 'src/ui/platform';
+import { Screen } from 'src/ui/screen';
 
 import MainNavigation from 'src/views/Layout/MainNavigation.vue';
 import useOnlineStatus from 'src/composables/useOnlineStatus';
+import AppButton from 'src/components/ui/AppButton.vue';
+import AppIcon from 'src/components/ui/AppIcon.vue';
 
 const $router = useRouter();
+const $route = useRoute();
 const toolbarStore = useToolbarStore();
 const syncStore = useSyncStore();
 const keyeventsStore = useKeyeventsStore();
-const $q = useQuasar();
 
 const isNavOpen = ref(false);
 const { isOnline } = useOnlineStatus();
 
-const title = computed(
-  () => `${process.env.DEV ? '' : ''}${toolbarStore.title}`
-);
-const isBigEnoughToShowNav = computed(() => $q.screen.width >= 700);
+const title = computed(() => toolbarStore.title);
+const isBigEnoughToShowNav = computed(() => Screen.width >= 700);
 const isSyncing = computed(() => syncStore.isSyncing);
 const backArrowIcon = computed(
-  () => `arrow_back${$q.platform.is.ios ? '_ios' : ''}`
+  () => `arrow_back${Platform.is.ios ? '_ios' : ''}`
 );
 const navWidth = computed(() => {
-  const w = $q.screen.width;
-  const computedWidth = $q.screen.width > $q.screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
-  return Math.round(Math.round(computedWidth));
+  const w = Screen.width;
+  const computedWidth = w > Screen.sizes.md / 2 ? w * 0.3 : w * 0.8;
+  return Math.round(computedWidth);
 });
 
 const doToggleNav = () => {
@@ -60,6 +65,11 @@ const doGoBack = () => {
   $router.go(-1);
 };
 
+// The phone menu closes once it has taken the reader somewhere.
+watch(() => $route.fullPath, () => {
+  isNavOpen.value = false;
+});
+
 window.addEventListener('keyup', doEmitKeyEvent);
 
 onBeforeUnmount(() => {
@@ -68,20 +78,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <q-layout view="HHh Lpr fFf">
-    <q-header elevated>
-      <q-banner
+  <div class="layout">
+    <header class="app-header">
+      <div
         v-if="!isOnline"
-        dense
-        class="bg-warning text-dark text-center"
+        class="offline-banner"
         data-cy="offline-banner"
       >
-        <q-icon name="cloud_off" class="q-mr-xs" />
+        <AppIcon name="cloud_off" />
         You are offline – showing locally cached data
-      </q-banner>
+      </div>
 
-      <q-bar v-if="$q.platform.is.electron" class="q-electron-drag">
-        <q-btn
+      <div class="toolbar">
+        <AppButton
           v-if="toolbarStore.isBackButtonVisible"
           flat
           dense
@@ -90,7 +99,7 @@ onBeforeUnmount(() => {
           :icon="backArrowIcon"
           @click="doGoBack"
         />
-        <q-btn
+        <AppButton
           v-if="!isBigEnoughToShowNav"
           flat
           dense
@@ -99,89 +108,50 @@ onBeforeUnmount(() => {
           aria-label="Menu"
           @click="doToggleNav"
         />
-        <q-toolbar-title class="non-selectable">
+        <div class="toolbar__title">
           {{ title }}
-        </q-toolbar-title>
+        </div>
 
-        <q-spinner
+        <ProgressSpinner
           v-if="isSyncing"
-          color="white"
-          size="1em"
-          class="q-mr-sm"
+          class="toolbar__spinner"
+          aria-label="Syncing"
           data-cy="sync-spinner"
         />
 
-        <q-btn
+        <AppButton
           v-for="(button, idx) in toolbarStore.actions"
           :key="idx"
           flat
           dense
           round
           :icon="button.icon"
-          class="q-mr-sm"
+          :aria-label="button.name"
           @click="button.clickHandler"
         />
-      </q-bar>
+      </div>
+    </header>
 
-      <q-toolbar v-else>
-        <q-btn
-          v-if="toolbarStore.isBackButtonVisible"
-          flat
-          dense
-          round
-          aria-label="Back"
-          :icon="backArrowIcon"
-          @click="doGoBack"
-        />
-        <q-btn
-          v-if="!isBigEnoughToShowNav"
-          flat
-          dense
-          round
-          icon="menu"
-          aria-label="Menu"
-          @click="doToggleNav"
-        />
-        <!-- <q-space /> -->
-        <q-toolbar-title>
-          {{ title }}
-        </q-toolbar-title>
-        <!-- <q-space /> -->
+    <div class="layout__body">
+      <aside v-if="isBigEnoughToShowNav" class="sidebar" :style="{ width: `${navWidth}px` }">
+        <main-navigation />
+      </aside>
+      <Drawer
+        v-else
+        v-model:visible="isNavOpen"
+        class="nav-drawer"
+        :style="{ width: `${navWidth}px` }"
+        :show-close-icon="false"
+        block-scroll
+      >
+        <template #container>
+          <main-navigation />
+        </template>
+      </Drawer>
 
-        <q-spinner
-          v-if="isSyncing"
-          color="white"
-          size="1em"
-          class="q-mr-sm"
-          data-cy="sync-spinner"
-        />
-
-        <q-btn
-          v-for="(button, idx) in toolbarStore.actions"
-          :key="idx"
-          flat
-          dense
-          round
-          :icon="button.icon"
-          class="q-mr-sm"
-          @click="button.clickHandler"
-        />
-      </q-toolbar>
-    </q-header>
-
-    <q-drawer
-      v-model="isNavOpen"
-      bordered
-      show-if-above
-      :width="navWidth"
-      :breakpoint="699"
-      :content-class="$q.dark.isActive ? '' : 'bg-grey-1'"
-    >
-      <main-navigation />
-    </q-drawer>
-
-    <q-page-container>
-      <router-view />
-    </q-page-container>
-  </q-layout>
+      <main class="layout__main">
+        <router-view />
+      </main>
+    </div>
+  </div>
 </template>

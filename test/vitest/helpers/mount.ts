@@ -5,17 +5,20 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia';
 import {
   createMemoryHistory, createRouter, type Router
 } from 'vue-router';
-import {
-  Quasar, Dialog, Notify, LoadingBar, LocalStorage, Dark,
-  QLayout, QPageContainer
-} from 'quasar';
+import PrimeVue from 'primevue/config';
+import Ripple from 'primevue/ripple';
 import {
   defineComponent, h, nextTick, type Component
 } from 'vue';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, afterAll, beforeEach, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import components from 'src/components/000-components';
 import messages from 'src/utils/messages';
+import Storage from './storage';
+import { dialogs } from 'src/ui/dialog';
+import { updateScreen } from 'src/ui/screen';
+import DialogHost from 'src/components/ui/DialogHost.vue';
+import NotifyHost from 'src/components/ui/NotifyHost.vue';
 import { db } from 'src/services/localDb';
 import { useApiServer } from './server';
 
@@ -59,7 +62,8 @@ const messaging = typeof messages === 'function'
 export function useApp() {
   useApiServer();
   beforeEach(async () => {
-    LocalStorage.clear();
+    Storage.clear();
+    dialogs.splice(0);
     await Promise.all(db.tables.map((table) => table.clear()));
     setViewport('desktop');
   });
@@ -69,12 +73,30 @@ export function useApp() {
     vi.restoreAllMocks();
     vi.useRealTimers();
   });
+  afterAll(abortHangingRequests);
+}
+
+/**
+ * A test may leave a request unanswered. Abort those before the page closes: a view that loads
+ * without a catch would otherwise report the abort as a failure of the run.
+ */
+async function abortHangingRequests() {
+  const previous = process.listeners('unhandledRejection');
+  process.removeAllListeners('unhandledRejection');
+  process.on('unhandledRejection', (reason: { code?: string }) => {
+    if (reason?.code !== 'ECONNABORTED') throw reason;
+  });
+  await (window as unknown as { happyDOM: { abort: () => Promise<void> } }).happyDOM.abort();
+  await new Promise((resolve) => { setTimeout(resolve, 0); });
+  process.removeAllListeners('unhandledRejection');
+  previous.forEach((listener) => process.on('unhandledRejection', listener));
 }
 
 export function setViewport(size: 'phone' | 'desktop') {
   const [width, height] = size === 'phone' ? [390, 800] : [1440, 900];
   (window as unknown as { happyDOM: { setViewport: (v: object) => void } })
     .happyDOM.setViewport({ width, height });
+  updateScreen();
 }
 
 export interface MountOptions {
@@ -106,30 +128,32 @@ export async function mountWithApp(component: Component, options: MountOptions =
 
   const target = options.page
     ? defineComponent({
-      render: () => h(QLayout, { view: 'hHh lpR fFf' }, {
-        default: () => h(QPageContainer, null, {
-          default: () => h(component, options.props, options.slots as never)
-        })
-      })
+      render: () => h('main', { class: 'layout__main' }, [h(component, options.props, options.slots as never)])
     })
     : component;
+
+  const primevue = [PrimeVue, { ripple: false }] as never;
+  // The app draws its dialogs and notifications from App.vue, which tests do not mount.
+  mounted.push(
+    mount(DialogHost, { attachTo: document.body, global: { plugins: [primevue] } }),
+    mount(NotifyHost, { attachTo: document.body, global: { plugins: [primevue] } })
+  );
 
   const wrapper = mount(target, {
     attachTo: document.body,
     props: options.page ? undefined : options.props,
     slots: options.page ? undefined : options.slots,
     global: {
+      // Real transitions, so that what the app hides is hidden.
+      stubs: { transition: false },
       plugins: [
-        [Quasar, {
-          plugins: {
-            Dialog, Notify, LoadingBar, LocalStorage, Dark
-          }
-        }],
+        primevue,
         pinia,
         router,
         messaging as never
       ],
-      components
+      components,
+      directives: { ripple: Ripple }
     }
   });
   mounted.push(wrapper);

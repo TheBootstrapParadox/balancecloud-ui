@@ -6,12 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Main Development Commands
 
+Use the Node version in `../.nvmrc` (production runs 24.24.0). Copy `.env.example` to
+`.env.local` and set `VITE_PRIMEUI_LICENSE`; never commit the key, the repository is public.
+
 ```bash
-# Development server with hot reload (PWA mode)
+# Development server with hot reload (port 8080)
 npm run dev
 
-# Production build (PWA mode)
+# Production build into dist/pwa (fails without VITE_PRIMEUI_LICENSE)
 npm run build
+
+# Serve the built app
+npm run preview
 
 # Lint code
 npm run lint
@@ -49,52 +55,58 @@ npm run test:component:ci
 
 ### Framework & Tech Stack
 
-- **Frontend Framework**: Vue 3 + Quasar Framework
-- **Build Tool**: Vite (via @quasar/app-vite)
-- **State Management**: Vuex 4
-- **Routing**: Vue Router 4
+- **Frontend Framework**: Vue 3 with PrimeVue 5 components and Tailwind CSS 4
+- **Build Tool**: Vite, with vite-plugin-pwa for the service worker and manifest
+- **State Management**: Pinia
+- **Routing**: Vue Router 5 (hash mode)
+- **Local data**: Dexie (IndexedDB) and localStorage
 - **Testing**: Vitest + Cypress
 - **Language**: TypeScript + JavaScript
-- **PWA**: Service worker enabled
 
 ### Key Configuration
 
-- **API Environment**: Controlled via `process.env.API` (dev/staging/prod)
+- **API Environment**: the `API` environment variable (dev/staging/prod) when running or building.
+  Without it `npm run dev` uses dev and `npm run build` uses prod. See `vite.config.ts`.
 - **Development Port**: 8080
 - **API Endpoints**:
-  - Dev: http://localhost:8000
+  - Dev: http://localhost:8000 (or `API_HOST_OVERRIDE`)
   - Staging: https://staging.balancecloud.app
   - Production: https://balancecloud.app
-- **Router Mode**: Hash mode for PWA compatibility
+- **PWA**: the worker is `service-worker.js` at the root and the manifest `manifest.json`.
+  Keep both names, so installed apps update in place.
 
 ### Core Directory Structure
 
 ```
 src/
 ├── api/              # API client configuration
-├── boot/             # Quasar boot files (bootstrap, components, messages)
-├── components/       # Reusable Vue components
+├── components/       # Reusable Vue components (ui/ holds the basic building blocks)
 ├── composables/      # Vue composition functions
+├── css/              # Tailwind entry and the app's styles
 ├── router/           # Vue Router configuration
-├── store/            # Vuex modules (auth, accounts, transactions, etc.)
+├── services/         # Local database and offline sync queue
+├── stores/           # Pinia stores
 ├── types/            # TypeScript type definitions
+├── ui/               # Dialogs, notifications, loading bar, dark mode, screen size, theme
 ├── utils/            # Utility functions
 └── views/            # Page components
 ```
 
-### Store Modules
+`src/main.ts` creates the app; `src/App.vue` draws the router view and the loading bar,
+notification and dialog hosts.
 
-The Vuex store is modularized with these core modules:
+### Pinia Stores
 
-- `app` - Application state
-- `auth` - Authentication state
-- `accounts` - Account management
-- `cache` - Data caching
+- `app` - Application start-up and header height
+- `auth` - Tokens, sign-in and sign-out
+- `accounts` - Accounts and their transaction lists
+- `transactions` - Transaction names and transaction data
+- `recurringTransactions` - Recurring transactions
+- `settings` - User settings (including dark mode)
+- `user` - User profile
+- `sync` - Online state and pending offline changes
+- `toolbar` - Title, back button and toolbar actions
 - `keyevents` - Keyboard event handling
-- `settings` - User settings
-- `transactions` - Transaction data
-- `toolbar` - UI toolbar state
-- `user` - User profile data
 
 ### Authentication & Routing
 
@@ -106,26 +118,21 @@ The Vuex store is modularized with these core modules:
 
 ### Component Testing
 
-- Component tests located in `src/components/__tests__/`
-- Uses Cypress for component testing
-- Test files follow `*.cy.ts` naming convention
+- Unit and component tests are in `test/vitest/__tests__/`
+- Cypress component tests, when there are any, follow the `src/**/*.cy.ts` naming
 
 ### Environment Variables
 
-Available in build process via `quasar.conf.js`:
+Set by `vite.config.ts` and read as `import.meta.env.*`:
 
-- `VERSION` - From package.json
-- `API_HOST` - API base URL
-- `API_URL` - API path prefix (/api/v1)
-- `CLIENT_ID` & `CLIENT_SECRET` - OAuth credentials
+- `VITE_VERSION` - From package.json
+- `VITE_API_HOST` - API base URL
+- `VITE_API_URL` - API path prefix (/api/v1)
+- `VITE_CLIENT_ID` & `VITE_CLIENT_SECRET` - OAuth credentials
 
-### Development Notes
+From `.env.local` or the environment:
 
-- PWA mode is the primary build target
-- Uses hash routing for PWA compatibility
-- Quasar extensions configured: testing-unit-vitest, testing-e2e-cypress, testing-security
-- TypeScript support enabled
-- Material Icons and Roboto font included
+- `VITE_PRIMEUI_LICENSE` - PrimeUI license key
 
 ## Testing Guidelines
 
@@ -134,7 +141,7 @@ Review TESTING.md for detailed testing requirements and strategies and consider 
 1. **Component Testing**:
 
    - Write tests for each component's behavior with different props and states.
-   - Mock Vuex store data for components that rely on it.
+   - Set up Pinia store data for components that rely on it.
    - Ensure components update correctly in response to state changes.
 
 2. **E2E Testing**:
@@ -156,3 +163,7 @@ Review TESTING.md for detailed testing requirements and strategies and consider 
 5. **Cross-Browser Testing**:
    - Validate application behavior in different browsers and devices.
    - Use tools like BrowserStack for cross-browser testing.
+
+## Working rules
+
+Load the `balancecloud-app-change-tracking` skill for any OpenSpec change or `BAL-*` ticket. A bug needs a change only when the fix changes the specs. Work on `feature/bal-<n>-<name>` or `bugfix/bal-<n>-<name>`, and squash back into `develop`.

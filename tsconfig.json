@@ -1,25 +1,26 @@
 {
-  "extends": "@quasar/app-vite/tsconfig-preset",
   "compilerOptions": {
     "target": "ES2020",
-    "ignoreDeprecations": "6.0",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "jsx": "preserve",
     "strict": true,
-    "baseUrl": ".",
     "noImplicitAny": true,
     "noImplicitThis": true,
     "noImplicitReturns": true,
-    "strictNullChecks": false
-  },
-  "paths": {
-    "src/*": [
-      "src/*"
-    ]
+    "strictNullChecks": false,
+    "paths": {
+      "src/*": ["./src/*"]
+    }
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.vue",
-  ],
-  "exclude": [
-    "src-cordova/**/*"
+    "src/**/*.vue"
   ]
 }
