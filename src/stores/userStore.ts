@@ -71,6 +71,8 @@ export const useUserStore = defineStore('user', {
         useTransactionsStore().fetchTransactionNames();
         this.user = data;
         Storage.setJSON('user', data);
+        // Changes this user queued offline are sent now that the user is signed in again.
+        useSyncStore().flushPendingOps().catch(() => { /* retried on the next online event */ });
         return data;
       } catch (e) {
         const { response } = e as AxiosError<ErrorResponse>;

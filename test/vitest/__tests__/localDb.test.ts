@@ -1,8 +1,55 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { BalanceCloudDb } from 'src/services/localDb';
+import Storage from 'src/utils/storage';
 import type { Account, Transaction } from 'src/types/models';
 import { TransactionType } from 'src/types/models';
+
+describe('BalanceCloudDb upgrade of queued changes', () => {
+  // Builds the version 3 database that releases before this change left behind.
+  async function writeVersion3(rows: object[]) {
+    const old = new Dexie('balancecloud');
+    old.version(3).stores({
+      accounts: 'id, accountTypeId, name',
+      transactions: 'id, accountId, transactionDate, type, cleared',
+      transactionNames: 'id, userId, name',
+      keyValue: 'key',
+      pendingOps: 'id, method, createdAt'
+    });
+    await old.open();
+    await old.table('pendingOps').bulkAdd(rows);
+    old.close();
+  }
+
+  beforeEach(async () => {
+    window.localStorage.clear();
+    await Dexie.delete('balancecloud');
+  });
+
+  it('attributes existing queued changes to the stored user', async () => {
+    await writeVersion3([{ id: 'p1', method: 'DELETE', url: '/transactions/x', createdAt: 1 }]);
+    Storage.setJSON('user', { id: 'u1' });
+
+    const upgraded = new BalanceCloudDb();
+    await upgraded.open();
+    const op = await upgraded.pendingOps.get('p1');
+    expect(op?.ownerId).toBe('u1');
+    upgraded.close();
+  });
+
+  it('leaves existing queued changes unowned when no user is stored', async () => {
+    await writeVersion3([{ id: 'p1', method: 'DELETE', url: '/transactions/x', createdAt: 1 }]);
+
+    const upgraded = new BalanceCloudDb();
+    await upgraded.open();
+    const op = await upgraded.pendingOps.get('p1');
+    expect(op).toBeDefined();
+    expect(op?.ownerId).toBeUndefined();
+    expect(await upgraded.pendingOps.where('ownerId').equals('u1').count()).toBe(0);
+    upgraded.close();
+  });
+});
 
 describe('BalanceCloudDb', () => {
   let testDb: BalanceCloudDb;

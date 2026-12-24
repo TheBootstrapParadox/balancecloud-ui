@@ -9,6 +9,8 @@ import { db } from 'src/services/localDb';
 import { useUserStore } from './userStore';
 import { useAccountsStore } from './accountsStore';
 import { useTransactionsStore } from './transactionsStore';
+import { useSettingsStore } from './settingsStore';
+import { useRecurringTransactionsStore } from './recurringTransactionsStore';
 
 // TODO: Move this configuration
 const COUNTDOWN_TIMEOUT = 30;
@@ -265,12 +267,16 @@ export const useAuthStore = defineStore('auth', {
       Storage.remove('user');
       Storage.remove('settings');
 
-      // Clear all local IndexedDB data on sign-out
+      // Clear the cached data on sign-out. Queued changes are kept: they belong to the
+      // user who made them and are sent when that user signs in again.
       await db.accounts.clear();
       await db.transactions.clear();
       await db.transactionNames.clear();
       await db.keyValue.clear();
-      await db.pendingOps.clear();
+      useAccountsStore().transactionsByAccount = [];
+      useTransactionsStore().transactionNames = [];
+      useSettingsStore().settings = {};
+      useRecurringTransactionsStore().recurringTransactions = [];
 
       Router.replace('/signin');
     }

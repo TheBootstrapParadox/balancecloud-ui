@@ -10,6 +10,7 @@ import {
   useApiServer, reply, networkError, requests, HOST
 } from '../../helpers/server';
 import Router from 'src/router';
+import api from 'src/api/index';
 import { db } from 'src/services/localDb';
 import { enqueue, getPendingOps } from 'src/services/syncQueue';
 import { useAuthStore } from 'src/stores/authStore';
@@ -42,6 +43,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   setActivePinia(createPinia());
   LocalStorage.clear();
+  LocalStorage.set('user', user);
   await Promise.all(db.tables.map((table) => table.clear()));
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -102,6 +104,17 @@ describe('auth store', () => {
     const logout = vi.spyOn(auth, 'logout').mockResolvedValue();
     await auth.fetchStoredToken();
     expect(logout).toHaveBeenCalledOnce();
+  });
+
+  it('keeps queued changes on sign-out, and clears the in-memory caches', async () => {
+    LocalStorage.set('user', user);
+    await enqueue({ method: 'DELETE', url: '/transactions/t1' });
+    useAccountsStore().transactionsByAccount = [{ accountId: 'a1', transactions: [tx] }];
+
+    await useAuthStore().logout();
+
+    expect(await getPendingOps('u1')).toHaveLength(1);
+    expect(useAccountsStore().transactionsByAccount).toEqual([]);
   });
 
   it('authenticates with an existing token', async () => {
@@ -181,6 +194,7 @@ describe('user store', () => {
   });
 
   it('does not call the API while offline', async () => {
+    LocalStorage.clear();
     useSyncStore().isOnline = false;
     await expect(useUserStore().getCurrentUser()).resolves.toBeNull();
     LocalStorage.set('user', user);
@@ -189,6 +203,7 @@ describe('user store', () => {
   });
 
   it('fails when the connection drops and no user is remembered', async () => {
+    LocalStorage.clear();
     networkError('get', 'me');
     await expect(useUserStore().getCurrentUser()).rejects.toMatchObject({ message: expect.any(String) });
   });
@@ -222,20 +237,20 @@ describe('user store', () => {
   it('queues the change when the connection drops', async () => {
     networkError('patch', 'me');
     await saveName();
-    expect(await getPendingOps()).toMatchObject([{ method: 'PUT', url: '/me', body: { name: 'Bea' } }]);
+    expect(await getPendingOps('u1')).toMatchObject([{ method: 'PUT', url: '/me', body: { name: 'Bea' } }]);
   });
 
   it('queues the change while offline', async () => {
     useSyncStore().isOnline = false;
     await saveName();
     expect(requests).toEqual([]);
-    expect(await getPendingOps()).toHaveLength(1);
+    expect(await getPendingOps('u1')).toHaveLength(1);
   });
 
   it('does not queue a change the server refuses', async () => {
     reply('patch', 'me', { message: 'No' }, 422);
     await saveName();
-    expect(await getPendingOps()).toEqual([]);
+    expect(await getPendingOps('u1')).toEqual([]);
   });
 });
 
@@ -341,7 +356,7 @@ describe('accounts store', () => {
     await run();
 
     expect(requests).toHaveLength(1);
-    expect((await getPendingOps()).map((op) => op.method)).toEqual([queued, queued]);
+    expect((await getPendingOps('u1')).map((op) => op.method)).toEqual([queued, queued]);
   });
 });
 
@@ -426,22 +441,22 @@ describe('settings store', () => {
     await useSettingsStore().saveSetting('x', 1);
     useSyncStore().isOnline = false;
     await useSettingsStore().saveSetting('x', 2);
-    expect(await getPendingOps()).toHaveLength(2);
+    expect(await getPendingOps('u1')).toHaveLength(2);
   });
 
   it('reports a setting the server refuses', async () => {
     reply('post', 'settings/x', {}, 422);
     await expect(useSettingsStore().saveSetting('x', 1)).rejects.toThrow();
-    expect(await getPendingOps()).toEqual([]);
+    expect(await getPendingOps('u1')).toEqual([]);
   });
 });
 
 describe('sync store', () => {
-  async function queueThree() {
+  async function queueThree(ownerId = 'u1') {
     await db.pendingOps.bulkAdd([
-      { id: '1', method: 'POST', url: '/transactions', body: {}, createdAt: 1 },
-      { id: '2', method: 'PUT', url: '/transactions/t1', body: {}, createdAt: 2 },
-      { id: '3', method: 'DELETE', url: '/transactions/t2', createdAt: 3 }
+      { id: '1', method: 'POST', url: '/transactions', body: {}, createdAt: 1, ownerId },
+      { id: '2', method: 'PUT', url: '/transactions/t1', body: {}, createdAt: 2, ownerId },
+      { id: '3', method: 'DELETE', url: '/transactions/t2', createdAt: 3, ownerId }
     ]);
   }
 
@@ -449,6 +464,10 @@ describe('sync store', () => {
     replySelf();
     reply('get', 'settings', {});
   }
+
+  beforeEach(() => {
+    LocalStorage.set('user', user);
+  });
 
   it('sends queued changes in order, then reloads', async () => {
     await queueThree();
@@ -484,8 +503,73 @@ describe('sync store', () => {
   });
 
   it('counts queued changes', async () => {
+    LocalStorage.set('user', user);
     await enqueue({ method: 'DELETE', url: '/x' });
     await useSyncStore().updatePendingOpsCount();
     expect(useSyncStore().pendingOpsCount).toBe(1);
+  });
+
+  it('sends nothing when no user is signed in', async () => {
+    LocalStorage.clear();
+    await queueThree();
+    await useSyncStore().flushPendingOps();
+    expect(requests).toEqual([]);
+    expect(await db.pendingOps.count()).toBe(3);
+  });
+
+  it('sends only the signed-in user\'s changes and keeps the rest', async () => {
+    LocalStorage.set('user', user);
+    await queueThree('u2');
+    await db.pendingOps.add({ id: '4', method: 'DELETE', url: '/transactions/t3', createdAt: 4, ownerId: 'u1' });
+    reply('delete', 'transactions/t3');
+    replyReload();
+
+    await useSyncStore().flushPendingOps();
+
+    expect(sent().filter((s) => s.startsWith('DELETE'))).toEqual(['DELETE /transactions/t3']);
+    expect(await db.pendingOps.where('ownerId').equals('u2').count()).toBe(3);
+    expect(useSyncStore().pendingOpsCount).toBe(0);
+  });
+
+  it('stops before the next change when the signed-in user changes', async () => {
+    LocalStorage.set('user', user);
+    await queueThree();
+    const post = vi.spyOn(api, 'post').mockImplementation(async () => {
+      LocalStorage.set('user', { id: 'u2' });
+      return { data: {} } as never;
+    });
+
+    await useSyncStore().flushPendingOps();
+
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(await db.pendingOps.where('ownerId').equals('u1').count()).toBe(2);
+  });
+
+  it('sends each change once when two flushes overlap', async () => {
+    LocalStorage.set('user', user);
+    await queueThree();
+    reply('post', 'transactions');
+    reply('put', 'transactions/t1');
+    reply('delete', 'transactions/t2');
+    replyReload();
+
+    await Promise.all([useSyncStore().flushPendingOps(), useSyncStore().flushPendingOps()]);
+
+    expect(sent().filter((s) => s === 'POST /transactions')).toHaveLength(1);
+  });
+
+  it('sends the queue when the user loads, after a sign-in', async () => {
+    LocalStorage.clear();
+    await queueThree();
+    replySelf();
+    reply('post', 'transactions');
+    reply('put', 'transactions/t1');
+    reply('delete', 'transactions/t2');
+    reply('get', 'settings', {});
+
+    await useUserStore().getCurrentUser();
+
+    await vi.waitFor(() => expect(sent()).toContain('POST /transactions'));
+    await vi.waitFor(() => expect(sent()).toContain('DELETE /transactions/t2'));
   });
 });

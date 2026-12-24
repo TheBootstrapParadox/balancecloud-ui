@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { db } from 'src/services/localDb';
+import Storage from 'src/utils/storage';
 import {
   enqueue,
   getPendingOps,
@@ -8,15 +9,19 @@ import {
   getPendingCount
 } from 'src/services/syncQueue';
 
+const signIn = (id: string) => Storage.setJSON('user', { id });
+
 describe('syncQueue', () => {
   beforeEach(async () => {
+    window.localStorage.clear();
     await db.pendingOps.clear();
+    signIn('u1');
   });
 
   it('enqueues a POST operation', async () => {
     await enqueue({ method: 'POST', url: '/transactions', body: { id: 'tx-1' } });
 
-    const ops = await getPendingOps();
+    const ops = await getPendingOps('u1');
     expect(ops).toHaveLength(1);
     expect(ops[0]?.method).toBe('POST');
     expect(ops[0]?.url).toBe('/transactions');
@@ -25,10 +30,26 @@ describe('syncQueue', () => {
     expect(ops[0]?.createdAt).toBeGreaterThan(0);
   });
 
+  it('records the signed-in user as the owner', async () => {
+    await enqueue({ method: 'DELETE', url: '/transactions/tx-1' });
+
+    const [op] = await getPendingOps('u1');
+    expect(op?.ownerId).toBe('u1');
+  });
+
+  it('leaves the owner empty when no user is signed in', async () => {
+    window.localStorage.clear();
+    await enqueue({ method: 'DELETE', url: '/transactions/tx-1' });
+
+    const [op] = await db.pendingOps.toArray();
+    expect(op?.ownerId).toBeUndefined();
+    expect(await getPendingOps('u1')).toEqual([]);
+  });
+
   it('enqueues a PUT operation', async () => {
     await enqueue({ method: 'PUT', url: '/transactions/tx-1', body: { id: 'tx-1', amount: 50 } });
 
-    const ops = await getPendingOps();
+    const ops = await getPendingOps('u1');
     expect(ops).toHaveLength(1);
     expect(ops[0]?.method).toBe('PUT');
   });
@@ -36,7 +57,7 @@ describe('syncQueue', () => {
   it('enqueues a DELETE operation without body', async () => {
     await enqueue({ method: 'DELETE', url: '/transactions/tx-1' });
 
-    const ops = await getPendingOps();
+    const ops = await getPendingOps('u1');
     expect(ops).toHaveLength(1);
     expect(ops[0]?.method).toBe('DELETE');
     expect(ops[0]?.body).toBeUndefined();
@@ -47,29 +68,40 @@ describe('syncQueue', () => {
     await new Promise((r) => setTimeout(r, 5)); // slight delay so createdAt differs
     await enqueue({ method: 'PUT', url: '/transactions/second', body: { id: 'second' } });
 
-    const ops = await getPendingOps();
+    const ops = await getPendingOps('u1');
     expect(ops).toHaveLength(2);
     expect((ops[0]?.body as { id: string })?.id).toBe('first');
     expect((ops[1]?.body as { id: string })?.id).toBe('second');
   });
 
+  it('returns only the given owner\'s operations', async () => {
+    await enqueue({ method: 'POST', url: '/transactions', body: { id: 'mine' } });
+    signIn('u2');
+    await enqueue({ method: 'POST', url: '/transactions', body: { id: 'theirs' } });
+
+    const ops = await getPendingOps('u1');
+    expect(ops.map((op) => (op.body as { id: string }).id)).toEqual(['mine']);
+    expect(await getPendingOps('u2')).toHaveLength(1);
+  });
+
   it('removes a pending operation by id', async () => {
     await enqueue({ method: 'POST', url: '/transactions', body: {} });
-    const ops = await getPendingOps();
+    const ops = await getPendingOps('u1');
     const opId = ops[0]!.id;
 
     await removePendingOp(opId);
 
-    expect(await getPendingCount()).toBe(0);
+    expect(await getPendingCount('u1')).toBe(0);
   });
 
-  it('getPendingCount returns the correct count', async () => {
-    expect(await getPendingCount()).toBe(0);
+  it('getPendingCount counts only the given owner\'s operations', async () => {
+    expect(await getPendingCount('u1')).toBe(0);
 
     await enqueue({ method: 'POST', url: '/transactions', body: {} });
-    expect(await getPendingCount()).toBe(1);
+    expect(await getPendingCount('u1')).toBe(1);
 
     await enqueue({ method: 'DELETE', url: '/transactions/x' });
-    expect(await getPendingCount()).toBe(2);
+    expect(await getPendingCount('u1')).toBe(2);
+    expect(await getPendingCount('u2')).toBe(0);
   });
 });
